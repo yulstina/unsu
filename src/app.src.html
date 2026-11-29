@@ -1281,6 +1281,28 @@
   .pet-chip.done svg{width:13px;height:13px;}
   .pet-chip.done b{color:#8fdcaa;font-weight:700;}
   .pet-carry{margin-top:-2px;font-size:calc(11.5px*var(--fs));color:var(--text-helper);}
+  .pet-carry.pet-up{color:#ffd9a8;}
+  .dm-count.short{color:#ffb4a8;}
+  /* 홈 맨 위 우니 + 다음 할 일 (2026-11-29) */
+  .home-quest{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:var(--glass-edge);}
+  .hq-top{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+  .hq-top .pet-svg.mini{width:44px;height:44px;flex:none;}
+  .hq-pn{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .hq-pn b{font-size:calc(14px*var(--fs));color:#fff;font-weight:700;}
+  .hq-pn small{font-size:calc(11.5px*var(--fs));color:#c9b9ff;font-weight:600;margin-left:4px;}
+  .hq-pn .pet-gauge{height:7px;}
+  .hq-n{flex:none;display:flex;flex-direction:column;align-items:center;padding-left:10px;border-left:1px solid var(--border-hairline);}
+  .hq-n b{font-size:calc(16px*var(--fs));color:#fff;font-variant-numeric:tabular-nums;}
+  .hq-n small{font-size:calc(10.5px*var(--fs));color:var(--text-helper);}
+  .hq-go{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:16px;background:rgba(206,190,255,.12);box-shadow:inset 0 0 0 1px rgba(206,190,255,.22);color:#fff;font:inherit;font-size:calc(13.5px*var(--fs));font-weight:600;text-align:left;cursor:pointer;}
+  .hq-go span{flex:1;display:flex;flex-direction:column;gap:2px;}
+  .hq-go small{font-size:calc(11px*var(--fs));color:#c9b9ff;font-weight:600;}
+  .hq-go b{color:#c9b9ff;font-weight:700;margin-left:4px;}
+  .hq-go i{font-style:normal;color:#c9b9ff;font-size:18px;}
+  .hq-go:active{transform:scale(.98);}
+  .hq-gift{justify-content:center;background:linear-gradient(180deg,#ff9cc0,#b48bff 55%,#7c56f6);box-shadow:none;}
+  .hq-gift span{flex:none;}
+  .hq-done{margin:0;text-align:center;font-size:calc(12.5px*var(--fs));color:var(--text-helper);}
   .pet-chips button:active{transform:scale(.94);}
   .pet-claim{background:linear-gradient(180deg,#ff9cc0,#b48bff 55%,#7c56f6);animation:petPulse 1.8s ease-in-out infinite;}
   @keyframes petPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 6px rgba(255,156,192,.16),0 12px 30px rgba(180,139,255,.45);}}
@@ -2777,10 +2799,8 @@
   .dm-nw{font-size:.62em;font-weight:500;color:var(--text-helper);}
 
   /* ---------- 2026-11-24 피드백3: 가운데 우니 글자 · 주문 금액 줄 · 묶음 비교 · 내 리포트 배지 ---------- */
-  .tab-uni .tu-lb{position:absolute;left:-6px;right:-6px;bottom:4px;text-align:center;font-size:calc(11px*var(--fs));font-weight:700;color:#d9ccff;max-height:none;opacity:1;}
-  .tab-uni .tu-ball{bottom:22px;}
-  body.tb-min .tab-uni .tu-ball{bottom:18px;}
-  body.tb-min .tab-uni .tu-lb{max-height:none;opacity:1;}
+  /* 2026-11-29 소율: 가운데 우니 버튼은 글자 없이 캐릭터만(읽기 프로그램용 이름은 aria-label 로 유지) */
+
   .co-row{display:flex;justify-content:space-between;margin:12px 2px -8px;font-size:calc(13px*var(--fs));color:#cfc7e6;}
   .co-row + .co-row{margin-top:14px;}
   .pkg-cmp{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(206,190,255,.18);}
@@ -3282,7 +3302,7 @@
   <div class="tabbar-inner"><i class="tab-lens" aria-hidden="true"></i>
     <button class="tab active" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>홈</span></button>
     <button class="tab" data-tab="saju"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 4v16M12 4v16M16 4v16M3.5 12h17"/></svg><span>사주</span></button>
-    <button class="tab tab-uni" data-tab="ask" aria-label="우니에게 묻기"><i class="tu-ball" aria-hidden="true"><img src="img/u-thinking.webp" width="64" height="64" alt="" draggable="false"><s class="tu-sp sp1"></s><s class="tu-sp sp2"></s><s class="tu-sp sp3"></s></i><span class="tu-lb">우니에게</span></button>
+    <button class="tab tab-uni" data-tab="ask" aria-label="우니에게 묻기"><i class="tu-ball" aria-hidden="true"><img src="img/u-thinking.webp" width="64" height="64" alt="" draggable="false"><s class="tu-sp sp1"></s><s class="tu-sp sp2"></s><s class="tu-sp sp3"></s></i></button>
     <button class="tab" data-tab="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/><path d="M16.2 4.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg><span>꿈해몽</span></button>
     <button class="tab" data-tab="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg><span>보관함</span></button>
   </div>
