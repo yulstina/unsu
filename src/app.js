@@ -2125,7 +2125,7 @@
       h += '<div class="card dm-card"><label class="dm-lab" for="dmText">내 꿈 이야기</label>' +
         '<div class="dmc-ctx">' + '<span>' + dmLabel(DM_THEMES, dmCtx.theme) + '</span>' + (dmCtx.who ? '<span>' + dmLabel(DM_WHO, dmCtx.who) + (dmCtx.name ? ' · ' + esc(dmCtx.name) : '') + '</span>' : '') + '</div>' +
         '<textarea class="text-input dm-text" id="dmText" maxlength="' + DM.max + '" rows="5" placeholder="' + esc(dmExample()) + '">' + esc(draft) + '</textarea>' +
-        '<div class="dm-meta"><span class="helper">꿈속 기분까지 적으면 더 자세히 풀려요</span><span class="dm-count" id="dmCount">0/' + DM.max + '</span></div>' +
+        '<div class="dm-meta"><span class="helper">' + DM.min + '글자 이상 적어 주세요 · 꿈속 기분까지 적으면 더 자세히 풀려요</span><span class="dm-count" id="dmCount">0/' + DM.max + '</span></div>' +
         '<p class="field-hint" id="dmHint" role="alert"></p></div>' +
         '<div class="dm-warn" role="note"><details><summary>' + LOCK_SVG + '꿈풀이 전에 꼭 읽어 주세요 ›</summary><ul>' +
           '<li><strong>해몽만 보기는 무료예요.</strong> <strong>꿈 풀이 리포트를 받으면 엽전 ' + DM.cost + '닢이 바로 쓰여요.</strong> 리포트는 누르는 즉시 만들어지는 디지털 콘텐츠라, 시작된 뒤에는 엽전을 돌려드리지 않아요. 오류로 결과가 안 나오면 엽전을 돌려드려요.</li>' +
@@ -2162,6 +2162,7 @@
     function sync(){
       var v = ta.value.trim(), n = ta.value.length;
       $('dmCount').textContent = n + '/' + DM.max;
+      $('dmCount').classList.toggle('short', v.length < DM.min);
       var bad = DM_BAN.test(v) ? '욕설이나 비방으로 보이는 표현이 있어요. 지우고 다시 적어 주세요.' : DM_PHONE.test(v) ? '전화번호 같은 개인정보는 지워 주세요.' : '';
       $('dmHint').textContent = bad;
       $('btnDmGo').disabled = $('btnDmFree').disabled = !dmAgree || v.length < DM.min || !!bad;
@@ -2182,7 +2183,7 @@
     if (isGuest()){ openLoginSheet('꿈 풀이 리포트는 로그인하고 엽전으로 볼 수 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 꿈풀이 ' + Math.floor(SIGNUP_COINS / DM.cost) + '번을 볼 수 있는 만큼이에요.'); return; }
     var cp = dmCoupon();
     if (!cp && !passActive() && getCoins() < DM.cost){ dreamShortSheet(text); return; }
-    if (!dmCtx.who && !DREAM.find(DREAM.maskName(text, dmCtx.name)).length && text.length < 40){
+    if (false){   /* 2026-11-29 소율: 꿈 내용은 10글자 이상이면 바로 풀이(40자 미만 '조금 더 적어 볼까요' 단계 없앰) */
       openSheet('<h3 id="sheetTitle">꿈속 장면을 조금 더 적어 볼까요?</h3><p class="body-text">지금 글에서는 풀이할 상징이 잘 보이지 않아요. 등장한 동물·사람·물건이나 꿈속 기분을 한두 줄 더 적으면 훨씬 자세히 풀려요.</p>' +
         '<button class="btn-primary btn-block" data-close>더 적을게요</button><button class="text-btn" id="btnDmAnyway">이대로 풀기 · ' + (cp ? '1회권 사용' : DM.cost + '닢') + '</button>');
       $('btnDmAnyway').onclick = function(){ closeSheet(); dreamRun(text, true); };
@@ -2198,7 +2199,7 @@
       '<ul class="dm-tips">' +
         (adOn ? '<li><b>광고 보고 모으기</b><span>한 편에 ' + AD_REWARD + '닢 · 오늘 ' + Math.max(0, left) + '번 남음</span></li>' : '') +
         '<li><b>매일 출석</b><span>하루 10닢 · 7일 연속이면 +30닢</span></li>' +
-        '<li><b>우니와 교감</b><span>게이지를 채우면 꿈풀이 1회권</span></li></ul>' +
+        '<li><b>우니와 교감</b><span>게이지를 채우면 엽전 ' + PET_GIFT + '닢</span></li></ul>' +
       '<button class="btn-primary btn-block" id="btnDmCharge">엽전 주머니 보기</button>' +
       (adOn ? '<button class="btn-ghost btn-block" id="btnDmAd" style="margin-top:8px"' + (left > 0 ? '' : ' disabled') + '>' + (left > 0 ? AD_PLAY_SVG + '광고 보고 엽전 ' + AD_REWARD + '닢 받기' : '오늘 광고 보상을 모두 받았어요') + '</button>' : '') +
       '<button class="text-btn" data-close>닫기</button>');
@@ -2376,7 +2377,8 @@
   var PET_PTS = { today:{ n:10, label:'오늘의 운세', go:'today' }, saju:{ n:15, label:'사주 풀이', go:'saju' }, gunghap:{ n:15, label:'궁합', go:'gunghap' },
     zodiac:{ n:10, label:'별자리 운세', go:'zodiac' }, num:{ n:10, label:'행운 부적 열기', go:'num' }, ny:{ n:15, label:'신년운세', go:'ny' }, dream:{ n:15, label:'꿈 해몽', go:'dream' } };
   var PET_STAGE = ['새싹 별', '아기 별', '꼬마 별', '반짝 별', '보름달 별'];
-  var COUPON_DM = { t:'dream1', name:'꿈풀이 1회권', days:7 };
+  var COUPON_DM = { t:'dream1', name:'꿈풀이 1회권', days:7 };   /* 예전에 받은 1회권만 쓸 수 있게 남겨 둔다(새로 주지 않음) */
+  var PET_GIFT = 100;   /* 2026-11-29 소율: 꿈 안 꾸면 1회권이 쓸모없어서 우니 선물은 엽전으로. 서버 api/_lib/shop.js EARN.petgift 와 같게 */
   function getPet(){ var p = store('unsu_pet'); return p && typeof p === 'object' ? p : { g:0, lv:1, day:'', done:{}, n:0 }; }
   function savePet(p){ store('unsu_pet', p); }
   function petMood(g){ return g >= 100 ? 'love' : g >= 70 ? 'happy' : g >= 30 ? 'calm' : 'sleepy'; }
@@ -2482,14 +2484,19 @@
   function petCardHTML(){
     var p = getPet(), mood = petMood(p.g), done = petDone(p), today = 0;
     Object.keys(done).forEach(function(k){ today += PET_PTS[k] ? PET_PTS[k].n : 0; });
-    var say = PET_SAY[mood][(new Date().getDate() + p.lv) % 2];
+    var upToday = p.upDay === todayStr();
+    if (upToday && p.g < 30) mood = 'happy';   /* 막 자란 날엔 졸린 얼굴 대신 반가운 얼굴 */
+    var say = upToday && p.g < 30 ? 'Lv.' + p.lv + '이 됐어요! 오늘 함께해 줘서 고마워요' : PET_SAY[mood][(new Date().getDate() + p.lv) % 2];
     var h = '<div class="card pet-card m-' + mood + '" id="petCard"><div class="pet-row">' +
       '<button type="button" class="pet-fig" id="petFig" aria-label="우니 쓰다듬기">' + petSVG(mood, p.lv) + '</button>' +
       '<div class="pet-info"><div class="pet-name">우니<small>Lv.' + p.lv + ' · ' + petStage(p.lv) + '</small></div>' +
       '<p class="pet-say">' + say + '</p>' +
       '<div class="pet-gauge" role="progressbar" aria-label="교감" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p.g + '"><i style="width:' + p.g + '%"></i></div>' +
       '<div class="pet-meta"><span>교감 <b>' + p.g + '</b>/100</span><span>' + (today ? '오늘 +' + today : '오늘 아직 0') + '</span></div>' +
-      (p.g > today ? '<p class="pet-carry">어제까지 모은 ' + (p.g - today) + ' + 오늘 ' + today + ' · 게이지는 줄지 않고 이어져요</p>' : '') + '</div></div>';
+      /* 2026-11-29 소율 캡처: Lv.3 · 교감 0/100 · 오늘 +90 → 오늘 모은 교감이 레벨업에 쓰였다고 알려 준다 */
+      (upToday ? '<p class="pet-carry pet-up">오늘 Lv.' + (p.lv - 1) + ' → Lv.' + p.lv + ' 레벨업! 게이지를 채워 엽전 ' + PET_GIFT + '닢을 받았어요' + (p.carry ? ' · 넘친 ' + p.carry + '은 이어서 채웠어요' : '') + '</p>'
+        : p.g > today ? '<p class="pet-carry">어제까지 모은 ' + (p.g - today) + ' + 오늘 ' + today + ' · 게이지는 줄지 않고 이어져요</p>' : '') +
+      (p.over ? '<p class="pet-carry">넘친 교감 ' + p.over + ' · 선물을 받으면 다음 게이지로 이어져요</p>' : '') + '</div></div>';
     /* 2026-11-29 소율: '꿈 해몽 +15'만 보여서 15만 받았는데 게이지가 찬 것처럼 보였다 → 오늘 받은 것과 남은 것을 나눠 보여 준다 */
     var doneK = Object.keys(PET_PTS).filter(function(k){ return done[k]; });
     if (doneK.length) h += '<div class="pet-todo pet-done"><span class="helper">오늘 함께한 것 · +' + today + '</span><div class="pet-chips">' +
@@ -2524,17 +2531,21 @@
   function refreshPetCard(){
     var c = $('petCard'); if (!c || currentView !== 'today') return;
     var w = document.createElement('div'); w.innerHTML = petCardHTML(); c.replaceWith(w.firstChild);
+    var q = document.querySelector('.home-quest'); if (q){ var w2 = document.createElement('div'); w2.innerHTML = homeQuestHTML(); q.replaceWith(w2.firstChild); bindHomeQuest(); }
     var me = getMe(); if (me) bindPetCard(me, compute(me));
   }
   function bond(kind){
     var me = getMe(); if (!me || !PET_PTS[kind]) return;
     var p = getPet(), t = todayStr();
     if (p.day !== t){ p.day = t; p.done = {}; }
-    if (p.done[kind] || p.g >= 100) return;
-    var before = petMood(p.g);
-    p.done[kind] = 1; p.g = Math.min(100, p.g + PET_PTS[kind].n); savePet(p);
+    if (p.done[kind]) return;
+    var before = petMood(p.g), add = PET_PTS[kind].n;
+    /* 2026-11-29: 게이지가 차 있어도 오늘 한 활동은 버리지 않고 넘친 교감(over)으로 모았다가, 선물을 받으면 다음 레벨로 이어 준다 */
+    p.done[kind] = 1;
+    if (p.g + add > 100){ p.over = Math.min(99, (p.over || 0) + p.g + add - 100); p.g = 100; } else p.g += add;
+    savePet(p);
     var mood = petMood(p.g);
-    petPop(mood, p.lv, p.g >= 100 ? '교감이 가득 찼어요! 오늘 탭에서 선물을 받아요' : '+' + PET_PTS[kind].n + ' 교감 · ' + PET_PTS[kind].label, mood !== before);
+    petPop(mood, p.lv, p.g >= 100 ? '+' + add + ' 교감 · 가득 찼어요! 홈에서 선물을 받아요' : '+' + add + ' 교감 · ' + PET_PTS[kind].label, mood !== before);
     refreshPetCard();
   }
   /* 다이내믹 아일랜드처럼 위에서 내려오는 알림 */
@@ -2549,20 +2560,13 @@
   function claimPet(){
     var p = getPet(); if (p.g < 100) return;
     if (isGuest()){ openLoginSheet('우니의 선물은 로그인하면 받을 수 있어요. 교감 게이지는 그대로 남아 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢도 드려요.'); return; }
-    var hasNY = getCoupons().some(function(c){ return c.t === COUPON_DM.t; }), gift;
-    if (!hasNY){
-      var all = store('unsu_coupons'); all = Array.isArray(all) ? all : [];
-      all.unshift({ id:'c' + Date.now().toString(36), t:COUPON_DM.t, name:COUPON_DM.name, exp:Date.now() + COUPON_DM.days * 864e5, used:false });
-      store('unsu_coupons', all);
-      gift = '<div class="pet-ticket"><small>COUPON</small><b>' + COUPON_DM.name + '</b><span>엽전 없이 꿈풀이 한 번 · 받은 날부터 ' + COUPON_DM.days + '일 동안</span></div>';
-    } else {
-      gift = '<div class="pet-ticket gold"><small>GIFT</small><b>엽전 100닢</b><span>1회권은 한 장만 가질 수 있어서 엽전으로 드려요</span></div>';
-    }
-    p.g = 0; p.lv += 1; p.n = (p.n || 0) + 1; savePet(p);
+    var gift = '<div class="pet-ticket gold"><small>GIFT</small><b>엽전 ' + PET_GIFT + '닢</b><span>꿈 풀이·분야별 운세 같은 풀이를 열 때 써요</span></div>';
+    var carry = Math.min(99, p.over || 0);
+    p.g = carry; p.over = 0; p.lv += 1; p.n = (p.n || 0) + 1; p.upDay = todayStr(); p.carry = carry; savePet(p);
     openSheet('<div class="pet-levelup">' + petSVG('love', p.lv, 'big') + '<h3 id="sheetTitle">우니가 ' + petStage(p.lv) + '(으)로 자랐어요</h3>' +
-      '<p class="helper">Lv.' + p.lv + ' · 교감 게이지는 처음부터 다시 채워요</p>' + gift + '</div>' +
+      '<p class="helper">Lv.' + (p.lv - 1) + ' → Lv.' + p.lv + (carry ? ' · 넘친 교감 ' + carry + '은 다음 게이지로 이어져요' : ' · 교감 게이지는 처음부터 다시 채워요') + '</p>' + gift + '</div>' +
       '<button class="btn-primary btn-block" data-close>고마워, 우니야</button>');
-    if (hasNY) setTimeout(function(){ addCoins(100, '우니의 선물'); }, 350);
+    setTimeout(function(){ addCoins(PET_GIFT, '우니의 선물'); }, 350);
     refreshPetCard(); if (currentView === 'today') renderToday();
   }
   /* 네이티브 광고 자리 (애드핏/애드센스 심사 후 실제 광고로 교체). 원칙: 한 화면에 1개, 결과를 다 본 뒤, 결제 화면에는 넣지 않음 */
@@ -2668,6 +2672,7 @@
       '<h1 class="hh-title">' + f.head + '</h1></div>' +
       '<span class="hh-uni" aria-hidden="true">' + uniImg(drawn ? 'u-gift' : 'u-pouch') + '</span>' +
       '<div class="hh-acts"><button class="btn-primary hh-cta' + (drawn ? '' : ' sheen') + '" id="btnGoNum">' + (drawn ? '오늘 부적 다시 보기' : '오늘 부적 열기') + '</button><button type="button" class="hh-share" id="btnTodayShare">' + SH_IC.send + '공유</button></div></section>';
+    h += homeQuestHTML();
     h += bokBannerHTML();
     var ftv = ftPeriod(me, r, 'd0').v, ftTop = FT_CATS.slice(1).sort(function(a, b){ return ftv[b[0]] - ftv[a[0]]; })[0][0];
     h += '<section class="home-ft"><button type="button" class="hft-head" id="hmFt"><span class="hft-sc" style="--v:' + f.total + '"><b>' + f.total + '</b><small>점</small></span>' +
@@ -2709,7 +2714,7 @@
     bindHomeP(me, r, body);
     bindPkg(body);
     bindFt(me, r);
-    bindDailyBox(); bindRitual();
+    bindDailyBox(); bindRitual(); bindHomeQuest();
     $('hmDream').onclick = function(){ openDream(); };
     $('dpSet').onclick = function(){ openCoinSheet(); };
     $('btnGoNum').onclick = function(){ go('num'); window.scrollTo(0, 0); };
@@ -3160,6 +3165,24 @@
       if (!isGuest()){ addCoins(TODO_COINS, '오늘 할 일 3/3'); setTimeout(function(){ toast('오늘 할 일 3개 완료! 엽전 +' + TODO_COINS); }, 400); }
     }
     if (currentView === 'today' && $('todoCard')) $('todoCard').outerHTML = todoCardHTML();
+  }
+  /* 2026-11-29 소율: 처음 온 사람이 뭘 해야 할지 알게 — 홈 맨 위(부적 카드 바로 아래)에 우니 성장 + 다음 할 일 한 줄.
+     자세한 건 아래 '우니와 매일' 그대로. 버튼은 기존 .todo-go / [data-pet] 동작을 그대로 쓴다 */
+  function homeQuestHTML(){
+    var p = getPet(), done = petDone(p), n = TODOS.filter(function(t){ return todoDone(t[0]); }).length;
+    var nt = TODOS.filter(function(t){ return !todoDone(t[0]); })[0];
+    var np = Object.keys(PET_PTS).filter(function(k){ return !done[k] && k !== 'today'; })[0];
+    var cta = p.g >= 100 ? '<button type="button" class="hq-go hq-gift" id="hqClaim">' + TICKET_SVG + '<span>우니의 선물 받기 · 엽전 ' + PET_GIFT + '닢</span></button>'
+      : nt ? '<button type="button" class="hq-go todo-go" data-todo="' + nt[0] + '"><span><small>다음 할 일</small>' + nt[1] + '</span><i aria-hidden="true">›</i></button>'
+      : np ? '<button type="button" class="hq-go" data-pet="' + np + '"><span><small>우니와 함께</small>' + PET_PTS[np].label + ' 보기 <b>교감 +' + PET_PTS[np].n + '</b></span><i aria-hidden="true">›</i></button>'
+      : '<p class="hq-done">오늘 할 건 다 했어요. 내일 또 만나요!</p>';
+    return '<section class="home-quest" aria-label="우니와 오늘 할 일"><button type="button" class="hq-top" id="hqPet">' + petSVG(petMood(p.g), p.lv, 'mini') +
+      '<span class="hq-pn"><b>우니 <small>Lv.' + p.lv + ' · ' + petStage(p.lv) + '</small></b><span class="pet-gauge"><i style="width:' + p.g + '%"></i></span></span>' +
+      '<span class="hq-n"><b>' + n + '/3</b><small>오늘 할 일</small></span></button>' + cta + '</section>';
+  }
+  function bindHomeQuest(){
+    if ($('hqPet')) $('hqPet').onclick = function(){ setDailyTab('pet'); var c = $('petCard'); if (c) c.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block:'center' }); };
+    if ($('hqClaim')) $('hqClaim').onclick = claimPet;
   }
   function todoCardHTML(){
     var n = TODOS.filter(function(t){ return todoDone(t[0]); }).length;
@@ -3884,7 +3907,7 @@
     var cps = getCoupons(), pt = getPet();
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">쿠폰함</h2><span class="sec-meta">' + cps.length + '장</span></div>' +
       (cps.length ? cps.map(function(c){ var d = new Date(c.exp); return '<div class="pet-ticket sm"><small>COUPON</small><b>' + esc(c.name) + '</b><span>' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지 · 꿈풀이 때 엽전 대신 사용</span></div>'; }).join('') + '<button class="btn-soft btn-block" id="btnCpUse" style="margin-top:10px">꿈해몽에서 1회권 쓰기</button>'
-        : '<div class="pet-mini-row">' + petSVG(petMood(pt.g), pt.lv, 'mini') + '<p class="helper">우니와 교감 ' + pt.g + '/100 · 가득 차면 꿈풀이 1회권을 받아요</p></div>') + '</div>';
+        : '<div class="pet-mini-row">' + petSVG(petMood(pt.g), pt.lv, 'mini') + '<p class="helper">우니와 교감 ' + pt.g + '/100 · 가득 차면 엽전 ' + PET_GIFT + '닢을 받아요</p></div>') + '</div>';
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">계정</h2></div>';
     if (NS){
       h += '<p class="body-text">예시 모드에서는 로그인할 수 없어요. 내 사주로 시작하면 기록을 계정에 보관할 수 있어요.</p><button class="btn-primary btn-block" id="btnMyStart">내 사주로 시작하기</button>';
