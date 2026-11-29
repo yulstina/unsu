@@ -1182,7 +1182,41 @@
       (!on || srvLogin('email') ? '<button class="btn-social e" data-login="email">이메일로 계속하기</button>' : '');
   }
   /* 서버 회원 정보를 이 기기에 반영 */
+  /* 2026-11-29: 서버 스냅샷으로 바꿀 때 이 기기에만 있던 우니 교감·출석·쿠폰이 사라지지 않게 합친다.
+     (다른 기기·오래 열어 둔 탭이 낡은 기록을 올리면 받은 꿈풀이 1회권이 없어지거나 게이지가 되돌아가던 문제)
+     · 쿠폰: id 기준 합치기, 한쪽이라도 쓴 쿠폰은 쓴 것으로  · 출석: 날짜 합치기  · 우니: 레벨→교감이 높은 쪽, 같은 날 한 활동은 합치기 */
+  function petRank(p){ return p && typeof p === 'object' ? (p.lv || 1) * 1000 + (p.g || 0) : -1; }
+  function mergeKeep(keep, justLoggedIn){
+    var changed = false;
+    if (keep.pet && typeof keep.pet === 'object'){
+      var sp = store('unsu_pet'), lp = keep.pet;
+      if (!sp || typeof sp !== 'object' || petRank(lp) > petRank(sp)){
+        if (sp && typeof sp === 'object' && sp.day === lp.day && (sp.lv || 1) === (lp.lv || 1)) lp.done = Object.assign({}, sp.done || {}, lp.done || {});
+        store('unsu_pet', lp); changed = true;
+      } else if (sp.day === lp.day && (sp.lv || 1) === (lp.lv || 1) && Object.keys(lp.done || {}).some(function(k){ return !(sp.done || {})[k]; })){
+        sp.done = Object.assign({}, lp.done || {}, sp.done || {}); store('unsu_pet', sp); changed = true;   /* 오늘 한 활동 표시만 합친다(교감은 서버 쪽 그대로) */
+      }
+    }
+    if (justLoggedIn) return changed;   /* 처음 로그인할 땐 다른 사람 기록일 수 있어 출석·쿠폰은 계정 것만 */
+    if (keep.att && keep.att.days){
+      var sa = store('unsu_att'); sa = sa && sa.days ? sa : { days:{} };
+      var add = Object.keys(keep.att.days).filter(function(k){ return !sa.days[k]; });
+      if (add.length){ add.forEach(function(k){ sa.days[k] = keep.att.days[k]; }); store('unsu_att', sa); changed = true; }
+    }
+    if (Array.isArray(keep.cps) && keep.cps.length){
+      var sc = store('unsu_coupons'); sc = Array.isArray(sc) ? sc : [];
+      var byId = {}; sc.forEach(function(c){ byId[c.id] = c; });
+      keep.cps.forEach(function(c){
+        var o = byId[c.id];
+        if (!o){ sc.push(c); byId[c.id] = c; changed = true; }
+        else if (c.used && !o.used){ o.used = true; o.usedAt = c.usedAt; changed = true; }
+      });
+      if (changed) store('unsu_coupons', sc);
+    }
+    return changed;
+  }
   function applySrvUser(u, justLoggedIn){
+    var mergedPush = false;
     SRV.applying = true;
     try {
       store('unsu_auth', { provider:u.provider || 'kakao', nick:(getMe() && getMe().name) || u.nick || '우니조아 사용자', at:Date.now(), srv:true });
@@ -1191,7 +1225,9 @@
       /* 계정에 기록이 있는데 이 기기에도(비회원) 기록이 있으면: 계정 기록을 먼저 보여 주고, 기기 기록은 따로 맡아 뒀다가 확인받고 합친다 */
       if (justLoggedIn && hasSrv && getMe()) stashLocalForMerge();
       var useServer = hasSrv && (!getMe() || justLoggedIn || u.snapshotAt > localAt);
+      var keep = { pet:store('unsu_pet'), att:store('unsu_att'), cps:store('unsu_coupons') };   /* 서버 기록으로 바꾸기 전에 이 기기 값을 잡아 둔다 */
       if (useServer){ DATA_KEYS.forEach(function(k){ if (k === 'unsu_coin' || k === 'unsu_coinlog') return; var v = snap[k]; var key = nsk(k); if (v === null || v === undefined){ delete MEM[key]; try { localStorage.removeItem(key); } catch(e){} } else store(k, v); }); try { localStorage.setItem('unsu_syncat', JSON.stringify(u.snapshotAt)); } catch(e){} }
+      if (useServer && mergeKeep(keep, justLoggedIn)) mergedPush = true;
       store('unsu_coinlog', u.ledger || []);
       store('unsu_gift', 1);
       setSrvCoins(u.coins);
@@ -1201,7 +1237,7 @@
       if (SRV.cfg && SRV.cfg.passDreamMax) PASS.dream = SRV.cfg.passDreamMax;
       if (u.consent && !getConsent()) store('unsu_consent', u.consent);
     } finally { SRV.applying = false; }
-    if (!useServer) pushSnapshot();
+    if (!useServer || mergedPush) pushSnapshot();
     if (getConsent() && (!u.consent || !u.consent.terms)) pushConsent();
     return useServer;
   }
@@ -1725,7 +1761,7 @@
       (guestC ? '<div class="cs-guest"><p>엽전은 로그인한 계정에 쌓여요. 처음 로그인하면 <b>' + SIGNUP_COINS.toLocaleString() + '닢</b>을 바로 드려요.</p><button class="btn-primary btn-block" id="csLogin">로그인하고 ' + SIGNUP_COINS.toLocaleString() + '닢 받기</button></div>' : '') +
       '<div class="eyebrow"><span class="line"></span>무료로 모으기<span class="line right"></span></div><div class="tip-list" style="margin:12px 0 18px">' +
       '<div class="earn-row"><div><div class="t">매일 출석 +10</div><div class="s">오늘의 운세를 열면 자동으로 출석돼요</div></div><span class="chip" style="color:' + (doneToday ? '#8fdcaa' : 'var(--text-helper)') + '">' + (doneToday ? '오늘 완료' : '대기') + '</span></div>' +
-      '<div class="earn-row"><div><div class="t">7일 연속 보너스 +30</div><div class="s">' + (left === 7 ? '이번 주기 보너스를 받았어요' : '앞으로 ' + left + '일 더 출석하면 받아요') + '</div></div><button class="btn-ghost" id="csCal" style="padding:9px 14px;font-size:calc(12.5px*var(--fs))">캘린더</button></div>' +
+      '<div class="earn-row"><div><div class="t">7일 연속 보너스 +30</div><div class="s">' + (left === 7 && streakOf(a) > 0 ? '이번 주기 보너스를 받았어요' : '앞으로 ' + left + '일 더 출석하면 받아요') + '</div></div><button class="btn-ghost" id="csCal" style="padding:9px 14px;font-size:calc(12.5px*var(--fs))">캘린더</button></div>' +
       '<div class="earn-row"><div><div class="t">우니 꾹 뽑기 +' + GIFT_COIN + '</div><div class="s">매일 한 번, 가끔 엽전이 나와요</div></div><button class="btn-ghost" id="csPeek" style="padding:9px 14px;font-size:calc(12.5px*var(--fs))">하러 가기</button></div>' +
       (!adCoinOn() ? '' : '<div class="earn-row"><div><div class="t">광고 보고 +' + AD_REWARD + '</div><div class="s">하루 ' + AD_LIMIT + '번 · 오늘 ' + used + '/' + AD_LIMIT + '</div></div><button class="btn-soft" id="csAd" style="padding:9px 14px;font-size:calc(12.5px*var(--fs))"' + (used >= AD_LIMIT ? ' disabled' : '') + '>' + (used >= AD_LIMIT ? '내일 다시' : '광고 보기') + '</button></div>') +
       '</div><div class="eyebrow"><span class="line"></span>최근 내역<span class="line right"></span></div><div class="ledger">' +
@@ -1807,14 +1843,14 @@
     return h;
   }
   function attStripHTML(stampToday){
-    var a = getAtt(), st = streakOf(a), cells = '';
+    var a = getAtt(), st = streakOf(a), cells = '', wk = 0;
     for (var i = 6; i >= 0; i--){
       var d = new Date(); d.setDate(d.getDate() - i);
-      var done = !!a.days[ymd(d)], isT = i === 0;
+      var done = !!a.days[ymd(d)], isT = i === 0; if (done) wk++;
       cells += '<span class="as-d' + (done ? ' on' : '') + (isT ? ' t' : '') + (isT && stampToday ? ' stamp' : '') + '"><i>' + (done ? CHECK_SVG : '') + '</i>' + WD[d.getDay()] + '</span>';
     }
     var left = 7 - (st % 7);
-    return '<button class="att-strip" id="btnAtt" aria-label="출석 캘린더 열기"><span class="as-txt"><b>출석 ' + st + '일째</b><small>' + (isGuest() ? '로그인하면 출석마다 엽전을 모아요' : left === 7 ? '오늘 보너스 +30닢 받았어요' : '연속 보너스까지 ' + left + '일') + '</small></span><span class="as-week">' + cells + '</span><span class="chev">›</span></button>';
+    return '<button class="att-strip" id="btnAtt" aria-label="출석 캘린더 열기"><span class="as-txt"><b>연속 출석 ' + st + '일</b><small>' + (isGuest() ? '로그인하면 출석마다 엽전을 모아요' : (wk > st ? '이번 7일 중 ' + wk + '일 · ' : '') + (left === 7 && st > 0 ? '오늘 보너스 +30닢 받았어요' : '연속 보너스까지 ' + left + '일')) + '</small></span><span class="as-week">' + cells + '</span><span class="chev">›</span></button>';
   }
   function openAttSheet(me, r){
     calOffset = 0;
@@ -1895,7 +1931,7 @@
   function deepHTML(me, r){
     var ny = newYear(r);
     var B = [
-      { id:'dpDm', tone:'night', badge:'HOT', title:'꿈 풀이 리포트', sub:'길몽일까 흉몽일까? 오늘의 처방까지', price:COST.dream + '닢', cta:'꿈 풀이 받기', art:'dreamnum' },
+      { id:'dpDm', tone:'night', badge:'HOT', title:'꿈 풀이 리포트', sub:'길몽일까 흉몽일까? 오늘의 처방까지', price:!isGuest() && dmCoupon() ? '1회권 있음' : COST.dream + '닢', cta:'꿈 풀이 받기', art:'dreamnum' },
       { id:'dpNY', tone:'sun', badge:'무료', title:'2027 신년운세 전체', sub:'#' + ny.kw.join(' #') + ' · 12개월 흐름', price:'광고 한 편', cta:'전체 보기', art:'ny' },
       { id:'dpGh', tone:'rose', badge:'', title:'궁합 상세 리포트', sub:'둘의 성향 차이와 잘 맞는 대화법까지', price:priceTag('gh'), cta:'리포트 열기', art:'gh' },
       { id:'dpEz', tone:'mint', badge:'', title:'쉬운 사주 풀이', sub:'어려운 한자 없이, 내 사주를 이야기처럼', price:priceTag('ez'), cta:'풀이 보기', art:'book' }
@@ -2018,7 +2054,8 @@
   function delDream(id){ store('unsu_dreams', getDreams().filter(function(x){ return x.id !== id; })); }
   /* ✕ 를 한 번 누르면 '지울까요?'로 바뀌고, 한 번 더 누르면 지운다 */
   function bindRecDel(root, attr, fn){ (root || document).querySelectorAll('[' + attr + ']').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); if (!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = '지울까요?'; setTimeout(function(){ if (b.isConnected){ b.classList.remove('sure'); b.textContent = '✕'; } }, 3000); return; } fn(b.getAttribute(attr)); toast('지웠어요'); }; }); }
-  function dmCoupon(){ return getCoupons()[0] || null; }
+  function dmCoupon(){ return getCoupons().sort(function(a, b){ return a.exp - b.exp; })[0] || null; }   /* 기한이 먼저 끝나는 것부터 */
+  function cpUntil(c){ var d = new Date(c.exp); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function openDream(){ renderDreamInput(); $('dmResult').hidden = true; $('dmInput').hidden = false; show('dream'); }
   /* 대화형 입력: 주제 → (사람이면) 누구 → 이름(선택) → 꿈 이야기. 고른 맥락은 해몽 사전·AI 둘 다에 넘긴다 */
   var DM_THEMES = [['person','사람이 나왔어'],['animal','동물'],['nature','물·불·자연'],['money','돈·물건'],['place','집·장소'],['event','떨어지거나 쫓기는 꿈'],['etc','잘 모르겠어']];
@@ -2099,7 +2136,7 @@
         '<button type="button" class="unk-btn" id="dmAgree" aria-pressed="false"><span>위 내용을 확인했어요</span><span class="ck"></span></button>' +
         '<div class="dm-offer"><div class="dmo-fig">' + uniImg('u-thinking') + '</div><div><b>이 꿈으로 오늘의 처방 받기</b><ul><li>AI가 꿈 장면을 하나하나 읽어요</li><li><em>길몽·흉몽 판정</em>과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일까지 한 장으로</li></ul></div></div>' +
         '<div class="dm-pay">' + (guest ? '<span>로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢 · 꿈 풀이 ' + Math.floor(SIGNUP_COINS / DM.cost) + '번</span>'
-          : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 엽전이 쓰이지 않아요</span></span>'
+          : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 엽전이 쓰이지 않아요 · ' + cpUntil(cp) + '까지</span></span>'
           : '<span>' + COIN_SVG + '내 엽전 <b>' + coins.toLocaleString() + '닢</b></span><span>꿈 풀이 <b>' + DM.cost + '닢</b></span>') + '</div>' +
         '<button class="btn-primary btn-block sheen" id="btnDmGo" disabled>' + DM_IC + '꿈 풀이 리포트 받기' + (guest || cp ? '' : ' · ' + DM.cost + '닢') + '</button>' +
         '<button class="btn-ghost btn-block dm-free" id="btnDmFree" disabled>해몽만 무료로 보기</button>';
@@ -2284,8 +2321,9 @@
           '<h3 class="dmu-t">오늘의 처방 받아 볼까요?</h3>' +
           '<div class="dmu-lock" aria-hidden="true"><span>길몽 · 흉몽 판정</span><span>오늘 조심할 것</span><span>좋은 방향</span><span>좋은 색</span><span>오늘 해볼 일</span></div>' +
           '<ul class="dmu-list"><li>AI가 꿈 장면을 다시 읽고 더 자세히 풀어요</li><li>길몽·흉몽 판정과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일을 한 장으로</li></ul>' +
-          '<button class="btn-primary btn-block sheen" id="btnDmUp">' + DM_IC + '꿈 풀이 리포트 받기 · ' + DM.cost + '닢</button>' +
-          '<p class="helper" style="text-align:center;margin-top:8px">' + (isGuest() ? '처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요' : NS ? '예시 모드에서는 엽전 없이 받아 볼 수 있어요' : '내 엽전 ' + getCoins().toLocaleString() + '닢') + '</p></div>'
+          (function(){ var ucp = !isGuest() && !NS ? dmCoupon() : null;   /* 2026-11-29: 1회권이 있으면 버튼에서도 1회권으로 받는다고 보여 준다 */
+            return '<button class="btn-primary btn-block sheen" id="btnDmUp">' + DM_IC + (ucp ? esc(ucp.name) + '으로 리포트 받기' : '꿈 풀이 리포트 받기 · ' + DM.cost + '닢') + '</button>' +
+              '<p class="helper" style="text-align:center;margin-top:8px">' + (isGuest() ? '처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요' : NS ? '예시 모드에서는 엽전 없이 받아 볼 수 있어요' : ucp ? '1회권을 써서 엽전이 쓰이지 않아요 · ' + cpUntil(ucp) + '까지' : '내 엽전 ' + getCoins().toLocaleString() + '닢') + '</p></div>'; })()
         : rxCardHTML(d)) +
       '<div class="row"><button class="btn-soft grow" id="btnDmNew">다른 꿈 풀기</button><button class="btn-ghost grow" id="btnDmNum">오늘의 행운 부적 보기</button></div>' +
       adSlotHTML('꿈풀이 결과를 다 본 뒤');
@@ -2450,12 +2488,17 @@
       '<div class="pet-info"><div class="pet-name">우니<small>Lv.' + p.lv + ' · ' + petStage(p.lv) + '</small></div>' +
       '<p class="pet-say">' + say + '</p>' +
       '<div class="pet-gauge" role="progressbar" aria-label="교감" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p.g + '"><i style="width:' + p.g + '%"></i></div>' +
-      '<div class="pet-meta"><span>교감 <b>' + p.g + '</b>/100</span><span>' + (today ? '오늘 +' + today : '오늘 아직 0') + '</span></div></div></div>';
+      '<div class="pet-meta"><span>교감 <b>' + p.g + '</b>/100</span><span>' + (today ? '오늘 +' + today : '오늘 아직 0') + '</span></div>' +
+      (p.g > today ? '<p class="pet-carry">어제까지 모은 ' + (p.g - today) + ' + 오늘 ' + today + ' · 게이지는 줄지 않고 이어져요</p>' : '') + '</div></div>';
+    /* 2026-11-29 소율: '꿈 해몽 +15'만 보여서 15만 받았는데 게이지가 찬 것처럼 보였다 → 오늘 받은 것과 남은 것을 나눠 보여 준다 */
+    var doneK = Object.keys(PET_PTS).filter(function(k){ return done[k]; });
+    if (doneK.length) h += '<div class="pet-todo pet-done"><span class="helper">오늘 함께한 것 · +' + today + '</span><div class="pet-chips">' +
+      doneK.map(function(k){ return '<span class="pet-chip done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + PET_PTS[k].label + ' <b>+' + PET_PTS[k].n + '</b></span>'; }).join('') + '</div></div>';
     if (p.g >= 100){
       h += '<button class="btn-primary btn-block pet-claim" id="btnPetClaim">' + TICKET_SVG + '우니의 선물 받기</button>';
     } else {
       var todo = Object.keys(PET_PTS).filter(function(k){ return !done[k]; });
-      if (todo.length) h += '<div class="pet-todo"><span class="helper">함께 보면 교감이 올라요</span><div class="pet-chips">' +
+      if (todo.length) h += '<div class="pet-todo"><span class="helper">아직 안 한 것 · 보면 교감이 올라요</span><div class="pet-chips">' +
         todo.map(function(k){ return '<button type="button" data-pet="' + k + '">' + PET_PTS[k].label + ' <b>+' + PET_PTS[k].n + '</b></button>'; }).join('') + '</div></div>';
       else h += '<p class="helper" style="text-align:center">오늘 함께할 건 다 했어요. 내일 또 만나요!</p>';
     }
@@ -2470,7 +2513,7 @@
     };
     document.querySelectorAll('[data-pet]').forEach(function(b){ b.onclick = function(){
       var k = b.dataset.pet;
-      if (k === 'today'){ bond('today'); return; }
+      if (k === 'today'){ window.scrollTo({ top:0, behavior: reduceMotion ? 'auto' : 'smooth' }); setTimeout(function(){ bond('today'); }, 900); return; }   /* 칩만 눌러서 오르지 않게 — 오늘의 운세(홈 맨 위)를 보여 준 뒤 */
       if (k === 'zodiac'){ if ($('btnTodayZ')) $('btnTodayZ').click(); return; }
       if (k === 'ny'){ openNYSheet(me, r); return; }
       if (k === 'dream'){ openDream(); return; }
@@ -3840,7 +3883,7 @@
       '<button id="stGh"><b>' + getUnlocks().length + '개</b><span>궁합 리포트</span></button></div>';
     var cps = getCoupons(), pt = getPet();
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">쿠폰함</h2><span class="sec-meta">' + cps.length + '장</span></div>' +
-      (cps.length ? cps.map(function(c){ var d = new Date(c.exp); return '<div class="pet-ticket sm"><small>COUPON</small><b>' + esc(c.name) + '</b><span>' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지 · 꿈풀이 때 엽전 대신 사용</span></div>'; }).join('')
+      (cps.length ? cps.map(function(c){ var d = new Date(c.exp); return '<div class="pet-ticket sm"><small>COUPON</small><b>' + esc(c.name) + '</b><span>' + (d.getMonth()+1) + '월 ' + d.getDate() + '일까지 · 꿈풀이 때 엽전 대신 사용</span></div>'; }).join('') + '<button class="btn-soft btn-block" id="btnCpUse" style="margin-top:10px">꿈해몽에서 1회권 쓰기</button>'
         : '<div class="pet-mini-row">' + petSVG(petMood(pt.g), pt.lv, 'mini') + '<p class="helper">우니와 교감 ' + pt.g + '/100 · 가득 차면 꿈풀이 1회권을 받아요</p></div>') + '</div>';
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">계정</h2></div>';
     if (NS){
@@ -3885,6 +3928,7 @@
       clearData(); store('unsu_auth', null); updateSegCount(); updateTopbar(); go('today'); toast('이 기기의 데이터를 모두 지웠어요');
     };
     if ($('btnMyStart')) $('btnMyStart').onclick = function(){ startOnboarding('new'); };
+    if ($('btnCpUse')) $('btnCpUse').onclick = function(){ go('dream'); window.scrollTo(0, 0); };
     if ($('btnLogout')) $('btnLogout').onclick = function(){ myConfirm = 'logout'; renderMy(); };
     if ($('btnLogoutOk')) $('btnLogoutOk').onclick = doLogout;
     if ($('btnWithdraw')) $('btnWithdraw').onclick = openWithdrawSheet;
@@ -3897,7 +3941,7 @@
      ========================================================= */
   function snapshot(){ var o = {}; DATA_KEYS.forEach(function(k){ o[k] = store(k); }); return o; }
   var syncT = 0;
-  function writeAccount(){ var a = store('unsu_auth'); if (!a || NS) return; if (a.srv){ pushSnapshot(); return; } store('unsu_account', { provider:a.provider, nick:a.nick, snapshot:snapshot(), at:Date.now() }); }
+  function writeAccount(){ var a = store('unsu_auth'); if (!a || NS) return; if (a.srv){ if (!SRV.ready){ clearTimeout(syncT); syncT = setTimeout(writeAccount, 800); return; } pushSnapshot(); return; }   /* 2026-11-29: 계정 기록을 받기 전엔 올리지 않는다(낡은 기기 기록이 서버를 덮던 문제) */ store('unsu_account', { provider:a.provider, nick:a.nick, snapshot:snapshot(), at:Date.now() }); }
   syncHook = function(){ if (SRV.applying) return; clearTimeout(syncT); syncT = setTimeout(writeAccount, srvUser() ? 1500 : 60); };
   /* =========================================================
      출시 필수 화면: 가입 약관 동의 · 알림 설정(마케팅·야간 수신 동의) · 구매 내역 · 고객센터(FAQ·문의·공지) · 회원 탈퇴 · 앱 정보
