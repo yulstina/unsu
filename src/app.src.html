@@ -2491,7 +2491,6 @@
   /* 우니에게 묻기 = 채팅 (2026-11-23 소율: 채팅처럼. 구조만 참고, 색·캐릭터는 우니조아: 우니 말풍선=짙은 보라 유리, 내 말풍선=연보라) */
   .ak{display:flex;flex-direction:column;gap:0;min-height:calc(100svh - 170px);}
   .ak-head{display:flex;align-items:center;gap:10px;padding:2px 2px 12px;border-bottom:1px solid rgba(206,190,255,.12);}
-  .ak-back{flex:none;margin-left:-6px;margin-right:-4px;}
   .ak-hav{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3b2f63,#1d1832);box-shadow:inset 0 0 0 1px rgba(206,190,255,.3);}
   .ak-hav img,.ak-av img{position:absolute;left:-64%;top:-66%;width:222%;height:auto;max-width:none;transform:none;}
   .ak-hav img{clip-path:circle(22.5% at 51.3% 52.5%);}
@@ -2635,11 +2634,10 @@
   .tab-uni.active .tu-ball{background:radial-gradient(circle at 35% 28%,#9d86f0 0%,#6a51c9 55%,#45348a 100%);box-shadow:0 0 0 3px #15112a,0 0 0 4px #CEBEFF,0 10px 26px rgba(124,98,230,.5);}
   .tab-uni:active .tu-ball img{transform:scale(.94);}
   body.tb-min .tu-ball{bottom:10px;}
-  /* 2026-12-02 P3: 가운데 = 오늘의 부적. 오늘 아직 안 열었으면 분홍 점 */
-  .tu-dot{position:absolute;left:50%;bottom:66px;margin-left:16px;width:12px;height:12px;border-radius:50%;background:#ff8fb8;box-shadow:0 0 0 2.5px #15112a,0 0 8px rgba(255,143,184,.7);z-index:2;pointer-events:none;}
+  /* 2026-12-02: 가운데는 우니에게 묻기(소율). 오늘 부적을 안 열었으면 홈 탭에 분홍 점 */
+  .tab[data-tab="today"]{position:relative;}
+  .tu-dot{position:absolute;top:6px;left:50%;margin-left:8px;width:9px;height:9px;border-radius:50%;background:#ff8fb8;box-shadow:0 0 0 2px #15112a;pointer-events:none;}
   .tu-dot[hidden]{display:none;}
-  #v-fill #btnNumBack{display:none;}   /* 부적이 하단 탭이 되어 뒤로 버튼은 숨김(요소는 남겨 둠) */
-  body.tb-min .tu-dot{bottom:62px;}
   @media (prefers-reduced-motion:reduce){.tu-ball img{transition:none}}
   /* 2026-11-23 소율: 가운데 우니 공 테두리 = 연보라 빛 + 반짝임. (같은 날 '빛번짐이 너무 넓다' → 바깥 빛 7px 안쪽으로 줄임) transform·opacity만 움직임 (PERF lite·reduced-motion이면 멈춤) */
   .tu-ball{isolation:isolate;box-shadow:0 0 0 3px #15112a,0 0 0 4.5px #c9b8ff,0 0 6px 0 rgba(190,168,255,.5),0 8px 18px rgba(0,0,0,.4);}
@@ -3440,9 +3438,9 @@
 
 <nav class="tabbar" aria-label="주요 메뉴">
   <div class="tabbar-inner"><i class="tab-lens" aria-hidden="true"></i>
-    <button class="tab active" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>홈</span></button>
+    <button class="tab active" data-tab="today"><b class="tu-dot" hidden aria-label="오늘 부적 안 열림"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>홈</span></button>
     <button class="tab" data-tab="saju"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 4v16M12 4v16M16 4v16M3.5 12h17"/></svg><span>사주</span></button>
-    <button class="tab tab-uni" data-tab="fill" aria-label="오늘의 부적"><i class="tu-ball" aria-hidden="true"><img src="img/u-pouch.webp" width="64" height="64" alt="" draggable="false"><s class="tu-sp sp1"></s><s class="tu-sp sp2"></s><s class="tu-sp sp3"></s></i><b class="tu-dot" hidden></b></button>
+    <button class="tab tab-uni" data-tab="ask" aria-label="우니에게 묻기"><i class="tu-ball" aria-hidden="true"><img src="img/u-thinking.webp" width="64" height="64" alt="" draggable="false"><s class="tu-sp sp1"></s><s class="tu-sp sp2"></s><s class="tu-sp sp3"></s></i></button>
     <button class="tab" data-tab="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/><path d="M16.2 4.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg><span>꿈해몽</span></button>
     <button class="tab" data-tab="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg><span>보관함</span></button>
   </div>

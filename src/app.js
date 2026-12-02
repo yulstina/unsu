@@ -220,7 +220,7 @@
      탭 네비게이션
      ========================================================= */
   var VIEWS = { today:$('v-today'), onboard:$('v-onboard'), my:$('v-my'), input:$('v-input'), result:$('v-result'), list:$('v-list'), zodiac:$('v-zodiac'), gunghap:$('v-gunghap'), fill:$('v-fill'), dream:$('v-dream'), shared:$('v-shared'), box:$('v-box'), ask:$('v-ask') };
-  var TAB_OF = { today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'fill', dream:'dream', shared:'', box:'box', ask:'' };   /* 2026-12-02 P3(소율 카드): 가운데 탭 = 오늘의 부적. 우니에게 묻기는 홈·사주 결과에서 들어가는 페이지 */
+  var TAB_OF = { today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'today', dream:'dream', shared:'', box:'box', ask:'ask' };   /* 2026-12-02 소율: 우니에게 묻기는 성격이 달라 가운데 탭. 부적은 홈 첫 카드(안 열었으면 홈 탭에 분홍 점) */
   var currentTab = 'today', currentView = 'today', lastSajuView = null;
   function tuDot(){ var d = document.querySelector('.tu-dot'); if (d) d.hidden = !(typeof getMe === 'function' && getMe()) || (typeof todoDone === 'function' && todoDone('drawn')); }   /* 오늘 부적을 아직 안 열었으면 가운데 탭에 분홍 점 */
   function show(view, tab){
@@ -232,7 +232,7 @@
     if (typeof updateTopbar === 'function') updateTopbar();
     if (view === 'input' || view === 'list' || view === 'result') lastSajuView = view;
     document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === currentTab); b.setAttribute('aria-current', b.dataset.tab === currentTab ? 'page' : 'false'); });
-    tuDot(); var ti = ['today','saju','fill','dream','box'].indexOf(currentTab), lens = document.querySelector('.tab-lens');
+    tuDot(); var ti = ['today','saju','ask','dream','box'].indexOf(currentTab), lens = document.querySelector('.tab-lens');
     if (lens){ lens.style.opacity = ti < 0 ? '0' : '1'; if (ti >= 0) lens.style.setProperty('--ti', ti); }
     var segKey = view === 'result' ? 'mine' : view;
     document.querySelectorAll('.seg button[data-sub]').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.sub === segKey)); });   /* data-sub 없는 세그먼트(보관함 등)는 각자 상태 유지 */
@@ -5425,7 +5425,7 @@
     etc:['올해 저한테 가장 중요한 건 뭘까요?', '요즘 운이 막힌 느낌이에요', '새로운 걸 시작해도 될까요?']
   };
   var CHAT_RECS = { love:['lv','gh','fc'], marry:['lv','gh','tk'], work:['tk','job','ny'], study:['job','fc','fill'], money:['wl','tj','ny'], people:['gh','book','fill'], family:['gh','book','tj'], mind:['fill','sal','book'], move:['tk','fc','ny'], self:['book','sal','wl'], day:['fill','fc','tk'], etc:['book','ny','dream'] };
-  function openChat(me, r, topic){ askFrom = currentTab === 'saju' ? 'saju' : 'today'; if (topic) askTopic = topic; closeSheet(); renderAsk(); if (currentView !== 'ask') show('ask'); }
+  function openChat(me, r, topic){ if (topic) askTopic = topic; closeSheet(); renderAsk(); if (currentView !== 'ask') show('ask'); }
   function akT(t){ var d = t ? new Date(t) : new Date(), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function akBot(inner, first){ return '<div class="ak-g bot' + (first ? ' first' : '') + '">' + (first ? '<span class="ak-av">' + uniImg('u-calm') + '</span><b class="ak-who">우니</b>' : '') + inner + '</div>'; }
   function akB(html){ return '<p class="ak-b">' + html + '</p>'; }
@@ -5455,14 +5455,11 @@
     return f && q ? '오늘 무료 ' + f + '번 · 질문권 ' + q + '번' : f ? '오늘 무료 ' + f + '번' : q ? '질문권 ' + q + '번 남음' : '무료 질문 끝';
   }
   function akCan(){ return chatLeftFree() > 0; }
-  var ASK_HEAD = '<div class="flow-header"><button class="icon-back" data-askback aria-label="뒤로">‹</button><span class="ttl">우니에게 묻기</span></div>';
-  document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-askback]')) go(lastSajuView === 'result' && askFrom === 'saju' ? 'saju' : 'today'); });
-  var askFrom = 'today';
   function renderAsk(){
     var me = getMe(), box = $('askBody'); if (!box) return;
     akSeq++;
     if (!me){
-      box.innerHTML = (NS ? demoBarHTML() : '') + ASK_HEAD + '<div class="ak ak-guest"><div class="ak-stream">' +
+      box.innerHTML = (NS ? demoBarHTML() : '') + '<div class="ak ak-guest"><div class="ak-stream">' +
         akBot(uniImg('u-wave', 'ak-sticker') + akB('안녕하세요! 저는 우니예요.') + akB('생년월일을 알려 주면 사주를 펼쳐 보고 연애, 일, 돈, 사람 고민에 답해 드릴게요. 하루 한 번은 무료예요.'), true) +
         '</div><button class="btn-primary btn-block sheen" id="askStart">내 사주 등록하고 우니와 이야기하기</button></div>';
       $('askStart').onclick = function(){ startOnboarding('new'); };
@@ -5474,7 +5471,7 @@
     var now = new Date();
     box.innerHTML = (NS ? demoBarHTML() : '') +
       '<div class="ak">' +
-      '<header class="ak-head"><button type="button" class="icon-back ak-back" data-askback aria-label="뒤로">‹</button><span class="ak-hav">' + uniImg('u-calm') + '<i aria-hidden="true"></i></span><div><b>우니</b><small>' + esc(me.name) + '님 사주를 읽고 있어요</small></div><span class="ak-left" id="akLeft">' + akMeta() + '</span></header>' +
+      '<header class="ak-head"><span class="ak-hav">' + uniImg('u-calm') + '<i aria-hidden="true"></i></span><div><b>우니</b><small>' + esc(me.name) + '님 사주를 읽고 있어요</small></div><span class="ak-left" id="akLeft">' + akMeta() + '</span></header>' +
       '<div class="ak-stream" id="chatLog" aria-live="polite">' +
       (log.length ? '<div class="ak-day"><span>지난 이야기</span></div>' + log.map(function(x){ return akMe(x.q, x.t) + akBot(akParas(x.a).join(''), true); }).join('') : '') +
       '<div class="ak-day"><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일</span></div>' +
