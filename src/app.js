@@ -1077,6 +1077,27 @@
     var acts = SMALL_ACT[f.luckyEl], act = acts[seedHash(entryISO(entry, r) + '|' + todayStr() + '|act') % acts.length];
     return { f:f, el:f.luckyEl, nums:nums, act:act };
   }
+  /* 2026-12-02 소율: 오늘의 운세·꿈해몽에 '행운의 숫자' + '내 평생의 행운 숫자'.
+     PG 안전 규칙 — 전부 무료(유료 상품 안에 넣지 않음), 생활 맥락 문구만(로또·추첨·당첨·복권·1등 금지), 서버 LUCKY_NUMS=0 이면 showNums() 로 모두 숨김.
+     평생 숫자: 용신(나를 살리는 기운) 오행 끝자리로 끝나는 1~50 중 3개. 생년월일·시로만 정해져서 평생 바뀌지 않는다 */
+  var NUM_USE = '약속 날짜, 자리, 층수처럼 고를 일이 있을 때 떠올려 보세요';
+  function lifeNums(entry, r){ return drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|life', r.yong, 3); }
+  function dayNums(entry, r, d){
+    var ds = ymd(d); if (ds === todayStr()) return todayLuck(entry, r).nums;
+    return drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|' + ds + '|luck', DAILY.today(entry, r, d).luckyEl, 4);
+  }
+  function numChips(a){ return a.map(function(o){ return '<span class="lkn">' + o.n + '</span>'; }).join(''); }
+  /* rows: [[제목, 숫자배열, 보조글]] — 숫자 칸 한 장. showNums() 가 거짓이면 빈 문자열 */
+  function luckNumsHTML(rows, foot){
+    if (!showNums()) return '';
+    return '<div class="lk-box">' + rows.filter(Boolean).map(function(x){
+      return '<div class="lk-line"><span class="lk-k">' + x[0] + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span><span class="lk-ns">' + numChips(x[1]) + '</span></div>';
+    }).join('') + '<p class="lk-use">' + (foot || NUM_USE) + '</p></div>';
+  }
+  function lifeRow(me){
+    if (!me) return null; var r = compute(me); if (r.error) return null;
+    return ['내 평생의 행운 숫자', lifeNums(me, r), '용신 ' + MS.EL_K[r.yong] + '(' + MS.EL_H[r.yong] + ') · 평생 같아요'];
+  }
   /* 오늘의 작은 행동 (2026-11-21 GPT 검토 P0: 숫자 추천 대신). 오행마다 바로 해 볼 수 있는 짧은 행동 */
   var SMALL_ACT = [
     ['창문 열고 환기하기', '10분 걷기', '새 계획 한 줄 적기', '화분에 물 주기', '먼저 인사 건네기', '책 한 쪽 읽기'],
@@ -2290,6 +2311,15 @@
     });
     return out;
   }
+  /* 꿈 숫자 + 내 평생 숫자: 무료 결과·리포트 모두 같은 자리에 무료로 보인다 (유료 처방 카드 안에는 넣지 않음 — PG 안전) */
+  function dreamNumsHTML(d){
+    if (!showNums()) return '';
+    var dn = dreamNums(d), me = getMe(), life = lifeRow(me);
+    var rows = [['꿈이 준 행운 숫자', dn, dn.map(function(o){ return esc(o.w); }).join(' · ')]];
+    if (life) rows.push(life);
+    return '<div class="card dm-nums"><h4 class="ny-h">행운의 숫자 <small>무료</small></h4>' + luckNumsHTML(rows) +
+      (life ? '' : '<p class="helper">내 사주를 등록하면 평생 바뀌지 않는 내 행운 숫자도 함께 보여 드려요.</p>') + '</div>';
+  }
   function rxCardHTML(d){
     var q = dreamRx(d);
     return '<div class="card talisman dm-rx ' + EL_CLASS[q.el] + '"><div class="tl-k">오늘의 처방' + (q.mine ? ' · 내 사주 기운 반영' : '') + '</div>' +
@@ -2299,7 +2329,6 @@
         '<div class="tl-row"><span class="k">좋은 방향</span><b>' + q.dir + '</b></div>' +
         '<div class="tl-row"><span class="k">좋은 색</span><b>' + q.color + '</b></div>' +
         '<div class="tl-row tl-wide"><span class="k">오늘 해볼 일</span><b>' + q.act + '</b></div>' +
-        (showNums() ? '<div class="tl-row tl-wide tl-nums"><span class="k">좋은 숫자</span><b class="tl-numtxt">' + q.nums.map(function(o){ return o.n + '<small class="dm-nw"> ' + esc(o.w) + '</small>'; }).join(' · ') + '</b></div>' : '') +
       '</div>' +
       (q.mine ? '' : '<p class="helper">내 사주를 등록하면 방향, 색, 해볼 일이 나에게 필요한 기운으로 바뀌어요.</p>') + '</div>';
   }
@@ -2316,6 +2345,7 @@
         return '<li><div class="dm-sh"><b>' + esc(s.word) + '</b></div><p>' + esc(s.meaning) + '</p></li>';
       }).join('') + '</ul>' : '') +
       '<p class="disclaimer">재미로 즐기는 꿈 해몽이며 미래를 예언하거나 결과를 보장하지 않습니다.' + (d.source === 'ai' ? ' AI가 우니조아 해몽 사전을 바탕으로 풀었어요.' : ' 우니조아 해몽 사전으로 풀었어요.') + '</p></div>' +
+      dreamNumsHTML(d) +
       (free
         ? '<div class="card dm-up"><div class="dmu-fig">' + uniImg('u-thinking') + '</div><div class="dmu-k">이 꿈은 <b>' + esc(d.catName) + '</b>이에요. 오늘은 어떻게 보내면 좋을까요?</div>' +
           '<h3 class="dmu-t">오늘의 처방 받아 볼까요?</h3>' +
@@ -4432,7 +4462,14 @@
       '<div class="ft-cats" role="tablist" aria-label="운세 분야">' + FT_CATS.map(function(c, i){ return '<button type="button" role="tab" class="ftc-' + c[0] + '" data-ftc="' + c[0] + '" aria-selected="' + (c[0] === ftSel.c) + '"><i aria-hidden="true"><svg viewBox="0 0 32 32">' + c[2] + '</svg></i><span>' + c[1] + '</span></button>'; }).join('') + '</div>' +
       '<div class="ft-body" aria-live="polite"><div class="ft-head"><span><small>' + P.title + ' · ' + P.sub + '</small><b>' + C[1] + '</b></span><em data-tier="' + tierOf(P.v[ftSel.c]) + '">' + P.v[ftSel.c] + '<small>점</small></em></div>' +
       '<p>' + (ftSel.c === 'total' && ftSel.p === 'd0' ? esc(me.name) + '님, ' : '') + P.t[ftSel.c] + '</p>' +
-      (more ? '<button type="button" class="ft-more" data-cat="' + more + '">' + C[1] + ' 자세히 보기 · 타고난 그릇과 올해 흐름 ›</button>' : '') + '</div>';
+      (more ? '<button type="button" class="ft-more" data-cat="' + more + '">' + C[1] + ' 자세히 보기 · 타고난 그릇과 올해 흐름 ›</button>' : '') +
+      ftNumsHTML(me, r) + '</div>';
+  }
+  /* 오늘·내일 탭에만 행운 숫자. 오늘 숫자는 행운 부적과 같은 값 */
+  function ftNumsHTML(me, r){
+    if (ftSel.p !== 'd0' && ftSel.p !== 'd1') return '';
+    var b = nowD(), d = new Date(b.getFullYear(), b.getMonth(), b.getDate() + (ftSel.p === 'd1' ? 1 : 0));
+    return luckNumsHTML([[(ftSel.p === 'd1' ? '내일' : '오늘') + '의 행운 숫자', dayNums(me, r, d), ftSel.p === 'd0' ? '행운 부적과 같아요' : ''], lifeRow(me)]);
   }
   function bindFt(me, r){
     var box = $('ftBox'); if (!box) return;

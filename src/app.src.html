@@ -2891,6 +2891,16 @@
   .ft-head em[data-tier="gold"]{color:#ffd98a;}
   .ft-head em[data-tier="mint"]{color:#ffb49e;}
   .ft-body p{margin:0;font-size:calc(14px*var(--fs));line-height:1.75;color:var(--text-body);}
+  .lk-box{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#f5d48a 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#f5d48a 32%,transparent);}
+  .lk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .lk-k{display:flex;flex-direction:column;gap:2px;font-size:calc(13px*var(--fs));font-weight:600;color:var(--text-body);}
+  .lk-k small{font-size:calc(11.5px*var(--fs));font-weight:500;color:var(--text-helper);}
+  .lk-ns{display:flex;align-items:baseline;flex-shrink:0;}
+  .lkn{font-size:calc(17px*var(--fs));font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--text-body);}
+  .lkn + .lkn::before{content:'·';margin:0 7px;font-weight:400;color:var(--text-helper);}   /* 2026-11-22 소율: 행운 숫자는 상자 없이 글자로 */
+  .lk-line + .lk-line{padding-top:10px;border-top:1px dashed color-mix(in srgb,#f5d48a 30%,transparent);}
+  .lk-use{margin:0;font-size:calc(11.5px*var(--fs));line-height:1.5;color:var(--text-helper);}
+  .dm-nums{gap:8px;}
   .ft-more{align-self:flex-start;margin-top:2px;padding:0;border:0;background:none;color:var(--h-cta);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer;}
   /* 가로 줄 마우스 끌기 */
   @media (hover:hover) and (pointer:fine){ .hp-car,.tk-months,.ak-recs,.ak-qr,.ft-tabs,.ge-chips,.scroller{cursor:grab;} }
