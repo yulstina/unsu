@@ -45,7 +45,7 @@ function mapColor(c, kind){
     if (l < .5) return null;                       /* 이미 짙은 글자 */
     if (whiteish) return out({ r:35, g:27, b:61 }, a);   /* 흰 글자 → 잉크 #231B3D */
     /* 밝은 색 글자 → 같은 색조로 짙게 (금 → 짙은 금, 연보라 → 보라) */
-    const nl = Math.max(.24, Math.min(.42, 1.1 - l));
+    const nl = Math.max(.2, Math.min(.34, 1.02 - l));
     return out(fromHsl(h, Math.min(1, s * .9 + .15), nl), a);
   }
   if (kind === 'bg'){
@@ -120,7 +120,8 @@ function transformRule(sel, body){
   const outD = [];
   for (const d of decls){
     if (d.p.startsWith('--')){   /* 규칙 안 강조색 변수(--c, --elc 등)는 글자색처럼 짙게 */
-      const nv = mapValue(d.v, 'fg'); if (nv) outD.push(d.p + ':' + nv); continue;
+      const vk = /tint|bg|surf|glass|wash|scrim|canvas|fill-bg|panel/.test(d.p) ? 'bg' : /shadow|line|edge|border|glow/.test(d.p) ? 'line' : 'fg';
+      const nv = mapValue(d.v, vk); if (nv) outD.push(d.p + ':' + nv); continue;
     }
     const k = kindOf(d.p); if (!k) continue;
     if (k === 'fg' && bgKeep) continue;
