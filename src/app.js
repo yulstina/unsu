@@ -1492,6 +1492,8 @@
       if (!r.cfg || !r.cfg.on) return;
       if (q.owner) setTimeout(function(){ toast(r.user && r.user.owner ? '운영자 계정이에요 · 모든 풀이가 결제 없이 열려요' : q.owner === 'off' ? '운영자 모드를 껐어요' : r.user ? '운영자 열쇠가 맞지 않아요' : '로그인한 뒤 다시 열어 주세요'); }, 600);
       SRV.cfg = r.cfg;
+      if (r.cfg.prices) Object.keys(r.cfg.prices).forEach(function(k){ COST[k] = r.cfg.prices[k]; });   /* 충전 켜짐: 원화 전용 상품도 엽전 가격 */
+      if (r.cfg.packs) COIN_PACKS.forEach(function(k){ var P = r.cfg.packs[k.id]; if (P){ k.n = P.n; k.b = P.b; k.p = P.p; } });
       var a = store('unsu_auth');
       if (r.user){
         var lp = /^(kakao|google|naver|email)$/.test(q.login || '') ? q.login : '';
@@ -1752,19 +1754,20 @@
   $('fsBtn').onclick = openFsSheet;
   /* 엽전 충전소 — 유료 콘텐츠는 전부 여기서 충전한 엽전으로 연다(2026-11-15). 패키지 가격은 제안값.
      PAY_READY(토스 연결) 전에는 결제 버튼을 '준비 중'으로 잠근다 — GPT 검토 P0-1: 판매 전 버튼이 살아 보이면 안 됨 */
+  /* 2026-12-03 소율: 사주아이식 소액 묶음(서버 PACKS 와 같게). 서버가 packs 를 보내면 그 값으로 바꾼다 */
   var COIN_PACKS = [
-    { id:'p300', n:300, b:0, p:3300 },
-    { id:'p1000', n:1000, b:100, p:9900, hot:true },   /* '추천' 표시 — 실제 판매 집계 전이라 '인기 1위' 같은 말은 쓰지 않는다 */
-    { id:'p2000', n:2000, b:300, p:18900, tag:'+15%' },
-    { id:'p5000', n:5000, b:1000, p:44000, tag:'최대 혜택' }
+    { id:'p990', n:300, b:0, p:990 },
+    { id:'p2970', n:900, b:100, p:2970, tag:'+11%' },
+    { id:'p4950', n:1500, b:200, p:4950, hot:true },
+    { id:'p9900', n:3000, b:600, p:9900, tag:'최대 혜택 +20%' }
   ];
-  var coinPick = 'p1000';
+  var coinPick = 'p4950';
   /* 충전한 엽전(환불 대상) / 받은 엽전(가입·출석 선물) 나눠 보기 — 환불 정책과 같은 말로 */
   function coinSplitHTML(){
     var c = coinSplit();
     return '<div class="cs-split"><div><small>충전한 엽전</small><b>' + c.paid.toLocaleString() + '닢</b><p>환불 대상 · 충전일부터 5년</p></div>' +
       '<div><small>받은 엽전</small><b>' + c.free.toLocaleString() + '닢</b><p>가입·출석 선물 · 먼저 써요</p></div></div>' +
-      '<p class="cs-split-note">1닢은 약 10원이에요(충전 패키지 기준). 쓸 때는 받은 엽전부터 빠지고, 남은 충전 엽전은 <button class="link-btn" data-doc="refund">환불 정책</button>에 따라 돌려받을 수 있어요. <button class="link-btn" id="csLogLink">사용 내역</button></p>';
+      '<p class="cs-split-note">990원 상품 하나가 300닢이에요(1닢 약 3.3원). 쓸 때는 받은 엽전부터 빠지고, 남은 충전 엽전은 <button class="link-btn" data-doc="refund">환불 정책</button>에 따라 돌려받을 수 있어요. <button class="link-btn" id="csLogLink">사용 내역</button></p>';
   }
   /* 우니 패스 카드 — 충전소 맨 위. 원화로 바로 결제(엽전 충전을 거치지 않음) */
   function passCardHTML(){
