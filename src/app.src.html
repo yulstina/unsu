@@ -1,10 +1,11 @@
 <title>우니조아</title>
 <meta name="theme-color" content="#0d0b1e">
+<script>try{if(localStorage.getItem('unsu_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <meta name="description" content="만세력 기반 사주 풀이와 별자리 운세, 꿈해몽, 행운 부적까지 한 번에 보는 모바일 웹앱">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap">
 <style>
   :root{
     /* 우니조아 디자인 토큰 v1 — 모든 :root 변수는 여기 한 곳에서만 정의합니다.
@@ -73,7 +74,7 @@
     --c-onlight-ink:#1B1440; --c-onlight-body:#2F2B57; --c-onlight-muted:#4D4773; --c-onlight-acc:#4B3BC4;
 
     /* ---------- 글꼴 ---------- */
-    --font-sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Pretendard Variable',Pretendard,system-ui,sans-serif;
+    --font-sans:'Gowun Batang','Noto Serif KR',serif;
     --font-hanja:'Noto Serif KR','Nanum Myeongjo',serif;
 
     /* ---------- 글자 크기 (13단계 + 숫자용 2단계) ---------- */
@@ -161,9 +162,9 @@
     --icon-accent:#cfc6fb;
     --cat:#b9a8ff;
     --r-badge:6px;
-    --font-display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Pretendard Variable',Pretendard,'IBM Plex Sans KR',system-ui,sans-serif;
-    --font-body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Pretendard Variable',Pretendard,'IBM Plex Sans KR',system-ui,sans-serif;
-    --font-mono:-apple-system,BlinkMacSystemFont,'SF Pro Text','Pretendard Variable',Pretendard,system-ui,sans-serif;
+    --font-display:'Gowun Batang','Noto Serif KR',serif;
+    --font-body:'Gowun Batang','Noto Serif KR',serif;
+    --font-mono:'Gowun Batang','Noto Serif KR',serif;
     --glass-tint:var(--c-glass);
     --glass-tint-strong:var(--c-glass-strong);
     --glass-shadow:var(--elev-3);
@@ -2634,6 +2635,10 @@
   .tab-uni.active .tu-ball{background:radial-gradient(circle at 35% 28%,#9d86f0 0%,#6a51c9 55%,#45348a 100%);box-shadow:0 0 0 3px #15112a,0 0 0 4px #CEBEFF,0 10px 26px rgba(124,98,230,.5);}
   .tab-uni:active .tu-ball img{transform:scale(.94);}
   body.tb-min .tu-ball{bottom:10px;}
+  /* 2026-12-02: 가운데는 우니에게 묻기(소율). 오늘 부적을 안 열었으면 홈 탭에 분홍 점 */
+  .tab[data-tab="today"]{position:relative;}
+  .tu-dot{position:absolute;top:6px;left:50%;margin-left:8px;width:9px;height:9px;border-radius:50%;background:#ff8fb8;box-shadow:0 0 0 2px #15112a;pointer-events:none;}
+  .tu-dot[hidden]{display:none;}
   @media (prefers-reduced-motion:reduce){.tu-ball img{transition:none}}
   /* 2026-11-23 소율: 가운데 우니 공 테두리 = 연보라 빛 + 반짝임. (같은 날 '빛번짐이 너무 넓다' → 바깥 빛 7px 안쪽으로 줄임) transform·opacity만 움직임 (PERF lite·reduced-motion이면 멈춤) */
   .tu-ball{isolation:isolate;box-shadow:0 0 0 3px #15112a,0 0 0 4.5px #c9b8ff,0 0 6px 0 rgba(190,168,255,.5),0 8px 18px rgba(0,0,0,.4);}
@@ -2891,6 +2896,16 @@
   .ft-head em[data-tier="gold"]{color:#ffd98a;}
   .ft-head em[data-tier="mint"]{color:#ffb49e;}
   .ft-body p{margin:0;font-size:calc(14px*var(--fs));line-height:1.75;color:var(--text-body);}
+  .lk-box{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#f5d48a 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#f5d48a 32%,transparent);}
+  .lk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .lk-k{display:flex;flex-direction:column;gap:2px;font-size:calc(13px*var(--fs));font-weight:600;color:var(--text-body);}
+  .lk-k small{font-size:calc(11.5px*var(--fs));font-weight:500;color:var(--text-helper);}
+  .lk-ns{display:flex;align-items:baseline;flex-shrink:0;}
+  .lkn{font-size:calc(17px*var(--fs));font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--text-body);}
+  .lkn + .lkn::before{content:'·';margin:0 7px;font-weight:400;color:var(--text-helper);}   /* 2026-11-22 소율: 행운 숫자는 상자 없이 글자로 */
+  .lk-line + .lk-line{padding-top:10px;border-top:1px dashed color-mix(in srgb,#f5d48a 30%,transparent);}
+  .lk-use{margin:0;font-size:calc(11.5px*var(--fs));line-height:1.5;color:var(--text-helper);}
+  .dm-nums{gap:8px;}
   .ft-more{align-self:flex-start;margin-top:2px;padding:0;border:0;background:none;color:var(--h-cta);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer;}
   /* 가로 줄 마우스 끌기 */
   @media (hover:hover) and (pointer:fine){ .hp-car,.tk-months,.ak-recs,.ak-qr,.ft-tabs,.ge-chips,.scroller{cursor:grab;} }
@@ -3208,6 +3223,119 @@
   .rit-link .rit-el b{width:34px;height:34px;font-size:17px;}
   html[data-perf="lite"] .lz-spine,html[data-perf="lite"] .lz-heroU,html[data-perf="lite"] .lz-arw.on,html[data-perf="lite"] .lz-key,html[data-perf="lite"] .lz-shine{animation:none;}
   @media (prefers-reduced-motion:reduce){ .lz-spine,.lz-heroU,.lz-arw.on,.lz-key,.lz-shine,.lz-stamp,.dsl,.dsl-seal,.lz-gm,.lz-tfill,.lz-pg li i::after,.lz-hum i,.rit-list li.done i{animation:none!important;} .lz-gold,.dc-line{animation:none;stroke-dashoffset:0;} }
+  /* ===== 2026-12-02 v2 시안 적용 (소율 확정): 고운바탕 · 오로라 프리미엄 · 새 하단 메뉴 · 마이 탭 ===== */
+  /* 하단 메뉴: 짙은 유리 + 선택 탭은 보라 그라데이션 알약(흰 아이콘·굵은 글자) */
+  .tabbar{padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));}
+  .tabbar-inner{max-width:440px;min-height:68px;padding:6px;border-radius:36px;align-items:center;
+    background:rgba(24,19,48,.88);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.5);}
+  .tabbar-inner::after{display:none;}
+  .tab{min-height:56px;justify-content:center;gap:3px;padding:6px 2px!important;margin:0 2px;border-radius:28px;color:#B7B0D6;font-size:calc(12px*var(--fs));font-weight:400;}
+  .tab svg{width:22px;height:22px;stroke-width:1.5;}
+  .tab.active{color:#fff;font-weight:700;background:linear-gradient(140deg,#7354E8,#A04FD8)!important;box-shadow:0 0 20px rgba(150,100,255,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;}
+  .tab.active svg{stroke-width:1.8;}
+  .tab-uni,.tab-uni.active{background:transparent!important;box-shadow:none!important;}
+  .tab:focus-visible{outline:2px solid #E9C77B;outline-offset:2px;}
+  body.tb-min .tabbar-inner{transform:none;}
+  body.tb-min .tab span{max-height:18px;opacity:1;}
+  /* 가운데 우니: 글자 없이 금테 동그라미 */
+  .tu-ball{width:64px;height:64px;margin-left:-32px;bottom:18px;background:radial-gradient(circle at 35% 30%,#4B3A8C,#1C1638 70%);
+    box-shadow:0 0 0 1.5px #E9C77B,0 0 0 5px rgba(13,11,30,.92),0 0 24px rgba(233,199,123,.35);}
+  .tab-uni.active .tu-ball{background:radial-gradient(circle at 35% 30%,#6A52C8,#2A1F55 70%);box-shadow:0 0 0 2px #F3DDA6,0 0 0 5px rgba(13,11,30,.92),0 0 28px rgba(233,199,123,.6);}
+  .tu-ball img{width:54px;height:54px;margin-top:0;object-fit:contain;}
+  .tu-ball::before{background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,#FFF3D0 30deg,#E9C77B 70deg,rgba(233,199,123,0) 130deg,rgba(233,199,123,0) 190deg,#FFF6E0 220deg,#D9B25E 260deg,rgba(217,178,94,0) 320deg);}
+  .tu-ball::after{box-shadow:0 0 8px 1px rgba(233,199,123,.45);}
+  .tu-sp{filter:drop-shadow(0 0 3px #E9C77B);}
+  body.tb-min .tu-ball{bottom:18px;}
+  .tu-dot{top:8px;margin-left:7px;width:8px;height:8px;background:#FF8FB8;box-shadow:0 0 8px #FF8FB8;}
+
+  /* 마이 탭 머리 */
+  .my-hero{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08);}
+  .my-hero-top{display:flex;align-items:center;gap:12px;}
+  .my-av{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 35% 30%,#4B3A8C,#1C1638 70%);box-shadow:0 0 0 1.5px #E9C77B;}
+  .my-av img{width:50px;height:50px;object-fit:contain;margin-top:8px;}
+  .my-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .my-who b{font-size:calc(17px*var(--fs));color:#fff;font-weight:700;}
+  .my-who small{font-size:calc(12.5px*var(--fs));color:#A9A2C8;}
+  .my-edit{flex:none;border:0;background:transparent;color:#D9CCFF;font:inherit;font-size:calc(13px*var(--fs));padding:8px 4px;cursor:pointer;}
+  .my-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.10);padding-top:12px;}
+  .my-stats button{border:0;background:transparent;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;}
+  .my-stats button+button{border-left:1px solid rgba(255,255,255,.10);}
+  .my-stats b{font-size:calc(19px*var(--fs));color:#fff;font-weight:700;font-variant-numeric:tabular-nums;}
+  .my-stats button:first-child b{color:#F3DDA6;}
+  .my-stats button:last-child b{color:#FFD2E2;}
+  .my-stats span{font-size:calc(12px*var(--fs));color:#A9A2C8;}
+  .my-menu{display:flex;flex-direction:column;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);overflow:hidden;}
+  .my-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 16px;border:0;background:transparent;color:#E3DEF5;font:inherit;font-size:calc(14.5px*var(--fs));text-align:left;cursor:pointer;}
+  .my-menu button+button{border-top:1px solid rgba(255,255,255,.08);}
+  .my-menu button small{color:#8C82AA;font-size:calc(12.5px*var(--fs));margin-left:auto;margin-right:6px;}
+  .my-menu .chev{color:#8C82AA;}
+  .bx-h2{margin:6px 4px 0;font-size:calc(17px*var(--fs));font-weight:700;color:#fff;}
+  /* 화면 테마 고르기 */
+  .th-seg button .th-dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);}
+  .th-dot.d{background:linear-gradient(140deg,#0D0B1E,#3A2B78);} .th-dot.l{background:linear-gradient(140deg,#FFFFFF,#E7DDFB);}
+
+  /* 기본 버튼 = 시안의 보라 그라데이션 (흰 글자) */
+  .btn-primary{background:linear-gradient(100deg,#7354E8,#A04FD8);color:#fff;box-shadow:0 8px 24px rgba(128,84,232,.42),inset 0 1px 0 rgba(255,255,255,.22);}
+  .btn-primary:disabled{opacity:.5;}
+
+/*@LIGHT_AUTO@*/
+
+  /* ===== 밝은 테마 손질 (자동 변환 뒤에 덮어쓴다) ===== */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --c-bg:#F8F5FB; --c-surface:#FFFFFF; --c-surface-2:#F3EEFA;
+    --c-glass:rgba(255,255,255,.72); --c-glass-strong:rgba(255,255,255,.88);
+    --c-wash-1:rgba(74,52,150,.04); --c-wash-2:rgba(74,52,150,.07); --c-wash-3:rgba(74,52,150,.10); --c-wash-4:rgba(74,52,150,.14);
+    --c-scrim:rgba(35,27,61,.28);
+    --c-line:rgba(60,40,120,.10); --c-line-strong:rgba(60,40,120,.18); --c-line-solid:#E4DCF2;
+    --c-text-strong:#231B3D; --c-text:#352C52; --c-text-sub:#5E5578; --c-text-hint:#6A6285;
+    --c-violet-100:#2E2163; --c-violet-200:#3E2E86; --c-violet-300:#6A4BE0; --c-violet-400:#6A4BE0; --c-violet-500:#6A4BE0; --c-violet-600:#6A4BE0;
+    --c-violet-soft:rgba(106,75,224,.12); --c-violet-900:#FFFFFF;
+    --c-gold-100:#5A3F0A; --c-gold-200:#7A5610; --c-gold-300:#8E6514; --c-gold-400:#B0842A;
+    --c-pink:#C2335F; --c-peach:#C24F3A; --c-mint:#1E8C76; --c-sky:#3F5FC9;
+    --c-danger:#C2402C; --c-danger-bg:rgba(220,80,60,.10); --c-success:#1E8C76;
+    --el-wood:#2E9A5C; --el-fire:#D9503E; --el-earth:#B7860F; --el-metal:#7C879C; --el-water:#2F66D8;
+    --line-gold:inset 0 0 0 1px rgba(176,132,42,.35);
+    --glass-blur:blur(20px) saturate(140%);
+    --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.7);
+    --elev-1:0 2px 6px rgba(60,40,120,.06); --elev-2:0 8px 20px rgba(60,40,120,.08);
+    --elev-3:0 14px 36px rgba(60,40,120,.10),0 2px 6px rgba(60,40,120,.05); --elev-sheet:0 -20px 50px rgba(60,40,120,.14);
+    --glow-violet:0 8px 22px rgba(106,75,224,.28); --glow-gold:0 8px 22px rgba(176,132,42,.22);
+    --canvas:#F8F5FB; --surface-frost:rgba(255,255,255,.62); --surface-frost-soft:rgba(255,255,255,.45); --surface-card:rgba(255,255,255,.78);
+    --text-headline:#231B3D; --text-white:#231B3D; --violet:#6A4BE0; --violet-hover:#5A3BD0; --icon-accent:#6A4BE0; --cat:#6A4BE0;
+    --sb-thumb:rgba(106,75,224,.25); --sb-thumb-hover:rgba(106,75,224,.45);
+    --h-sub:#5E5578; --h-cta:#6A4BE0; --h-cta-ink:#FFFFFF;
+  }
+  html[data-theme="light"] body{background:#F8F5FB;}
+  html[data-theme="light"] .topbar{background:linear-gradient(180deg,#F8F5FB 62%,rgba(248,245,251,0));}
+  /* 밝은 테마 하단 메뉴: 흰 유리 + 같은 보라 알약 */
+  html[data-theme="light"] .tabbar-inner{background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px #fff,0 14px 36px rgba(80,60,150,.16);}
+  html[data-theme="light"] .tab{color:#6E6688;}
+  html[data-theme="light"] .tab.active{color:#fff;background:linear-gradient(140deg,#6A4BE0,#9A47CF)!important;box-shadow:0 8px 20px rgba(106,75,224,.35),inset 0 1px 0 rgba(255,255,255,.3)!important;}
+  html[data-theme="light"] .tu-ball{background:radial-gradient(circle at 35% 30%,#FFFFFF,#EDE5FF 75%);box-shadow:0 0 0 1.5px #D2A649,0 0 0 5px rgba(248,245,251,.95),0 8px 22px rgba(106,75,224,.25);}
+  html[data-theme="light"] .tab-uni.active .tu-ball{background:radial-gradient(circle at 35% 30%,#FFFFFF,#DCCEFF 75%);box-shadow:0 0 0 2px #B0842A,0 0 0 5px rgba(248,245,251,.95),0 8px 24px rgba(106,75,224,.35);}
+  html[data-theme="light"] .tu-dot{box-shadow:0 0 0 2px #fff;}
+  /* 버튼: 보라 면 위 글자는 흰색 유지 */
+  html[data-theme="light"] .tab.active svg,html[data-theme="light"] .btn-primary svg{color:#fff;}
+  /* 마이 */
+  html[data-theme="light"] .my-hero{background:rgba(255,255,255,.74);box-shadow:inset 0 0 0 1px #fff,0 10px 30px rgba(80,60,150,.08);}
+  html[data-theme="light"] .my-av{background:radial-gradient(circle at 35% 30%,#FFFFFF,#EDE5FF 75%);box-shadow:0 0 0 1.5px #D2A649;}
+  html[data-theme="light"] .my-who b,html[data-theme="light"] .my-stats b,html[data-theme="light"] .bx-h2{color:#231B3D;}
+  html[data-theme="light"] .my-who small,html[data-theme="light"] .my-stats span{color:#5E5578;}
+  html[data-theme="light"] .my-edit{color:#6A4BE0;}
+  html[data-theme="light"] .my-stats{border-top-color:rgba(60,40,120,.10);}
+  html[data-theme="light"] .my-stats button+button{border-left-color:rgba(60,40,120,.10);}
+  html[data-theme="light"] .my-stats button:first-child b{color:#8E6514;}
+  html[data-theme="light"] .my-stats button:last-child b{color:#C2335F;}
+  html[data-theme="light"] .my-menu{background:rgba(255,255,255,.74);box-shadow:inset 0 0 0 1px #fff,0 10px 30px rgba(80,60,150,.06);}
+  html[data-theme="light"] .my-menu button{color:#352C52;}
+  html[data-theme="light"] .my-menu button+button{border-top-color:rgba(60,40,120,.08);}
+  html[data-theme="light"] .my-menu small,html[data-theme="light"] .my-menu .chev{color:#6E6688;}
+  html[data-theme="light"] [style*="color:#fff"]:not([style*="background"]){color:#231B3D!important;}
+  html[data-theme="light"] .brand{background:linear-gradient(0deg,#231B3D 0%,#5A3FC8 100%);-webkit-background-clip:text;background-clip:text;}
+  html[data-theme="light"] .brand .bp{color:#6A4BE0;-webkit-text-fill-color:#6A4BE0;}
+  html[data-theme="light"] .tpc-me{--c:#5B3FD0;} html[data-theme="light"] .tpc-rel{--c:#C2335F;} html[data-theme="light"] .tpc-day{--c:#1E7F6A;} html[data-theme="light"] .tpc-year{--c:#8E6514;}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>
@@ -3409,7 +3537,7 @@
     <div id="numToday" class="view"></div>
   </section>
 
-  <!-- ================= 보관함 ================= -->
+  <!-- ================= 마이 (내 정보 + 보관함) ================= -->
   <section class="view" id="v-box" hidden>
     <div id="boxBody" class="view"></div>
   </section>
@@ -3424,11 +3552,11 @@
 
 <nav class="tabbar" aria-label="주요 메뉴">
   <div class="tabbar-inner"><i class="tab-lens" aria-hidden="true"></i>
-    <button class="tab active" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>홈</span></button>
-    <button class="tab" data-tab="saju"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 4v16M12 4v16M16 4v16M3.5 12h17"/></svg><span>사주</span></button>
+    <button class="tab active" data-tab="today"><b class="tu-dot" hidden aria-label="오늘 부적 안 열림"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l8-6 8 6V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>홈</span></button>
+    <button class="tab" data-tab="saju"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9.3 4v16M14.7 4v16M4 12h16"/></svg><span>사주</span></button>
     <button class="tab tab-uni" data-tab="ask" aria-label="우니에게 묻기"><i class="tu-ball" aria-hidden="true"><img src="img/u-thinking.webp" width="64" height="64" alt="" draggable="false"><s class="tu-sp sp1"></s><s class="tu-sp sp2"></s><s class="tu-sp sp3"></s></i></button>
-    <button class="tab" data-tab="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/><path d="M16.2 4.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg><span>꿈해몽</span></button>
-    <button class="tab" data-tab="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg><span>보관함</span></button>
+    <button class="tab" data-tab="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/></svg><span>꿈해몽</span></button>
+    <button class="tab" data-tab="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.1-3.6 3.8-5.4 7-5.4s5.9 1.8 7 5.4"/></svg><span>마이</span></button>
   </div>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
