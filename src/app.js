@@ -1093,11 +1093,11 @@
   function entryISO(e, r){ return r.solar.y + '-' + pad2(r.solar.m) + '-' + pad2(r.solar.d); }
   function entryTKey(r){ return r.time ? pad2(r.time.h) + pad2(r.time.mi) : 'unknown'; }
   /* 하루 한 가지 '행운 기운' → 행운의 팁 숫자 · 오늘의 행운 숫자 · 결과 화면이 모두 같은 값을 쓴다 */
-  /* 2026-11-22 소율: 부적 숫자(11-23부터 4개) · 꿈 처방 숫자 2개 다시 넣기. PG 심사 중 숨겨야 하면 서버 LUCKY_NUMS=0 */
+  /* 2026-11-22 소율: 부적 숫자(12-02부터 3개) · 꿈 처방 숫자 2개 다시 넣기. PG 심사 중 숨겨야 하면 서버 LUCKY_NUMS=0 */
   function showNums(){ return !(SRV.cfg && SRV.cfg.nums === false); }
   function todayLuck(entry, r){
     var f = DAILY.today(entry, r, nowD());
-    var nums = drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|' + todayStr() + '|luck', f.luckyEl, 4);
+    var nums = drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|' + todayStr() + '|luck', f.luckyEl, 3);
     var acts = SMALL_ACT[f.luckyEl], act = acts[seedHash(entryISO(entry, r) + '|' + todayStr() + '|act') % acts.length];
     return { f:f, el:f.luckyEl, nums:nums, act:act };
   }
@@ -1108,7 +1108,7 @@
   function lifeNums(entry, r){ return drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|life', r.yong, 3); }
   function dayNums(entry, r, d){
     var ds = ymd(d); if (ds === todayStr()) return todayLuck(entry, r).nums;
-    return drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|' + ds + '|luck', DAILY.today(entry, r, d).luckyEl, 4);
+    return drawYongNumbers(entryISO(entry, r) + '|' + entryTKey(r) + '|' + ds + '|luck', DAILY.today(entry, r, d).luckyEl, 3);
   }
   function numChips(a){ return a.map(function(o){ return '<span class="lkn">' + o.n + '</span>'; }).join(''); }
   /* rows: [[제목, 숫자배열, 보조글]] — 숫자 칸 한 장. showNums() 가 거짓이면 빈 문자열 */
@@ -2348,6 +2348,12 @@
       while (used[n] && g++ < 60) n = n % 50 + 1;
       used[n] = 1; out.push({ n:n, w:sy.word });
     });
+    /* 2026-12-02 소율: 꿈·부적 모두 행운 숫자 3개. 상징이 3개보다 적으면 꿈 전체의 기운으로 채운다 */
+    for (var k = 0; out.length < 3 && k < 3; k++){
+      var m = 1 + Math.floor(mulberry32(seedHash(base + '|dn+|' + k))() * 50), g2 = 0;
+      while (used[m] && g2++ < 60) m = m % 50 + 1;
+      used[m] = 1; out.push({ n:m, w:d.catName || '꿈의 기운' });
+    }
     return out;
   }
   /* 꿈 숫자 + 내 평생 숫자: 무료 결과·리포트 모두 같은 자리에 무료로 보인다 (유료 처방 카드 안에는 넣지 않음 — PG 안전) */
@@ -3212,7 +3218,10 @@
         fig:figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
         text:'[우니조아] ' + me.name + '님의 오늘 행운 부적\n행운의 색 ' + f.tip.color + '\n행운의 방향 ' + EL_TEXT[lEl].dir + '\n오늘의 작은 행동 ' + luck.act + (showNums() ? '\n행운의 숫자 ' + luck.nums.map(function(o){ return o.n; }).join(' · ') : ''),
         cta:'내 사주로 열어보는 행운 부적 →', link:resultLink('n', todayStr(), [me]), shareEntries:[me],
-        card:{ kicker:me.name + '님의 오늘 행운 부적', head:'우니가 전하는 오늘의 행운 부적', rows:[['행운의 색', f.tip.color], ['행운의 방향', EL_TEXT[lEl].dir]] } });
+        card:{ style:'charm', pose:'u-pouch', kicker:r.animal + '띠님의 ' + (nowD().getMonth() + 1) + '월 ' + nowD().getDate() + '일 운세', head:f.head,
+          rows:[['재물운', f.scores.w], ['연애운', f.scores.l], ['직업운', f.scores.j]], quote:adviceOf(me, r, lEl),
+          chips:[['행운의 색', f.tip.color], ['행운의 방향', EL_TEXT[lEl].dir], ['행운 아이템', f.tip.item]],
+          nums:showNums() ? luck.nums.map(function(o){ return o.n; }) : null } });
     };
   }
 
@@ -6130,6 +6139,83 @@
       x.font = '700 32px ' + FONT; var pw = x.measureText('woonijoa.com').width + 56; rr(W - 80 - pw, 1230, pw, 64, 32); x.fillStyle = '#fff'; x.fill();
       x.fillStyle = '#1b1440'; x.textAlign = 'center'; x.fillText('woonijoa.com', W - 80 - pw / 2, 1263);
       cv.toBlob(function(b){ if (b) cb(b, URL.createObjectURL(b)); }, 'image/png');
+    }
+    /* 2026-12-02 소율 시안: 행운 부적 공유 카드 — 우니 + 반원 + 유리 패널, 점수 막대 3줄, 오늘의 한마디, 행운 3칸, 행운 숫자, 큰 버튼 */
+    function drawCharm(uni){
+      var G = '"Gowun Batang","Noto Serif KR",serif';
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16103f'); g.addColorStop(.5, '#2a1d73'); g.addColorStop(1, '#4a37a3');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var rg = x.createRadialGradient(540, 230, 10, 540, 230, 460); rg.addColorStop(0, 'rgba(190,160,255,.42)'); rg.addColorStop(1, 'rgba(190,160,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      var rnd = mulberry32(seedHash(c.kicker || 'w'));
+      for (var i = 0; i < 110; i++){ var sx1 = rnd() * W, sy1 = rnd() * H, sr = rnd() * 2.4 + .5, sa = .2 + rnd() * .6; if (sx1 > 50 && sx1 < W - 50 && sy1 > 290 && sy1 < 1160) continue; x.globalAlpha = sa; x.fillStyle = '#fff'; x.beginPath(); x.arc(sx1, sy1, sr, 0, 7); x.fill(); }
+      x.globalAlpha = 1; x.textBaseline = 'middle';
+      /* 달 */
+      var mc = document.createElement('canvas'); mc.width = mc.height = 120; var mx = mc.getContext('2d');
+      mx.fillStyle = '#F6D98C'; mx.beginPath(); mx.arc(60, 60, 48, 0, 7); mx.fill();
+      mx.globalCompositeOperation = 'destination-out'; mx.beginPath(); mx.arc(82, 42, 44, 0, 7); mx.fill();
+      x.shadowColor = 'rgba(246,217,140,.6)'; x.shadowBlur = 24; x.drawImage(mc, 830, 130); x.shadowBlur = 0;
+      /* 머리: 로고 · 날짜 */
+      x.textAlign = 'left'; x.font = '700 44px ' + G; x.fillStyle = '#fff'; x.fillText('우니조아', 80, 92);
+      var d = new Date(); x.textAlign = 'right'; x.font = '700 34px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(), W - 80, 92);
+      /* 반원 + 우니 (패널 위로 몸 반쯤) */
+      x.lineWidth = 3; x.strokeStyle = 'rgba(225,210,255,.55)'; x.beginPath(); x.arc(540, 330, 250, Math.PI, 2 * Math.PI); x.stroke();
+      if (uni){ x.save(); x.beginPath(); x.rect(0, 0, W, 318); x.clip(); x.drawImage(uni, 540 - 175, 20, 350, 350); x.restore(); }
+      /* 구름 */
+      [[150, 310, 90], [235, 300, 70], [90, 330, 60], [930, 310, 90], [845, 300, 70], [990, 330, 60]].forEach(function(cl){
+        var cg = x.createRadialGradient(cl[0], cl[1], 4, cl[0], cl[1], cl[2]); cg.addColorStop(0, 'rgba(214,196,255,.95)'); cg.addColorStop(1, 'rgba(160,130,240,.0)');
+        x.fillStyle = cg; x.beginPath(); x.arc(cl[0], cl[1], cl[2], 0, 7); x.fill(); });
+      /* 유리 패널 */
+      rr(56, 300, W - 112, 850, 56); x.fillStyle = 'rgba(255,255,255,.09)'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = 'rgba(214,196,255,.55)'; x.stroke();
+      x.textAlign = 'center';
+      x.font = '700 38px ' + G; x.fillStyle = '#DCD2FF'; x.fillText('✦  ' + (c.kicker || '') + '  ✦', W / 2, 372);
+      x.font = '700 64px ' + G; x.fillStyle = '#FFF4D8';
+      var hl = wrap(c.head || '', W - 220, 2), hy = hl.length > 1 ? 452 : 480;
+      hl.forEach(function(l){ x.fillText(l, W / 2, hy); hy += 78; });
+      /* 점수 막대 */
+      rr(116, 580, W - 232, 210, 36); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.28)'; x.stroke();
+      var best = Math.max.apply(null, (c.rows || []).map(function(rw){ return rw[1]; }));
+      (c.rows || []).slice(0, 3).forEach(function(rw, k){
+        var yy = 625 + k * 60, top = rw[1] === best;
+        x.textAlign = 'left'; x.font = '700 36px ' + G; x.fillStyle = '#fff'; x.fillText(rw[0], 160, yy);
+        rr(310, yy - 10, 480, 20, 10); x.fillStyle = 'rgba(255,255,255,.14)'; x.fill();
+        rr(310, yy - 10, 480 * Math.max(.05, rw[1] / 100), 20, 10); x.fillStyle = top ? '#F6D98C' : '#B9A2FF'; x.fill();
+        x.textAlign = 'right'; x.font = '700 42px ' + G; x.fillStyle = top ? '#F6D98C' : '#D9CCFF'; x.fillText(rw[1] + '점', W - 150, yy);
+      });
+      /* 오늘의 한마디 */
+      rr(106, 815, W - 212, 122, 34); x.fillStyle = 'rgba(160,120,255,.16)'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = 'rgba(214,196,255,.6)'; x.stroke();
+      rr(136, 846, 210, 60, 30); var pg = x.createLinearGradient(136, 0, 346, 0); pg.addColorStop(0, '#FBD3EA'); pg.addColorStop(1, '#D9C6FF'); x.fillStyle = pg; x.fill();
+      x.textAlign = 'center'; x.font = '700 28px ' + G; x.fillStyle = '#3A2470'; x.fillText('오늘의 한마디', 241, 877);
+      x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(372, 846, 2, 60);
+      x.textAlign = 'left'; x.font = '700 29px ' + G; x.fillStyle = '#fff';
+      var ql = wrap(c.quote || '', W - 106 - 400 - 30, 2), qy = ql.length > 1 ? 856 : 876;
+      ql.forEach(function(l){ x.fillText(l, 400, qy); qy += 42; });
+      /* 행운 3칸 */
+      (c.chips || []).slice(0, 3).forEach(function(ch, k){
+        var cw = 274, gx = 106 + k * (cw + 19);
+        rr(gx, 960, cw, 104, 30); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.3)'; x.stroke();
+        x.textAlign = 'center'; x.font = '700 26px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(ch[0], gx + cw / 2, 990);
+        x.font = '700 38px ' + G; x.fillStyle = '#fff'; var v = String(ch[1]); while (x.measureText(v).width > cw - 30 && v.length > 2) v = v.slice(0, -1);
+        x.fillText(v === String(ch[1]) ? v : v + '…', gx + cw / 2, 1034);
+      });
+      /* 행운 숫자 */
+      if (c.nums && c.nums.length){
+        x.textAlign = 'center'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF';
+        var lab = '행운의 숫자', numT = c.nums.join('  ·  ');
+        var lw = x.measureText(lab).width; x.font = '700 50px ' + G; var nw = x.measureText(numT).width, sx0 = W / 2 - (lw + 36 + nw) / 2;
+        x.textAlign = 'left'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(lab, sx0, 1108);
+        x.font = '700 50px ' + G; x.fillStyle = '#F6D98C'; x.fillText(numT, sx0 + lw + 36, 1106);
+      }
+      /* 버튼 + 주소 */
+      rr(170, 1180, W - 340, 100, 50); var bg2 = x.createLinearGradient(170, 0, W - 170, 0); bg2.addColorStop(0, '#7354E8'); bg2.addColorStop(1, '#B05BE0'); x.fillStyle = bg2; x.fill();
+      x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
+      x.textAlign = 'center'; x.font = '700 44px ' + G; x.fillStyle = '#fff'; x.fillText('내 운세도 보러 가기  →', W / 2, 1231);
+      x.font = '700 32px ' + G; x.fillStyle = '#E6DEFF'; x.fillText('woonijoa.com', W / 2, 1316);
+      cv.toBlob(function(b){ if (b) cb(b, URL.createObjectURL(b)); }, 'image/png');
+    }
+    if (c.style === 'charm'){
+      var goC = function(){ var im = new Image(); im.onload = function(){ drawCharm(im); }; im.onerror = function(){ drawCharm(null); }; im.src = 'img/' + (c.pose || 'u-pouch') + '.webp'; };
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 64px "Gowun Batang"')]).then(goC, goC); else goC();
+      return;
     }
     var go = function(){
       var img = new Image(), svg = petSVGVec('love', 2, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" ');
