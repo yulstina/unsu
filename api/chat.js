@@ -10,7 +10,7 @@
  * 설계(2026-11-23 소율 확정, 자세한 이유는 api/_lib/saju-ai.js 머리말):
  *   Claude Haiku(AI_MODEL) + 서버 엔진 원국 + 앱 해설 사전에서 고른 명리 지식 + few-shot + 출력 검증(걸리면 1번 고쳐 쓰기 → 규칙 답)
  * - 키(ANTHROPIC_API_KEY)가 없거나 막히면 같은 원국으로 만든 규칙 답을 돌려준다(화면이 비지 않게, 차감도 안 함)
- * - 무료 횟수는 브라우저(하루 1번 무료). 하루 무제한 대화권은 /api/coins spend 'chat:<YYYY-MM-DD>' 로 서버 차감(또는 원화 단건 결제)
+ * - 무료 횟수는 브라우저(하루 1번 무료). 질문권 10번은 /api/coins spend 'chat:<id>' 로 서버 차감(또는 원화 단건 결제)
  * - 질문·답변·생년월일은 서버에 저장하지 않는다
  */
 const AI = require('./_lib/saju-ai');

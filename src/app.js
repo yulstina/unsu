@@ -1121,10 +1121,11 @@
   var GH_COST = 30, AD_REWARD = 20, AD_LIMIT = 3;
   /* 2026-11-15 소율: 유료는 전부 엽전(닢). 엽전은 충전소에서 원화로 충전(토스) · 신년운세 전체는 광고 시청으로 연다.
      값은 여기 한 곳만 고치면 화면 전체가 바뀐다. 1닢 ≈ 9~11원(충전 패키지 기준) */
-  var COST = { cat:100, dream:200, gh:100, ez:100, tk:500, tj:100, cal:100, lv:200, chat:100, wl:100, sal:100, gw:100, fl:200, du:100 };   /* 서버 가격표 api/_lib/shop.js PRICES 와 같이 바꾼다 */
+  /* 2026-12-02 소율 엽전 A안: 990원 상품만 300닢. 0 = 엽전으로 못 여는 상품(원화만) */
+  var COST = { cat:300, dream:0, gh:300, ez:0, tk:0, tj:300, cal:300, lv:0, chat:300, wl:0, sal:300, gw:300, fl:0, du:300 };   /* 서버 가격표 api/_lib/shop.js PRICES 와 같이 바꾼다 */
   var CAT_COST = COST.cat;
 
-  var SIGNUP_COINS = 500;   /* 2026-11-14 소율: 1,000 → 500 */
+  var SIGNUP_COINS = 300;   /* 2026-12-02 엽전 A안: 500 → 300 (990원 상품 1개 체험) */
   function isGuest(){ return !NS && !store('unsu_auth'); }
   /* =========================================================
      서버 계정 (카카오 로그인 · 엽전 원장 · 결제) — api/me.js · api/coins.js · api/pay.js
@@ -1138,7 +1139,7 @@
   /* 원화 단건 결제 (2026-11-21 소율 결정): PG 심사 때문에 엽전은 팔지 않고, 엽전이 모자라면 그 콘텐츠 하나만 원화로 바로 결제한다.
      엽전은 출석·가입·선물로 모으는 무료 적립 포인트. 가격은 서버 api/_lib/shop.js WON 과 같게(서버 값이 오면 그 값을 쓴다).
      */
-  var WON = { cat:990, dream:1900, gh:990, ez:990, tk:4900, tj:990, cal:990, lv:1900, chat:990, wl:990, sal:990, gw:990, fl:1900, du:990 };
+  var WON = { cat:990, dream:1900, gh:990, ez:1900, tk:4900, tj:990, cal:990, lv:1900, chat:990, wl:1900, sal:990, gw:990, fl:2900, du:990 };
   function wonOf(k){ var w = SRV.cfg && SRV.cfg.won; return (w && w[k]) || WON[k] || 0; }
   function coinSale(){ return !!(SRV.cfg && SRV.cfg.packs); }
   /* 원화로 실제 파는 상품(서버 shop.js WON_SALE). 첫 판매 3종: 사주 이야기책·궁합 상세·중요한 날 잡기. 나머지는 미리보기 + 무료 엽전 */
@@ -1147,14 +1148,15 @@
   function passSale(){ return !!(SRV.cfg && SRV.cfg.passes); }
   /* 묶음 패키지 (2026-11-24): 풀이 여러 개를 한 번에 원화 결제 → 결제 즉시 전부 열림. 서버 api/_lib/shop.js PKGS 와 같게(서버 값이 오면 그 값을 쓴다).
      서버가 pkgs 를 내려 줄 때만 판다(PKG_SALE=0 이면 숨김). 예시 모드는 미리보기만 */
-  var PKG = { prem:{ name:'프리미엄 사주 패키지', p:4900, items:['ez', 'lv', 'wl', 'tj', 'sal', 'gw'] } };
+  var PKG = { year:{ name:'2027 한 해 패키지', p:4900, items:['ny', 'tj', 'cal', 'lv'] }, life:{ name:'평생 사주 패키지', p:6900, items:['ez', 'wl', 'sal', 'gw', 'fl'] } };
+  function pkgFor(k){ var ids = Object.keys((SRV.cfg && SRV.cfg.pkgs) || PKG); for (var i = 0; i < ids.length; i++){ var K = pkgOf(ids[i]); if (K && K.items.indexOf(k) > -1) return ids[i]; } return null; }
   function pkgOf(id){ var c = SRV.cfg && SRV.cfg.pkgs; return (c && c[id]) || (NS ? PKG[id] : null); }
   function pkgOwnedBy(id){ return (SRV.orders || []).some(function(o){ var m = /^pkg:(\w+)/.exec(o.pack || ''), K = m && pkgOf(m[1]); return o.status === 'paid' && K && K.items.indexOf(id) > -1; }); }   /* 우니 패스 판매(서버 PASS_SALE=1)일 때만 보인다 */
   /* 잠금 버튼 가격 표시: 원화 판매 상품은 원화, 아니면 엽전 (GPT 검토 P0: 첫 잠금에 원화를 보여 준다) */
   /* 출시 기념 첫 결제 할인 — 서버(cfg.coupon + user.couponOk)가 켜 줄 때만. 실제 금액은 주문 때 서버가 다시 정한다 */
   function couponOk(){ return !!(SRV.cfg && SRV.cfg.coupon && SRV.couponOk !== false && (!srvUser() || SRV.couponOk)); }
   function couponWon(w){ var c = SRV.cfg && SRV.cfg.coupon; return c ? Math.ceil(w * (100 - c.rate) / 100 / 10) * 10 : w; }
-  function priceTag(k){ return wonSale(k) ? wonOf(k).toLocaleString() + '원' : COST[k] + '닢'; }   /* 서버 COIN_SALE=1 일 때만 엽전 충전 패키지를 보인다 */
+  function priceTag(k){ return wonSale(k) || !COST[k] ? wonOf(k).toLocaleString() + '원' : COST[k] + '닢'; }   /* 서버 COIN_SALE=1 일 때만 엽전 충전 패키지를 보인다 */
   /* 잠금 화면 버튼: 엽전이 모자랄 때 '990원 바로 열기' */
   function buyLabel(k){ return wonOf(k).toLocaleString() + '원 결제하기'; }
   function passEndStr(){ var d = new Date(SRV.passUntil); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
@@ -1365,14 +1367,14 @@
     o.rs = Object.assign({ item:o.item, cost:o.cost, why:o.why }, o.rs || {});
     var nm = (SRV.cfg && SRV.cfg.wonNames && SRV.cfg.wonNames[k]) || o.why;
     openSheet('<div class="buy-sheet"><div class="short-fig">' + uniImg('u-money') + '</div><h3 id="sheetTitle">' + esc(nm) + '</h3>' +
-      '<p class="body-text">엽전이 ' + Math.max(1, o.cost - coins).toLocaleString() + '닢 모자라요 (보유 ' + coins.toLocaleString() + '닢).<br>이 콘텐츠만 바로 결제하면 지금 열려요.</p>' +
+      '<p class="body-text">' + (o.cost ? '엽전이 ' + Math.max(1, o.cost - coins).toLocaleString() + '닢 모자라요 (보유 ' + coins.toLocaleString() + '닢).<br>이 콘텐츠만 바로 결제하면 지금 열려요.' : '결제하면 바로 열리는 디지털 콘텐츠예요.') + '</p>' +
       W.price +
       '<button class="btn-primary btn-block" id="buyGo"' + (W.dis || NS ? ' disabled' : '') + '>' + (NS ? '예시 모드에서는 결제할 수 없어요' : W.btn) + '</button>' +
       '<p class="helper" style="text-align:center;margin:8px 0 14px">' + (W.st === 'off' ? '카드 결제를 연결하고 있어요. 그동안은 출석·우니 꾹 뽑기로 엽전을 모아 열 수 있어요.' : W.note + '결제 즉시 열리는 디지털 콘텐츠예요.') + '</p>' +
       passLinkHTML() +
-      '<button class="btn-ghost btn-block" id="buyEarn" style="margin-top:8px">엽전 무료로 모으기</button><button class="text-btn" data-close>닫기</button></div>');
+      (o.cost ? '<button class="btn-ghost btn-block" id="buyEarn" style="margin-top:8px">엽전 무료로 모으기</button>' : '') + '<button class="text-btn" data-close>닫기</button></div>');
     $('buyGo').onclick = function(){ if (NS){ toast('예시 모드에서는 결제할 수 없어요'); return; } if (!payReady()) return; startCharge({ item:o.item, rs:o.rs }, this); };
-    $('buyEarn').onclick = function(){ openCoinSheet(); };
+    if ($('buyEarn')) $('buyEarn').onclick = function(){ openCoinSheet(); };
   }
   /* 토스페이먼츠 결제창 (SDK v2, API 개별 연동 키) */
   var tossLoad = null;
@@ -1773,12 +1775,11 @@
       '<button class="btn-primary btn-block" id="csBuy"></button>' +
       '<p class="helper" style="text-align:center;margin:8px 0 18px">' + (payReady() ? (SRV.cfg.pay.test ? '<b class="pay-test">테스트 결제</b> 실제로 돈이 나가지 않아요 · ' : '') + '안전한 PG사 결제창으로 결제돼요 · 결제하면 <button class="link-btn" data-doc="refund">환불 정책</button>에 동의하는 것으로 봐요. 7일 안에 쓰지 않은 충전은 전액 환불돼요' : '카드 결제를 연결하고 있어요. 열리기 전까지는 아래 방법으로 무료로 모을 수 있어요.') + '</p>') +
       '<div class="eyebrow"><span class="line"></span>엽전으로 열 수 있어요<span class="line right"></span></div><div class="cs-use">' +
-      useRow('hot', '꿈 풀이 리포트', 'dream', '꿈 하나 · 길흉 판정과 오늘의 처방') + useRow('', '분야별 운세', 'cat', '분야 하나 · 오늘 하루') +
-      useRow('', '중요한 날 잡기', 'tk', '목적 하나 · 1년 달력') + useRow('', '궁합 상세', 'gh', '두 사람 · 1년 동안 보기') +
-      useRow('', '사주 이야기책 2~7장', 'ez', '저장한 사람 모두') + useRow('', '2027 토정비결', 'tj', '한 사람 · 1년 동안 보기') +
-      useRow('', '월별 운세 달력', 'cal', '12개월 · 달마다 흐름') + useRow('', '연애·결혼 시기', 'lv', '한 사람 · 1년 동안 보기') +
-      useRow('', '내 재물 그릇', 'wl', '한 사람 · 1년 동안 보기') + useRow('', '나에게 든 살 풀이', 'sal', '한 사람 · 1년 동안 보기') + useRow('', '나를 돕는 귀인 풀이', 'gw', '한 사람 · 1년 동안 보기') + useRow('', '다섯 렌즈 풀이', 'fl', '한 사람 · 1년 동안 보기') + useRow('', '대운 10년 세운표', 'du', '한 사람 · 1년 동안 보기') +
-      useRow('', '우니에게 묻기 하루 무제한', 'chat', '산 때부터 24시간 · 하루 1번은 무료') + '</div>' +
+      useRow('hot', '분야별 운세', 'cat', '분야 하나 · 오늘 하루') + useRow('', '우리 둘 3단 궁합', 'gh', '두 사람 · 1년 동안 보기') +
+      useRow('', '2027 토정비결', 'tj', '한 사람 · 1년 동안 보기') + useRow('', '2027 골든타이밍 달력', 'cal', '12개월 · 달마다 흐름') +
+      useRow('', '나에게 든 살 풀이', 'sal', '한 사람 · 1년 동안 보기') + useRow('', '나를 돕는 귀인 풀이', 'gw', '한 사람 · 1년 동안 보기') +
+      useRow('', '대운 10년 세운표', 'du', '한 사람 · 1년 동안 보기') + useRow('', '우니에게 묻기 질문권', 'chat', '질문 10번 · 하루 1번은 무료') + '</div>' +
+      '<p class="helper" style="margin:-6px 0 14px">엽전은 990원 풀이에만 쓸 수 있어요. 꿈 풀이 리포트·이야기책·재물 그릇 같은 리포트와 패키지는 원화로 열려요.</p>' +
       (guestC ? '<div class="cs-guest"><p>엽전은 로그인한 계정에 쌓여요. 처음 로그인하면 <b>' + SIGNUP_COINS.toLocaleString() + '닢</b>을 바로 드려요.</p><button class="btn-primary btn-block" id="csLogin">로그인하고 ' + SIGNUP_COINS.toLocaleString() + '닢 받기</button></div>' : '') +
       '<div class="eyebrow"><span class="line"></span>무료로 모으기<span class="line right"></span></div><div class="tip-list" style="margin:12px 0 18px">' +
       '<div class="earn-row"><div><div class="t">매일 출석 +10</div><div class="s">오늘의 운세를 열면 자동으로 출석돼요</div></div><span class="chip" style="color:' + (doneToday ? '#8fdcaa' : 'var(--text-helper)') + '">' + (doneToday ? '오늘 완료' : '대기') + '</span></div>' +
@@ -1952,7 +1953,7 @@
   function deepHTML(me, r){
     var ny = newYear(r);
     var B = [
-      { id:'dpDm', tone:'night', badge:'HOT', title:'꿈 풀이 리포트', sub:'길몽일까 흉몽일까? 오늘의 처방까지', price:!isGuest() && dmCoupon() ? '1회권 있음' : COST.dream + '닢', cta:'꿈 풀이 받기', art:'dreamnum' },
+      { id:'dpDm', tone:'night', badge:'HOT', title:'꿈 풀이 리포트', sub:'길몽일까 흉몽일까? 오늘의 처방까지', price:!isGuest() && dmCoupon() ? '1회권 있음' : priceTag('dream'), cta:'꿈 풀이 받기', art:'dreamnum' },
       { id:'dpNY', tone:'sun', badge:'무료', title:'2027 신년운세 전체', sub:'#' + ny.kw.join(' #') + ' · 12개월 흐름', price:'광고 한 편', cta:'전체 보기', art:'ny' },
       { id:'dpGh', tone:'rose', badge:'', title:'궁합 상세 리포트', sub:'둘의 성향 차이와 잘 맞는 대화법까지', price:priceTag('gh'), cta:'리포트 열기', art:'gh' },
       { id:'dpEz', tone:'mint', badge:'', title:'쉬운 사주 풀이', sub:'어려운 한자 없이, 내 사주를 이야기처럼', price:priceTag('ez'), cta:'풀이 보기', art:'book' }
@@ -2045,16 +2046,14 @@
       '<h4 class="ny-h">월별 흐름 <small>' + (open ? '1~12월' : '1~3월 무료 · 4~12월은 전체 보기에서') + '</small></h4><div class="ny-months">' + bars + '</div>' +
       (open ? nyFullHTML(me, r, sc) + adSlotHTML('신년운세를 다 본 뒤')
         : '<h4 class="ny-h">전체 보기에서 열려요 <small>2~7장</small></h4><ul class="ny-chaps">' + chap + '</ul>' +
-          '<div class="ny-free"><div class="ny-free-fig">' + uniImg('u-newyear') + '</div><b>광고 한 편 보면 전체가 무료로 열려요</b><p class="helper">4~12월 흐름과 2~7장(재물·직업·연애·건강·행운 처방)이 모두 열리고, ' + esc(me.name) + '님 신년운세는 계속 다시 볼 수 있어요.</p>' +
-          passLinkHTML() + '<button class="btn-primary btn-block sheen" id="btnNYBuy">' + AD_PLAY_SVG + '광고 보고 전체 무료로 보기</button></div>') +
+          '<div class="ny-free"><div class="ny-free-fig">' + uniImg('u-newyear') + '</div><b>12개월 전체는 2027 한 해 패키지에 들어 있어요</b><p class="helper">4~12월 흐름과 2~7장(재물·직업·연애·건강·행운 처방)에 토정비결, 골든타이밍 달력, 인연이 오는 해와 달까지 한 번에 열려요.</p>' +
+          passLinkHTML() + '<button class="btn-primary btn-block sheen" id="btnNYBuy">2027 한 해 패키지 보기 · ' + (pkgOf('year') || PKG.year).p.toLocaleString() + '원</button></div>') +
       '<button class="text-btn" data-close>' + (open ? '닫기' : '나중에 볼게요') + '</button>');
-    if (!open) $('btnNYBuy').onclick = function(){
-      closeSheet();
-      playAd(function(){ setNyOpen(me); toast('2027 신년운세 전체가 열렸어요'); openNYSheet(me, r); }, '끝까지 보면 신년운세 전체가 열려요');
-    };
+    /* 2026-12-02: 실제 광고 없이 5초 카운트다운만 돌던 '광고 보고 열기'를 없애고 2027 한 해 패키지로 (007 P0-2) */
+    if (!open) $('btnNYBuy').onclick = function(){ if (!pkgOf('year')){ toast('2027 한 해 패키지는 곧 열려요. 조금만 기다려 주세요'); return; } openPkgSheet('year', { onPaid:function(){ openNYSheet(me, r); }, back:function(){ openNYSheet(me, r); } }); };
   }
   /* 신년운세 전체 = 광고 시청(사람별, 한 번 열면 계속). 예시 모드도 광고 연출은 보여 준다 */
-  function nyOpen(me){ var o = store('unsu_ny_open'); return !!(o && typeof o === 'object' && me && o[me.id]) || passActive(); }
+  function nyOpen(me){ var o = store('unsu_ny_open'); return !!(o && typeof o === 'object' && me && o[me.id]) || owns('ny') || passActive(); }   /* 예전에 광고로 연 사람은 그대로 둔다 */
   function setNyOpen(me){ var o = store('unsu_ny_open'); if (!o || typeof o !== 'object') o = {}; o[me.id] = Date.now(); store('unsu_ny_open', o);
   }
 
@@ -2064,6 +2063,7 @@
      · 엽전 COST.dream: AI 정밀 풀이 + 길몽·흉몽 판정 + 오늘의 처방(조심할 것 · 좋은 방향 · 색 · 해볼 일) (무료 결과에서 바로 이어서 받을 수도 있음)
      입력 → 경고문 확인 → 엽전 차감(또는 1회권) → /api/dream(AI) → 실패 시 자체 사전 풀이
      ========================================================= */
+  function dmPrice(){ return wonOf('dream').toLocaleString() + '원'; }   /* 2026-12-02 엽전 A안: 꿈 풀이 리포트는 원화로만(COST.dream = 0) */
   var DM = { cost:COST.dream, min:10, max:500 };
   var DM_BAN = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|개새|지랄|미친놈|미친년|느금|니애미|애미|섹스|자살)/;
   var DM_PHONE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
@@ -2149,17 +2149,17 @@
         '<div class="dm-meta"><span class="helper">' + DM.min + '글자 이상 적어 주세요 · 꿈속 기분까지 적으면 더 자세히 풀려요</span><span class="dm-count" id="dmCount">0/' + DM.max + '</span></div>' +
         '<p class="field-hint" id="dmHint" role="alert"></p></div>' +
         '<div class="dm-warn" role="note"><details><summary>' + LOCK_SVG + '꿈풀이 전에 꼭 읽어 주세요 ›</summary><ul>' +
-          '<li><strong>해몽만 보기는 무료예요.</strong> <strong>꿈 풀이 리포트를 받으면 엽전 ' + DM.cost + '닢이 바로 쓰여요.</strong> 리포트는 누르는 즉시 만들어지는 디지털 콘텐츠라, 시작된 뒤에는 엽전을 돌려드리지 않아요. 오류로 결과가 안 나오면 엽전을 돌려드려요.</li>' +
+          '<li><strong>해몽만 보기는 무료예요.</strong> <strong>꿈 풀이 리포트는 ' + dmPrice() + '이에요.</strong> 리포트는 결제하는 즉시 만들어지는 디지털 콘텐츠라, 만들어진 뒤에는 청약철회가 제한돼요. 오류로 결과가 안 나오면 전액 환불해요.</li>' +
           '<li>욕설·비방·성적인 표현, 특정인을 해치거나 깎아내리는 내용은 풀이하지 않아요. 이런 글은 엽전이 쓰이기 전에 막혀요.</li>' +
           '<li>전화번호·주소·주민번호 같은 개인정보는 적지 마세요. 적은 글은 풀이를 만드는 데만 쓰고(AI 풀이 서비스로 전송), 결과는 이 기기에만 보관돼요.</li>' +
           '<li>꿈 해몽은 재미로 즐기는 콘텐츠예요. 미래를 예언하거나 어떤 결과를 보장하지 않아요.</li>' +
         '</ul></details></div>' +
         '<button type="button" class="unk-btn" id="dmAgree" aria-pressed="false"><span>위 내용을 확인했어요</span><span class="ck"></span></button>' +
         '<div class="dm-offer"><div class="dmo-fig">' + uniImg('u-thinking') + '</div><div><b>이 꿈으로 오늘의 처방 받기</b><ul><li>AI가 꿈 장면을 하나하나 읽어요</li><li><em>길몽·흉몽 판정</em>과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일까지 한 장으로</li></ul></div></div>' +
-        '<div class="dm-pay">' + (guest ? '<span>로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢 · 꿈 풀이 ' + Math.floor(SIGNUP_COINS / DM.cost) + '번</span>'
-          : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 엽전이 쓰이지 않아요 · ' + cpUntil(cp) + '까지</span></span>'
-          : '<span>' + COIN_SVG + '내 엽전 <b>' + coins.toLocaleString() + '닢</b></span><span>꿈 풀이 <b>' + DM.cost + '닢</b></span>') + '</div>' +
-        '<button class="btn-primary btn-block sheen" id="btnDmGo" disabled>' + DM_IC + '꿈 풀이 리포트 받기' + (guest || cp ? '' : ' · ' + DM.cost + '닢') + '</button>' +
+        '<div class="dm-pay">' + (guest ? '<span>로그인하고 바로 결제할 수 있어요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>'
+          : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 결제 없이 받아요 · ' + cpUntil(cp) + '까지</span></span>'
+          : '<span>결제 즉시 리포트가 만들어져요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>') + '</div>' +
+        '<button class="btn-primary btn-block sheen" id="btnDmGo" disabled>' + DM_IC + '꿈 풀이 리포트 받기' + (cp ? '' : ' · ' + dmPrice()) + '</button>' +
         '<button class="btn-ghost btn-block dm-free" id="btnDmFree" disabled>해몽만 무료로 보기</button>';
     }
     if (past.length) h += '<div class="card"><div class="sec-head"><h2 class="sec-title">지난 꿈풀이</h2><span class="sec-meta">최근 ' + REC_MAX + '개까지 · 이 기기</span></div><div class="dm-past">' +
@@ -2201,12 +2201,12 @@
   function dreamGo(text, paid){
     if (text.length < DM.min){ $('dmHint').textContent = DM.min + '자 이상 적어 주세요.'; return; }
     if (!paid){ dreamRun(text, false); return; }
-    if (isGuest()){ openLoginSheet('꿈 풀이 리포트는 로그인하고 엽전으로 볼 수 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 꿈풀이 ' + Math.floor(SIGNUP_COINS / DM.cost) + '번을 볼 수 있는 만큼이에요.'); return; }
+    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요. 적은 꿈은 그대로 남아 있어요.'); return; }
     var cp = dmCoupon();
-    if (!cp && !passActive() && getCoins() < DM.cost){ dreamShortSheet(text); return; }
+    if (!cp && !passActive() && !NS && (!DM.cost || getCoins() < DM.cost)){ dreamShortSheet(text); return; }
     if (false){   /* 2026-11-29 소율: 꿈 내용은 10글자 이상이면 바로 풀이(40자 미만 '조금 더 적어 볼까요' 단계 없앰) */
       openSheet('<h3 id="sheetTitle">꿈속 장면을 조금 더 적어 볼까요?</h3><p class="body-text">지금 글에서는 풀이할 상징이 잘 보이지 않아요. 등장한 동물·사람·물건이나 꿈속 기분을 한두 줄 더 적으면 훨씬 자세히 풀려요.</p>' +
-        '<button class="btn-primary btn-block" data-close>더 적을게요</button><button class="text-btn" id="btnDmAnyway">이대로 풀기 · ' + (cp ? '1회권 사용' : DM.cost + '닢') + '</button>');
+        '<button class="btn-primary btn-block" data-close>더 적을게요</button><button class="text-btn" id="btnDmAnyway">이대로 풀기 · ' + (cp ? '1회권 사용' : DM.cost ? DM.cost + '닢' : dmPrice()) + '</button>');
       $('btnDmAnyway').onclick = function(){ closeSheet(); dreamRun(text, true); };
       return;
     }
@@ -2238,7 +2238,7 @@
     var cp = paid ? dmCoupon() : null;
     if (paid){
       if (cp){ var all = store('unsu_coupons') || []; all.forEach(function(c){ if (c.id === cp.id){ c.used = true; c.usedAt = Date.now(); } }); store('unsu_coupons', all); }
-      else if (!NS && !charged) addCoins(-DM.cost, '꿈 풀이 리포트');
+      else if (!NS && !charged && DM.cost) addCoins(-DM.cost, '꿈 풀이 리포트');
     }
     if (!upgrade) store('unsu_dmdraft', '');
     show('dream'); $('dmInput').hidden = true; $('dmResult').hidden = false; window.scrollTo(0, 0);
@@ -2268,8 +2268,8 @@
   }
   /* 무료 해몽 결과에서 '이 꿈으로 오늘의 처방 받기' */
   function dreamUpgrade(d){
-    if (isGuest()){ openLoginSheet('꿈 풀이 리포트는 엽전 ' + DM.cost + '닢이에요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요.'); return; }
-    if (!NS && !dmCoupon() && !passActive() && getCoins() < DM.cost){ dreamShortSheet(d.text); return; }
+    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요.'); return; }
+    if (!NS && !dmCoupon() && !passActive() && (!DM.cost || getCoins() < DM.cost)){ dreamShortSheet(d.text); return; }
     dreamRun(d.text, true, d);
   }
   /* 원문에서 꿈속 상징을 표시해 보여 준다 */
@@ -2352,8 +2352,8 @@
           '<div class="dmu-lock" aria-hidden="true"><span>길몽 · 흉몽 판정</span><span>오늘 조심할 것</span><span>좋은 방향</span><span>좋은 색</span><span>오늘 해볼 일</span></div>' +
           '<ul class="dmu-list"><li>AI가 꿈 장면을 다시 읽고 더 자세히 풀어요</li><li>길몽·흉몽 판정과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일을 한 장으로</li></ul>' +
           (function(){ var ucp = !isGuest() && !NS ? dmCoupon() : null;   /* 2026-11-29: 1회권이 있으면 버튼에서도 1회권으로 받는다고 보여 준다 */
-            return '<button class="btn-primary btn-block sheen" id="btnDmUp">' + DM_IC + (ucp ? esc(ucp.name) + '으로 리포트 받기' : '꿈 풀이 리포트 받기 · ' + DM.cost + '닢') + '</button>' +
-              '<p class="helper" style="text-align:center;margin-top:8px">' + (isGuest() ? '처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요' : NS ? '예시 모드에서는 엽전 없이 받아 볼 수 있어요' : ucp ? '1회권을 써서 엽전이 쓰이지 않아요 · ' + cpUntil(ucp) + '까지' : '내 엽전 ' + getCoins().toLocaleString() + '닢') + '</p></div>'; })()
+            return '<button class="btn-primary btn-block sheen" id="btnDmUp">' + DM_IC + (ucp ? esc(ucp.name) + '으로 리포트 받기' : '꿈 풀이 리포트 받기 · ' + dmPrice()) + '</button>' +
+              '<p class="helper" style="text-align:center;margin-top:8px">' + (isGuest() ? '로그인하고 결제하면 바로 받아요' : NS ? '예시 모드에서는 결제 없이 받아 볼 수 있어요' : ucp ? '1회권을 써서 결제 없이 받아요 · ' + cpUntil(ucp) + '까지' : '결제 즉시 만들어지는 디지털 콘텐츠예요') + '</p></div>'; })()
         : rxCardHTML(d)) +
       '<div class="row"><button class="btn-soft grow" id="btnDmNew">다른 꿈 풀기</button><button class="btn-ghost grow" id="btnDmNum">오늘의 행운 부적 보기</button></div>' +
       adSlotHTML('꿈풀이 결과를 다 본 뒤');
@@ -2362,7 +2362,7 @@
     $('btnDmRBack').onclick = $('btnDmNew').onclick = function(){ dmCtx = { theme:'', who:'', name:'', named:false }; renderDreamInput(); $('dmResult').hidden = true; $('dmInput').hidden = false; window.scrollTo(0, 0); };
     $('btnDmNum').onclick = function(){ go('num'); };
     if (free) $('btnDmUp').onclick = function(){ dreamUpgrade(d); };
-    if (fresh && !free) toast(d.paid === 'coupon' ? '꿈풀이 1회권을 사용했어요' : NS ? '예시 모드라 엽전 없이 받았어요' : '엽전 ' + DM.cost + '닢을 사용했어요');
+    if (fresh && !free) toast(d.paid === 'coupon' ? '꿈풀이 1회권을 사용했어요' : NS ? '예시 모드라 결제 없이 받았어요' : '꿈 풀이 리포트가 만들어졌어요');
   }
 
   /* =========================================================
@@ -2407,7 +2407,7 @@
     zodiac:{ n:10, label:'별자리 운세', go:'zodiac' }, num:{ n:10, label:'행운 부적 열기', go:'num' }, ny:{ n:15, label:'신년운세', go:'ny' }, dream:{ n:15, label:'꿈 해몽', go:'dream' } };
   var PET_STAGE = ['새싹 별', '아기 별', '꼬마 별', '반짝 별', '보름달 별'];
   var COUPON_DM = { t:'dream1', name:'꿈풀이 1회권', days:7 };   /* 예전에 받은 1회권만 쓸 수 있게 남겨 둔다(새로 주지 않음) */
-  var PET_GIFT = 100;   /* 2026-11-29 소율: 꿈 안 꾸면 1회권이 쓸모없어서 우니 선물은 엽전으로. 서버 api/_lib/shop.js EARN.petgift 와 같게 */
+  var PET_GIFT = 50;   /* 2026-11-29 소율: 꿈 안 꾸면 1회권이 쓸모없어서 우니 선물은 엽전으로. 서버 api/_lib/shop.js EARN.petgift 와 같게 */
   function getPet(){ var p = store('unsu_pet'); return p && typeof p === 'object' ? p : { g:0, lv:1, day:'', done:{}, n:0 }; }
   function savePet(p){ store('unsu_pet', p); }
   function petMood(g){ return g >= 100 ? 'love' : g >= 70 ? 'happy' : g >= 30 ? 'calm' : 'sleepy'; }
@@ -2589,7 +2589,7 @@
   function claimPet(){
     var p = getPet(); if (p.g < 100) return;
     if (isGuest()){ openLoginSheet('우니의 선물은 로그인하면 받을 수 있어요. 교감 게이지는 그대로 남아 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢도 드려요.'); return; }
-    var gift = '<div class="pet-ticket gold"><small>GIFT</small><b>엽전 ' + PET_GIFT + '닢</b><span>꿈 풀이·분야별 운세 같은 풀이를 열 때 써요</span></div>';
+    var gift = '<div class="pet-ticket gold"><small>GIFT</small><b>엽전 ' + PET_GIFT + '닢</b><span>분야별 운세·궁합 같은 990원 풀이를 열 때 써요</span></div>';
     var carry = Math.min(99, p.over || 0);
     p.g = carry; p.over = 0; p.lv += 1; p.n = (p.n || 0) + 1; p.upDay = todayStr(); p.carry = carry; savePet(p);
     openSheet('<div class="pet-levelup">' + petSVG('love', p.lv, 'big') + '<h3 id="sheetTitle">우니가 ' + petStage(p.lv) + '(으)로 자랐어요</h3>' +
@@ -3024,7 +3024,7 @@
       h += '<div class="tk-lock"><h4>1년 전체 보기 <small>' + P.short + '</small></h4><div class="tk-lock-rows" aria-hidden="true">' + [1, 2, 3].map(function(i){ return '<div><em>' + i + '</em><span>●●●●. ●●월 ●●일</span><i></i></div>'; }).join('') + '</div>' +
         '<ul class="lock-list">' + ['12개월 달력 전체의 좋은 날·피할 날', '1년 중 베스트 5일과 고른 이유', '달마다 가장 좋은 날', '그날 좋은 시간대 (시진)', '캘린더 저장 · 공유 카드'].concat(TK.p === 'open' ? ['내 사업 기질과 ' + r.seun.year + '년 사업 흐름'] : []).map(function(t){ return '<li>' + LOCK_SVG + t + '</li>'; }).join('') + '</ul>' +
         passLinkHTML() + '<button class="btn-primary btn-block sheen" id="tkBuy">' + (passActive() ? '우니 패스로 1년 전체 열기' : '12개월 리포트 보기 · ' + priceTag('tk')) + '</button>' +
-        '<p class="helper" style="text-align:center;margin-top:8px">' + (guest ? '로그인하면 받은 엽전으로 바로 열 수 있어요.' : NS ? '예시 모드에서는 엽전 없이 열어 볼 수 있어요.' : short ? '엽전이 ' + (COST.tk - coins) + '닢 부족해요. 보유 ' + coins + '닢' : '보유 ' + coins.toLocaleString() + '닢 · ' + nm + '님의 ' + P.short + ' 달력은 1년 동안 다시 볼 수 있어요') + '</p></div>';
+        '<p class="helper" style="text-align:center;margin-top:8px">' + (guest ? '로그인하면 바로 열 수 있어요.' : NS ? '예시 모드에서는 결제 없이 열어 볼 수 있어요.' : short ? '엽전이 ' + (COST.tk - coins) + '닢 부족해요. 보유 ' + coins + '닢' : (COST.tk ? '보유 ' + coins.toLocaleString() + '닢 · ' : '') + nm + '님의 ' + P.short + ' 달력은 1년 동안 다시 볼 수 있어요') + '</p></div>';
     }
     if (TK.p === 'open') h += '<p class="tk-note">홈택스 개업일은 실제로 사업을 시작하는 날로 적어요. 사업자등록은 개업일 전에 미리 하거나, 개업일부터 20일 안에 신청하면 돼요.</p>';
     h += '<p class="disclaimer">일진과 사주 원국의 관계로 계산한 재미용 풀이예요. 실제 결과를 보장하지 않습니다.</p>' + (open ? adSlotHTML('중요한 날을 본 뒤') : '') + '<button class="text-btn" data-close>닫기</button></div>';
@@ -3310,7 +3310,7 @@
     var via = function(o){ var v = o.pkg ? ['pkg', '묶음'] : o.via === 'won' ? ['won', '원화'] : o.via === 'coin' ? ['coin', '엽전 ' + (o.coin || '') + '닢'] : null; return v ? '<i class="rp-via ' + v[0] + '">' + v[1] + '</i>' : ''; };
     var rep = opened.map(function(o){ return '<button class="row-link" data-rp="' + o.id + '" data-gk="' + esc(o.ghKey || '') + '"><span class="ic">' + TIP_IC.star + '</span><span>' + esc(o.name) + '<br><span class="helper">' + fmtDate(o.at) + ' ' + via(o) + '</span></span><span class="chev">›</span></button>'; });
     Object.keys(nyO).forEach(function(id){ var e = list.filter(function(x){ return x.id === id; })[0]; if (e) rep.push('<button class="row-link" data-rpny="' + id + '"><span class="ic">' + TIP_IC.star + '</span><span>2027 신년운세 전체 · ' + esc(e.name) + '<br><span class="helper">' + fmtDate(nyO[id]) + ' · 광고로 열림</span></span><span class="chev">›</span></button>'); });
-    Object.keys(tkOpenMap()).forEach(function(k){ var id = k.split('|')[0], pp = k.split('|')[1], e = list.filter(function(x){ return x.id === id; })[0], Q = TAEKIL.PURPOSES[pp]; if (e && Q) rep.push('<button class="row-link" data-rptk="' + esc(k) + '"><span class="ic">' + TK_IC[pp] + '</span><span>중요한 날 잡기 · ' + Q.short + ' · ' + esc(e.name) + '<br><span class="helper">' + fmtDate(tkOpenMap()[k]) + ' · ' + COST.tk + '닢</span></span><span class="chev">›</span></button>'); });
+    Object.keys(tkOpenMap()).forEach(function(k){ var id = k.split('|')[0], pp = k.split('|')[1], e = list.filter(function(x){ return x.id === id; })[0], Q = TAEKIL.PURPOSES[pp]; if (e && Q) rep.push('<button class="row-link" data-rptk="' + esc(k) + '"><span class="ic">' + TK_IC[pp] + '</span><span>중요한 날 잡기 · ' + Q.short + ' · ' + esc(e.name) + '<br><span class="helper">' + fmtDate(tkOpenMap()[k]) + '</span></span><span class="chev">›</span></button>'); });
     var bought = rep.length ? '<div class="card"><div class="sec-head"><h2 class="sec-title">내 리포트</h2><span class="sec-meta">' + rep.length + '개</span></div>' + rep.join('') + '</div>'
       : '<div class="card"><div class="bx-empty">' + uniImg('u-empty') + '<p class="helper">아직 연 리포트가 없어요. 원화로 결제하거나 적립 엽전으로 연 사주 이야기책·궁합 상세·중요한 날 잡기가 여기에 모여요. 영수증은 설정 › 구매 내역에 있어요.</p></div></div>';
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">꿈해몽 기록</h2><span class="sec-meta">' + dreams.length + '/' + REC_MAX + '개</span></div>';
@@ -4352,16 +4352,16 @@
     root.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ var fn = A[b.dataset.tp]; if (!fn) return; closeSheet(); fn(); }; });
   }
   var HOME_TOPICS = [
-    { k:'me', n:'나', s:'다섯 렌즈 · 이야기책 · 재물 그릇 · 살 · 귀인', lead:'나는 어떤 사람일까?', list:['fl', 'book', 'wl', 'sal', 'gw', 'job'], pkg:true },
+    { k:'me', n:'나', s:'다섯 렌즈 · 이야기책 · 재물 그릇 · 살 · 귀인', lead:'나는 어떤 사람일까?', list:['fl', 'book', 'wl', 'sal', 'gw', 'job'], pkg:'life' },
     { k:'rel', n:'관계', s:'궁합 · 인연이 오는 해와 달', lead:'우리는 잘 맞을까?', list:['gh', 'lv'] },
     { k:'day', n:'날짜', s:'골든타이밍 달력 · 중요한 날', lead:'언제가 좋을까?', list:['fc', 'tk'] },
-    { k:'year', n:'올해', s:TJ_YEAR + ' 신년운세 · 토정비결 · 대운 10년', lead:TJ_YEAR + '년은 어떤 해일까?', list:['ny', 'tj', 'du'] }
+    { k:'year', n:'올해', s:TJ_YEAR + ' 신년운세 · 토정비결 · 대운 10년', lead:TJ_YEAR + '년은 어떤 해일까?', list:['ny', 'tj', 'du'], pkg:'year' }
   ];
   function openHomeTopic(k, me, r){
     var T = HOME_TOPICS.filter(function(x){ return x.k === k; })[0]; if (!T) return;
     var chips = HOME_TOPICS.map(function(x){ return '<button type="button" class="tpc-chip' + (x.k === k ? ' on' : '') + '" data-tpc="' + x.k + '">' + x.n + '</button>'; }).join('') + '<button type="button" class="tpc-chip" id="tpcAll">전체</button>';
     openSheet('<h3 id="sheetTitle">' + T.lead + '</h3><p class="helper" style="margin:-8px 0 12px">' + esc(me.name) + '님 사주로 보는 풀이예요</p><div class="tpc-chips">' + chips + '</div>' +
-      '<div class="hp-list">' + T.list.map(function(x){ return homeCardHTML(x, 'row').replace(/<br>/g, ' '); }).join('') + '</div>' + (T.pkg ? pkgBannerHTML('prem') : ''));
+      '<div class="hp-list">' + T.list.map(function(x){ return homeCardHTML(x, 'row').replace(/<br>/g, ' '); }).join('') + '</div>' + (T.pkg ? pkgBannerHTML(T.pkg) : ''));
     var root = $('sheetBody');
     bindHomeP(me, r, root); bindPkg(root);
     root.querySelectorAll('[data-tpc]').forEach(function(b){ b.onclick = function(){ openHomeTopic(b.dataset.tpc, me, r); }; });
@@ -5383,20 +5383,22 @@
 
   /* ---------- 우니에게 묻기 (AI 사주 상담, item 'chat') ----------
      /api/chat 이 내 사주 요약을 근거로 짧게 답한다(키가 없거나 막히면 서버가 사주 규칙으로 답을 만든다).
-     하루 1번 무료 · 하루 무제한 대화권 = 100닢(990원), 산 때부터 24시간 · 우니 패스도 무제한
-     (2026-11-23 소율: 사주에 맞춰 답하니 같은 주제는 답이 비슷할 수밖에 없다 → 횟수권 대신 '하루 무제한 대화권'을 판다) */
+     하루 1번 무료 · 질문권 10번 = 990원(엽전 300닢) · 우니 패스는 무제한
+     (2026-12-02 재설계: 24시간 무제한 대화권 → 질문 10번 묶음. 기한 없이 남은 횟수만큼 쓴다. 예전 24시간권은 끝날 때까지 인정) */
   var CHAT_FREE = 1;
   var CHAT_SALE = true;
   var CHAT_TOPICS = [['love','연애'],['marry','결혼'],['work','일·직장'],['study','시험·공부'],['money','돈'],['people','인간관계'],['family','가족'],['mind','마음'],['move','이사·이동'],['self','나라는 사람'],['day','오늘 하루'],['etc','그 밖에']];
   var CHAT_HI = { love:'연애 이야기군요.', marry:'결혼 이야기군요.', work:'일 이야기군요.', study:'시험·공부 이야기군요.', money:'돈 이야기군요.', people:'사람 사이 이야기군요.', family:'가족 이야기군요.', mind:'마음이 많이 쓰였군요.', move:'자리를 옮기는 이야기군요.', self:'나 자신이 궁금하군요.', day:'오늘 하루가 궁금하군요.', etc:'어떤 고민이든 좋아요.' };
   function chatDay(){ var c = store('unsu_chat_day'); return c && c.d === todayStr() ? c.n : 0; }
-  /* 하루 무제한 대화권: 산 시각부터 24시간(2026-11-24 소율: 밤 11시에 사도 억울하지 않게). 예전 값(날짜 문자열)도 그날까지는 인정 */
-  var CHAT_HOURS = 24;
+  /* 질문권: unsu_chat_q = 남은 유료 질문 수. 예전 24시간권(unsu_chat_unl)은 끝날 때까지 무제한으로 인정 */
+  var CHAT_PACK = 10;
   function chatUntil(){ var v = store('unsu_chat_unl'); return typeof v === 'number' ? v : (v === todayStr() ? Date.now() + 1 : 0); }
-  function chatGrant(){ store('unsu_chat_unl', Math.max(chatUntil(), Date.now()) + CHAT_HOURS * 3600e3); }
+  function chatQ(){ var n = +store('unsu_chat_q'); return n > 0 ? n : 0; }
+  function chatGrant(){ store('unsu_chat_q', chatQ() + CHAT_PACK); }
+  function chatFreeLeft(){ return Math.max(0, CHAT_FREE - chatDay()); }
   function chatUnlTill(){ var d = new Date(chatUntil()); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function chatUnl(){ return passActive() || chatUntil() > Date.now(); }   /* 무제한(대화권·패스) */
-  function chatLeftFree(){ return chatUnl() ? 99 : Math.max(0, CHAT_FREE - chatDay()); }
+  function chatLeftFree(){ return chatUnl() ? 99 : chatFreeLeft() + chatQ(); }
   /* 서버가 원국을 엔진으로 다시 계산하도록 생년월일 원본을 보낸다(2026-11-23 AI 재설계: LLM이 원국을 계산하지 않게) */
   function chatBirth(me){
     return { y:me.y, m:me.m, d:me.d, cal:me.cal, leap:!!me.leap, hour:me.unknown ? null : me.hour, minute:me.unknown ? null : me.minute, unknown:!!me.unknown, gender:me.gender, corr:me.corr !== false };
@@ -5446,7 +5448,10 @@
     }).join('') + '</div>';
   }
   function akMeta(){
-    return passActive() ? '패스 · 무제한' : chatUnl() ? (passActive() ? '무제한' : chatUnlTill() + '까지 무제한') : chatLeftFree() ? '오늘 무료 ' + chatLeftFree() + '번' : '무료 질문 끝';
+    if (passActive()) return '패스 · 무제한';
+    if (chatUnl()) return chatUnlTill() + '까지 무제한';
+    var f = chatFreeLeft(), q = chatQ();
+    return f && q ? '오늘 무료 ' + f + '번 · 질문권 ' + q + '번' : f ? '오늘 무료 ' + f + '번' : q ? '질문권 ' + q + '번 남음' : '무료 질문 끝';
   }
   function akCan(){ return chatLeftFree() > 0; }
   function renderAsk(){
@@ -5507,16 +5512,16 @@
     };
     function akOut(){
       akInputState();
-      akSay([akB('오늘 무료 질문은 다 썼어요. 내일 다시 한 번 무료로 물어볼 수 있어요.')].concat(CHAT_SALE ? [akB('오늘 더 이야기하고 싶다면 <b>하루 무제한 대화권</b>으로 지금부터 24시간 동안 마음껏 물어볼 수 있어요.') + akPassCard()] : []), function(){
+      akSay([akB('오늘 무료 질문은 다 썼어요. 내일 다시 한 번 무료로 물어볼 수 있어요.')].concat(CHAT_SALE ? [akB('더 묻고 싶다면 <b>질문권 10번</b>으로 이어서 물어볼 수 있어요. 기한 없이 남은 만큼 써요.') + akPassCard()] : []), function(){
         var pcs = $('chatLog').querySelectorAll('.ak-pass button'), pc = pcs[pcs.length - 1]; if (pc) pc.onclick = function(){ chatBuy(me, r, askTopic); };
-        akChips((CHAT_SALE ? [['하루 무제한 대화권 · ' + priceTag('chat'), function(){ chatBuy(me, r, askTopic); }]] : []).concat([['내일 할게요', function(){ akChips([]); akUser('내일 다시 올게요'); akSay([akB('좋아요, 내일 기다릴게요. 그동안 오늘의 행운 부적도 열어 보세요.') + akRecs(me, 'day')], function(){ box.querySelectorAll('[data-akrec]').forEach(function(b){ if (b.onclick) return; b.onclick = function(){ var k = b.dataset.akrec; if (k === 'fill'){ go('num'); window.scrollTo(0, 0); return; } var fn = topicActs(me, r)[k]; if (fn) fn(); }; }); }); }, 'ghost']]));
+        akChips((CHAT_SALE ? [['질문권 10번 · ' + priceTag('chat'), function(){ chatBuy(me, r, askTopic); }]] : []).concat([['내일 할게요', function(){ akChips([]); akUser('내일 다시 올게요'); akSay([akB('좋아요, 내일 기다릴게요. 그동안 오늘의 행운 부적도 열어 보세요.') + akRecs(me, 'day')], function(){ box.querySelectorAll('[data-akrec]').forEach(function(b){ if (b.onclick) return; b.onclick = function(){ var k = b.dataset.akrec; if (k === 'fill'){ go('num'); window.scrollTo(0, 0); return; } var fn = topicActs(me, r)[k]; if (fn) fn(); }; }); }); }, 'ghost']]));
       });
     }
     renderAsk.out = akOut;
   }
   function akInputState(){
     var q = $('chatQ'), can = akCan(); if (!q) return;
-    q.placeholder = can ? '우니에게 고민을 적어 보세요' : '대화권이 있으면 계속 물어볼 수 있어요';
+    q.placeholder = can ? '우니에게 고민을 적어 보세요' : '질문권이 있으면 계속 물어볼 수 있어요';
     if ($('akLeft')) $('akLeft').textContent = akMeta();
   }
   /* 우니 말풍선을 하나씩(타이핑 표시 → 말풍선). instant 면 바로. 화면을 다시 그리면(akSeq 바뀜) 멈춘다.
@@ -5565,16 +5570,16 @@
     if (anchor){ var hd = document.querySelector('.topbar'), hh = (hd ? hd.getBoundingClientRect().height : 56) + 12; top = Math.min(top, window.scrollY + anchor.getBoundingClientRect().top - hh); }
     if (top > window.scrollY + 2) window.scrollTo({ top:top, behavior:reduceMotion ? 'auto' : 'smooth' });
   }); }
-  /* 하루 무제한 대화권 카드(채팅 안 말풍선) */
+  /* 질문권 10번 카드(채팅 안 말풍선) */
   function akPassCard(){
-    return '<div class="ak-pass"><span class="ak-pass-art">' + uniImg('u-love') + '</span><div><b>하루 무제한 대화권</b><small>산 때부터 24시간 · 질문 수 제한 없이 · 주제 상관없이</small></div><em>' + priceTag('chat') + '</em><button type="button" class="btn-primary">대화권 받기</button></div>';
+    return '<div class="ak-pass"><span class="ak-pass-art">' + uniImg('u-love') + '</span><div><b>우니에게 묻기 질문권 10번</b><small>기한 없이 10번 · 주제 상관없이 · 하루 1번 무료는 따로</small></div><em>' + priceTag('chat') + '</em><button type="button" class="btn-primary">질문권 받기</button></div>';
   }
   function chatBuy(me, r, topic){
-    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 하루 무제한 대화권은 ' + COST.chat + '닢이에요.'); return; }
-    openChoice({ k:'chat', name:'하루 무제한 대화권', who:'지금부터 24시간', art:'book',
-      items:['산 때부터 24시간 동안 우니에게 질문 수 제한 없이', '연애·일·돈·가족·마음 등 12가지 주제 모두', '내 사주 원국과 오늘 일진을 바탕으로 한 답'],
-      coin:COST.chat, item:'chat:' + todayStr(), keep:'산 때부터 24시간 쓸 수 있어요', rs:{ k:'chat', id:me.id, topic:topic },
-      onOpen:function(){ chatGrant(); closeSheet(); toast(chatUnlTill() + '까지 우니와 마음껏 이야기할 수 있어요'); openChat(me, r, topic); } });
+    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 질문권 10번은 ' + COST.chat + '닢이에요.'); return; }
+    openChoice({ k:'chat', name:'우니에게 묻기 질문권 10번', who:'기한 없이 10번', art:'book',
+      items:['우니에게 10번 더 물어볼 수 있어요(하루 1번 무료는 따로)', '연애·일·돈·가족·마음 등 12가지 주제 모두', '내 사주 원국과 오늘 일진을 바탕으로 한 답'],
+      coin:COST.chat, item:'chat:' + Date.now().toString(36), keep:'남은 질문은 기한 없이 쓸 수 있어요', rs:{ k:'chat', id:me.id, topic:topic },
+      onOpen:function(){ chatGrant(); closeSheet(); toast('질문권 ' + chatQ() + '번이 남아 있어요. 편하게 물어보세요'); openChat(me, r, topic); } });
   }
   var chatBusy = false;
   function chatAsk(me, r, topic, q){
@@ -5592,7 +5597,7 @@
       .then(function(o){
         if (!o.ok || !o.j.answer){ fail(o.j && o.j.error === 'personal_info' ? '전화번호 같은 개인정보는 빼고 물어봐 주세요' : o.j && o.j.error === 'banned_word' ? '고운 말로 다시 물어봐 주세요' : o.j && o.j.error === 'rate' ? '조금만 쉬었다가 다시 물어봐 주세요' : '지금은 답을 만들지 못했어요. 잠시 뒤 다시 물어봐 주세요'); return; }
         chatBusy = false;
-        if (useFree && !chatUnl()) store('unsu_chat_day', { d:todayStr(), n:chatDay() + 1 });
+        if (useFree && !chatUnl()){ if (chatFreeLeft() > 0) store('unsu_chat_day', { d:todayStr(), n:chatDay() + 1 }); else store('unsu_chat_q', Math.max(0, chatQ() - 1)); }
         var tp = CHAT_EX[o.j.topic] ? o.j.topic : topic; askTopic = tp;
         var l = chatLog(); l.push({ who:me.id, t:Date.now(), topic:tp, q:q, a:o.j.answer }); if (l.length > REC_MAX) l = l.slice(-REC_MAX); store('unsu_chat_log', l);
         if (seq !== akSeq || !$('chatTyping')) return;
@@ -5603,16 +5608,17 @@
   }
   function product(id){
     return ({
-      gh:{ id:'gh', name:'궁합 상세 리포트', coin:COST.gh, art:'gh', keep:'이 두 사람의 리포트는 결제일부터 1년 동안 볼 수 있어요', items:['두 사람의 기질 비교','관계에서 빛나는 점과 부딪히기 쉬운 점','대화 팁과 올해 두 사람의 흐름'] },
-      cal:{ id:'cal', name:'월별 운세 달력 12개월', coin:COST.cal, art:'book', keep:'저장한 모든 사람의 달력을 결제일부터 1년 동안 볼 수 있어요', items:['다음 달부터 12개월 날마다 점수','달마다 좋은 날·조심할 날','달마다 흐름 한 줄'] },
-      lv:{ id:'lv', name:'연애·결혼 시기', coin:COST.lv, art:'gh', keep:'저장한 모든 사람의 연애·결혼 시기를 결제일부터 1년 동안 볼 수 있어요', items:['10년 연애운·결혼운 그래프','인연이 가장 가까운 해와 천천히 갈 해','2027년 인연 달과 잘 맞는 사람'] },
+      ny:{ id:'ny', name:'2027 신년운세 12개월', coin:0, art:'book', keep:'', items:[] },
+      gh:{ id:'gh', name:'우리 둘 3단 궁합', coin:COST.gh, art:'gh', keep:'이 두 사람의 리포트는 결제일부터 1년 동안 볼 수 있어요', items:['두 사람의 기질 비교','관계에서 빛나는 점과 부딪히기 쉬운 점','대화 팁과 올해 두 사람의 흐름'] },
+      cal:{ id:'cal', name:'2027 골든타이밍 달력', coin:COST.cal, art:'book', keep:'저장한 모든 사람의 달력을 결제일부터 1년 동안 볼 수 있어요', items:['다음 달부터 12개월 날마다 점수','달마다 좋은 날·조심할 날','달마다 흐름 한 줄'] },
+      lv:{ id:'lv', name:'인연이 오는 해와 달', coin:COST.lv, art:'gh', keep:'저장한 모든 사람의 연애·결혼 시기를 결제일부터 1년 동안 볼 수 있어요', items:['10년 연애운·결혼운 그래프','인연이 가장 가까운 해와 천천히 갈 해','2027년 인연 달과 잘 맞는 사람'] },
       tj:{ id:'tj', name:'2027 토정비결', coin:COST.tj, art:'book', keep:'저장한 모든 사람의 토정비결을 결제일부터 1년 동안 볼 수 있어요', items:['상반기·하반기 풀이','4~12월 달마다 한 줄','좋은 달과 조심할 달, 한 해 처방'] },
-      wl:{ id:'wl', name:'내 재물 그릇 2~6장', coin:COST.wl, art:'book', keep:'저장한 모든 사람의 재물 그릇을 결제일부터 1년 동안 볼 수 있어요', items:['돈이 들어오는 길과 새는 길','평생 재물 흐름(대운 10년 단위)과 크게 들어오는 시기 3번','나에게 맞는 돈 버는 방식과 2027년 재물 처방'] },
+      wl:{ id:'wl', name:'내 재물 그릇', coin:COST.wl, art:'book', keep:'저장한 모든 사람의 재물 그릇을 결제일부터 1년 동안 볼 수 있어요', items:['돈이 들어오는 길과 새는 길','평생 재물 흐름(대운 10년 단위)과 크게 들어오는 시기 3번','나에게 맞는 돈 버는 방식과 2027년 재물 처방'] },
       sal:{ id:'sal', name:'나에게 든 살 풀이', coin:COST.sal, art:'book', keep:'저장한 모든 사람의 살 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['내 사주에 든 모든 살 · 옛풀이와 요즘풀이로 나눠 보기','살마다 복으로 바꾸는 살풀이','2027년 정미년에 새로 들어오는 살'] },
       gw:{ id:'gw', name:'나를 돕는 귀인 풀이', coin:COST.gw, art:'book', keep:'저장한 모든 사람의 귀인 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['내 사주에 든 모든 귀인 · 옛풀이와 요즘풀이','나를 돕는 띠·일간·성향','2027년 귀인이 오는 달과 방향·장소'] },
-      fl:{ id:'fl', name:'다섯 렌즈 풀이', coin:COST.fl, art:'book', keep:'저장한 모든 사람의 다섯 렌즈 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['삼명통회·적천수·자평진전·궁통보감 네 권의 렌즈 · 옛 책 풀이와 요즘 풀이','내 격국(사회적 그릇)과 계절의 온도, 기세','세 렌즈가 함께 가리키는 열쇠 기운과 할미 도사의 편지 카드'] },
+      fl:{ id:'fl', name:'다섯 렌즈 사주 풀이', coin:COST.fl, art:'book', keep:'저장한 모든 사람의 다섯 렌즈 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['삼명통회·적천수·자평진전·궁통보감 네 권의 렌즈 · 옛 책 풀이와 요즘 풀이','내 격국(사회적 그릇)과 계절의 온도, 기세','세 렌즈가 함께 가리키는 열쇠 기운과 할미 도사의 편지 카드'] },
       du:{ id:'du', name:'대운 10년 세운표', coin:COST.du, art:'book', keep:'저장한 모든 사람의 세운표를 결제일부터 1년 동안 볼 수 있어요', items:['지금 대운 10년 해마다 적극·다지기·대비','해마다 꼭 챙길 것 하나와 합·충·형·조후','다음 대운 10년 미리 보기'] },
-      ez:{ id:'ez', name:'사주 이야기책 2~7장', coin:COST.ez, art:'book', keep:'구입한 뒤 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요', items:['2장 기둥마다 들여다보기 · 월주·일주·시주','3장 내 안의 다섯 가지 힘(십성)','4장 나를 돕는 귀인과 특별한 별','5~6장 10년 계절(대운)과 올해·이번 달','7장 다섯 고전의 도사가 보낸 편지 카드'] }
+      ez:{ id:'ez', name:'사주 이야기책', coin:COST.ez, art:'book', keep:'구입한 뒤 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요', items:['2장 기둥마다 들여다보기 · 월주·일주·시주','3장 내 안의 다섯 가지 힘(십성)','4장 나를 돕는 귀인과 특별한 별','5~6장 10년 계절(대운)과 올해·이번 달','7장 다섯 고전의 도사가 보낸 편지 카드'] }
     })[id];
   }
   function refreshOrders(){ if (!srvUser()) return; api('/api/me').then(function(r){ if (r && r.user){ SRV.orders = r.user.orders || SRV.orders; SRV.couponOk = !!r.user.couponOk; } }).catch(function(){}); }
@@ -5638,18 +5644,18 @@
     PKG_FROM = from || null;
     var guest = isGuest(), cp = couponOk(), W = wonBlock(K.p, cp, guest);
     var had = K.items.filter(owns), left = K.items.filter(function(x){ return !owns(x); });
-    var leftSum = left.reduce(function(a, x){ return a + wonOf(x); }, 0);
+    var leftSum = left.reduce(function(a, x){ return a + wonOf(x); }, 0), only = left.filter(function(x){ return !wonOf(x); });   /* only: 묶음으로만 열리는 항목(신년운세 12개월) */
     var rs = { k:'pkg', pkg:id, from:from && from.rs ? from.rs : null };
     var all = !left.length;
     openSheet('<div class="pay-sheet pkg-sheet"><div class="short-fig">' + uniImg('u-gift') + '</div><h3 id="sheetTitle">' + esc(K.name) + '</h3>' +
       '<p class="pay-who">' + (had.length ? K.items.length + '개 중 ' + had.length + '개 보유 · 새로 열리는 ' + left.length + '개' : K.items.length + '가지 풀이를 한 번 결제로 모두 열어요') + '</p>' +
-      '<ul class="pkg-list">' + K.items.map(function(x){ var P = product(x); return '<li><b>' + esc(P ? P.name : x) + '</b><span>' + (owns(x) ? '<i>열림</i>' : wonOf(x).toLocaleString() + '원') + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="pkg-list">' + K.items.map(function(x){ var P = product(x); return '<li><b>' + esc(P ? P.name : x) + '</b><span>' + (owns(x) ? '<i>열림</i>' : wonOf(x) ? wonOf(x).toLocaleString() + '원' : '묶음 전용') + '</span></li>'; }).join('') + '</ul>' +
       (all ? '<p class="helper pay-note">이 묶음의 풀이를 이미 모두 열었어요.</p><button class="btn-primary btn-block" id="pkgMine">보관함 › 내 리포트에서 보기</button>'
-        : '<div class="pkg-cmp"><div><span>' + (had.length ? '남은 ' + left.length + '개 따로 사면' : '따로 사면') + '</span><s>' + leftSum.toLocaleString() + '원</s></div><div><span>묶음 결제' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div></div>' +
+        : '<div class="pkg-cmp"><div><span>' + (had.length ? '남은 ' + left.length + '개 따로 사면' : '따로 사면') + '</span><s>' + leftSum.toLocaleString() + '원</s>' + (only.length ? '<small> + ' + only.map(function(x){ var P = product(x); return esc(P ? P.name : x); }).join(', ') + '</small>' : '') + '</div><div><span>묶음 결제' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div></div>' +
           (cp && guest ? '<p class="helper pay-note" style="margin-top:-4px">첫 결제 대상이면 ' + W.w.toLocaleString() + '원 · 일반 ' + K.p.toLocaleString() + '원</p>' : '') +
-          (leftSum <= W.w ? '<p class="helper pay-note">남은 풀이만 하나씩 여는 게 더 저렴해요.</p>' : '') +
+          (leftSum <= W.w && !only.length ? '<p class="helper pay-note">남은 풀이만 하나씩 여는 게 더 저렴해요.</p>' : '') +
           '<button class="btn-primary btn-block" id="pkgGo"' + (W.dis ? ' disabled' : '') + '>' + (W.st === 'demo' ? '예시 모드에서는 결제할 수 없어요' : W.st === 'on' ? '주문 확인 · ' + W.w.toLocaleString() + '원' : W.btn) + '</button>' +
-          '<p class="helper pay-note">' + W.note + '한 번 결제하는 상품이에요(자동 결제·충전 아님). ' + SVC_TERMS + ' 열지 않은 풀이는 7일 안에 그 몫만큼 부분 환불돼요. 궁합 상세·중요한 날 잡기·월별 달력은 이 묶음에 들어 있지 않아요.</p>') +
+          '<p class="helper pay-note">' + W.note + '한 번 결제하는 상품이에요(자동 결제·충전 아님). ' + SVC_TERMS + ' 열지 않은 풀이는 7일 안에 그 몫만큼 부분 환불돼요. 위 목록에 없는 풀이는 이 묶음에 들어 있지 않아요.</p>') +
       '<button class="text-btn" id="pkgBack">' + (from && from.back ? '이전으로' : '닫기') + '</button></div>');
     $('pkgBack').onclick = function(){ closeSheet(); if (from && from.back) setTimeout(from.back, 260); };
     if ($('pkgMine')) $('pkgMine').onclick = function(){ closeSheet(); boxTab = 'bought'; go('box'); };
@@ -5693,7 +5699,7 @@
      o: { k 가격 키, name, who, items[], coin, art, keep, item 서버 구매 키, rs 결제 뒤 다시 열 곳(resumeBuy), onOpen 엽전으로 연 뒤 } */
   function openChoice(o){
     var guest = isGuest(), coins = getCoins(), won = wonSale(o.k), w0 = wonOf(o.k), cp = won && couponOk() && !passActive(), W = wonBlock(w0, cp, guest), w = W.w, pass = passActive();
-    var short = !NS && !pass && coins < o.coin;
+    var short = !!o.coin && !NS && !pass && coins < o.coin;
     /* 2026-11-25 디자인 크리틱 P0-3: 원화 결제가 꺼져 있으면 죽은 큰 버튼 대신 안내 한 줄, 엽전 버튼을 주 버튼으로 */
     var wonOff = won && !pass && W.st === 'off', coinMain = !won || wonOff;
     var again = function(){ openChoice(o); };
@@ -5706,11 +5712,11 @@
         (wonOff ? '<p class="pay-off">원화 결제는 준비 중이에요 · 지금은 아래 적립 엽전으로 열 수 있어요</p>'
           : '<button class="btn-primary btn-block" id="payWon"' + (W.dis && !pass ? ' disabled' : '') + '>' + (pass ? '우니 패스로 열기' : W.btn) + '</button>') +
         '<p class="helper pay-note">' + (pass || wonOff ? '' : W.note) + (W.st === 'off' ? '' : SVC_TERMS + ' ') + (o.keep ? o.keep + '.' : '') + '</p>' +
-        (PKG.prem.items.indexOf(o.k) > -1 && !pass ? pkgLinkHTML('prem') : '')
+        (pkgFor(o.k) && !pass ? pkgLinkHTML(pkgFor(o.k)) : '')
         : '<p class="helper pay-note" style="margin:0 0 10px">이 리포트는 지금 무료 적립 엽전으로 열 수 있어요. 원화 결제는 준비 중이에요.</p>') +
-      '<div class="pay-coin"><div><b>적립 엽전 ' + o.coin.toLocaleString() + '닢 사용</b><small>' + (guest ? '처음 로그인하면 ' + SIGNUP_COINS.toLocaleString() + '닢을 받아요' : NS ? '예시 모드' : '보유 ' + coins.toLocaleString() + '닢' + (short ? ' · ' + (o.coin - coins).toLocaleString() + '닢 부족' : '')) + '</small></div>' +
+      (!o.coin ? '<p class="helper pay-note" style="margin-top:6px">이 리포트는 원화로만 열려요. 엽전은 990원 풀이에 쓸 수 있어요.</p>' : '<div class="pay-coin"><div><b>적립 엽전 ' + o.coin.toLocaleString() + '닢 사용</b><small>' + (guest ? '처음 로그인하면 ' + SIGNUP_COINS.toLocaleString() + '닢을 받아요' : NS ? '예시 모드' : '보유 ' + coins.toLocaleString() + '닢' + (short ? ' · ' + (o.coin - coins).toLocaleString() + '닢 부족' : '')) + '</small></div>' +
         '<button class="' + (coinMain ? 'btn-primary' : 'btn-soft') + '" id="payCoin"' + (short && !guest ? ' disabled' : '') + '>' + (short && !guest ? '부족해요' : '엽전으로 열기') + '</button></div>' +
-      (short && !guest ? '<button class="text-btn" id="payEarn">엽전 무료로 모으는 방법</button>' : '') +
+      (short && !guest ? '<button class="text-btn" id="payEarn">엽전 무료로 모으는 방법</button>' : '')) +
       '<p class="helper pay-note" style="margin-top:6px">연 리포트는 보관함 › 내 리포트에서 다시 볼 수 있어요. 엽전은 출석·가입으로 받는 무료 적립 포인트라 사고팔거나 현금으로 바꿀 수 없어요.</p></div>');
     if ($('payWon')) $('payWon').onclick = function(){
       if (NS || pass){ spendCoins(o.coin, o.name, o.item, o.onOpen, o.rs); return; }
@@ -5720,18 +5726,18 @@
       if (!payReady()) return;
       startCharge({ item:o.item, rs:Object.assign({ item:o.item, cost:o.coin, why:o.name }, o.rs) }, this);
     };
-    $('payCoin').onclick = function(){
+    if ($('payCoin')) $('payCoin').onclick = function(){
       if (guest){ openLoginSheet(topic(esc(o.name)) + ' 적립 엽전 ' + o.coin.toLocaleString() + '닢으로도 열 수 있어요. 처음 로그인하면 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요.', o.rs, again); return; }
       spendCoins(o.coin, o.name, o.item, o.onOpen, o.rs);
     };
     if ($('payEarn')) $('payEarn').onclick = function(){ openCoinSheet(); };
     bindPkg($('sheetBody'), { rs:o.rs, onPaid:PAY_CTX && o.rs && PAY_CTX.pid === o.rs.pid ? PAY_CTX.onPaid : null, back:again });
   }
-  /* 이용 기한(약관 제8조와 같은 기준): 분야별 오늘의 운세 = 결제한 날, 대화권 = 24시간, 우니 패스 = 30일, 나머지 = 결제일부터 1년 */
+  /* 이용 기한(약관 제8조와 같은 기준): 분야별 오늘의 운세 = 결제한 날, 질문권 = 10번 다 쓸 때까지(1년), 우니 패스 = 30일, 나머지 = 결제일부터 1년 */
   function useUntil(x, bk){
     var t = Date.parse(x.approved_at || x.created_at), k = bk ? bk[1] : '', d = new Date(t);
     if (k === 'cat') return '이용 기한 ' + fmtDate(t) + ' 하루';
-    if (k === 'chat') return '이용 기한 결제 시각부터 24시간';
+    if (k === 'chat') return '질문 10번 · 결제일부터 1년 안에 사용';
     if (/^pass/.test(x.pack || '')) return '이용 기한 ' + fmtDate(t + 29 * 864e5) + '까지(30일)';
     d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 1);
     return '이용 기한 ' + fmtDate(d.getTime()) + '까지(1년)';
@@ -5761,7 +5767,7 @@
     ['태어난 시간을 몰라도 볼 수 있나요?', '네. 시간을 모르면 시주를 빼고 여섯 글자로 풀어요. 정확도는 조금 낮아질 수 있어요.'],
     ['엽전은 무엇인가요?', '출석·가입 선물·우니 선물로 모으는 우니조아의 무료 포인트예요. 꿈 풀이 리포트, 분야별 운세, 궁합 상세, 쉬운 사주 풀이, 중요한 날 잡기를 열 때 써요. 엽전은 돈으로 사고팔 수 없고 현금으로 바꿀 수 없어요. 엽전이 모자라면 그 콘텐츠 하나만 원화로 바로 결제할 수 있어요. 출시 기념으로 12월 31일까지 계정마다 첫 원화 결제는 50% 할인돼요.'],
     ['신년운세는 유료인가요?', '아니에요. 총평과 1~3월은 바로 무료로 보고, 광고 한 편을 끝까지 보면 4~12월과 2~7장 전체가 무료로 열려요. 한 번 열면 그 사람의 신년운세는 계속 다시 볼 수 있어요.'],
-    ['결제한 콘텐츠는 어디서, 언제까지 볼 수 있나요?', '모든 상품은 배송 없이 웹(woonijoa.com)에서 바로 열리는 디지털 콘텐츠예요. 결제가 끝나면 그 화면이 바로 열리고, 이후에는 보관함 › 내 리포트에서 다시 볼 수 있어요. 결제일부터 1년 동안 볼 수 있고(분야별 오늘의 운세는 결제한 날 하루, 우니에게 묻기 대화권은 24시간), 설정 › 구매 내역에서 상품마다 이용 기한을 확인할 수 있어요.'],
+    ['결제한 콘텐츠는 어디서, 언제까지 볼 수 있나요?', '모든 상품은 배송 없이 웹(woonijoa.com)에서 바로 열리는 디지털 콘텐츠예요. 결제가 끝나면 그 화면이 바로 열리고, 이후에는 보관함 › 내 리포트에서 다시 볼 수 있어요. 결제일부터 1년 동안 볼 수 있고(분야별 오늘의 운세는 결제한 날 하루, 우니에게 묻기 질문권은 10번을 다 쓸 때까지), 설정 › 구매 내역에서 상품마다 이용 기한을 확인할 수 있어요.'],
     ['결제한 콘텐츠를 환불할 수 있나요?', '결제일부터 7일 안에 청약철회할 수 있고, 아직 열지 않은 콘텐츠는 전액 환불해요. 콘텐츠 단건 결제는 결제하자마자 열리는 디지털 콘텐츠라 연 뒤에는 환불이 제한돼요. 묶음 패키지는 7일 안에 아직 열지 않은 풀이 몫만큼 부분 환불해요. 결제했는데 오류로 열리지 않았다면 전액 환불해요. 고객센터 메일로 신청하면 확인 후 3영업일 안에 결제 수단으로 취소해 드려요.'],
     ['기기를 바꾸면 기록이 사라지나요?', '로그인하면 사주 목록, 출석, 엽전, 내 리포트가 계정에 보관돼요. 게스트로 쓰면 이 기기의 브라우저에만 저장돼요.'],
     ['꿈풀이에 쓴 엽전을 돌려받을 수 있나요?', '꿈풀이는 누르는 순간 바로 풀이가 만들어지는 디지털 콘텐츠라 엽전을 돌려드리지 않아요. 다만 오류로 결과가 나오지 않았다면 고객센터로 알려 주세요. 확인 후 엽전을 다시 넣어 드려요.'],
