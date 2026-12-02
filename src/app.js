@@ -2180,6 +2180,7 @@
     var ready = dmReady();
     /* 2026-11-25 디자인 크리틱 P1-8: 하단 탭 루트 화면이라 보관함처럼 큰 제목. 뒤로 가기 대신 '처음부터'만 */
     var h = '<div class="num-head dm-head"><h1 class="num-title">꿈해몽</h1>' + (dmCtx.theme ? '<button class="btn-ghost" id="btnDmReset" style="padding:8px 14px;font-size:calc(12px*var(--fs))">처음부터</button>' : '') + '</div>' +
+      (dmCtx.theme ? '' : '<div class="s-ban mt dm-ban"><div class="sb-t"><small>꿈해몽 · 오늘의 처방</small><b>어젯밤 꿈, 우니가 풀어 줄게요</b><p>길몽인지 흉몽인지, 행운의 숫자 3개까지</p></div>' + uniImg('u-sleep', 'sb-img') + '</div>') +
       '<div class="card dmc" id="dmChat">' + dmChatHTML() + '</div>';
     if (ready){
       h += '<div class="card dm-card"><label class="dm-lab" for="dmText">내 꿈 이야기</label>' +
@@ -3193,7 +3194,7 @@
     var luck = todayLuck(me, r), lEl = luck.el;
     var opened = store('unsu_drawn') === todayStr();
     setTimeout(function(){ if ($('btnNumBack')) $('btnNumBack').onclick = function(){ go('today'); }; }, 0);
-    var h = head + '<div class="card pouch-card ' + EL_CLASS[lEl] + '" id="numWait"' + (opened ? ' hidden' : '') + '>' +
+    var h = head + '<div class="card pouch-card s-ban lv ' + EL_CLASS[lEl] + '" id="numWait"' + (opened ? ' hidden' : '') + '>' +
       '<div class="pouch-fig" id="pouchFig">' + uniImg('u-pouch') + '</div>' +
       '<p class="helper" style="text-align:center">복주머니를 열면 오늘 ' + esc(me.name) + '님께 필요한 행운의 색, 방향, 작은 행동이 나와요.</p>' +
       '<button class="btn-primary btn-block sheen" id="btnPouch">복주머니 열기</button></div>';
@@ -3526,7 +3527,7 @@
     gh.b = B ? B.id : null;
     if (!gh.edit){ if (!A) gh.edit = 'a'; else if (!B) gh.edit = 'b'; }
     if (gh.edit && !gh.f) gh.f = freshGhForm(gh.edit);
-    var h = '<div class="card gh-box">' + (!(A && B) || gh.edit ? '<div class="gh-duo">' + duoSVG('hug') + '<p>우니와 조아처럼, 두 사람은 얼마나 잘 맞을까요?</p></div>' : '') + '<div class="gh-pair">' + slotHTML(A, 'a', getMe() ? '첫 번째 사람' : '나') + '<div class="gh-amp">合</div>' + slotHTML(B, 'b', '상대') + '</div>';
+    var h = '<div class="card gh-box' + (!(A && B) || gh.edit ? ' s-ban pk' : '') + '">' + (!(A && B) || gh.edit ? '<div class="gh-duo">' + duoSVG('hug') + '<p>우니와 조아처럼, 두 사람은 얼마나 잘 맞을까요?</p></div>' : '') + '<div class="gh-pair">' + slotHTML(A, 'a', getMe() ? '첫 번째 사람' : '나') + '<div class="gh-amp">合</div>' + slotHTML(B, 'b', '상대') + '</div>';
     if (gh.edit) h += ghEditorHTML(gh.edit);
     if (gh.edit === 'b' && getMe() && !NS) h += '<button class="ge-invite" id="btnGhInv2">' + SH_IC.link + '<span>상대 생년월일을 모른다면<br><b>궁합 신청 링크 보내기</b></span><span class="chev">›</span></button>';
     else if (!getMe()) h += '<button class="text-btn" id="btnGhDemo" style="align-self:center">예시 두 사람으로 먼저 보기</button>';
