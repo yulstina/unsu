@@ -2741,13 +2741,12 @@
     /* 2026-11-23 헬로우봇 분석 반영(소율 확정): 오늘 카드 → 아이콘 메뉴 2×5 → 2027 캐러셀 → 맞춤 추천 → 깊이 보는 풀이 → 가볍게 해보기 → 우니와 매일 */
     var low = [['w','money'],['l','love'],['j','career']].sort(function(a, b){ return f.scores[a[0]] - f.scores[b[0]]; })[0];
     /* 2026-11-25 소율: ① 메인 배너 느낌(배지·반짝이·우니 후광) ② 분야 이모티콘이 들어간 오늘 운세 카드 ③ 이야기책 배너와 버튼을 한 카드로 */
-    h += '<section class="home-hero ' + elc + '"><span class="hh-spark s1" aria-hidden="true"></span><span class="hh-spark s2" aria-hidden="true"></span><span class="hh-spark s3" aria-hidden="true"></span>' +
-      '<div class="hh-txt"><span class="hh-badge">오늘의 부적</span><div class="hh-date">' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일 · ' + P.day.hanja + '日 ' + f.ten + '의 날</div>' +
-      '<h1 class="hh-title">' + f.head + '</h1></div>' +
-      '<span class="hh-uni" aria-hidden="true">' + uniImg(drawn ? 'u-gift' : 'u-pouch') + '</span>' +
-      '<div class="hh-acts"><button class="btn-primary hh-cta' + (drawn ? '' : ' sheen') + '" id="btnGoNum">' + (drawn ? '오늘 부적 다시 보기' : '오늘 부적 열기') + '</button><button type="button" class="hh-share" id="btnTodayShare">' + SH_IC.send + '공유</button></div></section>';
-    h += homeQuestHTML();
-    h += bokBannerHTML();
+    /* 2026-12-02 소율 결정 '주요 화면 손으로 새로 그리기': 첫 밝은 시안 구성 — 캐릭터 배너 → 오늘 운세 점수(유지) → 무엇을 볼까요 4칸 → 패키지 배너 */
+    h += '<section class="hm2-hero"><span class="hm2-halo" aria-hidden="true"></span>' +
+      '<div class="hm2-txt"><span class="hm2-kick">TODAY · 오늘의 부적</span><span class="hm2-date">' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일 · ' + P.day.hanja + '日</span>' +
+      '<h1 class="hm2-title">' + f.head + '</h1></div>' +
+      '<span class="hm2-uni" aria-hidden="true">' + uniImg(drawn ? 'u-gift' : 'u-pouch') + '</span>' +
+      '<div class="hm2-acts"><button class="hm2-cta' + (drawn ? '' : ' sheen') + '" id="btnGoNum">' + (drawn ? '오늘 부적 다시 보기' : '오늘 부적 열기') + '</button><button type="button" class="hm2-share" id="btnTodayShare" aria-label="공유">' + SH_IC.send + '</button></div></section>';
     var ftv = ftPeriod(me, r, 'd0').v, ftTop = FT_CATS.slice(1).sort(function(a, b){ return ftv[b[0]] - ftv[a[0]]; })[0][0];
     h += '<section class="home-ft"><button type="button" class="hft-head" id="hmFt"><span class="hft-sc" style="--v:' + f.total + '"><b>' + f.total + '</b><small>점</small></span>' +
       '<span class="hft-t"><small>분야별 · 내일 · 이번 주 · 이번 달</small><b>오늘 운세 자세히</b></span><i aria-hidden="true">›</i></button>' +
@@ -2755,6 +2754,14 @@
         return '<button type="button" class="ftc-' + c[0] + (c[0] === ftTop ? ' top' : '') + '" data-hft="' + c[0] + '" style="--d:' + (i * .35) + 's">' + (c[0] === ftTop ? '<span class="hft-best">오늘 최고</span>' : '') +
           '<i aria-hidden="true"><svg viewBox="0 0 32 32">' + c[2] + '</svg></i><span>' + c[1] + '</span><em data-tier="' + tierOf(ftv[c[0]]) + '">' + ftv[c[0]] + '</em></button>';
       }).join('') + '</div></section>';
+    h += '<section class="hm2-tiles" aria-label="무엇을 볼까요?">' +
+      '<button type="button" id="hm2Saju"><i aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M12.7 6v20M19.3 6v20M6 16h20"/></svg></i><span>내 사주</span></button>' +
+      '<button type="button" id="hm2Gh" class="pk"><i aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 26s-9-5.4-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.6-9 12-9 12z"/></svg></i><span>궁합</span></button>' +
+      '<button type="button" id="hm2Ny"><i aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3"/><path class="fl" d="M16 11.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z"/></svg></i><span>' + TJ_YEAR + ' 운세</span></button>' +
+      '<button type="button" id="hm2Book" class="vi"><i aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9c-3-2-7-2.5-10-2v17c3-.5 7 0 10 2 3-2 7-2.5 10-2V7c-3-.5-7 0-10 2z"/><path d="M16 9v17"/></svg></i><span>이야기책</span></button></section>';
+    h += '<button type="button" class="hm2-pkg" data-pkg="year"><span class="hm2-pt"><small>WITH 조아</small><b>' + esc(PKG.year.name) + '</b><em>신년운세 · 토정 · 달력 · 인연 <strong>' + PKG.year.p.toLocaleString() + '원</strong></em></span>' + uniImg('uj-pouch', 'hm2-pimg') + '</button>';
+    h += homeQuestHTML();
+    h += bokBannerHTML();
     h += '<section class="home-sec hb-sec"><div class="home-book" id="hmBookCard"><div class="hb-row"><span class="hb-img">' + uniImg('u-book') + '</span><div><small>사주 이야기책 · 1장 무료</small><b>' + esc(me.name) + '님 사주의 첫 기둥</b><p>' + '어려운 한자 없이 내 사주를 이야기로 읽어요. 3분이면 돼요.</p></div></div>' +
       '<button type="button" class="hb-btn" id="hmBook">1장 무료로 읽기 <span aria-hidden="true">›</span></button></div></section>';
     h += '<section class="home-sec"><div class="hs-head"><h2 class="sec-title">무엇이 궁금해요?</h2><button type="button" class="hs-link" id="hmTopics">전체 ›</button></div><div class="hm-top">' +
@@ -2779,6 +2786,10 @@
     if ($('bokBan')) $('bokBan').onclick = openBokSheet;
     $('hmTopics').onclick = function(){ openTopics(me, r); };
     $('hmBook').onclick = function(){ openStory(me, r, 0); };
+    $('hm2Saju').onclick = function(){ go('saju'); window.scrollTo(0, 0); };
+    $('hm2Gh').onclick = function(){ go('gunghap'); window.scrollTo(0, 0); };
+    $('hm2Ny').onclick = function(){ openNYSheet(me, r); };
+    $('hm2Book').onclick = function(){ openStory(me, r, 0); };
     var openFt = function(c){ ftSel.p = 'd0'; ftSel.c = c || 'total'; openSheet('<h3 id="sheetTitle">' + esc(me.name) + '님의 운세</h3><div class="ft-box" id="ftBox">' + ftHTML(me, r) + '</div>'); bindFt(me, r); };
     $('hmFt').onclick = function(){ openFt('total'); };
     document.querySelectorAll('.home-ft [data-hft]').forEach(function(b){ b.onclick = function(){ openFt(b.dataset.hft); }; });
