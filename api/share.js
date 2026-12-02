@@ -20,7 +20,7 @@ module.exports = (req, res) => {
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'woonijoa.com';
     const origin = 'https://' + host, c = got.card;
     const title = c.title + ' | 우니조아', desc = c.desc + ' · 눌러서 결과를 보고, 내 사주도 바로 확인해 보세요.';
-    const img = origin + '/api/og?r=' + code;
+    const img = origin + '/api/og?v=2&r=' + code;   /* v: 캐릭터·디자인이 바뀌면 올린다(카카오·CDN 캐시를 새로 받게) — 2026-12-03 토끼 우니 v2 */
     html = html.replace(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title><meta name="robots" content="noindex">');
     [['property', 'og:title', title], ['property', 'og:description', desc], ['property', 'og:url', origin + '/s/' + code], ['property', 'og:image', img],
       ['property', 'og:image:alt', c.title + ' 결과 카드'], ['name', 'twitter:title', title], ['name', 'twitter:description', desc], ['name', 'twitter:image', img]

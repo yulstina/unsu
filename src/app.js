@@ -2823,7 +2823,7 @@
         fig:figSVG(r.animal, f.auraEl, 'mini'),
         text:'[우니조아] ' + me.name + '님의 ' + md + ' 운세\n“' + f.head + '”\n재물 ' + f.scores.w + ' · 연애 ' + f.scores.l + ' · 직업 ' + f.scores.j,
         cta:'너의 오늘 운세도 확인해 봐 →', link:resultLink('d', todayStr(), [me]), shareEntries:[me],
-        card:{ kicker:me.name + '님의 ' + md + ' 운세', head:f.head, rows:[['재물운', f.scores.w], ['연애운', f.scores.l], ['직업운', f.scores.j]] } });
+        card:{ pose:'u-wave', kicker:r.animal + '띠님의 ' + md + ' 운세', head:f.head, rows:[['재물운', f.scores.w], ['연애운', f.scores.l], ['직업운', f.scores.j]], quote:adviceOf(me, r, f.luckyEl), chips:[['행운의 색', f.tip.color], ['행운의 방향', EL_TEXT[f.luckyEl].dir], ['행운 아이템', f.tip.item]], nums:showNums() ? todayLuck(me, r).nums.map(function(o){ return o.n; }) : null } });
     };
     $('btnTodayZ').onclick = function(){ myZ = z.name; renderZGrid(); openZodiac(z, iso); show('zodiac'); };
     body.querySelectorAll('[data-cat]').forEach(function(b){ b.onclick = function(){ openCat(me, r, b.dataset.cat); }; });
@@ -3117,7 +3117,7 @@
         fig:figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
         text:'[우니조아] ' + entry.name + '님의 ' + P.name + ' 좋은 날\n' + S.best.slice(0, 3).map(function(b, i){ return (i + 1) + '순위 ' + tkMDW(b.date); }).join('\n'),
         cta:'내 사주로 좋은 날 찾아보기 →', link:shareBase(),
-        card:{ kicker:entry.name + '님의 ' + P.short + ' 좋은 날', head:tkMDW(b0.date), tag:'1순위 · ' + b0.pillar.name + '일', rows:S.best.slice(0, 3).map(function(b, i){ return [(i + 1) + '순위 ' + tkMD(b.date), b.score]; }) } });
+        card:{ pose:'u-calendar', kicker:entry.name + '님의 ' + P.short + ' 좋은 날', head:tkMDW(b0.date), tag:'1순위 · ' + b0.pillar.name + '일', rows:S.best.slice(0, 3).map(function(b, i){ return [(i + 1) + '순위 ' + tkMD(b.date), b.score]; }) } });
     };
   }
   function tkBannerHTML(){
@@ -3588,7 +3588,7 @@
         fig:figSVG(ra.animal, ANIMAL_EL[ra.animal], 'mini'),
         text:'[우니조아] ' + A.name + ' × ' + B.name + ' 궁합 ' + m.score + '점 · ' + m.grade + '\n“' + m.summary + '”',
         cta:'우리 궁합 결과 보러 가기 →', link:resultLink('g', todayStr(), [A, B]), shareEntries:[A, B],
-        card:{ kicker:A.name + ' × ' + B.name + ' 궁합', head:'“' + m.summary + '”', rows:[['궁합 점수', m.score]], tag:m.grade } });
+        card:{ pose:'uj-hug', kicker:A.name + ' × ' + B.name + ' 궁합', head:'“' + m.summary + '”', rows:[['궁합 점수', m.score]], tag:m.grade } });
     };
     if ($('btnGhInvite')) $('btnGhInvite').onclick = openInvite;
     if (!open){
@@ -6174,7 +6174,7 @@
       var d = new Date(); x.textAlign = 'right'; x.font = '700 34px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(), W - 80, 92);
       /* 반원 + 우니 (패널 위로 몸 반쯤) */
       x.lineWidth = 3; x.strokeStyle = 'rgba(225,210,255,.55)'; x.beginPath(); x.arc(540, 330, 250, Math.PI, 2 * Math.PI); x.stroke();
-      if (uni){ x.save(); x.beginPath(); x.rect(0, 0, W, 318); x.clip(); x.drawImage(uni, 540 - 175, 20, 350, 350); x.restore(); }
+      if (uni){ x.save(); x.beginPath(); x.rect(0, 0, W, 318); x.clip(); var iw = uni.naturalWidth || 350, ih = uni.naturalHeight || 350, sc2 = Math.min(420 / iw, 350 / ih), dw = iw * sc2, dh = ih * sc2; x.drawImage(uni, 540 - dw / 2, 370 - dh, dw, dh); x.restore(); }
       /* 구름 */
       [[150, 310, 90], [235, 300, 70], [90, 330, 60], [930, 310, 90], [845, 300, 70], [990, 330, 60]].forEach(function(cl){
         var cg = x.createRadialGradient(cl[0], cl[1], 4, cl[0], cl[1], cl[2]); cg.addColorStop(0, 'rgba(214,196,255,.95)'); cg.addColorStop(1, 'rgba(160,130,240,.0)');
@@ -6186,40 +6186,55 @@
       x.font = '700 64px ' + G; x.fillStyle = '#FFF4D8';
       var hl = wrap(c.head || '', W - 220, 2), hy = hl.length > 1 ? 452 : 480;
       hl.forEach(function(l){ x.fillText(l, W / 2, hy); hy += 78; });
-      /* 점수 막대 */
-      rr(116, 580, W - 232, 210, 36); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.28)'; x.stroke();
-      var best = Math.max.apply(null, (c.rows || []).map(function(rw){ return rw[1]; }));
-      (c.rows || []).slice(0, 3).forEach(function(rw, k){
-        var yy = 625 + k * 60, top = rw[1] === best;
-        x.textAlign = 'left'; x.font = '700 36px ' + G; x.fillStyle = '#fff'; x.fillText(rw[0], 160, yy);
-        rr(310, yy - 10, 480, 20, 10); x.fillStyle = 'rgba(255,255,255,.14)'; x.fill();
-        rr(310, yy - 10, 480 * Math.max(.05, rw[1] / 100), 20, 10); x.fillStyle = top ? '#F6D98C' : '#B9A2FF'; x.fill();
-        x.textAlign = 'right'; x.font = '700 42px ' + G; x.fillStyle = top ? '#F6D98C' : '#D9CCFF'; x.fillText(rw[1] + '점', W - 150, yy);
+      /* 아래 칸들은 있는 것만, 패널 안에서 세로 가운데로 쌓는다 (오늘의 운세·부적·궁합·좋은 날 공통) */
+      var rows = (c.rows || []).slice(0, 3), blocks = [];
+      if (c.tag) blocks.push(['tag', 70]);
+      if (rows.length) blocks.push(['rows', 40 + rows.length * 60]);
+      if (c.quote) blocks.push(['quote', 122]);
+      if (c.chips && c.chips.length) blocks.push(['chips', 104]);
+      if (c.nums && c.nums.length) blocks.push(['nums', 60]);
+      if (!blocks.length) blocks.push(['fun', 50]);
+      var top0 = hy - 26, avail = 1136 - top0, sum0 = blocks.reduce(function(t, k){ return t + k[1]; }, 0), gap = blocks.length > 1 ? Math.max(10, Math.min(24, (avail - sum0) / (blocks.length - 1))) : 0, tot = sum0 + (blocks.length - 1) * gap;
+      var y = top0 + Math.max(0, (avail - tot) / 2);
+      var best = Math.max.apply(null, rows.map(function(rw){ return rw[1]; }).concat([0]));
+      blocks.forEach(function(bk){
+        var Y = y;
+        if (bk[0] === 'tag'){ x.font = '700 34px ' + G; var tw = x.measureText(c.tag).width + 64; rr(W / 2 - tw / 2, Y + 3, tw, 64, 32); x.fillStyle = '#F6D98C'; x.fill(); x.textAlign = 'center'; x.fillStyle = '#3A2A08'; x.fillText(c.tag, W / 2, Y + 36); }
+        if (bk[0] === 'rows'){
+          rr(116, Y, W - 232, bk[1], 36); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.28)'; x.stroke();
+          rows.forEach(function(rw, k){
+            var yy = Y + 50 + k * 60, top = rows.length > 1 && rw[1] === best;
+            x.textAlign = 'left'; x.font = '700 34px ' + G; x.fillStyle = '#fff'; var lab = String(rw[0]); while (x.measureText(lab).width > 200 && lab.length > 2) lab = lab.slice(0, -1); x.fillText(lab, 150, yy);
+            rr(370, yy - 10, 420, 20, 10); x.fillStyle = 'rgba(255,255,255,.14)'; x.fill();
+            rr(370, yy - 10, 420 * Math.max(.05, Math.min(1, rw[1] / 100)), 20, 10); x.fillStyle = top || rows.length === 1 ? '#F6D98C' : '#B9A2FF'; x.fill();
+            x.textAlign = 'right'; x.font = '700 42px ' + G; x.fillStyle = top || rows.length === 1 ? '#F6D98C' : '#D9CCFF'; x.fillText(rw[1] + '점', W - 140, yy);
+          });
+        }
+        if (bk[0] === 'quote'){
+          rr(106, Y, W - 212, 122, 34); x.fillStyle = 'rgba(160,120,255,.16)'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = 'rgba(214,196,255,.6)'; x.stroke();
+          rr(136, Y + 31, 210, 60, 30); var pg = x.createLinearGradient(136, 0, 346, 0); pg.addColorStop(0, '#FBD3EA'); pg.addColorStop(1, '#D9C6FF'); x.fillStyle = pg; x.fill();
+          x.textAlign = 'center'; x.font = '700 28px ' + G; x.fillStyle = '#3A2470'; x.fillText('오늘의 한마디', 241, Y + 62);
+          x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(372, Y + 31, 2, 60);
+          x.textAlign = 'left'; x.font = '700 29px ' + G; x.fillStyle = '#fff';
+          var ql = wrap(c.quote, W - 106 - 400 - 30, 2), qy = ql.length > 1 ? Y + 41 : Y + 61;
+          ql.forEach(function(l){ x.fillText(l, 400, qy); qy += 42; });
+        }
+        if (bk[0] === 'chips') c.chips.slice(0, 3).forEach(function(ch, k){
+          var cw = 274, gx = 106 + k * (cw + 19);
+          rr(gx, Y, cw, 104, 30); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.3)'; x.stroke();
+          x.textAlign = 'center'; x.font = '700 26px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(ch[0], gx + cw / 2, Y + 30);
+          x.font = '700 38px ' + G; x.fillStyle = '#fff'; var v = String(ch[1]); while (x.measureText(v).width > cw - 30 && v.length > 2) v = v.slice(0, -1);
+          x.fillText(v === String(ch[1]) ? v : v + '…', gx + cw / 2, Y + 74);
+        });
+        if (bk[0] === 'nums'){
+          var lab2 = '행운의 숫자', numT = c.nums.join('  ·  ');
+          x.font = '700 30px ' + G; var lw = x.measureText(lab2).width; x.font = '700 50px ' + G; var nw = x.measureText(numT).width, sx0 = W / 2 - (lw + 36 + nw) / 2;
+          x.textAlign = 'left'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(lab2, sx0, Y + 30);
+          x.font = '700 50px ' + G; x.fillStyle = '#F6D98C'; x.fillText(numT, sx0 + lw + 36, Y + 28);
+        }
+        if (bk[0] === 'fun'){ x.textAlign = 'center'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF'; x.fillText('재미로 보는 운세예요', W / 2, Y + 25); }
+        y += bk[1] + gap;
       });
-      /* 오늘의 한마디 */
-      rr(106, 815, W - 212, 122, 34); x.fillStyle = 'rgba(160,120,255,.16)'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = 'rgba(214,196,255,.6)'; x.stroke();
-      rr(136, 846, 210, 60, 30); var pg = x.createLinearGradient(136, 0, 346, 0); pg.addColorStop(0, '#FBD3EA'); pg.addColorStop(1, '#D9C6FF'); x.fillStyle = pg; x.fill();
-      x.textAlign = 'center'; x.font = '700 28px ' + G; x.fillStyle = '#3A2470'; x.fillText('오늘의 한마디', 241, 877);
-      x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(372, 846, 2, 60);
-      x.textAlign = 'left'; x.font = '700 29px ' + G; x.fillStyle = '#fff';
-      var ql = wrap(c.quote || '', W - 106 - 400 - 30, 2), qy = ql.length > 1 ? 856 : 876;
-      ql.forEach(function(l){ x.fillText(l, 400, qy); qy += 42; });
-      /* 행운 3칸 */
-      (c.chips || []).slice(0, 3).forEach(function(ch, k){
-        var cw = 274, gx = 106 + k * (cw + 19);
-        rr(gx, 960, cw, 104, 30); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.3)'; x.stroke();
-        x.textAlign = 'center'; x.font = '700 26px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(ch[0], gx + cw / 2, 990);
-        x.font = '700 38px ' + G; x.fillStyle = '#fff'; var v = String(ch[1]); while (x.measureText(v).width > cw - 30 && v.length > 2) v = v.slice(0, -1);
-        x.fillText(v === String(ch[1]) ? v : v + '…', gx + cw / 2, 1034);
-      });
-      /* 행운 숫자 */
-      if (c.nums && c.nums.length){
-        x.textAlign = 'center'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF';
-        var lab = '행운의 숫자', numT = c.nums.join('  ·  ');
-        var lw = x.measureText(lab).width; x.font = '700 50px ' + G; var nw = x.measureText(numT).width, sx0 = W / 2 - (lw + 36 + nw) / 2;
-        x.textAlign = 'left'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(lab, sx0, 1108);
-        x.font = '700 50px ' + G; x.fillStyle = '#F6D98C'; x.fillText(numT, sx0 + lw + 36, 1106);
-      }
       /* 버튼 + 주소 */
       rr(170, 1180, W - 340, 100, 50); var bg2 = x.createLinearGradient(170, 0, W - 170, 0); bg2.addColorStop(0, '#7354E8'); bg2.addColorStop(1, '#B05BE0'); x.fillStyle = bg2; x.fill();
       x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
@@ -6227,8 +6242,8 @@
       x.font = '700 32px ' + G; x.fillStyle = '#E6DEFF'; x.fillText('woonijoa.com', W / 2, 1316);
       cv.toBlob(function(b){ if (b) cb(b, URL.createObjectURL(b)); }, 'image/png');
     }
-    if (c.style === 'charm'){
-      var goC = function(){ var im = new Image(); im.onload = function(){ drawCharm(im); }; im.onerror = function(){ drawCharm(null); }; im.src = 'img/' + (c.pose || 'u-pouch') + '.webp'; };
+    if (c.style !== 'old'){
+      var goC = function(){ var im = new Image(); im.onload = function(){ drawCharm(im); }; im.onerror = function(){ drawCharm(null); }; im.src = 'img/' + (c.pose || 'u-wave') + '.webp'; };
       if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 64px "Gowun Batang"')]).then(goC, goC); else goC();
       return;
     }
