@@ -65,6 +65,17 @@
   /* =========================================================
      ATMOSPHERE — 반짝이는 별 + 오로라
      ========================================================= */
+  /* 화면 테마: 어두운(기본) · 밝은 — html[data-theme], 이 기기에만 저장 (2026-12-02 소율: 둘 다 씀) */
+  function isLight(){ return document.documentElement.getAttribute('data-theme') === 'light'; }
+  function getTheme(){ return isLight() ? 'light' : 'dark'; }
+  function setTheme(v){
+    if (v === 'light') document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('unsu_theme', v); } catch(e){}
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = v === 'light' ? '#f8f5fb' : '#0d0b1e';
+    if (typeof kick === 'function') kick();
+    if (typeof syncLz === 'function') syncLz();
+    if (typeof currentView !== 'undefined' && (currentView === 'today' || currentView === 'box')) go(currentView);   /* 글자에 직접 칠한 오행 색을 다시 그린다 */
+  }
   var cv = $('atmosphere'), cx = cv.getContext('2d');
   var off = document.createElement('canvas'), ox = off.getContext('2d');
   var W = 0, H = 0, DPR = 1, stars = [];
@@ -138,14 +149,26 @@
     if (!still && (t - lastDraw < FRAME_MS || t - lastScroll < 160)) return;
     lastDraw = t;
     cx.globalCompositeOperation = 'source-over';
+    var light = isLight();
     var bg = cx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0b0a1a'); bg.addColorStop(.6, '#13112a'); bg.addColorStop(1, '#1e1834');
+    if (light){ bg.addColorStop(0, '#FBF9FD'); bg.addColorStop(.6, '#F6F1FB'); bg.addColorStop(1, '#F1EAFA'); }
+    else { bg.addColorStop(0, '#0b0a1a'); bg.addColorStop(.6, '#13112a'); bg.addColorStop(1, '#1e1834'); }
     cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+    /* 2026-12-02 v2 시안: 큰 빛 번짐(보라 오른쪽 위 · 민트 왼쪽 · 분홍 아래) */
+    (light ? [[.95, .02, .62, '201,184,255', .75], [-.05, .42, .5, '189,235,230', .55], [1, .78, .5, '255,198,218', .6]]
+           : [[.95, .0, .62, '107,75,255', .42], [-.1, .45, .5, '63,208,201', .10], [1.05, .8, .5, '255,111,174', .10]]).forEach(function(b){
+      var R = Math.max(W, 360) * b[2], g = cx.createRadialGradient(W * b[0], H * b[1], 0, W * b[0], H * b[1], R);
+      g.addColorStop(0, 'rgba(' + b[3] + ',' + b[4] + ')'); g.addColorStop(1, 'rgba(' + b[3] + ',0)');
+      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    });
     /* aurora */
     drawOff(t);
-    cx.globalCompositeOperation = 'lighter';
+    cx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    if (light) cx.globalAlpha = .55;
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low';
     cx.drawImage(off, 0, 0, W, H);
+    cx.globalAlpha = 1;
+    if (light){ cx.globalCompositeOperation = 'source-over'; return; }
     /* twinkling stars */
     for (var i = 0; i < stars.length; i++){
       var st = stars[i];
@@ -1915,6 +1938,21 @@
       return '<button type="button" data-fsv="' + i + '" aria-pressed="' + (cur === i) + '"><b style="font-size:' + [17, 21, 25][i] + 'px">가</b><span>' + l + '</span></button>';
     }).join('') + '</div>';
   }
+  function themeSegHTML(){
+    var cur = getTheme();
+    return '<div class="fs-seg th-seg" role="group" aria-label="화면 테마">' + [['dark', '밤하늘', 'd', '어두운 오로라'], ['light', '새벽빛', 'l', '밝은 라벤더']].map(function(o){
+      return '<button type="button" data-thv="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '"><b><i class="th-dot ' + o[2] + '"></i>' + o[1] + '</b><span>' + o[3] + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function bindThemeSeg(root){
+    root.querySelectorAll('[data-thv]').forEach(function(b){
+      b.onclick = function(){
+        setTheme(b.dataset.thv);
+        root.querySelectorAll('[data-thv]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+        toast(b.dataset.thv === 'light' ? '밝은 테마로 바꿨어요' : '어두운 테마로 바꿨어요');
+      };
+    });
+  }
   function bindFsSeg(root){
     root.querySelectorAll('[data-fsv]').forEach(function(b){
       b.onclick = function(){
@@ -3294,7 +3332,7 @@
   function renderBox(){
     var me = getMe(), box = getBox(), dreams = getDreams(), h = NS ? demoBarHTML() : '', H = h;
     /* 2026-11-22 GPT 최종 시안: 저장한 기록 / 내 리포트(2026-11-24 이름 통일) / 엽전 내역 탭 */
-    H += '<div class="num-head"><h1 class="num-title">보관함</h1></div>';
+    H += '<div class="num-head"><h1 class="num-title">마이</h1></div>%%MYHERO%%';
     H += saveStateHTML();
     h = '';
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">저장한 행운 부적</h2><span class="sec-meta">' + box.length + '/' + REC_MAX + '장</span></div>';
@@ -3327,9 +3365,33 @@
         : clog.length ? '<ul class="bx-coin">' + clog.slice(0, 30).map(function(x){ return '<li><span>' + esc(x.why || '') + '<small>' + fmtDate(x.t) + '</small></span><b class="' + (x.n < 0 ? 'm' : 'p') + '">' + (x.n > 0 ? '+' : '') + x.n + '닢</b></li>'; }).join('') + '</ul>'
         : '<div class="bx-empty">' + uniImg('u-empty') + '<p class="helper">아직 엽전 기록이 없어요.</p></div>') + '</div>';
     var tabs = [['saved', '저장한 기록'], ['bought', '내 리포트'], ['coin', '엽전 내역']];
+    H += '<h2 class="bx-h2">보관함</h2>';
     H += '<div class="seg bx-seg" role="tablist" aria-label="보관함 메뉴">' + tabs.map(function(t){ return '<button type="button" role="tab" data-bxt="' + t[0] + '" aria-selected="' + (boxTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
     H += boxTab === 'bought' ? bought : boxTab === 'coin' ? coinH : h;
+    /* 2026-12-02 소율: 보관함 자리 = 마이(내 정보 위 + 보관함 아래 + 구매 내역·설정·고객센터) */
+    var auth = store('unsu_auth'), rr = me ? compute(me) : null;
+    var who = !me ? '내 사주를 등록하면 오늘 운세가 시작돼요' : (NS ? '예시 모드' : isGuest() ? '게스트 · 이 기기에만 저장' : (PROV[auth.provider] || '') + ' 로그인') + (rr && !rr.error ? ' · ' + rr.pillars.day.name + '일주' : '');
+    var hero = '<section class="my-hero"><div class="my-hero-top"><span class="my-av"><img src="img/u-wave.webp" width="50" height="50" alt="" draggable="false"></span>' +
+      '<span class="my-who"><b>' + (me ? esc(me.name) + '님' : '반가워요') + '</b><small>' + who + '</small></span>' +
+      '<button type="button" class="my-edit" id="myHeroEdit">' + (me ? '사주 수정' : '등록하기') + '</button></div>' +
+      '<div class="my-stats"><button type="button" id="myStCoin"><b>' + (isGuest() ? 0 : getCoins()).toLocaleString() + '</b><span>엽전</span></button>' +
+      '<button type="button" id="myStRep"><b>' + rep.length + '</b><span>내 리포트</span></button>' +
+      '<button type="button" id="myStList"><b>' + getList().length + '</b><span>저장한 사람</span></button></div></section>';
+    H = H.replace('%%MYHERO%%', hero);
+    H += '<nav class="my-menu" aria-label="마이 메뉴">' +
+      (me && !NS ? '<button type="button" id="myMnMe">내 정보 · 계정<small>' + (isGuest() ? '로그인하기' : '') + '</small><span class="chev">›</span></button>' : '') +
+      '<button type="button" id="myMnOrd">구매 내역<span class="chev">›</span></button>' +
+      '<button type="button" id="myMnSet">화면 테마 · 글자 크기 · 알림<small>' + (isLight() ? '밝은 테마' : '어두운 테마') + '</small><span class="chev">›</span></button>' +
+      '<button type="button" id="myMnHelp">고객센터 · 약관<span class="chev">›</span></button></nav>';
     $('boxBody').innerHTML = H;
+    $('myHeroEdit').onclick = function(){ if (me) openMy(); else startOnboarding('new'); };
+    $('myStCoin').onclick = function(){ openCoinSheet(); };
+    $('myStRep').onclick = function(){ boxTab = 'bought'; renderBox(); var sg = document.querySelector('.bx-seg'); if (sg) sg.scrollIntoView({ behavior:'smooth', block:'start' }); };
+    $('myStList').onclick = function(){ renderList(); show('list'); };
+    if ($('myMnMe')) $('myMnMe').onclick = function(){ openMy(); };
+    $('myMnOrd').onclick = function(){ openOrdersSheet(); };
+    $('myMnSet').onclick = function(){ openSettings(); };
+    $('myMnHelp').onclick = function(){ openHelpSheet(); };
     $('boxBody').querySelectorAll('[data-bxt]').forEach(function(b){ b.onclick = function(){ boxTab = b.dataset.bxt; renderBox(); }; });
     bindDemoBar(); bindSaveState();
     if ($('bxGoNum')) $('bxGoNum').onclick = function(){ go('num'); };
@@ -3602,6 +3664,7 @@
         row('stNotif', SET_IC.bell, '알림 설정', getNotif().mkt ? '혜택 알림 켬' : '') +
         row('stHelp', SET_IC.help, '고객센터', '공지·자주 묻는 질문·문의') +
       '</div>' +
+      '<div class="st-group st-fs"><div class="st-cap">화면 테마</div>' + themeSegHTML() + '</div>' +
       '<div class="st-group st-fs"><div class="st-cap">글자 크기</div>' + fsSegHTML() + '</div>' +
       '<div class="st-group st-fs"><div class="st-cap">화면 효과 <small>끊기면 ‘가볍게’로 바꿔 보세요</small></div><div class="fs-seg fx-seg" role="group" aria-label="화면 효과">' +
         [['auto', '자동', '기기에 맞춤'], ['full', '풍부하게', '유리·오로라'], ['lite', '가볍게', '빠르고 선명']].map(function(o){ return '<button type="button" data-fxv="' + o[0] + '" aria-pressed="' + (PERF.pref() === o[0]) + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>'; }).join('') + '</div></div>' +
@@ -3611,7 +3674,7 @@
       (guest && !NS ? '<button class="btn-primary btn-block" id="stLogin" style="margin-top:14px">로그인하고 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢 받기</button>' : '') +
       bizFootHTML();
     openSheet(h);
-    var sb = $('sheetBody'); sb.classList.add('st-sheet'); bindFsSeg(sb);
+    var sb = $('sheetBody'); sb.classList.add('st-sheet'); bindFsSeg(sb); bindThemeSeg(sb);
     sb.querySelectorAll('[data-fxv]').forEach(function(b){ b.onclick = function(){ PERF.set(b.dataset.fxv); sb.querySelectorAll('[data-fxv]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); }; });
     $('stProf').onclick = $('stMy').onclick = $('stCoupons').onclick = function(){ closeSheet(); openMy(); };
     $('stOrders').onclick = openOrdersSheet;
@@ -3954,6 +4017,7 @@
       h += '<button class="text-btn" id="btnWithdraw" style="align-self:center">회원 탈퇴</button>';
     }
     h += '</div>';
+    h += '<div class="card"><div class="sec-head"><h2 class="sec-title">화면 테마</h2></div>' + themeSegHTML() + '</div>';
     h += '<div class="card"><div class="sec-head"><h2 class="sec-title">글자 크기</h2></div>' + fsSegHTML() + '</div>';
     h += '<div class="card"><div class="set-list">' +
       (NS ? '' : '<button class="set-row" id="setInvite"><span>친구에게 궁합 신청하기</span><span class="s">초대 링크 보내기 ›</span></button>') +
@@ -3964,7 +4028,7 @@
       '<div class="set-row" style="cursor:default"><span>앱 정보</span><span class="s">우니조아 v1.0 · 재미로 즐기는 콘텐츠</span></div>' +
       '</div></div>';
     $('myBody').innerHTML = h;
-    bindFsSeg($('myBody'));
+    bindFsSeg($('myBody')); bindThemeSeg($('myBody'));
     bindDemoBar();
     $('btnMyEdit').onclick = function(){ if (NS){ toast('예시 모드에서는 수정할 수 없어요'); return; } startOnboarding('edit'); };
     $('btnMySaju').onclick = function(){ openMine(); };
@@ -5060,7 +5124,9 @@
      2026-11-27 소율: "짧지도 길지도 않게, 깊이 파고드는 맛, 돈 쓴 보람". 계산·문장은 src/lens.js (LENS)
      무료: 다섯 렌즈 첫인상(한 줄) + 1번 연해자평 렌즈 전체 / 유료: 렌즈 2~5 · 세 렌즈 겹쳐 읽기 · 도사의 편지
      ========================================================= */
-  var LZ_EL = ['#7fdc9c', '#ff9c86', '#f6cd5b', '#e8ecf6', '#86afff'];
+  var LZ_EL = ['#7fdc9c', '#ff9c86', '#f6cd5b', '#e8ecf6', '#86afff'], LZ_DARK = LZ_EL.slice(), LZ_LIGHT = ['#2E9A5C', '#D9503E', '#B7860F', '#7C879C', '#2F66D8'];
+  function syncLz(){ var a = isLight() ? LZ_LIGHT : LZ_DARK; for (var i = 0; i < 5; i++) LZ_EL[i] = a[i]; }   /* 밝은 테마에선 오행 글자를 짙게 */
+  syncLz();
   var LZ_IC = {
     open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/></svg>',
     share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg>',
