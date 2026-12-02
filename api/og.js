@@ -10,16 +10,16 @@ const A = n => path.join(__dirname, '_assets', n);
 let font = null; const imgs = {};
 const png = n => imgs[n] || (imgs[n] = 'data:image/png;base64,' + fs.readFileSync(A(n + '.png')).toString('base64'));
 const h = (style, children, type) => ({ type: type || 'div', props: { style: Object.assign({ display: 'flex' }, style), children } });
-const tierCol = v => v >= 80 ? '#f5d48a' : v >= 60 ? '#c9b9ff' : v >= 40 ? '#8fe3d0' : '#ff9aa5';
+const tierCol = v => v >= 80 ? '#F6D98C' : v >= 60 ? '#C9B9FF' : v >= 40 ? '#9FE6D6' : '#FFA9C4';
 function rnd(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function tree(c) {
   const r = rnd(c.kicker.length * 7919 + 13), stars = [];
   for (let i = 0; i < 46; i++) { const s = 2 + r() * 4; stars.push(h({ position: 'absolute', left: r() * 1200, top: r() * 630, width: s, height: s, borderRadius: 9, background: '#fff', opacity: .2 + r() * .55 })); }
   const body = [];
-  body.push(h({ fontSize: 34, color: '#d9d1ff' }, c.kicker));
+  body.push(h({ fontSize: 32, color: '#DCD2FF' }, c.kicker));
   const F = (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
-  body.push(h({ fontSize: F, color: '#fff', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
+  body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
   if (c.tag) body.push(h({ marginTop: 22 }, [h({ fontSize: 28, color: '#2a1c00', background: '#f5d48a', padding: '8px 24px', borderRadius: 999 }, c.tag)]));
   if (c.nums) body.push(h({ marginTop: 30, gap: 16 }, c.nums.map(n => h({ minWidth: 104, height: 84, padding: '0 22px', borderRadius: 22, alignItems: 'center', justifyContent: 'center', fontSize: 46, color: '#f5d48a',
     background: 'rgba(245,212,138,.14)', border: '2px solid #f5d48a' }, String(n)))));
@@ -28,15 +28,18 @@ function tree(c) {
     h({ flexGrow: 1, height: 16, borderRadius: 8, background: 'rgba(255,255,255,.16)' }, [h({ width: Math.max(4, Math.min(100, rw[1])) + '%', height: 16, borderRadius: 8, background: tierCol(rw[1]) })]),
     h({ width: 112, justifyContent: 'flex-end', fontSize: 42, color: tierCol(rw[1]) }, rw[1] + '점')
   ]))));
-  const art = c.kind === 'g' ? 'uj-hands' : c.kind === 'n' ? 'u-ball' : 'u-happy';
-  return h({ width: 1200, height: 630, position: 'relative', fontFamily: 'Pretendard', backgroundImage: 'linear-gradient(160deg,#120d36 0%,#2b2170 58%,#4b3b9c 100%)' }, [
+  /* 2026-12-03 새 캐릭터(토끼 우니·조아)로 교체. 부적·운세 = 복주머니 우니 / 손 흔드는 우니, 궁합 = 껴안은 우니와 조아 */
+  const art = c.kind === 'g' ? 'uj-hug' : c.kind === 'n' ? 'u-pouch' : 'u-wave';
+  const G = c.kind === 'g';
+  return h({ width: 1200, height: 630, position: 'relative', fontFamily: 'Pretendard', backgroundImage: 'linear-gradient(160deg,#16103f 0%,#2a1d73 55%,#4a37a3 100%)' }, [
     ...stars,
-    h({ position: 'absolute', right: -60, top: 60, width: 520, height: 520, borderRadius: 999, backgroundImage: 'radial-gradient(circle at center,rgba(255,214,120,.30),rgba(150,120,255,.14) 55%,rgba(150,120,255,0) 70%)' }),
-    { type: 'img', props: { src: png(art), width: c.kind === 'g' ? 420 : 340, height: c.kind === 'g' ? 296 : 340, style: { position: 'absolute', right: c.kind === 'g' ? 36 : 70, top: c.kind === 'g' ? 150 : 128 } } },
-    h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, [h({}, '우니'), h({ color: '#b3a8ff' }, '조아')]),
-    h({ position: 'absolute', left: 64, top: 112, width: 700, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
+    h({ position: 'absolute', right: 40, top: 70, width: 440, height: 440, borderRadius: 999, backgroundImage: 'radial-gradient(circle at center,rgba(190,160,255,.45),rgba(190,160,255,0) 68%)' }),
+    h({ position: 'absolute', right: 60, top: 96, width: 400, height: 400, borderRadius: 999, border: '3px solid rgba(225,210,255,.45)' }),
+    { type: 'img', props: { src: png(art), width: G ? 390 : 360, height: G ? 390 : 360, style: { position: 'absolute', right: G ? 65 : 80, top: G ? 100 : 110 } } },
+    h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, '우니조아'),
+    h({ position: 'absolute', left: 64, top: 112, width: 640, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
     h({ position: 'absolute', left: 64, bottom: 44, alignItems: 'center', gap: 20 }, [
-      h({ fontSize: 28, color: '#fff', background: '#663af3', padding: '12px 28px', borderRadius: 999 }, '눌러서 결과 보기 · 내 사주도 보러 가기'),
+      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
       h({ fontSize: 24, color: '#cfc7f2' }, 'woonijoa.com')
     ])
   ]);
