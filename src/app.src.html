@@ -3342,6 +3342,29 @@
   html[data-theme="light"] .brand{background:linear-gradient(0deg,#231B3D 0%,#5A3FC8 100%);-webkit-background-clip:text;background-clip:text;}
   html[data-theme="light"] .brand .bp{color:#6A4BE0;-webkit-text-fill-color:#6A4BE0;}
   html[data-theme="light"] .tpc-me{--c:#5B3FD0;} html[data-theme="light"] .tpc-rel{--c:#C2335F;} html[data-theme="light"] .tpc-day{--c:#1E7F6A;} html[data-theme="light"] .tpc-year{--c:#8E6514;}
+  /* 2026-12-02 소율: 밝은 테마 = 첫 밝은 시안처럼 흰 카드 + 연라벤더 바탕 + 파스텔 칩 (유리 효과 없음, 효과 '가볍게'에서도 같게) */
+  html[data-theme="light"],html[data-theme="light"][data-perf="lite"]{
+    --glass-tint:#FFFFFF; --glass-tint-strong:#FFFFFF; --c-glass:#FFFFFF; --c-glass-strong:#FFFFFF; --surface-card:#FFFFFF;
+    --glass-blur:none; --glass-shadow:0 6px 20px rgba(90,70,160,.08); --glass-edge:inset 0 0 0 1px rgba(110,90,190,.08);
+    --canvas:#F5F1FC; --c-bg:#F5F1FC;
+  }
+  html[data-theme="light"] body{background:#F5F1FC;}
+  html[data-theme="light"] .topbar{background:linear-gradient(180deg,#F5F1FC 62%,rgba(245,241,252,0));}
+  :where(html[data-theme="light"]) .card{background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px rgba(90,70,160,.08),inset 0 0 0 1px rgba(110,90,190,.07);}
+  :where(html[data-theme="light"]) .sheet{background:#FBF9FE;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  :where(html[data-theme="light"]) .st-group,:where(html[data-theme="light"]) .st-row,:where(html[data-theme="light"]) .st-prof,:where(html[data-theme="light"]) .st-pet{background:#FFFFFF;}
+  /* 탭·칩·작은 버튼: 연보라 면 + 보라 글자, 선택은 흰 면 + 보라 테두리 */
+  :where(html[data-theme="light"]) .seg,:where(html[data-theme="light"]) .pill{background:#EEE8FA;box-shadow:none;}
+  :where(html[data-theme="light"]) .seg button,:where(html[data-theme="light"]) .pill button{color:#5E5578;}
+  :where(html[data-theme="light"]) .seg button[aria-selected="true"],:where(html[data-theme="light"]) .pill button[aria-pressed="true"]{background:#FFFFFF;color:#4A32B8;font-weight:700;box-shadow:0 2px 8px rgba(90,70,160,.14);}
+  :where(html[data-theme="light"]) .fs-seg button{background:#F4F0FC;box-shadow:inset 0 0 0 1px #E6DEF7;color:#5E5578;}
+  :where(html[data-theme="light"]) .fs-seg button[aria-pressed="true"]{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #6A4BE0,0 2px 8px rgba(106,75,224,.15);color:#231B3D;}
+  :where(html[data-theme="light"]) .dmc-chips button{background:#F1ECFB;color:#4A32B8;box-shadow:inset 0 0 0 1px #E3D9F7;}
+  :where(html[data-theme="light"]) .dmc-b{background:#F6F2FD;color:#231B3D;box-shadow:inset 0 0 0 1px #ECE4F8;}
+  :where(html[data-theme="light"]) .btn-soft,:where(html[data-theme="light"]) .btn-ghost{background:#FFFFFF;color:#4A32B8;box-shadow:inset 0 0 0 1px #DCD1F5;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  :where(html[data-theme="light"]) .row-link{color:#352C52;}
+  :where(html[data-theme="light"]) .tabbar-inner{background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html[data-theme="light"] .my-hero,html[data-theme="light"] .my-menu{background:#FFFFFF;box-shadow:0 6px 20px rgba(90,70,160,.08),inset 0 0 0 1px rgba(110,90,190,.07);}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>

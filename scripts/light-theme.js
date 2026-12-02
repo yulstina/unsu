@@ -120,7 +120,8 @@ function transformRule(sel, body){
   const outD = [];
   for (const d of decls){
     if (d.p.startsWith('--')){   /* 규칙 안 강조색 변수(--c, --elc 등)는 글자색처럼 짙게 */
-      const nv = mapValue(d.v, 'fg'); if (nv) outD.push(d.p + ':' + nv); continue;
+      const vk = /tint|bg|surf|glass|wash|scrim|canvas|fill-bg|panel/.test(d.p) ? 'bg' : /shadow|line|edge|border|glow/.test(d.p) ? 'line' : 'fg';
+      const nv = mapValue(d.v, vk); if (nv) outD.push(d.p + ':' + nv); continue;
     }
     const k = kindOf(d.p); if (!k) continue;
     if (k === 'fg' && bgKeep) continue;
