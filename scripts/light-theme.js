@@ -45,7 +45,7 @@ function mapColor(c, kind){
     if (l < .5) return null;                       /* 이미 짙은 글자 */
     if (whiteish) return out({ r:35, g:27, b:61 }, a);   /* 흰 글자 → 잉크 #231B3D */
     /* 밝은 색 글자 → 같은 색조로 짙게 (금 → 짙은 금, 연보라 → 보라) */
-    const nl = Math.max(.24, Math.min(.42, 1.1 - l));
+    const nl = Math.max(.2, Math.min(.34, 1.02 - l));
     return out(fromHsl(h, Math.min(1, s * .9 + .15), nl), a);
   }
   if (kind === 'bg'){
