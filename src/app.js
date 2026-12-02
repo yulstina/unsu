@@ -155,7 +155,7 @@
     else { bg.addColorStop(0, '#0b0a1a'); bg.addColorStop(.6, '#13112a'); bg.addColorStop(1, '#1e1834'); }
     cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
     /* 2026-12-02 v2 시안: 큰 빛 번짐(보라 오른쪽 위 · 민트 왼쪽 · 분홍 아래) */
-    (light ? [[.95, .02, .62, '201,184,255', .75], [-.05, .42, .5, '189,235,230', .55], [1, .78, .5, '255,198,218', .6]]
+    (light ? [[.95, .02, .62, '214,200,255', .5], [-.05, .42, .5, '205,240,236', .35], [1, .78, .5, '255,214,228', .4]]
            : [[.95, .0, .62, '107,75,255', .42], [-.1, .45, .5, '63,208,201', .10], [1.05, .8, .5, '255,111,174', .10]]).forEach(function(b){
       var R = Math.max(W, 360) * b[2], g = cx.createRadialGradient(W * b[0], H * b[1], 0, W * b[0], H * b[1], R);
       g.addColorStop(0, 'rgba(' + b[3] + ',' + b[4] + ')'); g.addColorStop(1, 'rgba(' + b[3] + ',0)');
@@ -164,7 +164,7 @@
     /* aurora */
     drawOff(t);
     cx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    if (light) cx.globalAlpha = .55;
+    if (light) cx.globalAlpha = .3;
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low';
     cx.drawImage(off, 0, 0, W, H);
     cx.globalAlpha = 1;
