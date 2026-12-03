@@ -1,6 +1,6 @@
 <title>우니조아</title>
-<meta name="theme-color" content="#F6F0E7">
-<script>try{if(localStorage.getItem('unsu_theme')!=='dark')document.documentElement.setAttribute('data-theme','light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
+<meta name="theme-color" content="#0d0b1e">
+<script>try{if(localStorage.getItem('unsu_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <meta name="description" content="만세력 기반 사주 풀이와 별자리 운세, 꿈해몽, 행운 부적까지 한 번에 보는 모바일 웹앱">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3566,7 +3566,7 @@ html[data-theme="light"] .hm2-tiles svg{stroke:#9C7430;} html[data-theme="light"
 .hm3-title{margin:0;font-family:var(--font-display);font-weight:700;font-size:28px;line-height:1.25;letter-spacing:-.01em;color:var(--hm3-ink,#F4EEFF);}
 .hm3-head{margin:6px auto 14px;max-width:300px;font-size:14px;line-height:1.5;color:var(--hm3-sub,#B8AFD0);}
 .hm3-arch{margin:0 auto;width:min(68vw,264px);aspect-ratio:415/540;position:relative;}
-.hm3-arch img{display:block;width:100%;height:100%;object-fit:cover;clip-path:inset(.6% 1.4% .8% 1.4% round 15% 15% 4% 4% / 11% 11% 3% 3%);filter:drop-shadow(0 14px 22px rgba(60,30,90,.18));}
+.hm3-arch img{display:block;width:100%;height:100%;object-fit:cover;clip-path:inset(1.2% 2% 1% 2% round 24% 24% 5% 5% / 17% 17% 4% 4%);filter:drop-shadow(0 14px 22px rgba(60,30,90,.18));}
 .hm3-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px;}
 .hm3-cta{flex:0 1 260px;height:52px;border-radius:14px;border:0;font:700 16px/1 var(--font-sans);letter-spacing:-.01em;color:#FFF8EC;background:#4A2C6D;box-shadow:inset 0 0 0 1.5px #D9BB7C,0 6px 16px rgba(74,44,109,.22);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
 .hm3-cta span{font-size:20px;line-height:0;transform:translateY(-1px);}
@@ -3767,6 +3767,50 @@ html[data-theme="light"] .lz-ss b{color:#4A2C6D!important;}
 html[data-theme="light"] .lz-shift{background:#F6EEDF!important;color:#4A3F55!important;}
 html[data-theme="light"] .lz-shift b{color:#9C7430!important;}
 html[data-theme="light"] .lz-lockchip{background:#4A2C6D!important;color:#FFF8EC!important;}
+
+/* ===== 2026-12-03 23:23 소율 결정: 밤하늘 오로라 + 금박 = 기본. 우니조아 시그니처 =====
+   ① 아치 액자(부적 그림 모양) ② 얇은 금선 + 마름모 장식 ③ 붉은 도장(福) ④ 알약·칩 줄이고 명조·여백
+   밤(기본) 쪽만: html:not([data-theme="light"]) */
+:root{--gold:#E7C77E;--gold-line:rgba(231,199,126,.34);--gold-soft:rgba(231,199,126,.12);--seal:#A8322D;}
+/* 제목 아래 금 장식 —◆— */
+.hm3-title::after,.rp-h1::after{content:"◆";display:block;width:100px;margin:10px auto 0;font:400 7px/9px sans-serif;text-align:center;color:var(--gold);text-shadow:none;background:linear-gradient(var(--gold),var(--gold)) left 50%/40px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) right 50%/40px 1px no-repeat;opacity:.9;}
+html[data-theme="light"] .hm3-title::after,html[data-theme="light"] .rp-h1::after{--gold:#B8913F;}
+.rp-h1::after{margin-top:12px;}
+/* 아치 액자 + 붉은 도장 */
+.hm3-arch::after{content:"福";position:absolute;right:-4px;bottom:9%;width:34px;height:34px;display:grid;place-items:center;border-radius:6px;font:700 17px/1 'Noto Serif KR',serif;color:#FBEFE6;background:var(--seal);box-shadow:inset 0 0 0 2px rgba(255,240,230,.35),0 4px 10px rgba(0,0,0,.25);transform:rotate(-8deg);}
+html:not([data-theme="light"]) .hm3-arch img{filter:drop-shadow(0 18px 40px rgba(110,70,200,.35));}
+html:not([data-theme="light"]) .hm3-arch::before{content:"";position:absolute;inset:-8% -14% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(231,199,126,.18),transparent 70%);z-index:-1;}
+.hm3-arch{isolation:isolate;}
+/* 밤: 주 버튼은 금박 */
+html:not([data-theme="light"]) .hm3-cta,html:not([data-theme="light"]) .btn-primary{background:var(--gold)!important;color:#1E1533!important;box-shadow:0 8px 22px rgba(231,199,126,.22),inset 0 1px 0 rgba(255,255,255,.45)!important;}
+html:not([data-theme="light"]) .btn-primary.sheen::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);}
+/* 밤: 카드 = 어두운 유리 + 금 머리카락선 */
+html:not([data-theme="light"]) .rp-card,html:not([data-theme="light"]) .wel3-sample{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;box-shadow:inset 0 0 0 1px var(--gold-line)!important;}
+html:not([data-theme="light"]) .rp-feat{box-shadow:inset 0 0 0 1px rgba(231,199,126,.7)!important;}
+html:not([data-theme="light"]) .home-ft,html:not([data-theme="light"]) .hm2-tiles button{box-shadow:inset 0 0 0 1px var(--gold-line)!important;}
+html:not([data-theme="light"]) .hm2-tiles i{color:var(--gold)!important;}
+html:not([data-theme="light"]) .hm3-rep{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;box-shadow:inset 0 0 0 1px rgba(231,199,126,.6)!important;}
+/* 알약 줄이기: 배지·키워드는 글자로 */
+.rp-badge{background:none!important;padding:0!important;border-radius:0!important;color:var(--rp-gold,#E7C77E)!important;font-size:11.5px!important;letter-spacing:.12em;display:flex!important;align-items:center;gap:8px;}
+.rp-badge::after{content:"";flex:0 0 28px;height:1px;background:currentColor;opacity:.6;}
+.rp-kw{gap:0!important;}
+.rp-kw span{background:none!important;padding:0!important;font-family:var(--font-display);font-size:15px!important;}
+.rp-kw span+span::before{content:"·";margin:0 8px;opacity:.6;}
+/* 리포트 결제 바: 밤에선 유리 + 금 버튼 */
+html:not([data-theme="light"]) .rp-buy{background:rgba(22,17,44,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 0 0 1px var(--gold-line)!important;}
+/* 홈 제목 문구 */
+html:not([data-theme="light"]) .hm3-title{color:#F7F0FF;text-shadow:0 2px 18px rgba(160,120,255,.35);}
+html:not([data-theme="light"]) .hm3-head{color:#C9BEE4;}
+/* 섹션 제목 앞 금 마름모 */
+html:not([data-theme="light"]) .sec-title::before{background:var(--gold)!important;border-radius:1px!important;width:5px!important;height:5px!important;margin-top:-2.5px!important;transform:rotate(45deg);box-shadow:none!important;}
+
+html:not([data-theme="light"]) .ak-chip{background:rgba(255,255,255,.04)!important;color:#F3E9D2!important;box-shadow:inset 0 0 0 1px var(--gold-line)!important;}
+html:not([data-theme="light"]) .ak-send{background:var(--gold)!important;color:#1E1533!important;}
+html:not([data-theme="light"]) .ak-bar{background:rgba(255,255,255,.05)!important;box-shadow:inset 0 0 0 1px var(--gold-line)!important;}
+html:not([data-theme="light"]) .ak-g.me .ak-b{background:var(--gold)!important;color:#1E1533!important;}
+
+.ak-dock{margin-inline:-16px!important;padding-inline:16px!important;padding-bottom:8px!important;}
+html:not([data-theme="light"]) .ak-dock{background:rgba(20,15,42,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--gold-line)!important;}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>

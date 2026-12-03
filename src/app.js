@@ -1945,7 +1945,7 @@
   }
   function themeSegHTML(){
     var cur = getTheme();
-    return '<div class="fs-seg th-seg" role="group" aria-label="화면 테마">' + [['light', '크림', 'l', '기본 · 크림과 자두'], ['dark', '밤 모드', 'd', '어두운 밤하늘']].map(function(o){
+    return '<div class="fs-seg th-seg" role="group" aria-label="화면 테마">' + [['dark', '밤하늘', 'd', '기본 · 오로라와 금박'], ['light', '크림', 'l', '밝은 모드 · 크림과 자두']].map(function(o){
       return '<button type="button" data-thv="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '"><b><i class="th-dot ' + o[2] + '"></i>' + o[1] + '</b><span>' + o[3] + '</span></button>';
     }).join('') + '</div>';
   }
@@ -1954,7 +1954,7 @@
       b.onclick = function(){
         setTheme(b.dataset.thv);
         root.querySelectorAll('[data-thv]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
-        toast(b.dataset.thv === 'light' ? '크림 테마로 바꿨어요' : '밤 모드로 바꿨어요');
+        toast(b.dataset.thv === 'light' ? '밝은 크림 모드로 바꿨어요' : '밤하늘 기본 화면으로 바꿨어요');
       };
     });
   }
@@ -3426,7 +3426,7 @@
     H += '<nav class="my-menu" aria-label="마이 메뉴">' +
       (me && !NS ? '<button type="button" id="myMnMe">내 정보 · 계정<small>' + (isGuest() ? '로그인하기' : '') + '</small><span class="chev">›</span></button>' : '') +
       '<button type="button" id="myMnOrd">구매 내역<span class="chev">›</span></button>' +
-      '<button type="button" id="myMnSet">화면 테마 · 글자 크기 · 알림<small>' + (isLight() ? '크림' : '밤 모드') + '</small><span class="chev">›</span></button>' +
+      '<button type="button" id="myMnSet">화면 테마 · 글자 크기 · 알림<small>' + (isLight() ? '크림' : '밤하늘') + '</small><span class="chev">›</span></button>' +
       '<button type="button" id="myMnHelp">고객센터 · 약관<span class="chev">›</span></button></nav>';
     $('boxBody').innerHTML = H;
     $('myHeroEdit').onclick = function(){ if (me) openMy(); else startOnboarding('new'); };
@@ -5863,7 +5863,7 @@
       var ny = newYear(r), sc = nyScores(me, r), info = sc.info, best = info.slice().sort(function(a, b){ return b.sc - a.sc; })[0];
       var bars = info.map(function(x){ var on = x.m <= 3 || all; return '<div class="rpb' + (on ? ' on' : '') + '"><i style="height:' + (on ? x.sc : 40) + '%"></i><span>' + x.m + '</span></div>'; }).join('');
       h += '<section class="rp-card rp-free"><span class="rp-badge">무료 미리보기</span><h2>' + nm + '님의 ' + TJ_YEAR + '년 키워드</h2>' +
-        '<div class="rp-kw">' + ny.kw.map(function(k){ return '<span>#' + k + '</span>'; }).join('') + '</div><p class="rp-p">' + ny.line + '</p>' +
+        '<div class="rp-kw">' + ny.kw.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div><p class="rp-p">' + ny.line + '</p>' +
         '<div class="rp-bars" aria-label="월별 점수">' + bars + '</div>' +
         '<ul class="rp-why">' + info.slice(0, 3).map(function(x){ return '<li><b>' + x.m + '월 <small>' + x.sc + '점</small></b><span>' + esc(nyWhy(x)) + '</span></li>'; }).join('') + '</ul>' +
         (all ? '' : '<p class="rp-lock">' + LOCK_SVG + '<span>4~12월 중 <b>가장 좋은 달(' + best.sc + '점)</b>과 그 이유는 리포트에서 열려요</span></p>') + '</section>';
@@ -5883,7 +5883,7 @@
     } else {
       var IG = ILGAN[r.pillars.day.stem], yg = EL_TEXT[r.yong];
       h += '<section class="rp-card rp-free"><span class="rp-badge">무료 미리보기</span><h2>' + nm + '님은 ' + esc(IG.img) + '</h2>' +
-        '<div class="rp-kw">' + IG.kw.slice(0, 3).map(function(k){ return '<span>#' + k + '</span>'; }).join('') + '</div><p class="rp-p">' + IG.d + '</p>' +
+        '<div class="rp-kw">' + IG.kw.slice(0, 3).map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div><p class="rp-p">' + IG.d + '</p>' +
         '<div class="rp-facts"><span><small>일간</small>' + esc(IG.t) + '</span><span><small>타고난 힘</small>' + r.strength + '</span><span><small>나를 살리는 기운</small>' + MS.EL_K[r.yong] + ' · ' + yg.color + '</span></div>' +
         (all ? '' : '<p class="rp-lock">' + LOCK_SVG + '<span>돈이 크게 들어오는 시기 3번과 나를 돕는 띠는 리포트에서 열려요</span></p>') + '</section>';
     }
