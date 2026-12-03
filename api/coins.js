@@ -6,7 +6,7 @@
    key 는 같은 적립이 두 번 전송돼도 한 번만 반영되도록 브라우저가 만든 값 */
 const S = require('./_lib/srv');
 const crypto = require('crypto');
-const { EARN, PRICES, AD_COIN_ON, PASS_DREAM_MAX, SPEND_MAX, eventOn, bokPrize } = require('./_lib/shop');
+const { EARN, PRICES, WON, AD_COIN_ON, PASS_DREAM_MAX, SPEND_MAX, eventOn, bokPrize } = require('./_lib/shop');
 const { passUntil } = require('./_lib/pass');
 const ITEM_RE = /^([a-z]+):?([^\s]{0,100})$/;
 
@@ -20,6 +20,18 @@ module.exports = async (req, res) => {
   if (kind === 'spend'){
     const m = ITEM_RE.exec(String(b.item || ''));
     const price = m && PRICES[m[1]];
+    /* 2026-12-03 원화 전용 상품(엽전 가격 없음 — 꿈 풀이 리포트·이야기책 등): 원화 결제가 남긴 'spend:<item>' 기록이 있으면
+       차감 없이 dup 으로 열어 준다. 없으면 'short' → 화면이 원화 결제 시트를 연다. (전에는 'item' 400 이라 결제 뒤 결과가 안 열렸다) */
+    if (!price && m && WON[m[1]]){
+      try {
+        const keys = ['spend:' + m[0], 'spend:' + m[1]].filter((k, i, a) => a.indexOf(k) === i);
+        for (const k of keys){
+          const got = await S.one('coin_ledger?user_id=eq.' + uid + '&ikey=eq.' + encodeURIComponent(k) + '&select=id');
+          if (got) return S.send(res, 200, { ok: true, dup: true });
+        }
+        return S.send(res, 409, { ok: false, err: 'short' });
+      } catch (e) { console.error('coins won-only', e.message); return S.send(res, 500, { ok: false, err: 'server' }); }
+    }
     if (!price || price > SPEND_MAX) return S.send(res, 400, { ok: false, err: 'item' });
     if (b.n !== undefined && Math.round(Number(b.n)) !== -price) return S.send(res, 409, { ok: false, err: 'price', price });
     args = { p_delta: -price, p_daily_max: null };
