@@ -47,8 +47,8 @@ const OG = SITE + '/og.jpg?v=' + ver(fs.readFileSync(path.join(__dirname, '..', 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>우니조아 — 매일 열어보는 나만의 행운 부적</title>
 <meta name="description" content="만세력으로 푸는 사주 원국·대운, 매일 바뀌는 오늘의 운세, 궁합, 꿈해몽, 행운 부적까지. 생년월일만 입력하면 30초면 시작해요.">
-<meta name="theme-color" content="#0d0b1e">
-<script>try{if(localStorage.getItem('unsu_theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').content='#f8f5fb'}}catch(e){}try{var f=parseInt(localStorage.getItem('unsu_fs'),10);if(f>=0&&f<=2)document.documentElement.setAttribute('data-fs',f);var x=localStorage.getItem('unsu_fx'),a=(localStorage.getItem('unsu_fxauto')||'').split('|');if(x==='lite'||(x!=='full'&&a[0]==='lite'))document.documentElement.setAttribute('data-perf','lite')}catch(e){}</script>
+<meta name="theme-color" content="#F6F0E7">
+<script>try{if(localStorage.getItem('unsu_theme')!=='dark'){document.documentElement.setAttribute('data-theme','light')}else{document.querySelector('meta[name=theme-color]').content='#0d0b1e'}}catch(e){document.documentElement.setAttribute('data-theme','light')}try{var f=parseInt(localStorage.getItem('unsu_fs'),10);if(f>=0&&f<=2)document.documentElement.setAttribute('data-fs',f);var x=localStorage.getItem('unsu_fx'),a=(localStorage.getItem('unsu_fxauto')||'').split('|');if(x==='lite'||(x!=='full'&&a[0]==='lite'))document.documentElement.setAttribute('data-perf','lite')}catch(e){}</script>
 <link rel="canonical" href="${SITE}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="우니조아">
