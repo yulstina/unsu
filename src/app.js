@@ -242,8 +242,8 @@
   /* =========================================================
      탭 네비게이션
      ========================================================= */
-  var VIEWS = { today:$('v-today'), onboard:$('v-onboard'), my:$('v-my'), input:$('v-input'), result:$('v-result'), list:$('v-list'), zodiac:$('v-zodiac'), gunghap:$('v-gunghap'), fill:$('v-fill'), dream:$('v-dream'), shared:$('v-shared'), box:$('v-box'), ask:$('v-ask') };
-  var TAB_OF = { today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'today', dream:'dream', shared:'', box:'box', ask:'ask' };   /* 2026-12-02 소율: 우니에게 묻기는 성격이 달라 가운데 탭. 부적은 홈 첫 카드(안 열었으면 홈 탭에 분홍 점) */
+  var VIEWS = { pick:$('v-pick'), today:$('v-today'), onboard:$('v-onboard'), my:$('v-my'), input:$('v-input'), result:$('v-result'), list:$('v-list'), zodiac:$('v-zodiac'), gunghap:$('v-gunghap'), fill:$('v-fill'), dream:$('v-dream'), shared:$('v-shared'), box:$('v-box'), ask:$('v-ask') };
+  var TAB_OF = { pick:'saju', today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'today', dream:'dream', shared:'', box:'box', ask:'ask' };   /* 2026-12-02 소율: 우니에게 묻기는 성격이 달라 가운데 탭. 부적은 홈 첫 카드(안 열었으면 홈 탭에 분홍 점) */
   var currentTab = 'today', currentView = 'today', lastSajuView = null;
   function tuDot(){ var d = document.querySelector('.tu-dot'); if (d) d.hidden = !(typeof getMe === 'function' && getMe()) || (typeof todoDone === 'function' && todoDone('drawn')); }   /* 오늘 부적을 아직 안 열었으면 가운데 탭에 분홍 점 */
   function show(view, tab){
@@ -253,7 +253,7 @@
     currentView = view; currentTab = tab !== undefined ? tab : TAB_OF[view];
     document.body.classList.toggle('focus', view === 'onboard');
     if (typeof updateTopbar === 'function') updateTopbar();
-    if (view === 'input' || view === 'list' || view === 'result') lastSajuView = view;
+    if (view === 'input' || view === 'list' || view === 'result' || view === 'pick') lastSajuView = view;
     document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === currentTab); b.setAttribute('aria-current', b.dataset.tab === currentTab ? 'page' : 'false'); });
     tuDot(); var ti = ['today','saju','ask','dream','box'].indexOf(currentTab), lens = document.querySelector('.tab-lens');
     if (lens){ lens.style.opacity = ti < 0 ? '0' : '1'; if (ti >= 0) lens.style.setProperty('--ti', ti); }
@@ -361,9 +361,11 @@
       if (v === 'result' && (!cur || cur.asTab)) v = getMe() ? 'mine' : 'input';
       if (v === 'mine'){ openMine(); return; }
       if (v === 'list') renderList();
+      if (v === 'pick') renderPick();
       show(v);
     }
     else if (t === 'gunghap'){ renderGunghap(); show('gunghap'); }
+    else if (t === 'pick'){ renderPick(); show('pick'); }
     else if (t === 'dream'){ openDream(); }
     else if (t === 'num' || t === 'fill'){ renderNumToday(); show('fill'); }
     else if (t === 'box'){ renderBox(); show('box'); }
@@ -473,7 +475,7 @@
     return { spark:spark, star:star, confetti:confetti, hop:hop, vib:vib };
   })();
   document.querySelector('.tabbar').addEventListener('click', function(e){ var b = e.target.closest('.tab'); if (b) go(b.dataset.tab); });
-  document.querySelectorAll('.seg button').forEach(function(b){ b.addEventListener('click', function(){ if (b.dataset.sub === 'mine'){ openMine(); return; } if (b.dataset.sub === 'gunghap'){ go('gunghap'); return; } if (b.dataset.sub === 'list') renderList(); show(b.dataset.sub); }); });
+  document.querySelectorAll('.seg button').forEach(function(b){ b.addEventListener('click', function(){ if (b.dataset.sub === 'mine'){ openMine(); return; } if (b.dataset.sub === 'gunghap'){ go('gunghap'); return; } if (b.dataset.sub === 'list') renderList(); if (b.dataset.sub === 'pick') renderPick(); show(b.dataset.sub); }); });
   function openMine(){ var me = getMe(); if (!me){ startOnboarding('new'); return; } var r = compute(me); if (r.error){ show('input'); return; } openResult(me, r, true); }
 
   /* =========================================================
@@ -2763,16 +2765,11 @@
       '<button type="button" id="hm2Gh" class="pk"><i aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 26s-9-5.4-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.6-9 12-9 12z"/></svg></i><span>궁합</span></button>' +
       '<button type="button" id="hm2Ny"><i aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3"/><path class="fl" d="M16 11.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z"/></svg></i><span>' + TJ_YEAR + ' 운세</span></button>' +
       '<button type="button" id="hm2Book" class="vi"><i aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9c-3-2-7-2.5-10-2v17c3-.5 7 0 10 2 3-2 7-2.5 10-2V7c-3-.5-7 0-10 2z"/><path d="M16 9v17"/></svg></i><span>이야기책</span></button></section>';
-    h += '<button type="button" class="hm2-pkg" data-pkg="year"><span class="hm2-pt"><small>WITH 조아</small><b>' + esc(PKG.year.name) + '</b><em>신년운세 · 토정 · 달력 · 인연 <strong>' + PKG.year.p.toLocaleString() + '원</strong></em></span>' + uniImg('uj-pouch', 'hm2-pimg') + '</button>';
+    /* 2026-12-03 P4 홈 5블록: 오늘의 추천 1개 — 12~2월은 2027 한 해 패키지, 그 밖엔 평생 사주 패키지 */
+    var recK = [11, 0, 1].indexOf(now.getMonth()) > -1 ? 'year' : 'life', recP = PKG[recK];
+    h += '<button type="button" class="hm2-pkg" data-pkg="' + recK + '"><span class="hm2-pt"><small>오늘의 추천</small><b>' + esc(recP.name) + '</b><em>' + (recK === 'year' ? '신년운세 · 토정 · 달력 · 인연' : '이야기책 · 재물 · 살 · 귀인 · 다섯 렌즈') + ' <strong>' + recP.p.toLocaleString() + '원</strong></em></span>' + uniImg(recK === 'year' ? 'uj-pouch' : 'u-book', 'hm2-pimg') + '</button>';
     h += homeQuestHTML();
     h += bokBannerHTML();
-    h += '<section class="home-sec hb-sec"><div class="home-book" id="hmBookCard"><div class="hb-row"><span class="hb-img">' + uniImg('u-book') + '</span><div><small>사주 이야기책 · 1장 무료</small><b>' + esc(me.name) + '님 사주의 첫 기둥</b><p>' + '어려운 한자 없이 내 사주를 이야기로 읽어요. 3분이면 돼요.</p></div></div>' +
-      '<button type="button" class="hb-btn" id="hmBook">1장 무료로 읽기 <span aria-hidden="true">›</span></button></div></section>';
-    h += '<section class="home-sec"><div class="hs-head"><h2 class="sec-title">무엇이 궁금해요?</h2><button type="button" class="hs-link" id="hmTopics">전체 ›</button></div><div class="hm-top">' +
-      HOME_TOPICS.map(function(t){ return '<button type="button" class="tpc-' + t.k + '" data-tpc="' + t.k + '"><b>' + t.n + '</b><small>' + t.s.split(' · ').map(function(x){ return '<span>' + x + '</span>'; }).join(' · ') + '</small></button>'; }).join('') + '</div></section>';
-    h += '<section class="home-sec"><div class="hs-head"><h2 class="sec-title">' + TJ_YEAR + ' 정미년, 미리 열어 봐요</h2></div><div class="hp-car" role="list">' +
-      ['tj', 'sal', 'fc', 'ny'].map(function(k){ return homeCardHTML(k, 'car'); }).join('') + '</div></section>';
-    h += lzHomeHTML(me, r);
     h += adSlotHTML('오늘의 운세를 본 뒤');
     var z = getZodiac(r.solar.m, r.solar.d);
     h += '<section class="home-sec"><div class="hs-head"><h2 class="sec-title">가볍게 해보기</h2><span class="hs-meta">모두 무료</span></div><div class="hp-free">' +
@@ -2780,6 +2777,7 @@
       '<button type="button" id="hmDream"><span><b>꿈해몽</b><small>길몽일까? 오늘의 처방</small></span>' + uniImg('u-sleep') + '</button>' +
       '<button type="button" id="hmAsk"><span><b>우니에게 묻기</b><small>고민 하나 · 하루 1번</small></span>' + uniImg('u-thinking') + '</button>' +
       '<button type="button" id="dpNY"><span><b>' + TJ_YEAR + ' 내 키워드</b><small>#' + newYear(r).kw.slice(0, 2).join(' #') + '</small></span>' + uniImg('u-newyear') + '</button></div></section>';
+    h += '<button type="button" class="hm-all" id="hmAll"><span><b>전체 풀이 보기</b><small>패키지 · 리포트 · 990원 맛보기 · 무료</small></span><i aria-hidden="true">›</i></button>';
     h += dailyBoxHTML(me, nums, elc, att.newly);
     var stNow = streakOf(getAtt());
     if (!NS && !store('unsu_auth') && store('unsu_nudge') !== todayStr() && (stNow >= 3 || getCoins() >= 60 || getUnlocks().length))
@@ -2788,17 +2786,14 @@
     body.innerHTML = h;
     $('dpNY').onclick = function(){ openNYSheet(me, r); };
     if ($('bokBan')) $('bokBan').onclick = openBokSheet;
-    $('hmTopics').onclick = function(){ openTopics(me, r); };
-    $('hmBook').onclick = function(){ openStory(me, r, 0); };
     $('hm2Saju').onclick = function(){ go('saju'); window.scrollTo(0, 0); };
     $('hm2Gh').onclick = function(){ go('gunghap'); window.scrollTo(0, 0); };
     $('hm2Ny').onclick = function(){ openNYSheet(me, r); };
     $('hm2Book').onclick = function(){ openStory(me, r, 0); };
+    $('hmAll').onclick = function(){ go('pick'); };
     var openFt = function(c){ ftSel.p = 'd0'; ftSel.c = c || 'total'; openSheet('<h3 id="sheetTitle">' + esc(me.name) + '님의 운세</h3><div class="ft-box" id="ftBox">' + ftHTML(me, r) + '</div>'); bindFt(me, r); };
     $('hmFt').onclick = function(){ openFt('total'); };
     document.querySelectorAll('.home-ft [data-hft]').forEach(function(b){ b.onclick = function(){ openFt(b.dataset.hft); }; });
-    $('hmBookCard').onclick = function(e){ if (e.target.closest('#hmBook')) return; openStory(me, r, 0); };
-    body.querySelectorAll('[data-tpc]').forEach(function(b){ b.onclick = function(){ openHomeTopic(b.dataset.tpc, me, r); }; });
     $('hmAsk').onclick = function(){ openChat(me, r); };
     bindHomeP(me, r, body);
     bindPkg(body);
@@ -3257,6 +3252,7 @@
       if (!isGuest()){ addCoins(TODO_COINS, '오늘 할 일 3/3'); setTimeout(function(){ toast('오늘 할 일 3개 완료! 엽전 +' + TODO_COINS); }, 400); }
     }
     if (currentView === 'today' && $('todoCard')) $('todoCard').outerHTML = todoCardHTML();
+    var hq = document.querySelector('.home-quest'); if (currentView === 'today' && hq){ hq.outerHTML = homeQuestHTML(); bindHomeQuest(); }
   }
   /* 2026-11-29 소율: 처음 온 사람이 뭘 해야 할지 알게 — 홈 맨 위(부적 카드 바로 아래)에 우니 성장 + 다음 할 일 한 줄.
      자세한 건 아래 '우니와 매일' 그대로. 버튼은 기존 .todo-go / [data-pet] 동작을 그대로 쓴다 */
@@ -4593,8 +4589,53 @@
     gh:{ t:'우리 둘 3단 궁합', s:'성격 · 연애 · 결혼 궁합', pose:'wooni-joa', th:'rose', free:'점수 무료', p:'gh' },
     tk:{ t:'중요한 날 잡기', s:'개업 · 이사 · 계약 좋은 날', pose:'u-work', th:'gold', free:'두 달 무료', p:'tk' },
     lv:{ t:'인연이 오는 해와 달', s:'10년 연애·결혼 시기', pose:'joa-love', th:'navy', free:'요약 무료', p:'lv' },
-    job:{ t:'나에게 맞는 일', s:'타고난 재능과 분야', pose:'u-work', th:'teal', free:'', p:'cat' }
+    job:{ t:'나에게 맞는 일', s:'타고난 재능과 분야', pose:'u-work', th:'teal', free:'', p:'cat' },
+    cat:{ t:'분야별 운세', s:'연애 · 재물 · 직업 · 건강을 깊게', pose:'u-thinking', th:'plum', free:'점수 무료', p:'cat' },
+    dream:{ t:'꿈 풀이 리포트', s:'꿈 상징을 사주로 한 번 더 풀이', pose:'u-sleep', th:'navy', free:'해몽 · 행운 숫자 무료', p:'dream' },
+    chat:{ t:'우니에게 묻기 질문권', s:'내 사주로 답하는 고민 상담 10번', pose:'u-thinking', th:'violet', free:'하루 1번 무료', p:'chat' }
   };
+  /* =========================================================
+     풀이 고르기 (2026-12-03 P4, 재설계안 4장): 사주 탭 안 모든 유료 상품의 단 하나의 목록.
+     3층 가격표 그대로 — 패키지 2개 → 리포트(1,900원~) → 맛보기 990원 → 무료. 줄마다 제목 · 한 줄 설명 · 무료 범위 · 가격
+     ========================================================= */
+  var PICK_TIERS = [
+    ['리포트', '한 권으로 깊게', ['tk', 'fl', 'book', 'wl', 'lv', 'dream']],
+    ['맛보기', '990원으로 가볍게', ['cat', 'gh', 'sal', 'gw', 'du', 'tj', 'fc', 'chat']]
+  ];
+  function pickRowHTML(k){
+    var P = HOME_P[k], have = P.p && (owns(P.p) || passActive());
+    return '<button type="button" class="pk-row" data-hp="' + k + '"><span class="pk-ic" aria-hidden="true">' + uniImg(P.pose) + '</span>' +
+      '<span class="pk-t"><b>' + P.t.replace(/<br>/g, ' ') + '</b><small>' + P.s + '</small></span>' +
+      '<span class="pk-pz">' + (have ? '<span class="own">열려 있어요</span>' : (P.p ? '<b>' + priceTag(P.p) + '</b>' : '<b>무료</b>') + (P.free ? '<span>' + P.free + '</span>' : '')) + '</span></button>';
+  }
+  function pickPkgHTML(id){
+    var K = pkgOf(id) || PKG[id]; if (!K) return '';
+    var sum = K.items.reduce(function(a, x){ return a + wonOf(x); }, 0), all = K.items.every(function(x){ return owns(x); });
+    var names = { ny:'신년운세 12개월', tj:'토정비결', cal:'골든타이밍 달력', lv:'인연이 오는 해와 달', ez:'이야기책', wl:'재물 그릇', sal:'살 풀이', gw:'귀인 풀이', fl:'다섯 렌즈' };
+    return '<button type="button" class="pk-row pkg" data-pkg="' + id + '"><span class="pk-ic" aria-hidden="true">' + uniImg(id === 'year' ? 'uj-pouch' : 'u-book') + '</span>' +
+      '<span class="pk-t"><b>' + esc(K.name) + '</b><small>' + K.items.map(function(x){ return names[x] || x; }).join(' · ') + '</small>' + (sum > K.p ? '<em>따로 사면 ' + sum.toLocaleString() + '원</em>' : '') + '</span>' +
+      '<span class="pk-pz">' + (all ? '<span class="own">열려 있어요</span>' : '<b>' + K.p.toLocaleString() + '원</b>') + '</span></button>';
+  }
+  function renderPick(){
+    var body = $('pickBody'), me = getMe(); if (!body) return;
+    if (!me){
+      body.innerHTML = '<div class="pk-head"><h1>풀이 고르기</h1></div><div class="card pk-empty">' + uniImg('u-thinking') + '<p class="body-text">생년월일을 넣으면 내 사주로 볼 수 있는 풀이를 모두 모아 보여 드려요.</p><button class="btn-primary" id="pkGoIn">사주 입력하기</button></div>';
+      $('pkGoIn').onclick = function(){ show('input'); };
+      return;
+    }
+    var r = compute(me); if (r.error){ body.innerHTML = ''; return; }
+    var h = '<div class="pk-head"><h1>풀이 고르기</h1><p class="helper">' + esc(me.name) + '님 사주로 볼 수 있는 풀이를 모두 모았어요. 줄마다 무료로 먼저 볼 수 있어요.</p></div>';
+    h += '<section class="pk-tier"><h2>패키지 <small>여러 풀이를 한 번에</small></h2><div class="pk-list">' + pickPkgHTML('year') + pickPkgHTML('life') + '</div></section>';
+    PICK_TIERS.forEach(function(T){ h += '<section class="pk-tier"><h2>' + T[0] + ' <small>' + T[1] + '</small></h2><div class="pk-list">' + T[2].map(pickRowHTML).join('') + '</div></section>'; });
+    h += '<section class="pk-tier"><h2>무료 <small>언제든 그냥</small></h2><div class="pk-list">' + pickRowHTML('ny') +
+      '<button type="button" class="pk-row" data-tp="job"><span class="pk-ic" aria-hidden="true">' + uniImg('u-work') + '</span><span class="pk-t"><b>나에게 맞는 일</b><small>타고난 재능과 분야</small></span><span class="pk-pz"><b>무료</b></span></button>' +
+      '<button type="button" class="pk-row" data-tp="zodiac"><span class="pk-ic" aria-hidden="true">' + uniImg('u-zodiac') + '</span><span class="pk-t"><b>오늘의 별자리 운세</b><small>12별자리 하루 흐름</small></span><span class="pk-pz"><b>무료</b></span></button></div></section>';
+    h += '<p class="pk-note">결제한 풀이는 마이 › 보관함에서 다시 볼 수 있어요. 이용 기간은 결제일부터 1년이에요.</p>';
+    body.innerHTML = h;
+    bindHomeP(me, r, body); bindPkg(body);
+    var A = topicActs(me, r);
+    body.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ var fn = A[b.dataset.tp]; if (fn) fn(); }; });
+  }
   function homeCardHTML(k, kind){
     var P = HOME_P[k], price = P.p ? priceTag(P.p) : '';
     if (kind === 'car') return '<button type="button" class="hp-card" role="listitem" data-hp="' + k + '"><span class="hp-th th-' + P.th + '"><em>' + P.k + '</em><strong>' + P.t + '</strong>' + uniImg(P.pose) + (P.tag ? '<i class="hp-tag">' + P.tag + '</i>' : '') + '</span>' +
@@ -4625,7 +4666,8 @@
       saju:function(){ go('saju'); window.scrollTo(0, 0); }, lv:function(){ openLoveTiming(me, r); }, gh:function(){ go('gunghap'); window.scrollTo(0, 0); },
       wl:function(){ openWealth(me, r); }, sal:function(){ openSal(me, r); }, gw:function(){ openGuin(me, r); }, tj:function(){ openTojeong(me, r); }, fc:function(){ openFortuneCal(me, r, 0); }, fl:function(){ openLens(me, r); }, du:function(){ openDecade(me, r); },
       tk:function(){ openTaekil(me, r); }, job:function(){ openCat(me, r, 'job'); }, all:function(){ openTopics(me, r); },
-      ny:function(){ openNYSheet(me, r); }, book:function(){ openStory(me, r, 0); }
+      ny:function(){ openNYSheet(me, r); }, book:function(){ openStory(me, r, 0); },
+      cat:function(){ openCat(me, r, 'love'); }, dream:function(){ openDream(); }, chat:function(){ openChat(me, r); }
     };
     /* 아이콘 메뉴는 바로 열고, 상품 카드(캐러셀·목록·추천)는 상세 시트를 먼저 */
     root.querySelectorAll('[data-hp]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.hp, fn = A[k]; if (!fn) return; if (b.closest('.hp-grid')) fn(); else openHomeDetail(k, me, r, fn); }; });
@@ -4659,13 +4701,12 @@
     $('pdGo').onclick = function(){ closeSheet(); setTimeout(go2, 260); };
   }
   /* 우니와 매일: 출석 줄 + [오늘 할 일 · 꾹 뽑기 · 우니 키우기] 탭 한 장. 모든 부품은 DOM 에 그대로 두고 보이기만 바꾼다(바인딩 유지) */
-  var dailyTab = 'todo';
+  var dailyTab = 'peek';   /* 2026-12-03 P4: 할 일 목록은 홈 위 '우니 + 오늘 할 일' 한 곳에만 */
   function dailyBoxHTML(me, nums, elc, newly){
-    var T = [['todo', '오늘 할 일'], ['rit', '개운 리추얼'], ['peek', '꾹 뽑기'], ['pet', '우니 키우기']];
+    var T = [['peek', '꾹 뽑기'], ['rit', '개운 리추얼'], ['pet', '우니 키우기']];
     return '<section class="home-sec daily-box"><div class="hs-head"><h2 class="sec-title">우니와 매일</h2><button type="button" class="hs-link" id="dpSet">엽전 ' + (isGuest() ? '0' : getCoins().toLocaleString()) + '닢 ›</button></div>' +
       '<div class="db-card">' + attStripHTML(newly) +
       '<div class="db-tabs" role="tablist">' + T.map(function(t){ return '<button type="button" role="tab" data-db="' + t[0] + '" aria-selected="' + (t[0] === dailyTab) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="db-pane" data-dbp="todo"' + (dailyTab === 'todo' ? '' : ' hidden') + '>' + todoCardHTML() + '</div>' +
       '<div class="db-pane" data-dbp="rit"' + (dailyTab === 'rit' ? '' : ' hidden') + '>' + ritualCardHTML(me) + '</div>' +
       '<div class="db-pane" data-dbp="peek"' + (dailyTab === 'peek' ? '' : ' hidden') + '>' + peekCardHTML(me, nums, elc) + '</div>' +
       '<div class="db-pane" data-dbp="pet"' + (dailyTab === 'pet' ? '' : ' hidden') + '>' + petCardHTML() + '</div></div></section>';
