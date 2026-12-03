@@ -3315,7 +3315,7 @@
     --c-gold-100:#5A3F0A; --c-gold-200:#7A5610; --c-gold-300:#8E6514; --c-gold-400:#B0842A;
     --c-pink:#C2335F; --c-peach:#C24F3A; --c-mint:#1E8C76; --c-sky:#3F5FC9;
     --c-danger:#C2402C; --c-danger-bg:rgba(220,80,60,.10); --c-success:#1E8C76;
-    --el-wood:#2E9A5C; --el-fire:#D9503E; --el-earth:#B7860F; --el-metal:#7C879C; --el-water:#2F66D8;
+    --el-wood:#2E9A5C; --el-fire:#D9503E; --el-earth:#B7860F; --el-metal:#6B7486; --el-water:#2F66D8;
     --line-gold:inset 0 0 0 1px rgba(176,132,42,.35);
     --glass-blur:blur(20px) saturate(140%);
     --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.7);
@@ -3695,6 +3695,78 @@ html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::p
 .wel3-demo b{font-size:15px;}
 .wel3-demo small{font-size:12.5px;color:var(--rp-sub,#B8AFD0);}
 .wel3-demo i{font-style:normal;font-size:20px;color:var(--rp-link,#E9C77B);}
+
+/* ===== 2026-12-03 23:18 소율 피드백 2차 ===== */
+/* 첫 화면·홈: 제목 + 부적 + 버튼이 첫 화면에 다 들어오게 (화면 높이로 그림 크기 조절) */
+.hm3-arch{width:min(66vw,250px,calc((100svh - 360px) * .77));}
+.wel3-hero .hm3-title{margin-bottom:16px;}
+.hm3-hero .hm3-title{margin-top:2px;}
+.hm3-head{margin:6px auto 12px;}
+/* 헤더: 떠 있는 둥근 상자 대신 화면 폭 그대로, 아래 얇은 선 */
+body.scrolled .topbar{border-radius:0!important;}
+html[data-theme="light"] .topbar,html[data-theme="light"] body.scrolled .topbar{background:#F6F0E7!important;box-shadow:0 1px 0 #E7DACB!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+@media (min-width:492px){ html[data-theme="light"] body.scrolled .topbar{padding-inline:0!important;} }
+/* 로딩 시트 단계 글자 */
+html[data-theme="light"] .uload-steps li{color:#4A3F55;font-weight:500;}
+html[data-theme="light"] .uload-steps li::before{box-shadow:inset 0 0 0 2px #D9BB7C;}
+html[data-theme="light"] .uload-steps li::after{border-color:#FFF8EC;}
+html[data-theme="light"] .uload-bar{background:#EFE6DA!important;}
+html[data-theme="light"] .uload-bar i{background:#4A2C6D!important;}
+/* 리포트 표지: 테두리·그림자 없이 둥근 모서리만 */
+.rp-cover{box-shadow:none!important;border-radius:16px;}
+.rp-cover img{clip-path:inset(1.2% 1% 1.6% 1% round 14px);transform:scale(1.03);}
+.rp-cover.css{box-shadow:none!important;}
+/* 아래 결제 바: 자두색 한 덩어리 + 금 글자 */
+.rp-buy{padding:8px 8px 8px 18px!important;background:#2E1A47!important;box-shadow:0 12px 28px rgba(46,26,71,.35),inset 0 0 0 1px rgba(217,187,124,.55)!important;}
+.rp-pr s{color:#B9A8CF!important;}
+.rp-pr b{color:#F3DFA8!important;font-family:var(--font-display);font-size:21px!important;letter-spacing:-.01em;}
+.rp-pr small{color:#CDBFE0!important;}
+.rp-go{background:#F3DFA8!important;color:#2E1A47!important;box-shadow:none!important;border-radius:12px!important;height:48px!important;}
+/* 묻기: 크림 한 톤으로 */
+html[data-theme="light"] .ak-g.bot .ak-b{background:#FFFCF7!important;color:#2B1E3A!important;box-shadow:inset 0 0 0 1px #E7DACB!important;}
+html[data-theme="light"] .ak-g.me .ak-b{background:#4A2C6D!important;color:#FFF8EC!important;box-shadow:none!important;}
+html[data-theme="light"] .ak-sticker{background:transparent!important;box-shadow:none!important;}
+html[data-theme="light"] .ak-saju{background:#FFFCF7!important;box-shadow:inset 0 0 0 1px #E7DACB!important;}
+html[data-theme="light"] .ak-pc.me{background:#F6EEDF!important;box-shadow:inset 0 0 0 1px #D9BB7C!important;}
+html[data-theme="light"] .ak-pc small{color:#7A6C80!important;}
+html[data-theme="light"] .ak-pc i{background:color-mix(in srgb,var(--c) 10%,#FFFCF7)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)!important;color:var(--c)!important;}
+html[data-theme="light"] .ak-saju p{color:#5E5066!important;}
+html[data-theme="light"] .ak-chip{background:#FFFCF7!important;color:#4A2C6D!important;box-shadow:inset 0 0 0 1px #D9BB7C!important;}
+html[data-theme="light"] .ak-who,html[data-theme="light"] .ak-g time{color:#7A6C80!important;}
+.ak-dock{background:var(--canvas,#0d0b1e)!important;padding-top:10px!important;box-shadow:0 -1px 0 rgba(255,255,255,.08);}
+html[data-theme="light"] .ak-dock{background:#F6F0E7!important;box-shadow:0 -1px 0 #E7DACB;}
+html[data-theme="light"] .ak-bar{background:#FFFCF7!important;box-shadow:inset 0 0 0 1px #D9BB7C!important;}
+html[data-theme="light"] .ak-bar textarea{background:transparent!important;border:0!important;box-shadow:none!important;color:#2B1E3A!important;}
+html[data-theme="light"] .ak-send{background:#4A2C6D!important;color:#FFF8EC!important;}
+
+/* 다섯 렌즈: 다섯 색 대신 자두·금 한 톤 (2026-12-03 소율 '컨셉 일관성') */
+.lz-sheet .lz-card,.lz-sheet .lz-first li,.lz-sheet .lz-first em,.lz-sheet [style*="--c"]{--c:#E9C77B!important;}
+.lz-spine>rect:first-child{fill:#4A2C6D;stroke:#C9A65E;stroke-width:1.2;}
+.lz-spine:nth-of-type(even)>rect:first-child{fill:#5E3D86;}
+.lz-spine>rect:not(:first-child){fill:#D9BB7C;opacity:.85;}
+.lz-spt{fill:#F3DFA8!important;}
+.lz-spine path{stroke:#F3DFA8!important;opacity:.7!important;}
+.lz-shelf>rect:first-child{fill:#C9A65E;opacity:.55;}
+.lz-roof{background:#4A2C6D!important;opacity:1!important;clip-path:polygon(6% 100%,50% 0,94% 100%)!important;}
+.lz-roof::after{background:#D9BB7C!important;height:3px!important;top:72%!important;left:20%!important;right:20%!important;border-radius:2px!important;}
+.lz-no{background:#4A2C6D!important;color:#F3DFA8!important;box-shadow:inset 0 0 0 1px #C9A65E;}
+.lz-seal{background:#9B2F2F!important;}
+html[data-theme="light"] .lz-sheet{--lz-ink:#2B1E3A;--lz-sub:#5E5066;--lz-line:#E7DACB;}
+html[data-theme="light"] .lz-sheet [style*="--c"],html[data-theme="light"] .lz-sheet .lz-card,html[data-theme="light"] .lz-sheet .lz-first em{--c:#9C7430!important;}
+html[data-theme="light"] .lz-card{background:#FFFCF7!important;box-shadow:inset 0 0 0 1px #E7DACB!important;}
+html[data-theme="light"] .lz-ch b,html[data-theme="light"] .lz-head,html[data-theme="light"] .lz-pr b{color:#2B1E3A!important;}
+html[data-theme="light"] .lz-first{background:#FFFCF7!important;box-shadow:inset 0 0 0 1px #E7DACB!important;}
+html[data-theme="light"] .lz-first h4{color:#9C7430!important;}
+html[data-theme="light"] .lz-wg span,html[data-theme="light"] .lz-col,html[data-theme="light"] .lz-pos li,html[data-theme="light"] .lz-ss div,html[data-theme="light"] .lz-now,html[data-theme="light"] .lz-pr{background:#F8F2E9!important;box-shadow:none!important;}
+html[data-theme="light"] .lz-pr{border-left-color:#C9A65E!important;}
+html[data-theme="light"] .lz-wg span.me,html[data-theme="light"] .lz-col.me{background:#F3E6CE!important;box-shadow:inset 0 0 0 1.5px #C9A65E!important;}
+html[data-theme="light"] .lz-cols{background:#F1E8DA!important;}
+html[data-theme="light"] .lz-col em{background:#EADFCB!important;color:#4A3F55!important;}
+html[data-theme="light"] .lz-pos span,html[data-theme="light"] .lz-now em{background:#4A2C6D!important;color:#FFF8EC!important;}
+html[data-theme="light"] .lz-ss b{color:#4A2C6D!important;}
+html[data-theme="light"] .lz-shift{background:#F6EEDF!important;color:#4A3F55!important;}
+html[data-theme="light"] .lz-shift b{color:#9C7430!important;}
+html[data-theme="light"] .lz-lockchip{background:#4A2C6D!important;color:#FFF8EC!important;}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>

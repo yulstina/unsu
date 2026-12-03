@@ -2774,7 +2774,7 @@
     /* 2026-11-25 소율: ① 메인 배너 느낌(배지·반짝이·우니 후광) ② 분야 이모티콘이 들어간 오늘 운세 카드 ③ 이야기책 배너와 버튼을 한 카드로 */
     /* 2026-12-02 소율 결정 '주요 화면 손으로 새로 그리기': 첫 밝은 시안 구성 — 캐릭터 배너 → 오늘 운세 점수(유지) → 무엇을 볼까요 4칸 → 패키지 배너 */
     /* 2026-12-03 22:52 소율 결정(지피티 시안 톤): 가운데 날짜 → 명조 제목 → 아치 액자 부적 그림 → 자두색 버튼 */
-    h += '<section class="hm3-hero"><p class="hm3-date">' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일 · ' + P.day.hanja + '日</p>' +
+    h += '<section class="hm3-hero">' +
       '<h1 class="hm3-title">오늘의 행운 부적</h1><p class="hm3-head">' + f.head + '</p>' +
       '<figure class="hm3-arch"><img src="img/charm-arch.webp" alt="복주머니를 든 우니" width="415" height="540" decoding="async"></figure>' +
       '<div class="hm3-acts"><button class="hm3-cta' + (drawn ? '' : ' sheen') + '" id="btnGoNum">' + (drawn ? '오늘 부적 다시 보기' : '무료로 부적 열기') + ' <span aria-hidden="true">›</span></button><button type="button" class="hm2-share" id="btnTodayShare" aria-label="공유">' + SH_IC.send + '</button></div></section>';
@@ -3788,11 +3788,10 @@
     var acc = store('unsu_account');
     /* 2026-12-03 소율: 첫 화면 다시 — 홈과 같은 아치 부적 그림 · 자두색 버튼 · 부적에 담기는 것 3칸 · 체험은 한 줄 */
     var h = INVITE ? inviteHeroHTML() : '<div class="wel-hero wel3">' +
-      '<section class="hm3-hero"><p class="hm3-date">' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일 · ' + P.day.hanja + '日</p>' +
-      '<h1 class="hm3-title">매일 열어보는<br>나만의 행운 부적</h1><p class="hm3-head">생년월일만 넣으면 오늘 나에게 맞는 색 · 방향 · 작은 행동을 골라 드려요</p>' +
+      '<section class="hm3-hero wel3-hero">' +
+      '<h1 class="hm3-title">매일 열어보는<br>나만의 행운 부적</h1>' +
       '<figure class="hm3-arch" id="welFig"><img src="img/charm-arch.webp" alt="복주머니를 든 우니" width="415" height="540" decoding="async"></figure>' +
       '<div class="hm3-acts"><button class="hm3-cta" id="btnWelStart">내 행운 부적 무료로 열기 <span aria-hidden="true">›</span></button></div></section>' +
-      '<div class="wel3-sample" aria-label="예시 부적"><p class="wel3-h"><span>예시</span>김운수님의 오늘 부적에는</p><div class="wel3-g"><span><small>행운의 색</small>검정 · 남색</span><span><small>좋은 방향</small>북쪽</span><span><small>작은 행동</small>물 한 잔 천천히</span></div></div>' +
       '<button type="button" class="wel3-demo" id="btnWelDemo"><span><b>입력 없이 홈 구경하기</b><small>예시 사주로 1분 둘러봐요</small></span><i aria-hidden="true">›</i></button>' +
       (isGuest() ? '<p class="wel-login">이미 쓰던 계정이 있나요? <button type="button" id="btnWelLogin">로그인</button></p>' : '') + '</div>';
     if (acc && acc.snapshot && acc.snapshot.unsu_me){
@@ -5214,7 +5213,7 @@
      2026-11-27 소율: "짧지도 길지도 않게, 깊이 파고드는 맛, 돈 쓴 보람". 계산·문장은 src/lens.js (LENS)
      무료: 다섯 렌즈 첫인상(한 줄) + 1번 연해자평 렌즈 전체 / 유료: 렌즈 2~5 · 세 렌즈 겹쳐 읽기 · 도사의 편지
      ========================================================= */
-  var LZ_EL = ['#7fdc9c', '#ff9c86', '#f6cd5b', '#e8ecf6', '#86afff'], LZ_DARK = LZ_EL.slice(), LZ_LIGHT = ['#2E9A5C', '#D9503E', '#B7860F', '#7C879C', '#2F66D8'];
+  var LZ_EL = ['#7fdc9c', '#ff9c86', '#f6cd5b', '#e8ecf6', '#86afff'], LZ_DARK = LZ_EL.slice(), LZ_LIGHT = ['#2E9A5C', '#D9503E', '#B7860F', '#6B7486', '#2F66D8'];
   function syncLz(){ var a = isLight() ? LZ_LIGHT : LZ_DARK; for (var i = 0; i < 5; i++) LZ_EL[i] = a[i]; }   /* 밝은 테마에선 오행 글자를 짙게 */
   syncLz();
   var LZ_IC = {
@@ -5591,10 +5590,10 @@
   function akSajuCard(me, r){
     var P = r.pillars, cols = [['hour','시'],['day','일'],['month','월'],['year','년']].map(function(k){
       var p = P[k[0]];
-      return '<span class="ak-pc' + (k[0] === 'day' ? ' me' : '') + '"><small>' + k[1] + '</small>' + (p ? '<i style="--c:' + EL_HEX[p.sEl] + '">' + p.sh + '</i><i style="--c:' + EL_HEX[p.bEl] + '">' + p.bh + '</i>' : '<i class="no">?</i><i class="no">?</i>') + '</span>';
+      return '<span class="ak-pc' + (k[0] === 'day' ? ' me' : '') + '"><small>' + k[1] + '</small>' + (p ? '<i style="--c:' + (isLight() ? LZ_LIGHT : EL_HEX)[p.sEl] + '">' + p.sh + '</i><i style="--c:' + (isLight() ? LZ_LIGHT : EL_HEX)[p.bEl] + '">' + p.bh + '</i>' : '<i class="no">?</i><i class="no">?</i>') + '</span>';
     }).join('');
     var dS = P.day.stem;
-    return '<div class="ak-saju" aria-label="' + esc(me.name) + '님 사주 원국"><div class="ak-pcs">' + cols + '</div><p><b>' + MS.STEM_K[dS] + MS.EL_K[MS.STEM_EL[dS]] + ' 일간</b> · ' + r.strength + ' · 힘이 되는 기운 <b style="color:' + EL_HEX[r.yong] + '">' + MS.EL_K[r.yong] + '</b></p></div>';
+    return '<div class="ak-saju" aria-label="' + esc(me.name) + '님 사주 원국"><div class="ak-pcs">' + cols + '</div><p><b>' + MS.STEM_K[dS] + MS.EL_K[MS.STEM_EL[dS]] + ' 일간</b> · ' + r.strength + ' · 힘이 되는 기운 <b style="color:' + (isLight() ? LZ_LIGHT : EL_HEX)[r.yong] + '">' + MS.EL_K[r.yong] + '</b></p></div>';
   }
   function akRecs(me, topic){
     var all = {}; topicGroups().forEach(function(g){ g[1].forEach(function(x){ all[x[0]] = x; }); });
