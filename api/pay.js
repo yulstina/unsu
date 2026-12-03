@@ -20,7 +20,7 @@ function doneUrl(o){
 function finish(req, res, url){
   if (req.query && req.query.json === '1'){
     const ok = /pay=ok/.test(url), m = /code=([^&]*)/.exec(url);
-    return S.send(res, ok ? 200 : 409, { ok, code: m ? decodeURIComponent(m[1]) : null });
+    return S.send(res, ok ? 200 : 409, { ok, review: /pay=review/.test(url), code: m ? decodeURIComponent(m[1]) : null });
   }
   return S.redirect(res, url);
 }
@@ -34,8 +34,8 @@ module.exports = async (req, res) => {
     return S.send(res, 404, { ok: false });
   } catch (e) {
     console.error('pay', a, e.message);
-    if (a === 'confirm') return S.redirect(res, '/?pay=fail&code=SERVER');
-    if (a === 'webhook') return S.send(res, 200, { ok: false });   /* 토스는 200 이 아니면 재전송한다. 처리 실패는 로그로 남기고 다음 이벤트·수동 확인으로 */
+    if (a === 'confirm') return finish(req, res, '/?pay=review&code=CHECK_STATUS');
+    if (a === 'webhook') return S.send(res, 503, { ok: false });
     return S.send(res, 500, { ok: false, err: 'server' });
   }
 };
@@ -43,14 +43,45 @@ module.exports = async (req, res) => {
 /* 토스 웹훅(PAYMENT_STATUS_CHANGED 등): 본문은 믿지 않고 paymentKey 로 토스에서 결제를 다시 조회해,
    상점관리자·카드사에서 취소된 건만 주문을 refunded 로 맞춘다. 지급 취소(엽전 회수)는 하지 않고 기록만 한다. */
 async function webhook(req, res){
-  if (req.method !== 'POST' || !process.env.TOSS_SECRET_KEY) return S.send(res, 200, { ok: true });
+  if (req.method !== 'POST') return S.send(res, 405, { ok: false });
   const b = await S.body(req);
   const d = (b && b.data) || {};
+  if (b && ['Transaction.Paid', 'Transaction.Cancelled', 'Transaction.PartialCancelled'].includes(b.type) && process.env.PORTONE_API_SECRET){
+    const id = String(d.paymentId || '');
+    if (/^wj[a-z0-9]+$/.test(id) && d.storeId === process.env.PORTONE_STORE_ID){
+      const o = await findOrder(id);
+      if (o && o.status === 'paid' && b.type !== 'Transaction.Paid'){
+        const p = await portonePayment(id);
+        if (matchesPortone(o, p) && ['CANCELLED', 'PARTIAL_CANCELLED'].includes(p.status)){
+          const full = p.status === 'CANCELLED', refunded = full ? o.amount : p.amount.cancelled;
+          if (!Number.isInteger(refunded) || refunded < 0 || refunded > o.amount) throw new Error('Invalid refund amount');
+          await S.db('orders?order_id=eq.' + id + '&status=eq.paid&or=(refund_amount.is.null,refund_amount.lte.' + refunded + ')', {
+            method:'PATCH', prefer:'return=minimal', body:{ status:full ? 'refunded' : 'paid', refund_amount:refunded, refunded_at:new Date().toISOString() }
+          });
+        }
+      } else if (o && o.status === 'ready' && b.type === 'Transaction.Paid'){
+        const p = await portonePayment(id);
+        if (p.status !== 'PAID') {
+          if (['CANCELLED','PARTIAL_CANCELLED','FAILED'].includes(p.status)) return S.send(res, 200, { ok: true });
+          return S.send(res, 503, { ok: false });
+        }
+        if (!matchesPortone(o, p)) throw new Error('PortOne order mismatch');
+        await settle(o, portonePatch(o, p));
+      }
+    }
+    return S.send(res, 200, { ok: true });
+  }
+  if (!process.env.TOSS_SECRET_KEY) return S.send(res, 200, { ok: true });
   const paymentKey = String(d.paymentKey || '');
   if (!paymentKey || !/^[A-Za-z0-9_\-]{10,200}$/.test(paymentKey)) return S.send(res, 200, { ok: true });
   const r = await fetch('https://api.tosspayments.com/v1/payments/' + encodeURIComponent(paymentKey), { headers: { Authorization: 'Basic ' + Buffer.from(process.env.TOSS_SECRET_KEY + ':').toString('base64') } });
   const p = await r.json().catch(() => ({}));
+  if (r.status >= 500 || r.status === 429) return S.send(res, 503, { ok: false });
   if (!r.ok || !/^wj[a-z0-9]+$/.test(String(p.orderId || ''))) return S.send(res, 200, { ok: true });
+  if (p.status === 'DONE'){
+    const o = await findOrder(p.orderId);
+    if (o && o.status === 'ready' && matchesToss(o, p, paymentKey)) await settle(o, tossPatch(p));
+  }
   if (p.status === 'CANCELED' || p.status === 'PARTIAL_CANCELED'){
     const full = p.status === 'CANCELED';
     const left = Number(p.balanceAmount);
@@ -100,54 +131,68 @@ async function order(req, res){
   return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P ? P.p : Q.p, orderName: name, customerKey: cust });
 }
 
+const findOrder = id => S.one('orders?order_id=eq.' + id + '&select=order_id,user_id,pack,coins,bonus,amount,status,raw');
+
+function resultUrl(o, status){
+  if (status === 'paid') return doneUrl(o);
+  if (status === 'duplicate_review' || status === 'refunded') return '/?pay=review&code=' + status.toUpperCase();
+  return '/?pay=fail&code=ORDER_' + status.toUpperCase();
+}
+function existingUrl(o){
+  return resultUrl(o, o.status === 'paid' && o.raw && o.raw.dup ? 'duplicate_review' : o.status);
+}
+function matchesToss(o, p, key){
+  return p.status === 'DONE' && p.orderId === o.order_id && p.paymentKey === key && p.totalAmount === o.amount && p.currency === 'KRW';
+}
+function tossPatch(p){
+  return { payment_key:p.paymentKey, method:p.method || null, receipt_url:(p.receipt && p.receipt.url) || null,
+    approved_at:p.approvedAt || new Date().toISOString(), raw:{ mId:p.mId, method:p.method, totalAmount:p.totalAmount,
+      card:p.card ? { company:p.card.issuerCode, type:p.card.cardType } : null } };
+}
+
 async function confirm(req, res){
   const q = req.query || {};
   if (q.paymentId) return confirmPortone(req, res, q);
-  const paymentKey = String(q.paymentKey || ''), orderId = String(q.orderId || ''), amount = Number(q.amount);
+  const paymentKey = String(q.paymentKey || ''), orderId = String(q.orderId || '');
   if (!paymentKey || !/^wj[a-z0-9]+$/.test(orderId)) return finish(req, res, '/?pay=fail&code=BAD_REQUEST');
-  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status');
+  const o = await findOrder(orderId);
   if (!o) return finish(req, res, '/?pay=fail&code=NO_ORDER');
-  const done = () => finish(req, res, doneUrl(o));
-  if (o.status === 'paid') return done();                                   /* 새로고침 등으로 두 번 온 경우 */
-  if (o.status !== 'ready') return finish(req, res, '/?pay=fail&code=ORDER_' + o.status.toUpperCase());
-  if (amount !== o.amount) return finish(req, res, '/?pay=fail&code=AMOUNT_MISMATCH');   /* 금액 위·변조 차단 */
+  if (o.status !== 'ready') return finish(req, res, existingUrl(o));
+  if (Number(q.amount) !== o.amount) return finish(req, res, '/?pay=fail&code=AMOUNT_MISMATCH');
 
+  const auth = 'Basic ' + Buffer.from(process.env.TOSS_SECRET_KEY + ':').toString('base64');
   const r = await fetch('https://api.tosspayments.com/v1/payments/confirm', {
-    method: 'POST',
-    headers: { Authorization: 'Basic ' + Buffer.from(process.env.TOSS_SECRET_KEY + ':').toString('base64'), 'Content-Type': 'application/json', 'Idempotency-Key': orderId },
-    body: JSON.stringify({ paymentKey, orderId, amount })
+    method:'POST', headers:{ Authorization:auth, 'Content-Type':'application/json', 'Idempotency-Key':orderId },
+    body:JSON.stringify({ paymentKey, orderId, amount:o.amount })
   });
-  const p = await r.json().catch(() => ({}));
-  if (!r.ok || p.status !== 'DONE'){
-    console.error('toss confirm', r.status, p.code);
-    const again = await S.one('orders?order_id=eq.' + orderId + '&select=status');   /* 동시에 들어온 다른 요청이 이미 처리했을 수 있다 */
-    if (again && again.status === 'paid') return done();
-    await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', prefer: 'return=minimal', body: { status: 'failed', raw: { code: p.code, message: p.message } } });
-    return finish(req, res, '/?pay=fail&code=' + encodeURIComponent(p.code || 'CONFIRM'));
+  let p = await r.json().catch(() => ({}));
+  if (!r.ok){
+    // The provider may have approved an earlier attempt before our DB transaction completed.
+    const lookup = await fetch('https://api.tosspayments.com/v1/payments/' + encodeURIComponent(paymentKey), { headers:{ Authorization:auth } });
+    if (!lookup.ok) return finish(req, res, '/?pay=review&code=CHECK_STATUS');
+    p = await lookup.json();
+    if (p.orderId === orderId && ['ABORTED','EXPIRED','CANCELED'].includes(p.status)) return finish(req, res, '/?pay=fail&code=' + p.status);
   }
-  await settle(o, { status: 'paid', payment_key: paymentKey, method: p.method || null, receipt_url: (p.receipt && p.receipt.url) || null,
-    approved_at: p.approvedAt || new Date().toISOString(), raw: { mId: p.mId, method: p.method, totalAmount: p.totalAmount, card: p.card ? { company: p.card.issuerCode, type: p.card.cardType } : null } });
-  return done();
+  if (!matchesToss(o, p, paymentKey)) return finish(req, res, '/?pay=review&code=CHECK_STATUS');
+  return finish(req, res, resultUrl(o, await settle(o, tossPatch(p))));
 }
 
-/* 주문을 paid 로 바꾸고 엽전·패스를 지급한다 (엽전 원장은 키로 멱등) */
 async function settle(o, patch){
-  const orderId = o.order_id, pass = PASSES[o.pack], item = itemOf(o.pack), pkg = pkgOf(o.pack);
-  /* ready → paid 를 한 번만: 같은 주문의 복귀 요청이 동시에 두 번 와도 지급·중복 취소 판단은 먼저 바꾼 쪽만 한다 */
-  const upd = await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', body: patch });
-  if (Array.isArray(upd) && !upd.length) return;
-  if (o.user_id && pkg){   /* 패키지: 들어 있는 풀이마다 구매 기록 키. 이미 연 것은 원장이 dup 으로 건너뛴다 */
-    let fresh = 0;
-    for (const k of pkg.items){ const r = await S.rpc('coin_apply', { p_user: o.user_id, p_delta: 0, p_kind: 'buy', p_why: pkg.name + ' · ' + (WON_NAMES[k] || '콘텐츠'), p_key: 'spend:' + k, p_day: S.kstDay(), p_daily_max: null, p_paid: 0 }); if (r && r.ok && !r.dup) fresh++; }
-    if (!fresh) await cancelDup(o, patch);   /* 들어 있는 풀이를 이미 전부 가진 채 결제됨(창 두 개로 동시 결제 등) → 자동 취소 */
-  }
-  else if (o.user_id && item){   /* 단건: 엽전 0닢 + 구매 기록 키(spend:item). 화면이 같은 item 으로 열면 dup → 차감 없이 열림 */
-    const k = item.split(':')[0];
-    const r = await S.rpc('coin_apply', { p_user: o.user_id, p_delta: 0, p_kind: 'buy', p_why: (WON_NAMES[k] || '콘텐츠') + ' ' + o.amount.toLocaleString('ko-KR') + '원 결제', p_key: 'spend:' + item, p_day: S.kstDay(), p_daily_max: null, p_paid: 0 });
-    if (r && r.ok && r.dup) await cancelDup(o, patch);   /* 이미 연 콘텐츠를 또 결제함(중복 결제) → 자동 취소 */
-  }
-  else if (o.user_id && pass) await S.rpc('coin_apply', { p_user: o.user_id, p_delta: 0, p_kind: 'pass', p_why: pass.name + ' 시작', p_key: 'pass:' + orderId, p_day: S.kstDay(), p_daily_max: null, p_paid: 0 });
-  else if (o.user_id) await S.rpc('coin_apply', { p_user: o.user_id, p_delta: o.coins + o.bonus, p_kind: 'charge', p_why: '엽전 충전 ' + (o.coins + o.bonus).toLocaleString('ko-KR') + '닢', p_key: 'charge:' + orderId, p_day: S.kstDay(), p_daily_max: null, p_paid: o.coins });
+  const pkg = pkgOf(o.pack), item = itemOf(o.pack), pass = PASSES[o.pack];
+  let grants;
+  if (pkg || item){
+    grants = (pkg ? pkg.items : [item]).map(key => ({
+      kind:'buy', key:'spend:' + key, delta:0, paid:0,
+      why:pkg ? pkg.name + ' · ' + (WON_NAMES[key] || '콘텐츠') : (WON_NAMES[key.split(':')[0]] || '콘텐츠') + ' ' + o.amount.toLocaleString('ko-KR') + '원 결제'
+    }));
+  } else if (pass){
+    grants = [{ kind:'pass', key:'pass:' + o.order_id, delta:0, paid:0, why:pass.name + ' 시작' }];
+  } else if (PACKS[o.pack] || o.coins > 0){
+    grants = [{ kind:'charge', key:'charge:' + o.order_id, delta:o.coins + o.bonus, paid:o.coins, why:'엽전 충전 ' + (o.coins + o.bonus).toLocaleString('ko-KR') + '닢' }];
+  } else throw new Error('Unknown order product');
+  const status = await S.rpc('settle_order', { p_order_id:o.order_id, p_payment:patch, p_grants:grants, p_day:S.kstDay() });
+  if (status !== 'cancel_duplicate') return status;
+  return await cancelDup(o, patch) ? 'refunded' : 'duplicate_review';
 }
 
 /* 중복 결제 자동 취소: 같은 콘텐츠를 이미 가진 계정이 또 결제한 경우(결제창을 두 번 연 경우 등). 실패하면 기록만 남기고 고객센터에서 수동 환불 */
@@ -157,45 +202,60 @@ async function cancelDup(o, patch){
     let ok;
     if (patch.raw && patch.raw.provider === 'portone'){
       const r = await fetch('https://api.portone.io/payments/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', headers: { Authorization: 'PortOne ' + process.env.PORTONE_API_SECRET, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: '중복 결제 자동 취소' }) });
-      ok = r.ok;
+      const body = await r.json().catch(() => ({}));
+      ok = r.ok && body.cancellation && body.cancellation.status === 'SUCCEEDED';
     } else {
       const r = await fetch('https://api.tosspayments.com/v1/payments/' + encodeURIComponent(patch.payment_key) + '/cancel', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(process.env.TOSS_SECRET_KEY + ':').toString('base64'), 'Content-Type': 'application/json', 'Idempotency-Key': 'dup-' + orderId }, body: JSON.stringify({ cancelReason: '중복 결제 자동 취소' }) });
-      ok = r.ok;
+      const body = await r.json().catch(() => ({}));
+      ok = r.ok && body.status === 'CANCELED';
     }
-    await S.db('orders?order_id=eq.' + orderId, { method: 'PATCH', prefer: 'return=minimal', body: ok
-      ? { status: 'refunded', refunded_at: new Date().toISOString(), refund_amount: o.amount, raw: Object.assign({}, patch.raw, { dup: 'auto_canceled' }) }
-      : { raw: Object.assign({}, patch.raw, { dup: 'cancel_failed' }) } });
-    if (!ok) console.error('dup cancel failed', orderId);
+    await S.db('orders?order_id=eq.' + orderId + '&status=eq.paid', { method: 'PATCH', prefer: 'return=minimal', body: ok
+      ? { status: 'refunded', refunded_at: new Date().toISOString(), refund_amount: o.amount, raw: Object.assign({}, o.raw, patch.raw, { dup: 'auto_canceled' }) }
+      : { raw: Object.assign({}, o.raw, patch.raw, { dup: 'cancel_failed' }) } });
+    if (!ok) console.error('dup cancel needs review', orderId);
+    return !!ok;
   } catch (e) { console.error('dup cancel', orderId, e.message); }
 }
 
-/* 포트원 V2: 복귀 주소의 paymentId 로 서버에서 결제 건을 직접 조회해 금액·상태를 대조한다 (브라우저가 준 값은 믿지 않는다) */
+async function portonePayment(id){
+  const r = await fetch('https://api.portone.io/payments/' + encodeURIComponent(id), { headers:{ Authorization:'PortOne ' + process.env.PORTONE_API_SECRET } });
+  if (!r.ok) throw new Error('PortOne lookup ' + r.status);
+  return r.json();
+}
+function matchesPortone(o, p){
+  return p.id === o.order_id && p.amount && p.amount.total === o.amount && p.currency === 'KRW';
+}
+function portonePatch(o, p){
+  return { payment_key:p.transactionId || o.order_id, method:(p.method && p.method.type) || null, receipt_url:p.receiptUrl || null,
+    approved_at:p.paidAt || new Date().toISOString(), raw:{ provider:'portone', method:p.method && p.method.type, total:p.amount.total } };
+}
 async function confirmPortone(req, res, q){
-  const orderId = String(q.paymentId || '');
-  if (!/^wj[a-z0-9]+$/.test(orderId)) return finish(req, res, '/?pay=fail&code=BAD_REQUEST');
-  if (q.code) return finish(req, res, '/?pay=fail&code=' + encodeURIComponent(String(q.code).slice(0, 40)));   /* 사용자가 취소했거나 결제 실패 */
-  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status');
+  const id = String(q.paymentId || '');
+  if (!/^wj[a-z0-9]+$/.test(id)) return finish(req, res, '/?pay=fail&code=BAD_REQUEST');
+  const o = await findOrder(id);
   if (!o) return finish(req, res, '/?pay=fail&code=NO_ORDER');
-  const done = () => finish(req, res, doneUrl(o));
-  if (o.status === 'paid') return done();
-  if (o.status !== 'ready') return finish(req, res, '/?pay=fail&code=ORDER_' + o.status.toUpperCase());
-
-  const r = await fetch('https://api.portone.io/payments/' + encodeURIComponent(orderId), { headers: { Authorization: 'PortOne ' + process.env.PORTONE_API_SECRET } });
-  const p = await r.json().catch(() => ({}));
-  if (!r.ok || p.status !== 'PAID'){
-    console.error('portone lookup', r.status, p.type, p.status);
-    const again = await S.one('orders?order_id=eq.' + orderId + '&select=status');
-    if (again && again.status === 'paid') return done();
-    if (r.ok && (p.status === 'FAILED' || p.status === 'CANCELLED')) await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', prefer: 'return=minimal', body: { status: 'failed', raw: { status: p.status } } });
-    return finish(req, res, '/?pay=fail&code=' + encodeURIComponent(p.status || p.type || 'CONFIRM'));
+  if (o.status !== 'ready') return finish(req, res, existingUrl(o));
+  if (q.code) return finish(req, res, '/?pay=fail&code=' + encodeURIComponent(String(q.code).slice(0, 40)));
+  const p = await portonePayment(id);
+  if (p.status === 'FAILED' || p.status === 'CANCELLED'){
+    await S.db('orders?order_id=eq.' + id + '&status=eq.ready', { method:'PATCH', prefer:'return=minimal', body:{ status:'failed', raw:{ status:p.status } } });
+    return finish(req, res, '/?pay=fail&code=' + p.status);
   }
-  if (!p.amount || p.amount.total !== o.amount || p.currency !== 'KRW'){   /* 금액 위·변조 → 자동 취소 */
-    console.error('portone amount mismatch', orderId);
-    await fetch('https://api.portone.io/payments/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', headers: { Authorization: 'PortOne ' + process.env.PORTONE_API_SECRET, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: 'amount mismatch' }) }).catch(() => {});
-    await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', prefer: 'return=minimal', body: { status: 'failed', raw: { code: 'AMOUNT_MISMATCH' } } });
-    return finish(req, res, '/?pay=fail&code=AMOUNT_MISMATCH');
+  if (p.status !== 'PAID') return finish(req, res, '/?pay=review&code=CHECK_STATUS');
+  if (!matchesPortone(o, p)){
+    console.error('portone order mismatch', id);
+    if (p.id === id){
+      const cancel = await fetch('https://api.portone.io/payments/' + encodeURIComponent(id) + '/cancel', {
+        method:'POST', headers:{ Authorization:'PortOne ' + process.env.PORTONE_API_SECRET, 'Content-Type':'application/json' },
+        body:JSON.stringify({ reason:'amount mismatch' })
+      });
+      const cancellation = await cancel.json().catch(() => ({}));
+      if (cancel.ok && cancellation.cancellation && cancellation.cancellation.status === 'SUCCEEDED'){
+        await S.db('orders?order_id=eq.' + id + '&status=eq.ready', { method:'PATCH', prefer:'return=minimal', body:{ status:'failed', raw:{ code:'AMOUNT_MISMATCH' } } });
+        return finish(req, res, '/?pay=review&code=REFUNDED');
+      }
+    }
+    return finish(req, res, '/?pay=review&code=AMOUNT_MISMATCH');
   }
-  await settle(o, { status: 'paid', payment_key: p.transactionId || orderId, method: (p.method && p.method.type) || null, receipt_url: p.receiptUrl || null,
-    approved_at: p.paidAt || new Date().toISOString(), raw: { provider: 'portone', method: p.method && p.method.type, total: p.amount.total } });
-  return done();
+  return finish(req, res, resultUrl(o, await settle(o, portonePatch(o, p))));
 }

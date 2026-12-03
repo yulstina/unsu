@@ -1415,6 +1415,14 @@
     return portoneLoad || (portoneLoad = new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = 'https://cdn.portone.io/v2/browser-sdk.js'; sc.onload = ok; sc.onerror = function(){ portoneLoad = null; no(); }; document.head.appendChild(sc); }));
   }
   /* k: { id } 패스·엽전 패키지 / { item, rs } 콘텐츠 하나 단건. rs = 결제 뒤 다시 열 곳(resumeBuy) */
+  function paymentReview(code, orderId){
+    var msg = code === 'REFUNDED' ? '이 주문은 환불 처리됐어요.' : code === 'DUPLICATE_REVIEW' ? '이미 보유한 풀이예요. 중복 주문의 취소 상태를 확인하고 있어요.' : '결제 결과를 확인하고 있어요. 다시 결제하기 전에 구매 내역을 확인해 주세요.';
+    openSheet('<h3 id="sheetTitle">결제 상태 확인</h3><p class="body-text">' + msg + '</p>' +
+      (orderId ? '<p class="helper">주문번호 ' + esc(orderId) + '</p>' : '') +
+      '<p class="helper">승인 알림을 받았는데 풀이가 열리지 않으면 고객센터로 문의해 주세요.</p>' +
+      '<button class="btn-primary btn-block" id="reviewOrders">구매 내역 보기</button><button class="text-btn" data-close>닫기</button>');
+    $('reviewOrders').onclick = function(){ this.disabled = true; refreshOrders().then(openOrdersSheet); };
+  }
   function startCharge(k, btn){
     var pc = SRV.cfg && SRV.cfg.pay;
     /* 카카오페이 채널이 있으면 주문서(결제 수단 고르기) 화면을 먼저 연다 — 2026-11-23 소율: '결제하기 버튼이 뭔지 모르겠다' */
@@ -1428,7 +1436,11 @@
       if (!o.ok && o.err === 'owned' && k.item){ closeSheet(); resumeBuy(k.rs); return; }
       if (!o.ok && o.err === 'owned' && k.pkg){ closeSheet(); toast('패키지에 든 풀이를 이미 모두 열었어요'); return; }   /* 이미 결제한 콘텐츠 → 그냥 연다 */
       if (!o.ok) throw o;
-      try { sessionStorage.setItem('wj_back', k.item || k.pkg ? JSON.stringify({ tab:currentView || 'today', k:'buy', rs:k.rs }) : 'coin'); } catch(e){}
+      if (o.amount !== k.confirmedAmount){
+        openCheckout(k, o);
+        return;
+      }
+      try { sessionStorage.setItem('wj_back', k.item || k.pkg ? JSON.stringify({ tab:currentView || 'today', k:'buy', orderId:o.orderId, rs:k.rs }) : 'coin'); } catch(e){}
       if (pp){
         var c = SRV.cfg.pay;
         var kp = k.method === 'kakao' && c.kakaoChannelKey;
@@ -1438,9 +1450,10 @@
           if (k.item || k.pkg){   /* PC 단건·패키지: 페이지를 떠나지 않고 서버 확인 → 그 자리에서 연다 */
             try { sessionStorage.removeItem('wj_back'); } catch(e){}
             return api('/pay/success?json=1&paymentId=' + encodeURIComponent(o.orderId)).then(function(c){
+              if (c.review || !c._s || c._s >= 500 || (!c.ok && !c.code)){ paymentReview(c.code, o.orderId); return; }
               if (!c.ok){ toast('결제가 완료되지 않았어요' + (c.code ? ' (' + c.code + ')' : '') + '. 다시 시도해 주세요'); return; }
               closeSheet(); toast('결제가 완료됐어요'); setTimeout(function(){ resumeBuy(k.rs); }, 300);
-            });
+            }, function(){ paymentReview('CHECK_STATUS', o.orderId); });
           }
           location.href = '/pay/success?paymentId=' + encodeURIComponent(o.orderId);   /* PC: 응답을 받으면 서버 확인 페이지로 */
         });
@@ -1462,8 +1475,13 @@
     if (k.id === PASS.id) return { name:PASS.name, won:PASS.p, sub:PASS.days + '일 동안 모든 풀이 · 자동 결제 없음' };
     return { name:'엽전 ' + ((k.n || 0) + (k.b || 0)).toLocaleString() + '닢', won:k.p || 0, sub:'엽전 충전' };
   }
-  function openCheckout(k){
+  function openCheckout(k, quote){
     var pc = SRV.cfg.pay, hasKp = pc.provider === 'portone' && !!pc.kakaoChannelKey, info = checkoutInfo(k), last = hasKp && store('unsu_pm') === 'kakao' ? 'kakao' : 'card', test = pc.test;
+    if (quote){
+      info.won = quote.amount;
+      info.was = quote.base > quote.amount ? quote.base : 0;
+      info.sub = '결제 금액이 바뀌었어요. 아래 최종 금액을 다시 확인해 주세요.';
+    }
     var cardPg = pc.provider === 'portone' ? '한국결제네트웍스(KPN)' : '토스페이먼츠';
     var pm = function(v, icon, t, s){ return '<label class="co-pm' + (v === last ? ' on' : '') + '"><input type="radio" name="copm" value="' + v + '"' + (v === last ? ' checked' : '') + '><span class="co-ic ' + v + '">' + icon + '</span><span class="co-tx"><b>' + t + '</b><small>' + s + '</small></span><i class="co-dot" aria-hidden="true"></i></label>'; };
     openSheet('<div class="co"><h3 id="sheetTitle">결제하기</h3>' +
@@ -1481,7 +1499,7 @@
     var sync = function(){ var v = (body.querySelector('[name=copm]:checked') || {}).value || 'card'; body.querySelectorAll('.co-pm').forEach(function(l){ l.classList.toggle('on', l.querySelector('input').checked); }); $('coPg').textContent = v === 'kakao' ? '카카오페이' : cardPg; $('coGo').classList.toggle('kp', v === 'kakao'); return v; };
     body.querySelectorAll('[name=copm]').forEach(function(x){ x.onchange = sync; });
     sync();
-    $('coGo').onclick = function(){ var v = sync(); store('unsu_pm', v); startCharge(Object.assign({}, k, { method:v }), this); };
+    $('coGo').onclick = function(){ var v = sync(); store('unsu_pm', v); startCharge(Object.assign({}, k, { method:v, confirmedAmount:info.won }), this); };
   }
   function srvInit(){
     var q = {}; try { new URLSearchParams(location.search).forEach(function(v, k){ q[k] = v; }); } catch(e){}
@@ -1508,7 +1526,8 @@
         var buyBack = rs && rs.k === 'buy';
         if (q.pay === 'ok') toast(q.buy ? '결제가 완료됐어요' : q.pass ? '우니 패스가 시작됐어요 · ' + passEndStr() + '까지 전부 열려요' : '엽전 ' + (+q.n || 0).toLocaleString() + '닢을 충전했어요');
         if (fromServer || q.login) { if (currentView === 'today' || !currentView) renderToday(); }
-        if (buyBack && q.pay){   /* 단건 결제에서 돌아옴: 보던 탭으로 → 산 콘텐츠를 연다(실패면 안내만) */
+        if (q.pay === 'review') setTimeout(function(){ paymentReview(q.code, rs && rs.orderId); }, 400);
+        else if (buyBack && q.pay){   /* 단건 결제에서 돌아옴: 보던 탭으로 → 산 콘텐츠를 연다(실패면 안내만) */
           if (back !== 'today' || currentView !== 'today') go(back === 'my' ? 'today' : back);
           if (q.pay === 'ok') setTimeout(function(){ resumeBuy(rs.rs); }, 450);
           else { toast('결제가 완료되지 않았어요' + (q.code && q.code !== 'PAY_PROCESS_CANCELED' && q.code !== 'USER_CANCEL' ? ' (' + q.code + ')' : '') + '. 다시 시도해 주세요'); setTimeout(function(){ var b = rs.rs || {}; if (b.k === 'pkg') resumeAfterLogin(b); else if (b.k === 'pay') reopenProduct(b, true); else resumeAfterLogin(b); }, 600); }   /* P0-3: 취소·실패면 보던 상품으로 돌아가 다시 시도 */
@@ -5753,7 +5772,7 @@
       ez:{ id:'ez', name:'사주 이야기책', coin:COST.ez, art:'book', keep:'구입한 뒤 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요', items:['2장 기둥마다 들여다보기 · 월주·일주·시주','3장 내 안의 다섯 가지 힘(십성)','4장 나를 돕는 귀인과 특별한 별','5~6장 10년 계절(대운)과 올해·이번 달','7장 다섯 고전의 도사가 보낸 편지 카드'] }
     })[id];
   }
-  function refreshOrders(){ if (!srvUser()) return; api('/api/me').then(function(r){ if (r && r.user){ SRV.orders = r.user.orders || SRV.orders; SRV.couponOk = !!r.user.couponOk; } }).catch(function(){}); }
+  function refreshOrders(){ if (!srvUser()) return Promise.resolve(); return api('/api/me').then(function(r){ if (r && r.user){ SRV.orders = r.user.orders || SRV.orders; SRV.couponOk = !!r.user.couponOk; } }).catch(function(){}); }
   /* 묶음 패키지 상세: 들어 있는 풀이 · 따로 살 때 합계 → 패키지 가격 한 번 결제 */
   function pkgBannerHTML(id){
     var K = pkgOf(id); if (!K) return '';
@@ -5783,9 +5802,13 @@
       '<p class="pay-who">' + (had.length ? K.items.length + '개 중 ' + had.length + '개 보유 · 새로 열리는 ' + left.length + '개' : K.items.length + '가지 풀이를 한 번 결제로 모두 열어요') + '</p>' +
       '<ul class="pkg-list">' + K.items.map(function(x){ var P = product(x); return '<li><b>' + esc(P ? P.name : x) + '</b><span>' + (owns(x) ? '<i>열림</i>' : wonOf(x) ? wonOf(x).toLocaleString() + '원' : '묶음 전용') + '</span></li>'; }).join('') + '</ul>' +
       (all ? '<p class="helper pay-note">이 묶음의 풀이를 이미 모두 열었어요.</p><button class="btn-primary btn-block" id="pkgMine">보관함 › 내 리포트에서 보기</button>'
-        : '<div class="pkg-cmp"><div><span>' + (had.length ? '남은 ' + left.length + '개 따로 사면' : '따로 사면') + '</span><s>' + leftSum.toLocaleString() + '원</s>' + (only.length ? '<small> + ' + only.map(function(x){ var P = product(x); return esc(P ? P.name : x); }).join(', ') + '</small>' : '') + '</div><div><span>묶음 결제' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div></div>' +
+        : '<div class="pkg-cmp"><div>' +
+          (left.length > only.length ? '<span>미보유 단품 ' + (left.length - only.length) + '개 합계</span><b>' + leftSum.toLocaleString() + '원</b>' : '') +
+          (only.length ? '<small>묶음 전용 · ' + only.map(function(x){ var P = product(x); return esc(P ? P.name : x); }).join(', ') + '</small>' : '') +
+          '</div><div><span>패키지 가격' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div></div>' +
+          (had.length ? '<p class="helper pay-note">이미 보유한 풀이가 있어도 패키지 가격은 같아요.</p>' : '') +
           (cp && guest ? '<p class="helper pay-note" style="margin-top:-4px">첫 결제 대상이면 ' + W.w.toLocaleString() + '원 · 일반 ' + K.p.toLocaleString() + '원</p>' : '') +
-          (leftSum <= W.w && !only.length ? '<p class="helper pay-note">남은 풀이만 하나씩 여는 게 더 저렴해요.</p>' : '') +
+          (leftSum < W.w && !only.length ? '<p class="helper pay-note">남은 풀이만 하나씩 여는 게 더 저렴해요.</p>' : '') +
           '<button class="btn-primary btn-block" id="pkgGo"' + (W.dis ? ' disabled' : '') + '>' + (W.st === 'demo' ? '예시 모드에서는 결제할 수 없어요' : W.st === 'on' ? '주문 확인 · ' + W.w.toLocaleString() + '원' : W.btn) + '</button>' +
           '<p class="helper pay-note">' + W.note + '한 번 결제하는 상품이에요(자동 결제·충전 아님). ' + SVC_TERMS + ' 열지 않은 풀이는 7일 안에 그 몫만큼 부분 환불돼요. 위 목록에 없는 풀이는 이 묶음에 들어 있지 않아요.</p>') +
       '<button class="text-btn" id="pkgBack">' + (from && from.back ? '이전으로' : '닫기') + '</button></div>');
