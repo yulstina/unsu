@@ -1277,6 +1277,7 @@
 
   var AD_PLAY_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="5" width="18" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>';
   var COIN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  var EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
   var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var GH_COST = 30, AD_REWARD = 20, AD_LIMIT = 3;
@@ -2359,24 +2360,36 @@
       (dmCtx.theme ? '' : '<div class="s-ban mt dm-ban"><div class="sb-t"><small>꿈해몽 · 오늘의 처방</small><b>어젯밤 꿈, 우니가 풀어 줄게요</b><p>길몽인지 흉몽인지, 행운의 숫자 3개까지</p></div>' + uniImg('u-sleep', 'sb-img') + '</div>') +
       '<div class="card dmc" id="dmChat">' + dmChatHTML() + '</div>';
     if (ready){
-      h += '<div class="card dm-card"><label class="dm-lab" for="dmText">내 꿈 이야기</label>' +
-        '<div class="dmc-ctx">' + '<span>' + dmLabel(DM_THEMES, dmCtx.theme) + '</span>' + (dmCtx.who ? '<span>' + dmLabel(DM_WHO, dmCtx.who) + (dmCtx.name ? ' · ' + esc(dmCtx.name) : '') + '</span>' : '') + '</div>' +
-        '<textarea class="text-input dm-text" id="dmText" maxlength="' + DM.max + '" rows="5" placeholder="' + esc(dmExample()) + '">' + esc(draft) + '</textarea>' +
-        '<div class="dm-meta"><span class="helper">' + DM.min + '글자 이상 적어 주세요 · 꿈속 기분까지 적으면 더 자세히 풀려요</span><span class="dm-count" id="dmCount">0/' + DM.max + '</span></div>' +
-        '<p class="field-hint" id="dmHint" role="alert"></p></div>' +
-        '<div class="dm-warn" role="note"><details><summary>' + LOCK_SVG + '꿈풀이 전에 꼭 읽어 주세요 ›</summary><ul>' +
-          '<li><strong>해몽만 보기는 무료예요.</strong> <strong>꿈 풀이 리포트는 ' + dmPrice() + '이에요.</strong> 리포트는 결제하는 즉시 만들어지는 디지털 콘텐츠라, 만들어진 뒤에는 청약철회가 제한돼요. 오류로 결과가 안 나오면 전액 환불해요.</li>' +
-          '<li>욕설·비방·성적인 표현, 특정인을 해치거나 깎아내리는 내용은 풀이하지 않아요. 이런 글은 엽전이 쓰이기 전에 막혀요.</li>' +
-          '<li>전화번호·주소·주민번호 같은 개인정보는 적지 마세요. 적은 글은 풀이를 만드는 데만 쓰고(AI 풀이 서비스로 전송), 결과는 이 기기에만 보관돼요.</li>' +
-          '<li>꿈 해몽은 재미로 즐기는 콘텐츠예요. 미래를 예언하거나 어떤 결과를 보장하지 않아요.</li>' +
-        '</ul></details></div>' +
-        '<button type="button" class="unk-btn" id="dmAgree" aria-pressed="false"><span>위 내용을 확인했어요</span><span class="ck"></span></button>' +
-        '<div class="dm-offer"><div class="dmo-fig">' + uniImg('u-thinking') + '</div><div><b>이 꿈으로 오늘의 처방 받기</b><ul><li>AI가 꿈 장면을 하나하나 읽어요</li><li><em>길몽·흉몽 판정</em>과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일까지 한 장으로</li></ul></div></div>' +
-        '<div class="dm-pay">' + (guest ? '<span>로그인하고 바로 결제할 수 있어요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>'
-          : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 결제 없이 받아요 · ' + cpUntil(cp) + '까지</span></span>'
-          : '<span>결제 즉시 리포트가 만들어져요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>') + '</div>' +
-        '<button class="btn-primary btn-block sheen" id="btnDmGo" disabled>' + DM_IC + '꿈 풀이 리포트 받기' + (cp ? '' : ' · ' + dmPrice()) + '</button>' +
-        '<button class="btn-ghost btn-block dm-free" id="btnDmFree" disabled>해몽만 무료로 보기</button>';
+      /* 2026-12-04 소율: 결제 버튼이 키보드 밑에 숨지 않게 단계를 나눈다.
+         ① 적기 → 바로 아래 '저장' ② 저장된 글 + '수정' ③ '위 내용을 확인했어요' 체크 ④ 그때만 결제 버튼이 켜진다 */
+      var saved = dmIsSaved(draft);
+      if (!saved){
+        h += '<div class="card dm-card" id="dmCard"><label class="dm-lab" for="dmText">내 꿈 이야기</label>' + dmCtxChips() +
+          '<textarea class="text-input dm-text" id="dmText" maxlength="' + DM.max + '" rows="5" placeholder="' + esc(dmExample()) + '">' + esc(draft) + '</textarea>' +
+          '<div class="dm-meta"><span class="helper">' + DM.min + '글자 이상 적어 주세요 · 꿈속 기분까지 적으면 더 자세히 풀려요</span><span class="dm-count" id="dmCount">0/' + DM.max + '</span></div>' +
+          '<p class="field-hint" id="dmHint" role="alert"></p>' +
+          '<button type="button" class="btn-primary btn-block dm-save" id="btnDmSave" disabled>' + OK_SVG + '저장하기</button>' +
+          '<p class="dm-next">저장하면 내용을 한 번 더 확인하고 풀이를 받을 수 있어요</p></div>';
+      } else {
+        h += '<div class="card dm-card dm-saved" id="dmCard"><div class="dm-saved-h"><span class="dm-lab">내 꿈 이야기</span><span class="dm-saved-badge">' + OK_SVG + '저장됨</span>' +
+            '<button type="button" class="btn-ghost dm-edit" id="btnDmEdit">' + EDIT_SVG + '수정</button></div>' + dmCtxChips() +
+          '<p class="dm-saved-text" id="dmSavedText">' + esc(draft) + '</p>' +
+          '<p class="dm-saved-n">' + draft.trim().length + '글자 · 이 내용으로 풀이해요</p></div>' +
+          '<div class="dm-warn" role="note"><details><summary>' + LOCK_SVG + '꿈풀이 전에 꼭 읽어 주세요 ›</summary><ul>' +
+            '<li><strong>해몽만 보기는 무료예요.</strong> <strong>꿈 풀이 리포트는 ' + dmPrice() + '이에요.</strong> 리포트는 결제하는 즉시 만들어지는 디지털 콘텐츠라, 만들어진 뒤에는 청약철회가 제한돼요. 오류로 결과가 안 나오면 전액 환불해요.</li>' +
+            '<li>욕설·비방·성적인 표현, 특정인을 해치거나 깎아내리는 내용, 같은 글자만 반복한 글은 풀이하지 않아요. 이런 글은 결제 전에 막혀요.</li>' +
+            '<li>전화번호·주소·주민번호 같은 개인정보는 적지 마세요. 적은 글은 풀이를 만드는 데만 쓰고(AI 풀이 서비스로 전송), 결과는 이 기기에만 보관돼요.</li>' +
+            '<li>꿈 해몽은 재미로 즐기는 콘텐츠예요. 미래를 예언하거나 어떤 결과를 보장하지 않아요.</li>' +
+          '</ul></details></div>' +
+          '<button type="button" class="unk-btn" id="dmAgree" aria-pressed="false"><span>위 내용을 확인했어요</span><span class="ck"></span></button>' +
+          '<div class="dm-offer"><div class="dmo-fig">' + uniImg('u-thinking') + '</div><div><b>이 꿈으로 오늘의 처방 받기</b><ul><li>AI가 꿈 장면을 하나하나 읽어요</li><li><em>길몽·흉몽 판정</em>과 오늘 조심할 것</li><li>좋은 방향, 색, 오늘 해볼 일까지 한 장으로</li></ul></div></div>' +
+          '<div class="dm-pay">' + (guest ? '<span>로그인하고 바로 결제할 수 있어요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>'
+            : cp ? '<span class="pet-ticket sm"><small>COUPON</small><b>' + esc(cp.name) + ' 사용</b><span>이번 풀이는 결제 없이 받아요 · ' + cpUntil(cp) + '까지</span></span>'
+            : '<span>결제 즉시 리포트가 만들어져요</span><span>꿈 풀이 <b>' + dmPrice() + '</b></span>') + '</div>' +
+          '<p class="dm-lockmsg" id="dmLockMsg">위 내용을 확인했어요에 체크하면 버튼이 켜져요</p>' +
+          '<button class="btn-primary btn-block sheen" id="btnDmGo" disabled>' + DM_IC + '꿈 풀이 리포트 받기' + (cp ? '' : ' · ' + dmPrice()) + '</button>' +
+          '<button class="btn-ghost btn-block dm-free" id="btnDmFree" disabled>해몽만 무료로 보기</button>';
+      }
     }
     if (past.length) h += '<div class="card"><div class="sec-head"><h2 class="sec-title">지난 꿈풀이</h2><span class="sec-meta">최근 ' + REC_MAX + '개까지 · 이 기기</span></div><div class="dm-past">' +
       past.map(function(d, i){ return '<div class="rec-row"><button type="button" data-dm="' + i + '"><b>' + esc(d.title) + '</b><span>' + fmtDate(d.at) + ' · ' + (d.free ? '무료 해몽' : '꿈 풀이 리포트') + '</span></button><button type="button" class="rec-del" data-dmdel="' + esc(d.id) + '" aria-label="이 기록 지우기">✕</button></div>'; }).join('') + '</div></div>';
@@ -2396,26 +2409,59 @@
     bindRecDel($('dmInput'), 'data-dmdel', function(id){ delDream(id); renderDreamInput(); });
     if (!ready) return;
     var ta = $('dmText');
-    function sync(){
-      var v = ta.value.trim(), n = ta.value.length;
-      $('dmCount').textContent = n + '/' + DM.max;
-      $('dmCount').classList.toggle('short', v.length < DM.min);
-      var bad = DM_BAN.test(v) ? '욕설이나 비방으로 보이는 표현이 있어요. 지우고 다시 적어 주세요.' : DM_PHONE.test(v) ? '전화번호 같은 개인정보는 지워 주세요.' : '';
-      $('dmHint').textContent = bad;
-      $('btnDmGo').disabled = $('btnDmFree').disabled = !dmAgree || v.length < DM.min || !!bad;
-      try { store('unsu_dmdraft', ta.value); } catch (e) {}
+    if (ta){
+      /* ① 적는 중: 저장 버튼만. 검사(길이·욕설·개인정보·반복 글자)를 통과해야 저장된다 */
+      var sync = function(){
+        var v = ta.value.trim(), n = ta.value.length;
+        $('dmCount').textContent = n + '/' + DM.max;
+        $('dmCount').classList.toggle('short', v.length < DM.min);
+        $('dmHint').textContent = v.length >= DM.min ? dmCheck(v) : '';
+        $('btnDmSave').disabled = v.length < DM.min || !!$('dmHint').textContent;
+        try { store('unsu_dmdraft', ta.value); } catch (e) {}
+      };
+      ta.oninput = sync; sync();
+      $('btnDmSave').onclick = function(){
+        var v = ta.value.trim(), bad = v.length < DM.min ? DM.min + '자 이상 적어 주세요.' : dmCheck(v);
+        if (bad){ $('dmHint').textContent = bad; ta.focus(); return; }
+        ta.blur();
+        store('unsu_dmdraft', v); store('unsu_dmsaved', v);
+        renderDreamInput();
+        toast('꿈 이야기를 저장했어요');
+        setTimeout(function(){ var c = $('dmCard'); if (c) c.scrollIntoView({ block:'start', behavior: reduceMotion ? 'auto' : 'smooth' }); }, 60);
+      };
+      return;
     }
-    ta.oninput = sync; sync();
-    $('dmAgree').onclick = function(){ dmAgree = !dmAgree; this.setAttribute('aria-pressed', String(dmAgree)); this.querySelector('.ck').innerHTML = dmAgree ? OK_SVG : ''; sync(); };
-    $('btnDmGo').onclick = function(){ dreamGo(ta.value.trim(), true); };
-    $('btnDmFree').onclick = function(){ dreamGo(ta.value.trim(), false); };
+    /* ②~④ 저장됨: 수정하면 다시 ①로. 확인 체크 전에는 결제·무료 버튼 모두 꺼져 있다 */
+    var text = draft.trim();
+    $('btnDmEdit').onclick = function(){
+      store('unsu_dmsaved', '');
+      renderDreamInput();
+      var t = $('dmText'); if (t){ t.scrollIntoView({ block:'center', behavior: reduceMotion ? 'auto' : 'smooth' }); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }
+    };
+    var lock = function(){
+      $('btnDmGo').disabled = $('btnDmFree').disabled = !dmAgree;
+      $('dmLockMsg').hidden = dmAgree;
+    };
+    lock();
+    $('dmAgree').onclick = function(){ dmAgree = !dmAgree; this.setAttribute('aria-pressed', String(dmAgree)); this.querySelector('.ck').innerHTML = dmAgree ? OK_SVG : ''; lock();
+      if (dmAgree) setTimeout(function(){ $('btnDmFree').scrollIntoView({ block:'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }, 80); };   /* 체크하면 켜진 결제 버튼이 탭 바에 가리지 않게 */
+    $('btnDmGo').onclick = function(){ dreamGo(text, true); };
+    $('btnDmFree').onclick = function(){ dreamGo(text, false); };
+  }
+  function dmCtxChips(){ return '<div class="dmc-ctx">' + '<span>' + dmLabel(DM_THEMES, dmCtx.theme) + '</span>' + (dmCtx.who ? '<span>' + dmLabel(DM_WHO, dmCtx.who) + (dmCtx.name ? ' · ' + esc(dmCtx.name) : '') + '</span>' : '') + '</div>'; }
+  /* 저장된 글이 지금 초안과 같고, 지금 기준으로도 검사를 통과할 때만 '저장됨' */
+  function dmIsSaved(draft){ var v = String(draft || '').trim(); return !!v && v === String(store('unsu_dmsaved') || '').trim() && v.length >= DM.min && !dmCheck(v); }
+  /* 꿈 글 검사: 욕설 · 개인정보 · 반복/자모/무의미 글자(src/textcheck.js, 서버 api/dream.js 도 같은 규칙) */
+  function dmCheck(v){
+    return DM_BAN.test(v) ? '욕설이나 비방으로 보이는 표현이 있어요. 지우고 다시 적어 주세요.' : DM_PHONE.test(v) ? '전화번호 같은 개인정보는 지워 주세요.' : TXT.junk(v, { what:'꿈 이야기를', minSyl:5 });
   }
   function dmScroll(){
     var t = $('dmText') || $('dmName') || document.querySelector('#dmChat .dmc-chips');
     if (t) t.scrollIntoView({ block:'center', behavior: reduceMotion ? 'auto' : 'smooth' });
   }
   function dreamGo(text, paid){
-    if (text.length < DM.min){ $('dmHint').textContent = DM.min + '자 이상 적어 주세요.'; return; }
+    var bad = text.length < DM.min ? DM.min + '자 이상 적어 주세요.' : dmCheck(text);
+    if (bad){ store('unsu_dmsaved', ''); renderDreamInput(); if ($('dmHint')) $('dmHint').textContent = bad; return; }
     if (!paid){ dreamRun(text, false); return; }
     if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요. 적은 꿈은 그대로 남아 있어요.'); return; }
     var cp = dmCoupon();
@@ -2456,7 +2502,7 @@
       if (cp){ var all = store('unsu_coupons') || []; all.forEach(function(c){ if (c.id === cp.id){ c.used = true; c.usedAt = Date.now(); } }); store('unsu_coupons', all); }
       else if (!NS && !charged && DM.cost) addCoins(-DM.cost, '꿈 풀이 리포트');
     }
-    if (!upgrade) store('unsu_dmdraft', '');
+    if (!upgrade){ store('unsu_dmdraft', ''); store('unsu_dmsaved', ''); }
     show('dream'); $('dmInput').hidden = true; $('dmResult').hidden = false; window.scrollTo(0, 0);
     $('dmResult').innerHTML = '<div class="flow-header"><span class="ttl">' + (paid ? '꿈 풀이 만드는 중' : '꿈 해몽') + '</span></div><div class="card dm-loading">' + uniImg(paid ? 'u-thinking' : 'u-sleep', 'dm-fig') +
       '<b>' + (paid ? '우니가 꿈을 자세히 읽고 있어요' : '우니가 꿈을 읽고 있어요') + '</b><p class="helper">' + (paid ? '길흉을 판정하고 오늘의 처방을 만드는 중이에요. 잠시만 기다려 주세요.' : '해몽 사전에서 꿈속 상징을 찾는 중이에요.') + '</p><div class="dm-dots"><i></i><i></i><i></i></div></div>' +
@@ -5887,6 +5933,7 @@
       if (!akCan()){ if (CHAT_SALE) chatBuy(me, r, askTopic); else toast('오늘 무료 질문은 다 썼어요. 내일 다시 물어봐 주세요'); return; }
       var v = q.value.replace(/\s+/g, ' ').trim();
       if (v.length < 4){ toast('질문을 조금만 더 자세히 적어 주세요'); q.focus(); return; }
+      var junk = TXT.junk(v, { what:'궁금한 것을' }); if (junk){ toast(junk); q.focus(); return; }   /* 질문권이 쓰이기 전에 반복·자모 글자를 막는다(서버 api/chat.js 도 같은 규칙) */
       chatAsk(me, r, askTopic, v);
     };
     akInputState();
@@ -5999,7 +6046,7 @@
     fetch('/api/chat', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ q:q, topic:topic, name:String(me.name || '').slice(0, 12), birth:chatBirth(me), hist:hist }) })
       .then(function(res){ return res.json().then(function(j){ return { ok:res.ok, j:j }; }); })
       .then(function(o){
-        if (!o.ok || !o.j.answer){ fail(o.j && o.j.error === 'personal_info' ? '전화번호 같은 개인정보는 빼고 물어봐 주세요' : o.j && o.j.error === 'banned_word' ? '고운 말로 다시 물어봐 주세요' : o.j && o.j.error === 'rate' ? '조금만 쉬었다가 다시 물어봐 주세요' : '지금은 답을 만들지 못했어요. 잠시 뒤 다시 물어봐 주세요'); return; }
+        if (!o.ok || !o.j.answer){ fail(o.j && o.j.error === 'personal_info' ? '전화번호 같은 개인정보는 빼고 물어봐 주세요' : o.j && o.j.error === 'banned_word' ? '고운 말로 다시 물어봐 주세요' : o.j && o.j.error === 'junk' ? '같은 글자 반복이나 자음·모음만 있는 글은 답할 수 없어요. 문장으로 물어봐 주세요' : o.j && o.j.error === 'rate' ? '조금만 쉬었다가 다시 물어봐 주세요' : '지금은 답을 만들지 못했어요. 잠시 뒤 다시 물어봐 주세요'); return; }
         chatBusy = false;
         if (useFree && !chatUnl()){ if (chatFreeLeft() > 0) store('unsu_chat_day', { d:todayStr(), n:chatDay() + 1 }); else store('unsu_chat_q', Math.max(0, chatQ() - 1)); }
         var tp = CHAT_EX[o.j.topic] ? o.j.topic : topic; askTopic = tp;

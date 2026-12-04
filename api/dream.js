@@ -12,6 +12,7 @@
  */
 const Anthropic = require('@anthropic-ai/sdk');
 const DREAM = require('../src/dream.js');
+const TXT = require('../src/textcheck.js');   /* 반복·자모·무의미 글자 검사(앱과 같은 규칙) */
 
 const AI = require('./_lib/saju-ai');
 const MODEL = AI.MODEL;
@@ -101,6 +102,7 @@ module.exports = async (req, res) => {
   if (text.length < 10 || text.length > 500) return res.status(400).json({ error: 'length' });
   if (BAN.test(text)) return res.status(400).json({ error: 'banned_word' });
   if (PHONE.test(text)) return res.status(400).json({ error: 'personal_info' });
+  if (TXT.junk(text)) return res.status(400).json({ error: 'junk' });
 
   const ctx = DREAM.cleanCtx(body && body.ctx);
   const local = DREAM.analyze(text, ctx);
