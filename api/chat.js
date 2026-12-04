@@ -14,6 +14,7 @@
  * - 질문·답변·생년월일은 서버에 저장하지 않는다
  */
 const AI = require('./_lib/saju-ai');
+const TXT = require('../src/textcheck.js');   /* 반복·자모·무의미 글자 검사(앱과 같은 규칙) */
 
 const BAN = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|개새|지랄|미친놈|미친년|느금|니애미|애미|섹스)/;
 const PHONE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
@@ -154,6 +155,7 @@ module.exports = async (req, res) => {
   if (q.length < 4 || q.length > 200) return res.status(400).json({ error: 'length' });
   if (BAN.test(q)) return res.status(400).json({ error: 'banned_word' });
   if (PHONE.test(q) || RRN.test(q)) return res.status(400).json({ error: 'personal_info' });
+  if (TXT.junk(q)) return res.status(400).json({ error: 'junk' });
   const topic = inferTopic(q, TOPIC[body.topic] ? body.topic : 'etc');
   const who = clean(body.name || (body.ctx && body.ctx.name), 12);
   let f = null;

@@ -2128,6 +2128,24 @@
   .dm-offer ul{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:calc(13px*var(--fs));color:var(--text-muted);}
   .dm-offer li::before{content:'✦ ';color:#ffd36b;} .dm-offer em{font-style:normal;color:#fff;font-weight:700;}
   .dm-free{margin-top:8px;}
+  /* 꿈의 흐름: 장면을 나온 순서대로 */
+  .dm-flow{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;}
+  .dm-flow li{display:inline-flex;align-items:center;}
+  .dm-flow li span{font-size:calc(13px*var(--fs));padding:6px 11px;border-radius:999px;background:rgba(138,124,240,.16);color:#e4defc;font-weight:600;}
+  .dm-flow li+li::before{content:'→';margin-right:4px;color:var(--text-helper);}
+  /* 2026-12-04 꿈 이야기: 적기 → 저장 → (수정) → 확인 체크 → 결제 */
+  .dm-save{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px;} .dm-save svg{width:18px;height:18px;}
+  .dm-save:disabled{opacity:.45;}
+  .dm-next{margin:0;text-align:center;font-size:calc(12px*var(--fs));color:var(--text-helper);}
+  .dm-saved{box-shadow:inset 0 0 0 1.5px rgba(143,227,208,.38);}
+  .dm-saved-h{display:flex;align-items:center;gap:8px;}
+  .dm-saved-badge{display:inline-flex;align-items:center;gap:3px;font-size:calc(12px*var(--fs));font-weight:700;color:#8fe3d0;} .dm-saved-badge svg{width:14px;height:14px;}
+  .dm-edit{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;font-size:calc(13px*var(--fs));min-height:36px;} .dm-edit svg{width:15px;height:15px;}
+  .dm-saved-text{margin:2px 0 0;padding:14px 16px;border-radius:16px;background:rgba(214,208,236,.06);box-shadow:inset 0 0 0 1px var(--border-hairline);color:#fff;font-size:calc(15px*var(--fs));line-height:1.7;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+  .dm-saved-n{margin:0;font-size:calc(12px*var(--fs));color:var(--text-helper);}
+  .dm-lockmsg{margin:12px 0 8px;text-align:center;font-size:calc(12.5px*var(--fs));color:#f6d0c4;}
+  .dm-lockmsg[hidden]{display:none;}
+  .dm-lockmsg:not([hidden])+.btn-primary{margin-top:0;}
   .dm-mini i.q{background:rgba(255,255,255,.08);color:var(--text-helper);}
   .dm-up{position:relative;text-align:center;overflow:hidden;background:linear-gradient(160deg,rgba(255,214,120,.14),rgba(126,96,240,.22));box-shadow:inset 0 0 0 1px rgba(255,220,140,.32);}
   .dmu-fig{width:112px;height:112px;margin:0 auto;}
@@ -3987,6 +4005,8 @@ html[data-theme="light"] .ezg{color:#7A5A1C;background:#F6EBD3;}
 html[data-theme="light"] .ezw{background:#FFF8EC;box-shadow:inset 0 0 0 1px #E4CF9F;}
 html[data-theme="light"] .ezw-sw{background:#DDD3E6;}
 html[data-theme="light"] .ezw[aria-pressed="true"] .ezw-sw{background:#B8913F;}
+/* 2026-12-04 소율: 아이폰에서 글자 16px 미만 입력칸을 누르면 화면이 확대된 채 남아 양옆이 잘려 보임 → 입력칸 글자는 최소 16px */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),textarea,select{font-size:max(16px,calc(15px*var(--fs)))!important;}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>
