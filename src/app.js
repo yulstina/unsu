@@ -4207,7 +4207,7 @@
     return { st:st, w:w, price:price, btn:btn, dis:st === 'wait' || st === 'off', note:note };
   }
   /* =========================================================
-     쉬운 사주 풀이 — 우니가 읽어 주는 이야기책 (7개 장 · 2026-11-27 7장 도사의 편지 추가)
+     쉬운 사주 풀이 — 우니가 읽어 주는 이야기책 (7개 장 · 2026-11-27 7장 편지 추가 · 2026-12-04 내용 보강, 편지 화자 = 천년 거북 느루)
      1장은 무료, 2~7장은 쉬운 사주 풀이를 열면 이어진다. 전문 카드(십성·신살·대운)는 결과 화면에 그대로 있다.
      ========================================================= */
   var SB_ROLE = {
@@ -4234,9 +4234,23 @@
     { t:'나를 돕는 귀인과 특별한 별', pose:'u-gift' },
     { t:'10년마다 바뀌는 계절', pose:'u-calendar' },
     { t:'올해와 이번 달, 우니의 편지', pose:'u-happy' },
-    { t:'다섯 고전의 도사가 보낸 편지', pose:'u-love' }
+    { t:'천년 거북 느루가 보낸 편지', pose:'u-love' }
   ];
   var sbCtx = null;
+  /* 장마다 그림 자리. img/sb-1.webp ~ sb-7.webp(1200×800)를 넣으면 그 그림이 보이고, 없으면 우니 포즈가 액자 안에 대신 선다.
+     그림 파일만 src/img/에 넣으면 되고 코드는 고칠 필요 없다(GPT 프롬프트: /mnt/project-files/story-art/). */
+  function sbArt(n, pose){
+    return '<figure class="sb-art" aria-hidden="true"><span class="sb-art-fb">' + uniImg(pose) + '</span>' +
+      '<img class="sb-art-img" src="img/sb-' + (n + 1) + '.webp" width="1200" height="800" alt="" decoding="async" draggable="false" onerror="this.remove()"></figure>';
+  }
+  function sbKey(list){ return '<div class="sb-key"><b>이 장의 열쇠</b><ul>' + list.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>'; }
+  function sbGroups(P){
+    var g = { '비겁':0,'식상':0,'재성':0,'관성':0,'인성':0 };
+    ['hour','day','month','year'].forEach(function(k){ var p = P[k]; if (!p) return; if (k !== 'day') g[TEN_TO_GROUP[p.tenStem]]++; g[TEN_TO_GROUP[p.tenBr]]++; });
+    var keys = Object.keys(g), top = keys.slice().sort(function(a, b){ return g[b] - g[a]; })[0];
+    return { g:g, keys:keys, top:top, none:keys.filter(function(k){ return !g[k]; }) };
+  }
+  function sbGl(p){ return '<span class="sb-gl sm"><span class="' + EL_CLASS[p.sEl] + '">' + p.sh + '</span><span class="' + EL_CLASS[p.bEl] + '">' + p.bh + '</span></span>'; }
   function sbPillarCard(k, P, ig, full){
     var p = P[k], R = SB_ROLE[k];
     if (!p) return '<div class="sb-pil sb-empty"><div class="sb-ph"><b>' + R.n + '</b><span>' + R.img + ' · ' + R.age + '</span></div><p>태어난 시간을 모르면 시주는 비워 두어요. 시간을 알게 되면 사주를 다시 저장해 보세요.</p></div>';
@@ -4245,58 +4259,128 @@
       '<div class="sb-gl"><span class="' + EL_CLASS[p.sEl] + '">' + p.sh + '</span><span class="' + EL_CLASS[p.bEl] + '">' + p.bh + '</span></div>' +
       '<p class="sb-who">' + R.who + '</p>' +
       '<p>' + stemTxt + ' 아래 글자는 ' + p.tenBr + '(' + SB_TEN_SHORT[p.tenBr] + ')이에요.</p>' +
-      (full ? '<p>' + R.tail + '</p>' : '') + '</div>';
+      (full ? '<p>' + R.tail + '</p><p class="sb-stg"><span class="chip">' + p.stage + '</span>' + SBX.STAGE_WORK[p.stage] + '</p>' : '') + '</div>';
   }
   function sbChapter(n, entry, r){
-    var P = r.pillars, ig = ILGAN[P.day.stem], name = esc(entry.name), h = '';
+    var P = r.pillars, ig = ILGAN[P.day.stem], name = esc(entry.name), h = sbArt(n, SB_CH[n].pose), L = LENS.calc(r), G = sbGroups(P), jo = LENS.jo;
+    var EK = SBX.EK;
     if (n === 0){
+      var mx = Math.max.apply(null, r.cnt), tops = [0,1,2,3,4].filter(function(e){ return r.cnt[e] === mx; }), miss = [0,1,2,3,4].filter(function(e){ return !r.cnt[e]; });
+      var yN = L.book.nayin.year;
       h += '<p class="sb-lead">사주는 태어난 해, 달, 날, 시간을 각각 두 글자로 적은 여덟 글자예요. 이 두 글자씩을 <b>기둥</b>이라고 불러요.</p>' +
         '<div class="sb-tree"><div><b>년주</b><span>뿌리</span></div><div><b>월주</b><span>줄기</span></div><div><b>일주</b><span>꽃</span></div><div><b>시주</b><span>열매</span></div></div>' +
         '<p>나무를 떠올리면 쉬워요. 뿌리(년주)는 집안과 어린 시절, 줄기(월주)는 부모와 일하는 환경, 꽃(일주)은 나 자신과 배우자, 열매(시주)는 자녀와 말년이에요. 나이로는 한 기둥이 대략 15년을 맡아요.</p>' +
+        '<h4 class="sb-h">' + name + '님의 여덟 글자</h4><div class="sb-wg">' + ['hour','day','month','year'].map(function(k){ var p = P[k]; return '<div' + (k === 'day' ? ' class="me"' : '') + '><small>' + SB_ROLE[k].n + '</small>' + (p ? sbGl(p) : '<span class="sb-gl sm"><span>?</span><span>?</span></span>') + '<em>' + (k === 'day' ? '나' : p ? p.tenStem : '시간 모름') + '</em></div>'; }).join('') + '</div>' +
+        '<p class="sb-note">오른쪽부터 읽어요. 옛날 책은 세로쓰기라 년주가 가장 오른쪽에 와요. 일주 위 글자 ' + P.day.sh + '(' + P.day.sk + ')가 ' + name + '님 자신이에요.</p>' +
+        '<h4 class="sb-h">오행으로 그린 풍경</h4>' +
+        '<p>여덟 글자는 저마다 나무(목)·불(화)·흙(토)·쇠(금)·물(수) 가운데 하나예요. 몇 개씩 있는지 세어 보면 ' + name + '님 마음속 풍경이 보여요.</p>' +
+        '<div class="sb-els">' + [0,1,2,3,4].map(function(e){ return '<div><b class="' + EL_CLASS[e] + '">' + EK[e] + '</b><span><i class="' + EL_CLASS[e] + '" style="width:' + Math.round(r.cnt[e] / Math.max(4, mx) * 100) + '%"></i></span><em>' + r.cnt[e] + '</em></div>'; }).join('') + '</div>' +
+        '<p>가장 많은 기운은 <b>' + tops.map(function(e){ return EK[e]; }).join('·') + '</b>이에요. 그림으로 그리면 ' + tops.map(function(e){ return SBX.EL_SCENE[e]; }).join(', 그리고 ') + ' 같은 풍경이에요. ' + SBX.EL_SELF[tops[0]] + '</p>' +
+        (miss.length ? '<p>' + miss.map(function(e){ return EK[e]; }).join('·') + ' 기운은 원국에 없어요. ' + EL_TEXT[miss[0]].few + '</p>' : '<p>다섯 기운이 모두 들어 있는 사주예요. 어느 한쪽으로 크게 기울지 않아, 상황에 맞춰 여러 얼굴을 꺼내 쓸 줄 알아요.</p>') +
         '<h4 class="sb-h">' + name + '님의 년주부터 읽어 볼게요</h4>' + sbPillarCard('year', P, ig, true) +
-        '<p class="sb-note">나머지 세 기둥은 다음 장에서 하나씩 풀어 줄게요.</p>';
+        '<div class="sb-ss"><span class="chip">타고난 이름표 · 납음</span><p>년주 ' + P.year.hanja + '에는 옛사람들이 붙인 자연의 이름이 있어요. <b>' + yN[0] + '(' + yN[1] + ')</b>, 곧 ' + yN[2] + '예요. 옛 책은 이를 두고 ' + yN[3] + '. ' + r.animal + '띠의 ' + name + '님에게 처음 만나는 사람들이 느끼는 첫인상도 이 이름표와 닮아 있어요.</p></div>' +
+        '<div class="sb-next"><b>다음 장부터 펼쳐질 이야기</b><ul>' +
+          '<li>2장 · 꽃 자리 <b>' + P.day.name + ' 일주</b>, ' + ig.img + '로 태어난 ' + name + '님의 겉과 속</li>' +
+          '<li>3장 · 가장 큰 힘 <b>' + G.top + '</b>이 일·돈·사람에서 보이는 모습</li>' +
+          '<li>4장 · ' + name + '님을 돕는 귀인의 띠와 특별한 별</li>' +
+          '<li>5장 · 지금 지나는 10년 계절' + (r.curDaeun ? ' <b>' + SBX.DAE_NAME[TEN_TO_GROUP[r.curDaeun.tenStem]] + '</b>' : '') + '</li>' +
+          '<li>6장 · ' + r.seun.year + '년 열두 달 흐름과 개운 처방</li><li>7장 · 다섯 고전을 다 읽은 천년 거북 느루의 편지</li></ul></div>' +
+        sbKey(['여덟 글자 = 네 기둥(뿌리·줄기·꽃·열매)', '가장 많은 기운 ' + tops.map(function(e){ return EK[e]; }).join('·') + (miss.length ? ', 비어 있는 기운 ' + miss.map(function(e){ return EK[e]; }).join('·') : ', 다섯 기운이 다 있음'), '타고난 이름표 ' + yN[0] + ' · ' + yN[2]]);
     } else if (n === 1){
+      var dN = L.book.nayin.day, inner = TEN_TO_GROUP[P.day.tenBr], hid = P.day.jijangK.split(''), hidH = P.day.jijang.split('');
+      var SKI = ['갑','을','병','정','무','기','경','신','임','계'];
+      var dayNow = (L.bone.now.filter(function(x){ return x.k === 'day'; })[0] || {}).t;
+      h += '<p class="sb-lead">1장에서 뿌리를 봤으니, 이제 줄기·꽃·열매를 차례로 읽어 볼게요. 기둥마다 붙은 작은 칩은 그 자리의 <b>에너지 단계(12운성)</b>예요.</p>';
       ['month', 'day', 'hour'].forEach(function(k){ h += sbPillarCard(k, P, ig, true); });
-      h += '<p class="sb-h2">일주 ' + P.day.name + '</p><p>' + ig.d + '</p><p><b>강점</b> ' + ig.good + '</p><p><b>조심할 점</b> ' + ig.care + '</p>';
+      h += '<h4 class="sb-h">' + P.day.name + ' 일주, 나라는 사람</h4><p>' + ig.d + '</p>' +
+        '<div class="sb-two"><div><b>강점</b><p>' + ig.good + '</p></div><div><b>조심할 점</b><p>' + ig.care + '</p></div></div>' +
+        '<p><b>잘 맞는 분야</b> ' + ig.fit + '</p>' +
+        '<h4 class="sb-h">겉과 속은 이렇게 달라요</h4>' +
+        '<p>겉으로 보이는 ' + name + '님은 ' + jo(ig.img, '이에요', '예요') + '. 그런데 그 아래, 꽃이 앉은 땅(일지 ' + P.day.bh + ')에는 <b>' + P.day.tenBr + '</b>이 있어요.</p><p>' + SBX.INNER[inner] + '</p>' +
+        '<div class="sb-ss"><span class="chip">땅속에 숨은 글자 · 지장간</span><p>일지 ' + P.day.bh + ' 속에는 ' + hidH.map(function(c, i){ var s = SKI.indexOf(hid[i]); return '<b>' + c + '(' + hid[i] + ')</b> ' + MS.tenGod(P.day.stem, s); }).join(', ') + '이 숨어 있어요. 평소엔 잘 드러나지 않다가, 운에서 같은 글자가 들어올 때 깨어나는 속마음이에요. 맨 끝 글자가 가장 힘이 세요.</p></div>' +
+        '<div class="sb-ss"><span class="chip">일주의 이름표 · 납음</span><p>' + P.day.hanja + '의 납음은 <b>' + dN[0] + '(' + dN[1] + ')</b>, ' + dN[2] + '예요. 년주의 이름표가 남들이 보는 나라면, 이건 ' + name + '님이 스스로 느끼는 나에 가까워요.</p></div>' +
+        (dayNow ? '<h4 class="sb-h">가까운 사람과 있을 때</h4><p>' + dayNow + '. 일주는 배우자 자리이기도 해서, 오래 함께할 사람을 고를 때 이 마음을 알고 있으면 덜 헤매요.</p>' : '') +
+        sbKey([P.day.name + ' 일주 · ' + ig.kw.slice(0, 3).join(', '), '속마음 자리 ' + P.day.tenBr + ' · ' + SB_TEN_SHORT[P.day.tenBr], '일터(월주) 에너지 ' + P.month.stage + ' · 일주 에너지 ' + P.day.stage]);
     } else if (n === 2){
-      var gCount = { '비겁':0,'식상':0,'재성':0,'관성':0,'인성':0 };
-      ['hour','day','month','year'].forEach(function(k){ var p = P[k]; if (!p) return; if (k !== 'day') gCount[TEN_TO_GROUP[p.tenStem]]++; gCount[TEN_TO_GROUP[p.tenBr]]++; });
-      var keys = Object.keys(gCount), top = keys.slice().sort(function(a, b){ return gCount[b] - gCount[a]; })[0], none = keys.filter(function(k){ return !gCount[k]; });
-      h += '<p class="sb-lead">글자마다 나와의 관계에 따라 이름이 붙어요. 다섯 묶음으로 보면 ' + name + '님이 어떤 힘을 많이 갖고 있는지 보여요.</p><div class="sb-pow">';
-      keys.forEach(function(k){ var d = ''; for (var i = 0; i < 5; i++) d += '<i class="' + (i < gCount[k] ? 'on' : '') + '"></i>'; h += '<div><b>' + k + '</b><span>' + TEN_GROUP[k].m.split('.')[0] + '</span><em>' + d + '</em></div>'; });
-      h += '</div><h4 class="sb-h">가장 큰 힘은 ' + top + '이에요</h4><p>' + TEN_GROUP[top].hi + '</p>';
-      none.forEach(function(k){ h += '<h4 class="sb-h">' + k + '은 비어 있어요</h4><p>' + TEN_GROUP[k].lo + '</p>'; });
-      h += '<p class="sb-note">비어 있다고 나쁜 게 아니에요. 그 힘은 사람과 환경에서 빌려 쓰면 돼요.</p>';
+      var F = L.flow, Fr = L.frame, tens = {};
+      ['year','month','day','hour'].forEach(function(k){ var p = P[k]; if (!p) return; if (k !== 'day') tens[p.tenStem] = (tens[p.tenStem] || 0) + 1; tens[p.tenBr] = (tens[p.tenBr] || 0) + 1; });
+      h += '<p class="sb-lead">글자마다 나와의 관계에 따라 이름이 붙어요(십성). 다섯 묶음으로 보면 ' + name + '님이 어떤 힘을 많이 갖고 있는지 보여요.</p><div class="sb-pow">';
+      G.keys.forEach(function(k){ var d = ''; for (var i = 0; i < 5; i++) d += '<i class="' + (i < G.g[k] ? 'on' : '') + '"></i>'; h += '<div><b>' + k + '</b><span>' + TEN_GROUP[k].m.split('.')[0] + '</span><em>' + d + '</em></div>'; });
+      h += '</div><div class="sb-chips">' + Object.keys(tens).map(function(t){ return '<span class="chip" title="' + TEN_DESC[t] + '">' + t + (tens[t] > 1 ? ' ×' + tens[t] : '') + '</span>'; }).join('') + '</div>' +
+        '<h4 class="sb-h">가장 큰 힘은 ' + G.top + '이에요</h4><p>' + TEN_GROUP[G.top].hi + '</p>' +
+        '<div class="sb-ss"><span class="chip">일할 때</span><p>' + SBX.G3[G.top].work + '</p></div>' +
+        '<div class="sb-ss"><span class="chip">돈을 대할 때</span><p>' + SBX.G3[G.top].money + '</p></div>' +
+        '<div class="sb-ss"><span class="chip">사람을 만날 때</span><p>' + SBX.G3[G.top].people + '</p></div>';
+      G.none.forEach(function(k){ h += '<h4 class="sb-h">' + k + '은 비어 있어요</h4><p>' + TEN_GROUP[k].lo + '</p><p class="sb-tip">빌려 쓰는 법 · ' + SBX.BORROW[k] + '</p>'; });
+      if (G.none.length) h += '<p class="sb-note">비어 있다고 나쁜 게 아니에요. 그 힘은 사람과 환경에서 빌려 쓰면 돼요.</p>';
+      h += '<h4 class="sb-h">힘의 크기 · ' + r.strength + '</h4><div class="sb-bat"><i style="width:' + F.pct + '%"></i><span>' + F.pct + '%</span></div><p>' + STRENGTH_TEXT[r.strength] + '</p><p>' + F.nowTxt.split('. ').slice(0, 2).join('. ') + '.</p>' +
+        '<h4 class="sb-h">사회에서 맡기 좋은 그릇</h4><p>태어난 달이 그릇의 모양을 정해요. ' + name + '님의 그릇은 <b>' + Fr.g.name + '</b>, ' + jo(Fr.info.bowl, '이에요', '예요') + '. 잘 맞는 일은 ' + Fr.info.jobs + '예요.</p>' +
+        sbKey(['가장 큰 힘 ' + G.top + (G.none.length ? ' · 비어 있는 힘 ' + G.none.join('·') : ' · 다섯 힘이 고루 있음'), '기운의 크기 ' + r.strength + '(' + F.pct + '%)', '그릇 ' + Fr.g.name]);
     } else if (n === 3){
-      var gui = r.shinsal.filter(function(s){ return /귀인/.test(s.name); }), sal = r.shinsal.filter(function(s){ return !/귀인/.test(s.name); });
+      var gui = r.shinsal.filter(function(s){ return /귀인/.test(s.name); }), sal = r.shinsal.filter(function(s){ return !/귀인/.test(s.name); }), rel = SBX.relations(P), ani = SBX.guinAnimals(P.day.stem);
       h += '<p class="sb-lead"><b>귀인</b>은 나를 도와주는 별, <b>살</b>은 한쪽으로 강하게 쏠린 기운이에요. 살은 나쁜 게 아니라 쓰는 방법에 따라 무기가 돼요.</p>';
-      var ssBlock = function(s){ return '<div class="sb-ss"><span class="chip">' + s.name + '</span><p>' + SB_SS_USE[s.name] + '</p><p class="sb-at">' + s.at.map(function(a){ return SB_ROLE[a].n; }).join('·') + '에 있어요. ' + SB_SS_AT[s.at[0]] + '</p></div>'; };
+      var ssBlock = function(s){ return '<div class="sb-ss"><span class="chip">' + s.name + '</span><p>' + SB_SS_USE[s.name] + '</p><p class="sb-at">' + s.at.map(function(a){ return SB_ROLE[a].n; }).join('·') + '에 있어요. ' + SB_SS_AT[s.at[0]] + '</p>' +
+        (SBX.SS_TIP[s.name] ? '<ul class="sb-do">' + SBX.SS_TIP[s.name].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
       h += '<h4 class="sb-h">나를 돕는 귀인</h4>';
       h += gui.length ? gui.map(ssBlock).join('') : '<p>원국에 귀인 별이 따로 보이지는 않아요. 대운이나 해마다 들어오는 귀인이 있으니 걱정하지 않아도 돼요. 사람을 대할 때 먼저 베푸는 쪽이 가장 빠른 귀인 운이에요.</p>';
+      h += '<div class="sb-ss"><span class="chip">귀인이 되기 쉬운 띠</span><p>' + P.day.sh + '(' + P.day.sk + ') 일간에게 하늘이 정한 귀인 글자는 <b>' + ani.map(function(a){ return a + '띠'; }).join('·') + '</b> 자리예요. 이 띠의 사람, 또는 이 글자가 들어오는 해와 달에 도움의 손길이 닿기 쉬워요. 띠가 다르다고 인연이 없는 건 아니니, 재미로 기억해 두세요.</p></div>';
+      var gNow = SBX.CHEONEUL[P.day.stem].indexOf(r.seun.br) > -1, gMon = r.wolun && SBX.CHEONEUL[P.day.stem].indexOf(r.wolun.br) > -1;
+      h += '<div class="sb-ss"><span class="chip">' + r.seun.year + '년의 귀인 운</span><p>' + (gNow ? '올해 들어오는 글자 ' + r.seun.bh + '(' + r.seun.bk + ')가 바로 ' + name + '님의 귀인 자리예요. 한 해 내내 도움의 손길이 가까이 있으니, 혼자 끙끙대지 말고 먼저 말을 꺼내 보세요.' : '올해 글자는 귀인 자리와 겹치지 않아요. 그럴수록 귀인은 기다리는 사람보다 찾아 나서는 사람에게 와요.') + (gMon ? ' 특히 이번 달은 귀인 글자가 들어오는 달이라, 미뤄 둔 부탁이나 만남을 잡기 좋아요.' : '') + '</p>' +
+        '<p class="sb-tip">귀인을 부르는 습관 · ' + SBX.GUIN_HABIT[r.yong] + '</p></div>';
       h += '<h4 class="sb-h">특별한 별, 살</h4>';
       h += sal.length ? sal.map(ssBlock).join('') : '<p>두드러진 살이 없는 담백한 사주예요. 굴곡이 적고 스스로 노력해서 길을 만드는 타입이에요.</p>';
+      h += '<h4 class="sb-h">기둥끼리 손잡고 부딪히는 자리</h4>';
+      h += rel.length ? '<p>땅의 글자(지지)끼리는 서로 손을 잡기도(합) 하고 부딪히기도(충) 해요. 합은 인연이 이어지는 자리, 충은 움직임이 생기는 자리예요.</p>' + rel.map(function(x){ return '<div class="sb-ss"><span class="chip">' + SB_ROLE[x.a].n + '·' + SB_ROLE[x.b].n + ' ' + x.ab + (x.t === 'hap' ? '합' : '충') + '</span><p>' + x.txt + '</p></div>'; }).join('')
+        : '<p>네 기둥의 땅 글자끼리 크게 손잡거나 부딪히는 자리가 없어요. 삶의 장면이 갑자기 바뀌기보다 차근차근 이어지는 편이에요.</p>';
       var gongAt = ['year','month','hour'].filter(function(k){ return P[k] && r.gong.indexOf(P[k].br) > -1; });
       h += '<div class="sb-ss"><span class="chip">공망</span><p>비어 있는 자리예요. ' + (gongAt.length ? gongAt.map(function(a){ return SB_ROLE[a].n; }).join('·') + '에 걸려 있어, 그 기둥이 맡은 인연이나 일이 조금 늦게 채워지는 편이에요. 늦을 뿐 없는 게 아니에요.' : '원국에는 걸린 기둥이 없어요.') + '</p></div>';
+      h += sbKey([(gui.length ? '귀인 별 ' + gui.map(function(s){ return s.name; }).join('·') : '귀인 별은 운에서 들어와요') + ' · 귀인 띠 ' + ani.join('·'), sal.length ? '살 ' + sal.map(function(s){ return s.name; }).join('·') + ' = 쓰는 방향에 따라 무기' : '두드러진 살 없음', rel.length ? rel.map(function(x){ return x.ab + (x.t === 'hap' ? '합' : '충'); }).join('·') : '기둥끼리 합·충 없음']);
     } else if (n === 4){
-      var du = r.curDaeun;
+      var du = r.curDaeun, idx = r.daeun.indexOf(du);
       h += '<p class="sb-lead">사주 원국은 타고난 지도이고, <b>대운</b>은 10년마다 바뀌는 계절이에요. 같은 사주도 어느 계절을 지나느냐에 따라 느낌이 달라져요.</p>';
       if (du){
-        h += '<div class="sb-now"><span class="sb-tag">지금</span><div class="sb-gl"><span class="' + EL_CLASS[du.sEl] + '">' + du.sh + '</span><span class="' + EL_CLASS[du.bEl] + '">' + du.bh + '</span></div><b>' + du.name + ' 대운 · ' + du.age + '~' + (du.age + 9) + '세</b></div>' +
-          '<p>' + TEN_DESC[du.tenStem] + '의 10년이에요. ' + SEUN_TEXT[du.tenStem] + '</p>';
-        var next = r.daeun[r.daeun.indexOf(du) + 1];
-        if (next) h += '<h4 class="sb-h">다음 계절 · ' + next.age + '세부터</h4><p>' + next.name + ' 대운이 와요. ' + TEN_DESC[next.tenStem] + '의 10년으로 넘어가요. ' + SEUN_TEXT[next.tenStem].split('. ')[0] + '.</p>';
+        var dg = TEN_TO_GROUP[du.tenStem], yongIn = du.sEl === r.yong || du.bEl === r.yong;
+        h += '<div class="sb-now"><span class="sb-tag">지금</span>' + sbGl(du) + '<b>' + du.name + ' 대운 · ' + du.age + '~' + (du.age + 9) + '세</b></div>' +
+          '<h4 class="sb-h">' + SBX.DAE_NAME[dg] + '</h4><p>' + TEN_DESC[du.tenStem] + '의 10년이에요. ' + SBX.DAE_HOW[dg] + '</p><p>' + SEUN_TEXT[du.tenStem] + '</p>' +
+          '<p class="sb-stg"><span class="chip">' + du.stage + '</span>이 계절의 에너지 단계예요. ' + STAGE_DESC[du.stage] + '.</p>' +
+          '<div class="sb-ss"><span class="chip">' + (yongIn ? '나를 살리는 기운이 들어와요' : '나를 살리는 기운') + '</span><p>' + name + '님에게 가장 도움이 되는 기운은 ' + EL_TEXT[r.yong].name + '이에요. ' +
+          (yongIn ? '이번 대운 글자에 그 기운이 들어 있어서, 애쓴 만큼 결과가 잘 붙는 계절이에요. 미뤄 둔 일이 있다면 이 10년 안에 꺼내 보세요.' : '이번 대운 글자에는 그 기운이 직접 들어 있지 않아요. 그래서 생활 속에서 ' + EL_TEXT[r.yong].act + ' 같은 습관으로 채워 주면 계절이 한결 순해져요.') + '</p></div>';
+        var next = r.daeun[idx + 1];
+        if (next) h += '<h4 class="sb-h">다음 계절 · ' + next.age + '세부터</h4><p>' + next.name + ' 대운, <b>' + SBX.DAE_NAME[TEN_TO_GROUP[next.tenStem]] + '</b>으로 넘어가요. ' + SBX.DAE_HOW[TEN_TO_GROUP[next.tenStem]] + '</p>';
       } else h += '<p>첫 대운(' + r.dNum + '세) 전의 시기예요. 부모님의 기운과 월주의 영향이 가장 커요.</p>';
-      h += '<div class="scroller sb-du">' + r.daeun.map(function(p){ var now = r.curDaeun === p; return '<div class="du' + (now ? ' now' : '') + '"><span class="age">' + p.age + '세</span><span class="g"><span class="' + EL_CLASS[p.sEl] + '">' + p.sh + '</span><span class="' + EL_CLASS[p.bEl] + '">' + p.bh + '</span></span></div>'; }).join('') + '</div>';
+      h += '<h4 class="sb-h">' + name + '님의 열 번의 계절</h4><ol class="sb-tl">' + r.daeun.map(function(p, i){ var st = i < idx ? 'past' : i === idx ? 'now' : 'next'; return '<li class="' + st + '"><span class="age">' + p.age + '~' + (p.age + 9) + '세</span>' + sbGl(p) + '<span class="nm">' + SBX.DAE_NAME[TEN_TO_GROUP[p.tenStem]] + '</span></li>'; }).join('') + '</ol>' +
+        (idx > 0 ? '<p>지나온 ' + r.daeun[idx - 1].age + '~' + (r.daeun[idx - 1].age + 9) + '세는 ' + SBX.DAE_NAME[TEN_TO_GROUP[r.daeun[idx - 1].tenStem]] + '이었어요. 그 계절에 겪고 배운 것들이 지금 계절의 밑거름이 돼요.</p>' : '') +
+        '<p class="sb-note">대운은 ' + (r.forward ? '순서대로(순행)' : '거꾸로(역행)') + ' 흘러요. 태어난 해와 성별에 따라 방향이 정해지고, 첫 계절은 ' + r.dNum + '세에 시작해요.</p>' +
+        '<div class="row"><button class="btn-soft grow" id="sbGoDu">지금 10년을 해마다 보기 · 대운 세운표</button></div>' +
+        sbKey(du ? ['지금 ' + du.name + ' 대운 · ' + SBX.DAE_NAME[TEN_TO_GROUP[du.tenStem]], '에너지 단계 ' + du.stage, r.daeun[idx + 1] ? r.daeun[idx + 1].age + '세부터 ' + SBX.DAE_NAME[TEN_TO_GROUP[r.daeun[idx + 1].tenStem]] : '마지막 계절'] : ['첫 대운 ' + r.dNum + '세 시작', '지금은 월주의 영향이 큰 시기']);
     } else if (n === 6){
-      h += '<p class="sb-lead">마지막 장이에요. 명리학 5대 고전을 모두 읽은 할미 도사가 ' + name + '님에게 편지를 남겼어요.</p>' + letterHTML(entry, r, 'sb-dsl') +
+      var K = L.synth, du2 = r.curDaeun;
+      h += '<p class="sb-lead">마지막 장이에요. 천 년 동안 느릿느릿 걸으며 명리학 5대 고전을 모두 읽은 거북 <b>느루</b>가 ' + name + '님에게 편지를 남겼어요.</p>' + letterHTML(entry, r, 'sb-dsl') +
         '<div class="row"><button class="btn-soft grow" data-letter>' + LZ_IC.share + ' 편지 이미지로 저장·공유</button></div>' +
+        '<h4 class="sb-h">이야기책 한 장으로 접기</h4><div class="sb-card"><div class="sb-card-h">' + sbGl(P.day) + '<div><small>' + name + '님의 사주 명함</small><b>' + jo(ig.img, '을', '를') + ' 닮은 사람</b></div></div><dl>' +
+        '<dt>풍경</dt><dd>' + SBX.EL_SCENE[r.cnt.indexOf(Math.max.apply(null, r.cnt))] + '</dd>' +
+        '<dt>가장 큰 힘</dt><dd>' + G.top + ' · ' + TEN_GROUP[G.top].m.split('. ')[1] + '</dd>' +
+        '<dt>그릇</dt><dd>' + L.frame.g.name + ' · ' + L.frame.info.bowl + '</dd>' +
+        (du2 ? '<dt>지금 계절</dt><dd>' + SBX.DAE_NAME[TEN_TO_GROUP[du2.tenStem]] + ' (' + du2.age + '~' + (du2.age + 9) + '세)</dd>' : '') +
+        '<dt>' + r.seun.year + '년</dt><dd>' + TEN_DESC[r.seun.tenStem].split('. ')[0] + '</dd>' +
+        '<dt>열쇠 기운</dt><dd>' + EL_TEXT[K.key].name + ' · ' + EL_TEXT[K.key].color.split(',')[0] + ' · ' + EL_TEXT[K.key].dir + '</dd></dl></div>' +
+        '<h4 class="sb-h">느루가 남긴 세 가지 숙제</h4><ol class="sb-hw"><li><b>힘 쓰기</b>' + SBX.G3[G.top].work.split('. ')[0] + '. 이 힘을 쓰는 일을 한 달에 하나씩 해 보렴.</li>' +
+        '<li><b>기운 채우기</b>' + EL_TEXT[K.key].act + ' 가운데 하나를 일주일에 세 번.</li>' +
+        '<li><b>계절 걷기</b>' + (du2 ? SBX.DAE_HOW[TEN_TO_GROUP[du2.tenStem]] : '첫 계절이 오기 전, 좋아하는 것을 많이 모아 두렴.') + '</li></ol>' +
+        '<p class="sb-note">이야기책은 결제일부터 1년 동안 마이 › 내 리포트에서 다시 읽을 수 있어요. 해가 바뀌면 6장의 올해 이야기도 새해에 맞게 바뀌어요.</p>' +
         '<div class="row"><button class="btn-soft grow" id="sbGoLz">다섯 렌즈 풀이</button><button class="btn-soft grow" id="sbGoRit">오늘의 개운 리추얼</button></div>';
     } else {
-      var S = r.seun, M = r.wolun;
-      h += '<h4 class="sb-h">' + S.year + '년 · ' + S.name + '</h4><p>' + SEUN_TEXT[S.tenStem] + '</p><p class="sb-note">' + STAGE_DESC[S.stage] + '</p>' +
+      var S = r.seun, M = r.wolun, sg = TEN_TO_GROUP[S.tenStem], Y4 = SBX.YEAR4[sg], MO = SBX.months(r), E = EL_TEXT[r.yong];
+      h += '<p class="sb-lead">이제 큰 계절 안에서 올해와 이번 달을 들여다볼게요. 해마다 들어오는 글자(세운)가 ' + name + '님의 여덟 글자와 만나 그해의 날씨를 만들어요.</p>' +
+        '<h4 class="sb-h">' + S.year + '년 · ' + S.name + '</h4><p>' + SEUN_TEXT[S.tenStem] + '</p><p class="sb-note">' + STAGE_DESC[S.stage] + '</p>' +
+        '<div class="sb-four">' + [['work','일'],['money','돈'],['love','사랑'],['health','몸과 마음']].map(function(x){ return '<div><b>' + x[1] + '</b><p>' + Y4[x[0]] + '</p></div>'; }).join('') + '</div>' +
+        '<h4 class="sb-h">' + S.year + '년 열두 달 한 단어</h4><p class="sb-note">절기로 달이 바뀌어서 양력 달 초(4~8일 무렵)부터 그달이에요. ★은 나를 살리는 ' + EK[r.yong] + ' 기운이 들어오는 달이에요.</p>' +
+        '<div class="sb-mon">' + MO.map(function(m){ return '<div class="' + (m.now ? 'now' : '') + '"><small>' + m.m + '월' + (m.el === r.yong ? ' ★' : '') + '</small><b>' + m.kw + '</b><span>' + m.ten + '</span></div>'; }).join('') + '</div>' +
         '<h4 class="sb-h">이번 달 · ' + M.name + '월</h4><p>' + TEN_DESC[M.tenStem] + '의 기운이 들어오는 달이에요. ' + SEUN_TEXT[M.tenStem].split('. ').slice(-1)[0] + '</p>' +
-        '<div class="sb-letter"><b>우니의 편지</b><p>' + name + '님, 여기까지 읽어 줘서 고마워요. ' + ig.t.split('(')[0] + '의 기운을 타고난 ' + name + '님은 ' + ig.kw.slice(0, 2).join('과 ') + '이 힘이에요. ' + EL_TEXT[r.yong].act + '이 도움이 돼요. 오늘도 복주머니 열러 와요.</p></div>' +
-        '<div class="row"><button class="btn-soft grow" id="sbGoTk">중요한 날 잡기</button><button class="btn-soft grow" id="sbGoNum">오늘의 행운 부적</button></div>';
+        '<h4 class="sb-h">우니의 개운 처방</h4><div class="sb-rx"><div><small>색</small><b>' + E.color + '</b></div><div><small>방향</small><b>' + E.dir + '</b></div><div><small>계절</small><b>' + E.season + '</b></div></div><p>' + E.act + '처럼 ' + EK[r.yong] + ' 기운을 생활에 들이면 막힌 흐름이 풀리는 데 도움이 돼요. 거창하게 바꾸기보다 오늘 하나만 해 보세요.</p>' +
+        '<div class="sb-letter"><b>우니의 편지</b><p>' + name + '님, 여기까지 읽어 줘서 고마워요. ' + ig.t.split('(')[0] + '의 기운을 타고난 ' + name + '님은 ' + jo(ig.kw[0] + LENS.jo(ig.kw[0], '과', '와').slice(ig.kw[0].length) + ' ' + ig.kw[1], '이', '가') + ' 힘이에요. 올해는 ' + jo(TEN_DESC[S.tenStem].split('. ')[1], '이', '가') + ' 함께하는 해예요. ' + Y4.work.split('. ').slice(1).join('. ') + ' 힘들 땐 ' + E.act.split(', ')[0] + '부터 해 봐요. 오늘도 복주머니 열러 와요.</p></div>' +
+        '<div class="row"><button class="btn-soft grow" id="sbGoTk">중요한 날 잡기</button><button class="btn-soft grow" id="sbGoNum">오늘의 행운 부적</button></div>' +
+        sbKey([S.year + '년 ' + S.name + ' · ' + S.tenStem + '의 해', '이번 달 키워드 · ' + (MO.filter(function(m){ return m.now; })[0] || { kw:SBX.months(r)[0].kw }).kw, '개운 색 ' + E.color.split(',')[0] + ' · 방향 ' + E.dir]);
     }
     return h;
   }
@@ -4313,7 +4397,7 @@
         '<button class="btn-primary btn-block sheen" id="sbBuy">2~7장 열기 · ' + (wonSale('ez') ? '일반 ' : '') + priceTag('ez') + '</button><p class="helper">6개 장을 한 번에 열어요. 연 뒤에는 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요(보관함 › 내 리포트).</p></div></div>';
     } else body = sbChapter(ch, entry, r);
     ov.innerHTML = '<div class="sb-bar"><button class="sb-x" id="sbX" aria-label="닫기">✕</button><div class="sb-dots" aria-label="' + (ch + 1) + '장 / ' + SB_CH.length + '장">' + dots + '</div><span class="sb-no">' + (ch + 1) + '/' + SB_CH.length + '</span></div>' +
-      '<div class="sb-page" id="sbPage"><div class="sb-fig">' + uniImg(C.pose) + '</div><div class="sb-chn">' + (ch + 1) + '장</div><h2 class="sb-t">' + C.t + '</h2>' + body + '</div>' +
+      '<div class="sb-page" id="sbPage">' + (locked ? '<div class="sb-fig">' + uniImg(C.pose) + '</div>' : '') + '<div class="sb-chn">' + (ch + 1) + '장</div><h2 class="sb-t">' + C.t + '</h2>' + body + '</div>' +
       '<div class="sb-nav"><button class="btn-ghost" id="sbPrev"' + (ch ? '' : ' disabled') + '>이전</button>' +
       (locked ? '' : '<button class="btn-primary" id="sbNext">' + (ch === SB_CH.length - 1 ? '책 덮기' : !open && !SB_CH[ch + 1].free ? '2장 이어 읽기' : '다음 장') + '</button>') + '</div>';   /* P1-3: 잠긴 장은 주 버튼 하나(잠금 상자 안) */
     ov.hidden = false; document.body.classList.add('sb-on');
@@ -4329,11 +4413,12 @@
     bindLetter(ov, entry, r);
     if ($('sbGoLz')) $('sbGoLz').onclick = function(){ close(); openLens(sbCtx.entry, sbCtx.r); };
     if ($('sbGoRit')) $('sbGoRit').onclick = function(){ close(); goRitual(); };
+    if ($('sbGoDu')) $('sbGoDu').onclick = function(){ close(); openDecade(sbCtx.entry, sbCtx.r); };
   }
   function bookCoverHTML(entry, open){
     return '<div class="card sb-cover"><div class="sb-cfig">' + uniImg('u-book') + '</div><div class="sb-ck">사주 이야기책</div>' +
       '<h2 class="sb-ct">우니가 읽어 주는<br>' + esc(entry.name) + '님의 사주 이야기책</h2>' +
-      '<ul class="sb-cl"><li>년주·월주·일주·시주가 내 삶에서 하는 일</li><li>나를 돕는 귀인과 특별한 별(살)</li><li>10년 계절(대운)과 올해·이번 달</li></ul>' +
+      '<ul class="sb-cl"><li>여덟 글자로 그린 내 마음속 풍경과 일주의 겉과 속</li><li>가장 큰 힘이 일·돈·사람에서 보이는 모습</li><li>귀인이 되기 쉬운 띠, 열 번의 대운 계절, 올해 열두 달</li><li>천년 거북 느루의 편지와 한 장 사주 명함</li></ul>' +
       '<button class="btn-primary btn-block sheen" id="btnBook">' + (open ? '이야기책 다시 읽기' : '1장 무료로 읽어 보기') + '</button>' +
       '<p class="helper" style="text-align:center">' + (open ? '7개 장 모두 열려 있어요' : '1장 무료 · 2~7장 ' + priceTag('ez')) + '</p></div>';
   }
@@ -4433,7 +4518,7 @@
       ['연간 운세', [['ny', 'u-newyear', '2027 신년운세', '내 사주 × 정미년 기운 · 12개월 흐름', '총평 무료'], ['tj', 'u-book', '2027 토정비결', '음력 생일로 뽑는 한 해 괘 · 옛 풀이', ''], ['du', 'u-calendar', '대운 10년 세운표', '해마다 적극·대비와 꼭 챙길 것 하나', '올해 무료'], ['sal', 'u-thinking', '나에게 든 살 풀이', '도화·역마·홍염… 강점과 푸는 법', '1개 무료']]],
       ['사람', [['gw', 'wooni-joa', '나를 돕는 귀인', '어떤 띠·일간이 나를 돕고 언제 올까', '1개 무료']]],
       ['돈', [['wl', 'u-money', '내 재물 그릇', '평생 돈 흐름 · 크게 들어오는 시기 3번', '1장 무료']]],
-      ['더 깊이', [['fl', 'u-book', '다섯 렌즈 풀이', '명리 5대 고전으로 입체 해석 · 도사의 편지', '1권 무료'], ['book', 'u-book', '사주 이야기책', '우니가 읽어 주는 내 사주', '1장 무료'], ['chat', 'u-thinking', '우니에게 묻기', '사주 AI 해석 · 고민을 내 사주로 답해요', '하루 1번 무료'], ['job', 'u-work', '나에게 맞는 직업', '타고난 재능과 맞는 분야', '']]],
+      ['더 깊이', [['fl', 'u-book', '다섯 렌즈 풀이', '명리 5대 고전으로 입체 해석 · 느루의 편지', '1권 무료'], ['book', 'u-book', '사주 이야기책', '우니가 읽어 주는 내 사주', '1장 무료'], ['chat', 'u-thinking', '우니에게 묻기', '사주 AI 해석 · 고민을 내 사주로 답해요', '하루 1번 무료'], ['job', 'u-work', '나에게 맞는 직업', '타고난 재능과 맞는 분야', '']]],
       ['가볍게 보기', [['zodiac', 'u-zodiac', '별자리 운세', '오늘의 별자리', '무료'], ['dream', 'u-sleep', '꿈해몽', '길몽일까? 오늘의 처방', '무료']]]
     ];
   }
@@ -4702,12 +4787,12 @@
     wl:{ h:'내 재물 그릇은 얼마나 클까?', d:'사주 속 재물·재능의 별과 10년마다 바뀌는 대운으로 평생 돈 흐름을 읽어요. 돈이 모이는 방식과 크게 들어오는 시기 3번을 알려 드려요.', m:['6장', '구성'], fr:['1장', '무료로 읽기'], toc:['내 재물 그릇의 모양', '돈이 들어오는 길 · 새는 길', '평생 재물 흐름 그래프', '크게 들어오는 시기 3번', '나에게 맞는 돈 버는 방식', TJ_YEAR + '년 재물 처방'], nf:1, cta:'1장 무료로 읽어 보기' },
     sal:{ h:'내 사주에는 어떤 살이 들었을까?', d:'도화·홍염·역마·화개·백호·괴강·양인·원진까지 내 사주에 든 살을 찾고, 살마다 강점과 조심할 점, 복으로 바꾸는 살풀이를 알려 드려요.', m:['8가지', '살 확인'], fr:['1개', '무료로 읽기'], toc:['내 사주에 든 살 한눈에', '첫 번째 살 풀이', '나머지 살의 강점 · 조심할 점', '살마다 살풀이', TJ_YEAR + '년 정미년에 들어오는 살'], nf:2, cta:'무료로 내 살 확인하기' },
     gw:{ h:'나를 돕는 귀인은 누구일까?', d:'천을·천덕·월덕·문창·학당·태극·암록·금여 가운데 내 사주에 든 귀인을 찾아 옛풀이와 요즘풀이로 읽어요. 나를 돕는 띠·일간·성향과 ' + TJ_YEAR + '년 귀인이 오는 달까지 알려 드려요.', m:['8가지', '귀인 확인'], fr:['1개', '무료로 읽기'], toc:['내 사주에 든 귀인 한눈에', '첫 번째 귀인 풀이', '나머지 귀인 · 옛풀이와 요즘풀이', '나를 돕는 사람 · 띠·일간·성향', TJ_YEAR + '년 귀인이 오는 달 · 방향·장소'], nf:2, cta:'무료로 내 귀인 확인하기' },
-    fl:{ h:'다섯 고전이 읽은 내 사주', d:'연해자평(뼈대)·삼명통회(백과사전)·적천수(기세)·자평진전(그릇)·궁통보감(온도) — 명리학 5대 고전의 관점으로 같은 여덟 글자를 다섯 번 읽어요. 옛 책의 해석과 요즘 말로 바꾼 해석을 나란히 보여 드리고, 세 렌즈가 함께 가리키는 열쇠 기운과 할미 도사의 편지로 마무리해요.', m:['5권', '렌즈'], fr:['1권', '무료로 읽기'], toc:['다섯 도사의 첫인상 한 줄씩', '연해자평 · 네 기둥 집과 궁위', '삼명통회 · 납음·12운성·신살', '적천수 · 득령·득지·득세와 오행의 흐름', '자평진전 · 격국과 사회적 그릇', '궁통보감 · 계절의 온도와 조후', '세 렌즈 겹쳐 읽기 · 도사의 편지 카드'], nf:2, cta:'1권 무료로 펼쳐 보기' },
+    fl:{ h:'다섯 고전이 읽은 내 사주', d:'연해자평(뼈대)·삼명통회(백과사전)·적천수(기세)·자평진전(그릇)·궁통보감(온도) — 명리학 5대 고전의 관점으로 같은 여덟 글자를 다섯 번 읽어요. 옛 책의 해석과 요즘 말로 바꾼 해석을 나란히 보여 드리고, 세 렌즈가 함께 가리키는 열쇠 기운과 천년 거북 느루의 편지로 마무리해요.', m:['5권', '렌즈'], fr:['1권', '무료로 읽기'], toc:['다섯 권의 첫인상 한 줄씩', '연해자평 · 네 기둥 집과 궁위', '삼명통회 · 납음·12운성·신살', '적천수 · 득령·득지·득세와 오행의 흐름', '자평진전 · 격국과 사회적 그릇', '궁통보감 · 계절의 온도와 조후', '세 렌즈 겹쳐 읽기 · 느루의 편지 카드'], nf:2, cta:'1권 무료로 펼쳐 보기' },
     du:{ h:'앞으로 10년, 언제 움직이고 언제 지킬까?', d:'지금 지나는 대운과 그 안의 열 번의 세운을 한 해씩 펼쳐요. 해마다 적극·다지기·대비를 표시하고, 그해 꼭 챙길 것 하나를 알려 드려요. 올해와 내년은 무료예요.', m:['10년', '세운표'], fr:['2년', '무료로 보기'], toc:['지금 대운 · 앞 5년과 뒤 5년', '10년 파도 그래프', '올해 · 내년 풀이', '나머지 8년 적극·다지기·대비', '해마다 꼭 챙길 것 하나 · 합·충·형·조후', '다음 대운 10년 미리 보기'], nf:3, cta:'올해부터 무료로 보기' },
     tj:{ h:TJ_YEAR + '년 내 한 해 토정비결', d:'음력 생년월일과 ' + TJ_YEAR + '년 간지로 괘를 지어 한 해를 풀어요. 총평과 1~3월은 무료예요.', m:['12달', '구성'], fr:['총평', '무료로 읽기'], toc:['한 해 괘와 총평', '1~3월 달마다 한 줄', '상반기 · 하반기 풀이', '4~12월 달마다 한 줄', '좋은 달 · 조심할 달 · 한 해 처방'], nf:2, cta:'총평 무료로 보기' },
     fc:{ h:'사랑·돈·일 골든타이밍', d:'오늘의 운세와 같은 계산으로 날마다 점수를 매겨 달력에 담았어요. 이번 달은 무료, 다음 달부터 12개월은 잠금이에요.', m:['12개월', '달력'], fr:['이번 달', '무료로 보기'], toc:['이번 달 날마다 점수', '좋은 날 · 조심할 날', '다음 달부터 12개월', '달마다 흐름 한 줄'], nf:2, cta:'이번 달 무료로 보기' },
     lv:{ h:'인연은 언제 가까워질까?', d:'해마다 들어오는 기운과 배우자 자리(일지)로 10년 동안 연애운·결혼운을 그래프로 보여 드려요.', m:['10년', '그래프'], fr:['요약', '무료로 읽기'], toc:['나의 연애 스타일', '배우자 자리', '올해 인연운', '10년 연애·결혼 그래프', '인연이 가장 가까운 해 · ' + TJ_YEAR + '년 인연 달', '나와 잘 맞는 사람'], nf:3, cta:'요약 무료로 보기' },
-    book:{ h:'우니가 읽어 주는 사주 이야기책', d:'어려운 한자 없이 내 사주를 일곱 장의 이야기로 풀어 드려요. 1장은 무료로 읽을 수 있어요.', m:['7장', '이야기'], fr:['1장', '무료로 읽기'], toc:['1장 나의 하늘 · 원국과 일간', '2장 기둥마다 들여다보기', '3장 내 안의 다섯 가지 힘', '4장 나를 돕는 귀인과 특별한 별', '5장 10년 계절(대운)', '6장 올해와 이번 달', '7장 다섯 고전의 도사가 보낸 편지'], nf:1, cta:'1장 무료로 읽어 보기' },
+    book:{ h:'우니가 읽어 주는 사주 이야기책', d:'어려운 한자 없이 내 사주를 일곱 장의 이야기로 풀어 드려요. 1장은 무료로 읽을 수 있어요.', m:['7장', '이야기'], fr:['1장', '무료로 읽기'], toc:['1장 네 기둥 · 여덟 글자와 오행 풍경 · 타고난 이름표', '2장 기둥마다 · 일주의 겉과 속 · 지장간', '3장 다섯 가지 힘 · 일·돈·사람 · 그릇', '4장 귀인 띠 · 신살 쓰는 법 · 합과 충', '5장 열 번의 계절(대운)', '6장 올해 네 갈래 · 열두 달 한 단어 · 개운 처방', '7장 천년 거북 느루의 편지 · 사주 명함'], nf:1, cta:'1장 무료로 읽어 보기' },
     gh:{ h:'우리 둘 3단 궁합', d:'두 사람의 생년월일로 성격·연애·결혼 궁합을 봐요. 궁합 점수는 무료, 상세 리포트는 한 쌍마다 열려요.', m:['3단', '궁합'], fr:['점수', '무료로 보기'], toc:['궁합 점수와 한 줄', '두 사람의 기질 비교', '빛나는 점 · 부딪히기 쉬운 점', '대화 팁과 올해 두 사람의 흐름'], nf:1, cta:'궁합 보러 가기' },
     tk:{ h:'중요한 날 잡기', d:'개업·이사·계약·면접처럼 중요한 일정을 내 사주와 맞는 날로 골라 드려요. 이번 달과 다음 달은 무료예요.', m:['12개월', '달력'], fr:['두 달', '무료로 보기'], toc:['목적 고르기', '이번 달 · 다음 달 길한 날', '12개월 전체 달력', '1년 베스트 5일과 시간대', '캘린더 저장 · 공유 카드'], nf:2, cta:'두 달 무료로 보기' }
   };
@@ -5209,9 +5294,9 @@
   }
 
   /* =========================================================
-     다섯 렌즈 풀이 (item 'fl') · 도사의 편지 · 대운 10년 세운표 (item 'du') · 개운 리추얼
+     다섯 렌즈 풀이 (item 'fl') · 느루의 편지 · 대운 10년 세운표 (item 'du') · 개운 리추얼
      2026-11-27 소율: "짧지도 길지도 않게, 깊이 파고드는 맛, 돈 쓴 보람". 계산·문장은 src/lens.js (LENS)
-     무료: 다섯 렌즈 첫인상(한 줄) + 1번 연해자평 렌즈 전체 / 유료: 렌즈 2~5 · 세 렌즈 겹쳐 읽기 · 도사의 편지
+     무료: 다섯 렌즈 첫인상(한 줄) + 1번 연해자평 렌즈 전체 / 유료: 렌즈 2~5 · 세 렌즈 겹쳐 읽기 · 느루의 편지
      ========================================================= */
   var LZ_EL = ['#7fdc9c', '#ff9c86', '#f6cd5b', '#e8ecf6', '#86afff'], LZ_DARK = LZ_EL.slice(), LZ_LIGHT = ['#2E9A5C', '#D9503E', '#B7860F', '#6B7486', '#2F66D8'];
   function syncLz(){ var a = isLight() ? LZ_LIGHT : LZ_DARK; for (var i = 0; i < 5; i++) LZ_EL[i] = a[i]; }   /* 밝은 테마에선 오행 글자를 짙게 */
@@ -5325,12 +5410,12 @@
       '<p>' + S.txt + '</p>' + (S.dTxt ? '<p>' + S.dTxt + '</p>' : '') +
       '<p class="lz-keyline"><b>' + MS.EL_K[k] + '(' + MS.EL_H[k] + ') 기운을 채우는 법</b>' + EL_TEXT[k].act + ' · 색 ' + EL_TEXT[k].color + ' · 방향 ' + EL_TEXT[k].dir + '</p></article>';
   }
-  /* ---------- 도사가 손녀(손자)에게: 한지 편지 카드 ---------- */
+  /* ---------- 천년 거북 느루의 편지: 한지 카드. 그림 img/neuru.webp 없으면 우니(u-calm) ---------- */
   function letterHTML(me, r, cls){
     var T = LENS.letter(r, me);
-    return '<div class="dsl ' + (cls || '') + '"><span class="dsl-seal" aria-hidden="true">五<br>經</span><small class="dsl-k">다섯 고전의 도사가 보낸 편지</small>' +
-      '<h4>' + esc(me.name) + ' ' + T.who + '에게</h4>' + T.paras.map(function(p){ return '<p>' + p + '</p>'; }).join('') +
-      '<p class="dsl-sign">— ' + T.sign + '</p><span class="dsl-uni" aria-hidden="true">' + uniImg('u-calm') + '</span></div>';
+    return '<div class="dsl ' + (cls || '') + '"><span class="dsl-seal" aria-hidden="true">千<br>年</span><small class="dsl-k">천년 거북 느루가 보낸 편지</small>' +
+      '<h4>' + esc(me.name) + '에게</h4>' + T.paras.map(function(p){ return '<p>' + p + '</p>'; }).join('') +
+      '<p class="dsl-sign">— ' + T.sign + '</p><span class="dsl-uni" aria-hidden="true"><img class="uni-png" src="img/neuru.webp" width="400" height="400" alt="" decoding="async" draggable="false" onerror="this.onerror=null;this.src=\'img/u-calm.webp\'"></span></div>';
   }
   function letterCanvas(me, r, done){
     var T = LENS.letter(r, me), W = 1080, MX = 120, TW = W - MX * 2;
@@ -5344,14 +5429,14 @@
     g.fillStyle = '#fbf3e3'; g.fillRect(0, 0, W, HT);
     for (var i = 0; i < 1400; i++){ g.fillStyle = 'rgba(160,120,60,' + (Math.random() * .07) + ')'; g.fillRect(Math.random() * W, Math.random() * HT, Math.random() * 26 + 2, 1); }
     g.strokeStyle = 'rgba(200,144,43,.45)'; g.lineWidth = 3; g.setLineDash([14, 10]); g.strokeRect(48, 48, W - 96, HT - 96); g.setLineDash([]);
-    g.textAlign = 'left'; g.fillStyle = '#a0742c'; g.font = '600 32px ' + FS; g.fillText('다섯 고전의 도사가 보낸 편지', MX, 170);
-    g.fillStyle = '#3b2f1e'; g.font = '700 62px ' + F; g.fillText(me.name + ' ' + T.who + '에게', MX, 260);
-    g.fillStyle = '#b8322a'; g.fillRect(W - MX - 110, 120, 110, 140); g.fillStyle = '#fbf3e3'; g.font = '700 50px ' + F; g.textAlign = 'center'; g.fillText('五', W - MX - 55, 182); g.fillText('經', W - MX - 55, 240);
+    g.textAlign = 'left'; g.fillStyle = '#a0742c'; g.font = '600 32px ' + FS; g.fillText('천년 거북 느루가 보낸 편지', MX, 170);
+    g.fillStyle = '#3b2f1e'; g.font = '700 62px ' + F; g.fillText(me.name + '에게', MX, 260);
+    g.fillStyle = '#b8322a'; g.fillRect(W - MX - 110, 120, 110, 140); g.fillStyle = '#fbf3e3'; g.font = '700 50px ' + F; g.textAlign = 'center'; g.fillText('千', W - MX - 55, 182); g.fillText('年', W - MX - 55, 240);
     g.textAlign = 'left'; g.fillStyle = '#3b2f1e'; g.font = '400 38px ' + F;
     var y = 360; paras.forEach(function(p){ p.forEach(function(ln){ g.fillText(ln, MX, y); y += LH; }); y += 34; });
     g.fillStyle = '#7a5a2e'; g.font = '500 34px ' + F; g.textAlign = 'right'; g.fillText('— ' + T.sign, W - MX, y + 20);
     g.textAlign = 'center'; g.fillStyle = 'rgba(59,47,30,.55)'; g.font = '400 28px ' + FS; g.fillText('우니조아 · woonijoa.com', W / 2, HT - 92);
-    var im = new Image(); im.onload = function(){ g.drawImage(im, MX - 10, HT - 330, 200, 200); done(c); }; im.onerror = function(){ done(c); }; im.src = 'img/u-calm.webp';
+    var im = new Image(); im.onload = function(){ g.drawImage(im, MX - 10, HT - 330, 200, 200); done(c); }; im.onerror = function(){ if (im.dataset.fb){ done(c); return; } im.dataset.fb = 1; im.src = 'img/u-calm.webp'; }; im.src = 'img/neuru.webp';
   }
   function shareCanvas(c, fname){
     c.toBlob(function(blob){
@@ -5370,16 +5455,16 @@
     var h = '<div class="lz-sheet"><div class="lz-hero">' + lzShelfSVG(L, open) + '<span class="lz-heroU" aria-hidden="true">' + uniImg('u-book') + '</span></div>' +
       '<h3 id="sheetTitle">' + nm + '님을 읽는 다섯 개의 렌즈</h3>' +
       '<p class="helper lz-sub">명리학 5대 고전이 같은 여덟 글자를 다섯 번 다르게 읽어요. 옛 책의 해석과 요즘 말로 바꾼 해석을 나란히 보여 드려요.</p>' + lzWongukHTML(r) +
-      '<div class="lz-first"><h4>다섯 도사의 첫인상</h4><ol>' + L.list.map(function(X, i){ return '<li style="--c:' + X.color + '"><button type="button" data-lzgo="' + X.key + '"><em>' + X.book + '<small>' + X.lens + '</small></em><span>' + X.head + '</span></button></li>'; }).join('') + '</ol></div>' +
+      '<div class="lz-first"><h4>다섯 권의 첫인상</h4><ol>' + L.list.map(function(X, i){ return '<li style="--c:' + X.color + '"><button type="button" data-lzgo="' + X.key + '"><em>' + X.book + '<small>' + X.lens + '</small></em><span>' + X.head + '</span></button></li>'; }).join('') + '</ol></div>' +
       L.list.map(function(X, i){ return lzCardHTML(X, i, r, open || i === 0); }).join('');
     if (open){
       h += lzSynthHTML(r, L) +
-        '<div class="lz-lwrap"><h4 class="lz-sec"><em>✉</em>도사가 ' + (me.gender === 'M' ? '손자' : '손녀') + '에게 하는 말</h4>' + letterHTML(me, r) +
+        '<div class="lz-lwrap"><h4 class="lz-sec"><em>✉</em>천년 거북 느루가 ' + nm + '님에게 하는 말</h4>' + letterHTML(me, r) +
         '<div class="lz-acts"><button class="btn-soft grow" data-letter>' + LZ_IC.share + ' 편지 이미지로 저장·공유</button></div></div>' +
         '<div class="lz-next"><b>이 풀이와 이어서 보면 좋아요</b><div class="row"><button class="btn-ghost grow" id="lzGoDu">대운 10년 세운표</button><button class="btn-ghost grow" id="lzGoRit">오늘의 개운 리추얼</button></div></div>' + adSlotHTML('다섯 렌즈 풀이를 본 뒤');
     } else {
-      h += '<div class="lz-card lock lz-syn"><header class="lz-ch"><span class="lz-no">✦</span><div><small>세 렌즈 겹쳐 읽기 · 도사의 편지</small><b>입체로 본 열쇠 기운</b></div></header><div class="lz-lockchip">' + LOCK_SVG + '그릇 × 온도 × 기세가 가리키는 열쇠 하나 · 할미 도사의 편지 카드</div></div>' +
-        '<div class="tj-buy lz-buy"><b>나머지 네 권의 렌즈, 세 렌즈 겹쳐 읽기, 도사의 편지까지</b><ul class="lz-inc"><li>삼명통회 · 납음과 12운성, 내 신살의 옛 뜻과 요즘 뜻</li><li>적천수 · 득령·득지·득세로 본 기세와 오행의 흐름</li><li>자평진전 · 내 격국(사회적 그릇)과 잘 맞는 일</li><li>궁통보감 · 태어난 계절의 온도와 먼저 필요한 글자</li><li>세 렌즈가 함께 가리키는 열쇠 기운 + 할미 도사의 편지 카드</li></ul>' + passLinkHTML() +
+      h += '<div class="lz-card lock lz-syn"><header class="lz-ch"><span class="lz-no">✦</span><div><small>세 렌즈 겹쳐 읽기 · 느루의 편지</small><b>입체로 본 열쇠 기운</b></div></header><div class="lz-lockchip">' + LOCK_SVG + '그릇 × 온도 × 기세가 가리키는 열쇠 하나 · 천년 거북 느루의 편지 카드</div></div>' +
+        '<div class="tj-buy lz-buy"><b>나머지 네 권의 렌즈, 세 렌즈 겹쳐 읽기, 느루의 편지까지</b><ul class="lz-inc"><li>삼명통회 · 납음과 12운성, 내 신살의 옛 뜻과 요즘 뜻</li><li>적천수 · 득령·득지·득세로 본 기세와 오행의 흐름</li><li>자평진전 · 내 격국(사회적 그릇)과 잘 맞는 일</li><li>궁통보감 · 태어난 계절의 온도와 먼저 필요한 글자</li><li>세 렌즈가 함께 가리키는 열쇠 기운 + 천년 거북 느루의 편지 카드</li></ul>' + passLinkHTML() +
         '<button class="btn-primary btn-block sheen" id="btnLzBuy">네 권 더 펼치기 · ' + priceTag('fl') + '</button></div>';
     }
     h += '<p class="disclaimer">고전의 관점을 우니조아가 쉬운 말로 다시 쓴 풀이예요. 원국 계산은 만세력 엔진 값을 그대로 썼고, 재미로 보는 참고용이에요.</p>' +
@@ -5398,7 +5483,7 @@
     var L = LENS.calc(r), D = LENS.decade(r), nowY = new Date().getFullYear(), Y = D.years.filter(function(x){ return x.y === nowY; })[0];
     return '<section class="home-sec lzh"><div class="hs-head"><h2 class="sec-title">고전으로 깊이 보기</h2><span class="hs-meta">NEW</span></div>' +
       '<button type="button" class="lzh-main" data-hp="fl"><span class="lzh-art">' + lzShelfSVG(L, owns('fl')) + '</span><span class="lzh-t"><small>명리 5대 고전 · 1권 무료</small><b>다섯 렌즈로 읽는<br>' + esc(me.name) + '님의 사주</b>' +
-      '<em>“' + L.bone.head + '”</em><span class="lzh-pr">' + (owns('fl') ? '열려 있어요' : priceTag('fl') + ' · 도사의 편지 카드 포함') + '</span></span></button>' +
+      '<em>“' + L.bone.head + '”</em><span class="lzh-pr">' + (owns('fl') ? '열려 있어요' : priceTag('fl') + ' · 느루의 편지 카드 포함') + '</span></span></button>' +
       '<button type="button" class="lzh-du" data-hp="du"><span class="lzh-gz"><i style="color:' + LZ_EL[D.d.sEl] + '">' + D.d.sh + '</i><i style="color:' + LZ_EL[D.d.bEl] + '">' + D.d.bh + '</i></span><span class="lzh-dt"><small>' + D.d.age + '~' + (D.d.age + 9) + '세 대운 · ' + D.y0 + '~' + D.y1 + '</small><b>대운 10년 세운표</b><span>' + (Y ? '올해는 ' + Y.ten + '의 해 · 올해·내년 무료' : '해마다 적극·대비와 꼭 챙길 것') + '</span></span><i class="chev" aria-hidden="true">›</i></button></section>';
   }
   /* ---------- 대운 10년 세운표 (item 'du') ---------- */
@@ -5777,9 +5862,9 @@
       wl:{ id:'wl', name:'내 재물 그릇', coin:COST.wl, art:'book', keep:'저장한 모든 사람의 재물 그릇을 결제일부터 1년 동안 볼 수 있어요', items:['돈이 들어오는 길과 새는 길','평생 재물 흐름(대운 10년 단위)과 크게 들어오는 시기 3번','나에게 맞는 돈 버는 방식과 2027년 재물 처방'] },
       sal:{ id:'sal', name:'나에게 든 살 풀이', coin:COST.sal, art:'book', keep:'저장한 모든 사람의 살 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['내 사주에 든 모든 살 · 옛풀이와 요즘풀이로 나눠 보기','살마다 복으로 바꾸는 살풀이','2027년 정미년에 새로 들어오는 살'] },
       gw:{ id:'gw', name:'나를 돕는 귀인 풀이', coin:COST.gw, art:'book', keep:'저장한 모든 사람의 귀인 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['내 사주에 든 모든 귀인 · 옛풀이와 요즘풀이','나를 돕는 띠·일간·성향','2027년 귀인이 오는 달과 방향·장소'] },
-      fl:{ id:'fl', name:'다섯 렌즈 사주 풀이', coin:COST.fl, art:'book', keep:'저장한 모든 사람의 다섯 렌즈 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['삼명통회·적천수·자평진전·궁통보감 네 권의 렌즈 · 옛 책 풀이와 요즘 풀이','내 격국(사회적 그릇)과 계절의 온도, 기세','세 렌즈가 함께 가리키는 열쇠 기운과 할미 도사의 편지 카드'] },
+      fl:{ id:'fl', name:'다섯 렌즈 사주 풀이', coin:COST.fl, art:'book', keep:'저장한 모든 사람의 다섯 렌즈 풀이를 결제일부터 1년 동안 볼 수 있어요', items:['삼명통회·적천수·자평진전·궁통보감 네 권의 렌즈 · 옛 책 풀이와 요즘 풀이','내 격국(사회적 그릇)과 계절의 온도, 기세','세 렌즈가 함께 가리키는 열쇠 기운과 천년 거북 느루의 편지 카드'] },
       du:{ id:'du', name:'대운 10년 세운표', coin:COST.du, art:'book', keep:'저장한 모든 사람의 세운표를 결제일부터 1년 동안 볼 수 있어요', items:['지금 대운 10년 해마다 적극·다지기·대비','해마다 꼭 챙길 것 하나와 합·충·형·조후','다음 대운 10년 미리 보기'] },
-      ez:{ id:'ez', name:'사주 이야기책', coin:COST.ez, art:'book', keep:'구입한 뒤 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요', items:['2장 기둥마다 들여다보기 · 월주·일주·시주','3장 내 안의 다섯 가지 힘(십성)','4장 나를 돕는 귀인과 특별한 별','5~6장 10년 계절(대운)과 올해·이번 달','7장 다섯 고전의 도사가 보낸 편지 카드'] }
+      ez:{ id:'ez', name:'사주 이야기책', coin:COST.ez, art:'book', keep:'구입한 뒤 결제일부터 1년 동안 계정에서 다시 읽을 수 있어요', items:['2장 일주의 겉과 속 · 지장간 · 기둥마다 에너지 단계','3장 가장 큰 힘이 일·돈·사람에서 보이는 모습 · 사회적 그릇','4장 귀인이 되기 쉬운 띠 · 신살 쓰는 법 · 기둥끼리 합과 충','5장 열 번의 대운 계절과 지금 10년','6장 올해 일·돈·사랑·몸 · 열두 달 한 단어 · 개운 처방','7장 천년 거북 느루의 편지 · 한 장 사주 명함'] }
     })[id];
   }
   function refreshOrders(){ if (!srvUser()) return; api('/api/me').then(function(r){ if (r && r.user){ SRV.orders = r.user.orders || SRV.orders; SRV.couponOk = !!r.user.couponOk; } }).catch(function(){}); }
