@@ -1022,8 +1022,9 @@
       var ig0 = ILGAN[P.day.stem];
       openShare({ sheetTitle:'사주 풀이 공유', title:entry.name + '님의 사주 · ' + P.day.name + '(' + P.day.hanja + ')일주', desc:ig0.t + ' — ' + ig0.img,
         fig:figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
-        text:'[우니조아] ' + entry.name + '님의 사주\n' + P.year.name + '년생 ' + r.color + ' ' + r.animal + '띠 · ' + P.day.name + '(' + P.day.hanja + ')일주\n일간 ' + ig0.t + ' — ' + ig0.img,
-        cta:'생년월일만 넣으면 내 여덟 글자도 풀어 줘요 →', link:resultLink('s', cur.date, [entry]), shareEntries:[entry] });
+        text:(function(sc){ return '[우니조아] ' + entry.name + '님의 사주 · ' + P.day.name + '(' + P.day.hanja + ')일주\n' + ig0.t + ' — ' + ig0.img + '\n“' + sc.line + '”\n' + sc.kws.map(function(k){ return '#' + k; }).join(' '); })(SHARE.sajuCard(entry, r)),
+        cta:'나는 어떤 타입일까? 2027년 가장 빛나는 달까지, 생년월일만 넣으면 무료로 봐요 →', link:resultLink('s', cur.date, [entry]), shareEntries:[entry],
+        card:Object.assign(SHARE.sajuCard(entry, r), { pose:'u-wave', kicker:entry.name + '님의 사주 · ' + P.day.name + '(' + P.day.hanja + ')일주', head:ig0.t + ' — ' + ig0.img }) });
     };
   }
 
@@ -6584,6 +6585,11 @@
       if (c.quote) blocks.push(['quote', 122]);
       if (c.chips && c.chips.length) blocks.push(['chips', 104]);
       if (c.nums && c.nums.length) blocks.push(['nums', 60]);
+      /* 사주 공유(style saju): 해시태그 · 한 줄 성격 · 오행 다섯 칸 · 가려진 궁금증 */
+      if (c.kws && c.kws.length) blocks.push(['kws', 64]);
+      if (c.line) blocks.push(['line', 104]);
+      if (c.els) blocks.push(['els', 196]);
+      if (c.tease) blocks.push(['tease', 128]);
       if (!blocks.length) blocks.push(['fun', 50]);
       var top0 = hy - 26, avail = 1136 - top0, sum0 = blocks.reduce(function(t, k){ return t + k[1]; }, 0), gap = blocks.length > 1 ? Math.max(10, Math.min(24, (avail - sum0) / (blocks.length - 1))) : 0, tot = sum0 + (blocks.length - 1) * gap;
       var y = top0 + Math.max(0, (avail - tot) / 2);
@@ -6624,12 +6630,46 @@
           x.font = '700 50px ' + G; x.fillStyle = '#F6D98C'; x.fillText(numT, sx0 + lw + 36, Y + 28);
         }
         if (bk[0] === 'fun'){ x.textAlign = 'center'; x.font = '700 30px ' + G; x.fillStyle = '#CFC4FF'; x.fillText('재미로 보는 운세예요', W / 2, Y + 25); }
+        if (bk[0] === 'kws'){
+          x.font = '700 34px ' + G; var kt = c.kws.slice(0, 3).map(function(k){ return '#' + k; }), kw0 = kt.map(function(k){ return x.measureText(k).width + 52; }), kg = 18, ktot = kw0.reduce(function(a, b){ return a + b; }, 0) + kg * (kt.length - 1), kx = W / 2 - ktot / 2;
+          kt.forEach(function(k, i){ rr(kx, Y, kw0[i], 64, 32); x.fillStyle = 'rgba(246,217,140,.14)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.75)'; x.stroke();
+            x.textAlign = 'center'; x.fillStyle = '#F6D98C'; x.fillText(k, kx + kw0[i] / 2, Y + 33); kx += kw0[i] + kg; });
+        }
+        if (bk[0] === 'line'){
+          x.textAlign = 'center'; x.font = '700 27px ' + G; x.fillStyle = '#CFC4FF'; x.fillText('한 줄로 말하면', W / 2, Y + 18);
+          x.font = '700 46px ' + G; var lt = wrap(c.line, W - 260, 1)[0], lw2 = x.measureText(lt).width;
+          x.fillStyle = '#fff'; x.fillText(lt, W / 2, Y + 74);
+          x.font = '700 64px ' + G; x.fillStyle = '#F6D98C'; x.fillText('“', W / 2 - lw2 / 2 - 26, Y + 84); x.fillText('”', W / 2 + lw2 / 2 + 26, Y + 84);
+        }
+        if (bk[0] === 'els'){
+          rr(106, Y, W - 212, 196, 36); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.28)'; x.stroke();
+          x.textAlign = 'center'; x.font = '700 28px ' + G; x.fillStyle = '#DCD2FF'; x.fillText('내 안의 다섯 기운 · ' + c.elLine, W / 2, Y + 38);
+          var EC = ['#7EDB97', '#FF9A84', '#F6D27A', '#F1F3FA', '#7FA8FF'], cw2 = (W - 212 - 40) / 5, mx2 = Math.max.apply(null, c.els.concat([1]));
+          c.els.forEach(function(n, i){
+            var cx2 = 126 + cw2 * i + cw2 / 2, cy2 = Y + 108, rad = 24 + 14 * (n / mx2);
+            if (n){ x.globalAlpha = .9; x.fillStyle = EC[i]; x.beginPath(); x.arc(cx2, cy2, rad, 0, 7); x.fill(); x.globalAlpha = 1; }
+            else { x.setLineDash([6, 6]); x.lineWidth = 2.5; x.strokeStyle = 'rgba(214,196,255,.6)'; x.beginPath(); x.arc(cx2, cy2, 26, 0, 7); x.stroke(); x.setLineDash([]); }
+            if (c.elTop.indexOf(i) > -1){ x.lineWidth = 4; x.strokeStyle = '#F6D98C'; x.beginPath(); x.arc(cx2, cy2, rad + 8, 0, 7); x.stroke(); }
+            x.font = '700 32px ' + G; x.fillStyle = n ? '#1d1546' : '#CFC4FF'; x.fillText(String(n), cx2, cy2 + 2);
+            x.font = '700 26px ' + G; x.fillStyle = c.elTop.indexOf(i) > -1 ? '#F6D98C' : '#E6DEFF'; x.fillText(SHARE.EL_KO[i], cx2, Y + 172);
+          });
+        }
+        if (bk[0] === 'tease'){
+          rr(106, Y, W - 212, 128, 36); var tg2 = x.createLinearGradient(106, 0, W - 106, 0); tg2.addColorStop(0, 'rgba(246,217,140,.16)'); tg2.addColorStop(1, 'rgba(176,91,224,.18)'); x.fillStyle = tg2; x.fill();
+          x.setLineDash([10, 8]); x.lineWidth = 2.5; x.strokeStyle = 'rgba(246,217,140,.8)'; x.stroke(); x.setLineDash([]);
+          /* 자물쇠 */
+          var lx = 170, ly = Y + 64; x.lineWidth = 5; x.strokeStyle = '#F6D98C'; x.beginPath(); x.arc(lx, ly - 10, 14, Math.PI, 0); x.stroke();
+          rr(lx - 22, ly - 10, 44, 36, 9); x.fillStyle = '#F6D98C'; x.fill(); x.fillStyle = '#3A2A08'; x.beginPath(); x.arc(lx, ly + 6, 5, 0, 7); x.fill();
+          x.textAlign = 'left'; x.font = '700 33px ' + G; x.fillStyle = '#fff'; x.fillText(c.tease[0], 222, Y + 44); x.fillStyle = '#F6D98C'; x.fillText(c.tease[1], 222, Y + 88);
+          rr(W - 106 - 34 - 150, Y + 30, 150, 68, 34); x.fillStyle = 'rgba(20,14,60,.55)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.6)'; x.stroke();
+          x.textAlign = 'center'; x.font = '700 40px ' + G; x.fillStyle = '#F6D98C'; x.fillText('?월', W - 106 - 34 - 75, Y + 65);
+        }
         y += bk[1] + gap;
       });
       /* 버튼 + 주소 */
       rr(170, 1180, W - 340, 100, 50); var bg2 = x.createLinearGradient(170, 0, W - 170, 0); bg2.addColorStop(0, '#7354E8'); bg2.addColorStop(1, '#B05BE0'); x.fillStyle = bg2; x.fill();
       x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
-      x.textAlign = 'center'; x.font = '700 44px ' + G; x.fillStyle = '#fff'; x.fillText('내 운세도 보러 가기  →', W / 2, 1231);
+      x.textAlign = 'center'; x.font = '700 44px ' + G; x.fillStyle = '#fff'; x.fillText((c.cta || '내 운세도 보러 가기') + '  →', W / 2, 1231);
       x.font = '700 32px ' + G; x.fillStyle = '#E6DEFF'; x.fillText('woonijoa.com', W / 2, 1316);
       cv.toBlob(function(b){ if (b) cb(b, URL.createObjectURL(b)); }, 'image/png');
     }
