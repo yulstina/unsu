@@ -20,6 +20,8 @@ function tree(c) {
   body.push(h({ fontSize: 32, color: '#DCD2FF' }, c.kicker));
   const F = c.chips ? (c.head.length > 14 ? 36 : 44) : (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
   body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', flexShrink: 0, maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
+  if (c.kind !== 's' && c.kws && c.kws.length) body.push(h({ marginTop: 18, gap: 12, flexShrink: 0 }, c.kws.map(k => h({ fontSize: 26, color: '#F6D98C', padding: '6px 18px', borderRadius: 999, border: '2px solid rgba(246,217,140,.75)', background: 'rgba(246,217,140,.14)' }, '#' + k))));
+  if (c.kind !== 's' && c.line) body.push(h({ fontSize: 30, color: '#fff', marginTop: 16, flexShrink: 0 }, '“' + c.line + '”'));
   if (c.chips) body.push(h({ marginTop: 16, gap: 12, flexShrink: 0 }, c.chips.map(ch => h({ flexDirection: 'column', width: 196, padding: '10px 16px', borderRadius: 18, background: 'rgba(255,255,255,.09)', border: '2px solid rgba(214,196,255,.3)' }, [
     h({ fontSize: 20, color: '#CFC4FF' }, ch[0]), h({ fontSize: 28, color: '#fff', marginTop: 2, overflow: 'hidden', whiteSpace: 'nowrap' }, String(ch[1]).slice(0, 8))]))));
   if (c.tag) body.push(h({ marginTop: 22 }, [h({ fontSize: 28, color: '#2a1c00', background: '#f5d48a', padding: '8px 24px', borderRadius: 999 }, c.tag)]));
@@ -60,7 +62,7 @@ function tree(c) {
     h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, '우니조아'),
     h({ position: 'absolute', left: 64, top: 112, width: 640, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
     h({ position: 'absolute', left: 64, bottom: 44, alignItems: 'center', gap: 20 }, [
-      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : c.kind === 'n' ? '내 부적은 무슨 색일까? 열어 보기 →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
+      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : c.cta ? c.cta + ' →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
       h({ fontSize: 24, color: '#cfc7f2' }, 'woonijoa.com')
     ])
   ]);
