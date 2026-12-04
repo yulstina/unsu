@@ -28,6 +28,24 @@ function tree(c) {
     h({ flexGrow: 1, height: 16, borderRadius: 8, background: 'rgba(255,255,255,.16)' }, [h({ width: Math.max(4, Math.min(100, rw[1])) + '%', height: 16, borderRadius: 8, background: tierCol(rw[1]) })]),
     h({ width: 112, justifyContent: 'flex-end', fontSize: 42, color: tierCol(rw[1]) }, rw[1] + '점')
   ]))));
+  /* 사주(kind s): 머리 아래를 해시태그 · 한 줄 성격 · 오행 다섯 칸으로 채운다 (2026-12-04) */
+  if (c.kind === 's' && c.kws) {
+    body.length = 0;
+    body.push(h({ fontSize: 28, color: '#DCD2FF' }, c.kicker));
+    body.push(h({ fontSize: 46, color: '#FFF4D8', lineHeight: 1.2, marginTop: 10, letterSpacing: '-0.02em' }, c.head.split(',')[0] + ' 타입'));
+    body.push(h({ fontSize: 26, color: '#CFC4FF', marginTop: 4 }, c.head.split(', ').slice(1).join(', ')));
+    body.push(h({ marginTop: 18, gap: 12 }, c.kws.map(k => h({ fontSize: 26, color: '#F6D98C', padding: '6px 18px', borderRadius: 999, border: '2px solid rgba(246,217,140,.75)', background: 'rgba(246,217,140,.14)' }, '#' + k))));
+    body.push(h({ fontSize: 36, color: '#fff', marginTop: 20, letterSpacing: '-0.02em' }, '“' + c.line + '”'));
+    const EC = ['#7EDB97', '#FF9A84', '#F6D27A', '#F1F3FA', '#7FA8FF'], mx = Math.max(1, ...c.els);
+    body.push(h({ marginTop: 22, gap: 18, alignItems: 'flex-end' }, c.els.map((n, i) => {
+      const d = n ? Math.round(40 + 22 * n / mx) : 44;
+      return h({ flexDirection: 'column', alignItems: 'center', gap: 6, width: 74 }, [
+        h({ width: d, height: d, borderRadius: 99, alignItems: 'center', justifyContent: 'center', fontSize: 24, color: n ? '#1d1546' : '#CFC4FF',
+          background: n ? EC[i] : 'transparent', border: c.elTop.indexOf(i) > -1 ? '4px solid #F6D98C' : n ? '0px solid transparent' : '2px dashed rgba(214,196,255,.6)' }, String(n)),
+        h({ fontSize: 22, color: c.elTop.indexOf(i) > -1 ? '#F6D98C' : '#E6DEFF' }, ['나무', '불', '흙', '쇠', '물'][i])
+      ]);
+    })));
+  }
   /* 2026-12-03 새 캐릭터(토끼 우니·조아)로 교체. 부적·운세 = 복주머니 우니 / 손 흔드는 우니, 궁합 = 껴안은 우니와 조아 */
   const art = c.kind === 'g' ? 'uj-hug' : c.kind === 'n' ? 'u-pouch' : 'u-wave';
   const G = c.kind === 'g';
@@ -39,7 +57,7 @@ function tree(c) {
     h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, '우니조아'),
     h({ position: 'absolute', left: 64, top: 112, width: 640, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
     h({ position: 'absolute', left: 64, bottom: 44, alignItems: 'center', gap: 20 }, [
-      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
+      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
       h({ fontSize: 24, color: '#cfc7f2' }, 'woonijoa.com')
     ])
   ]);

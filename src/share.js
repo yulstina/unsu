@@ -49,6 +49,34 @@ var SHARE = (function(){
   function entryTKey(r){ return r.time ? pad2(r.time.h) + pad2(r.time.mi) : 'unknown'; }
   function luckNums(r, dateStr, el){ return drawYong(entryISO(r) + '|' + entryTKey(r) + '|' + dateStr + '|luck', el); }
 
+  /* ---- 사주 공유 카드 (2026-12-04 소율: "내용이 비어 있어 → 받는 사람이 궁금해서 해 보고 싶게")
+     구성: 일간 이름 · 키워드 해시태그 3개 · 한 줄 성격 · 오행 다섯 칸 · 가려진 궁금증(내 2027 베스트 달) · 버튼
+     생년월일·시간 같은 숫자는 카드에 그리지 않는다(링크에 이미 담긴 것 이상은 보여 주지 않음) */
+  var IG_LINE = [
+    '한번 정하면 끝까지 곧게 가는 개척자',
+    '어디서든 꽃 피우는 부드러운 생존왕',
+    '있기만 해도 분위기가 밝아지는 사람',
+    '조용히 오래 타오르는 따뜻한 장인',
+    '말없이 기대게 되는 든든한 산',
+    '사람도 일도 차곡차곡 키워 내는 살림꾼',
+    '아니다 싶으면 바로 자르는 시원한 결단러',
+    '겉은 반짝, 속은 예리한 완벽주의자',
+    '넓고 깊어서 속을 다 알 수 없는 바다',
+    '촉촉하게 스며드는 눈치 백 단 감성파'
+  ];
+  var EL_KO = ['나무', '불', '흙', '쇠', '물'];
+  function sajuCard(A, ra){
+    var P = ra.pillars, st = P.day.stem, ig = (typeof ILGAN !== 'undefined' && ILGAN[st]) || {}, igT = String(ig.t || '').replace(/\(.*?\)/g, '');   /* 미리보기 이미지 글꼴에 한자가 없어 한글만 */
+    var kws = (ig.kw || []).slice(0, 3), line = IG_LINE[st] || '', cnt = (ra.cnt || [0, 0, 0, 0, 0]).slice(0, 5);
+    var mx = Math.max.apply(null, cnt), top = [];
+    cnt.forEach(function(n, i){ if (n === mx) top.push(i); });
+    return { kind:'s', style:'saju',
+      title:A.name + '님은 ' + (igT || P.day.name + '일주') + ' 타입 · ' + line,
+      desc:kws.map(function(k){ return '#' + k; }).join(' ') + ' · ' + (ig.img || '') + ' · 나는 어떤 타입일까?',
+      kicker:A.name + '님의 사주 · ' + P.day.name + '일주', head:ig.t ? igT + ', ' + ig.img : P.day.name + '일주',
+      kws:kws, line:line, els:cnt, elTop:top, elLine:top.map(function(i){ return EL_KO[i]; }).join('·') + ' 기운이 가장 센 사람',
+      tease:['2027년, 나는 몇 월에', '가장 빛날까?'], cta:'내 사주도 무료로 보기' };
+  }
   /* 미리보기 카드 한 장에 들어갈 내용. title·desc 는 og:title · og:description 에도 쓴다
      { kind, title, desc, kicker, head, rows:[[이름, 점수]], nums:[..], tag } */
   function card(S){
@@ -63,11 +91,7 @@ var SHARE = (function(){
       return { kind:'g', title:A.name + ' × ' + B.name + ' 궁합 ' + m.score + '점', desc:m.grade + ' · ' + m.summary,
         kicker:A.name + ' × ' + B.name + ' 궁합', head:m.summary, rows:[['궁합 점수', m.score]], tag:m.grade };
     }
-    if (S.type === 's'){
-      var P = ra.pillars, ig = (typeof ILGAN !== 'undefined' && ILGAN[P.day.stem]) || {}, igT = String(ig.t || '').replace(/\(.*?\)/g, '');   /* 미리보기 이미지 글꼴에 한자가 없어 한글만 */
-      return { kind:'s', title:A.name + '님의 사주 · ' + P.day.name + '일주', desc:ig.t ? ig.t + ' — ' + ig.img : '여덟 글자로 푼 사주 풀이',
-        kicker:A.name + '님의 사주 풀이', head:ig.t ? igT + ', ' + ig.img : P.day.name + '일주', tag:P.year.name + '년생 ' + ra.animal + '띠 · ' + P.day.name + '일주' };
-    }
+    if (S.type === 's') return sajuCard(A, ra);
     var f = DAILY.today(A, ra, dt);
     if (S.type === 'd')
       return { kind:'d', title:A.name + '님의 ' + md + ' 운세', desc:f.head + ' · 재물 ' + f.scores.w + ' · 연애 ' + f.scores.l + ' · 직업 ' + f.scores.j,
@@ -81,6 +105,6 @@ var SHARE = (function(){
     if (C.sk) return { kind:'c', title:A.name + '님의 ' + C.name + ' ' + f.scores[C.sk] + '점', desc:f.lines[C.sk], kicker:A.name + '님의 ' + md + ' ' + C.name, head:f.lines[C.sk], rows:[[C.name, f.scores[C.sk]]] };
     return { kind:'c', title:A.name + '님에게 맞는 직업', desc:'사주로 찾은 나에게 맞는 일', kicker:A.name + '님에게 맞는 직업', head:'사주로 찾은 나에게 맞는 일' };
   }
-  return { decode:decode, card:card, drawYong:drawYong, seedHash:seedHash, mulberry32:mulberry32, CAT:CAT };
+  return { decode:decode, card:card, sajuCard:sajuCard, EL_KO:EL_KO, drawYong:drawYong, seedHash:seedHash, mulberry32:mulberry32, CAT:CAT };
 })();
 if (typeof module !== 'undefined') module.exports = SHARE;
