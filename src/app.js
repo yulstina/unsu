@@ -774,6 +774,93 @@
       '<p class="basis-foot">절기 시각: 태양 황경 계산(오차 ±1분 내외) · 음력 변환: 한국천문연구원 자료 · 표준시: 1954~61년 동경 127.5°, 서머타임 시행 연도 반영</p></div>';
   }
   function zoneHTML(key, t, d){ return '<div class="zone" data-zone="' + key + '"><b>' + t + '</b><span>' + d + '</span></div>'; }
+  /* =========================================================
+     쉬운 말 풀이 (2026-12-04 소율: "쉬운말풀이 어디갔어? 글이 어려워서 잘 안 읽힌대")
+     예전 무료 화면에서 쉬운 말로 읽던 부분은 '쉬운 사주 풀이'(ez) → 12/2 '사주 이야기책'으로 이름이 바뀌고 유료 묶음 안으로 들어갔다.
+     1) 결과 맨 위 '쉬운 말로 한눈에' 카드: 전문 용어 없이 여섯 가지 질문에 한 줄씩 (무료)
+     2) 어려운 말 옆에 뜻 같이 보기: 결과 화면의 명리 용어 옆에 작은 뜻풀이를 붙인다. 기본 켜짐, unsu_ezw = 0 이면 끔
+     ========================================================= */
+  var EZ_EL = ['나무', '불', '흙', '쇠', '물'], EZ_COL = ['초록색', '빨간색', '노란색', '흰색', '파란색'], EZ_EL_KW = ['시작하고 자라는', '열정과 표현의', '믿음직하고 신중한', '결단과 기준의', '생각과 지혜의'];
+  var EZ_TOP = {
+    '비겁':'내 방식대로 밀고 가는 힘이 가장 커요. 남 밑보다 내 일을 할 때 신나요.',
+    '식상':'말이나 손재주로 뭔가를 만들어 보여 주는 힘이 가장 커요. 생각을 꺼낼수록 운이 따라와요.',
+    '재성':'돈 흐름과 실속을 챙기는 감각이 가장 커요. 결과를 숫자로 만드는 데 강해요.',
+    '관성':'맡은 일을 책임지고 인정받는 힘이 가장 커요. 규칙이 있는 곳에서 빛나요.',
+    '인성':'배우고 생각하고, 도와줄 사람을 끌어오는 힘이 가장 커요.'
+  };
+  var EZ_STR = {
+    '극신강':'혼자서도 밀고 나가는 힘이 아주 센 사람이에요. 그 힘을 일·돈·표현으로 밖에 써야 운이 술술 풀려요.',
+    '신강':'혼자서도 밀고 나가는 힘이 센 편이에요. 힘을 나눠 쓰는 일을 맡을 때 운이 잘 풀려요.',
+    '중화':'어느 한쪽으로 치우치지 않은 균형형이에요. 상황에 맞춰 잘 바꿔 타는 게 강점이에요.',
+    '신약':'좋은 사람, 좋은 환경과 함께할 때 크게 크는 타입이에요. 나를 응원해 주는 사람 곁에 있어요.',
+    '극신약':'주변 영향을 많이 받는 섬세한 타입이에요. 어떤 사람·어떤 곳에 있느냐가 운을 가장 크게 바꿔요.'
+  };
+  var EZ_TEN = { '비견':'내 힘으로 새로 시작하는', '겁재':'경쟁 속에서 승부를 거는', '식신':'재능을 즐기며 결과물을 만드는', '상관':'틀을 깨고 표현이 터지는',
+    '편재':'크게 벌고 크게 움직이는', '정재':'차곡차곡 모으고 안정되는', '편관':'압박을 버티며 단단해지는', '정관':'인정받고 자리를 잡는', '편인':'직감과 공부가 깊어지는', '정인':'배우고 도움을 받는' };
+  function ezSumHTML(entry, r){
+    var P = r.pillars, order = ['hour','day','month','year'], g = { '비겁':0,'식상':0,'재성':0,'관성':0,'인성':0 };
+    order.forEach(function(k){ var p = P[k]; if (!p) return; if (k !== 'day') g[TEN_TO_GROUP[p.tenStem]]++; g[TEN_TO_GROUP[p.tenBr]]++; });
+    var top = Object.keys(g).sort(function(a, b){ return g[b] - g[a]; })[0];
+    var maxC = Math.max.apply(null, r.cnt), minC = Math.min.apply(null, r.cnt), many = r.cnt.indexOf(maxC), few = r.cnt.indexOf(minC), Y = EL_TEXT[r.yong];
+    var lastLine = function(t){ var a = String(t || '').split('. '); return a[a.length - 1]; };
+    var D = r.curDaeun, S = r.seun;
+    var rows = [
+      ['✦', '가장 센 힘', EZ_TOP[top]],
+      ['◐', '혼자 밀고 가는 타입? 함께 크는 타입?', EZ_STR[r.strength] || ''],
+      ['☘', '내 안의 기운', EZ_EL[many] + ' 기운(' + EZ_EL_KW[many] + ' 힘)이 가장 많고, ' + EZ_EL[few] + ' 기운은 ' + (minC ? '적은' : '없는') + ' 편이에요.'],
+      ['✧', '나에게 힘이 되는 것', '나를 살리는 건 ' + EZ_EL[r.yong] + ' 기운이에요. 색은 ' + EZ_COL[r.yong] + ', 방향은 ' + Y.dir + ', 하면 좋은 일은 ' + Y.act + '.'],
+      ['⌛', '지금 10년은', D ? EZ_TEN[D.tenStem] + ' 10년이에요(' + D.age + '~' + (D.age + 9) + '세).' : '아직 첫 큰 흐름이 오기 전이에요. 집안과 부모님의 영향이 큰 때예요.'],
+      ['☀', S.year + '년은', EZ_TEN[S.tenStem] + ' 해예요. ' + lastLine(SEUN_TEXT[S.tenStem])]
+    ];
+    return '<div class="card ezs"><div class="ezs-h"><small>쉬운 말 풀이</small><h2>' + esc(entry.name) + '님 사주, 쉬운 말로 한눈에</h2></div>' +
+      '<ul class="ezs-l">' + rows.map(function(x){ return '<li><i aria-hidden="true">' + x[0] + '</i><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ul>' +
+      ezwToggleHTML() + '</div>';
+  }
+  var EZ_GLOSS = {
+    '지장간':'땅 글자 속에 숨은 기운', '12운성':'기운이 커지고 작아지는 12단계', '十二運星':'', '대운수':'첫 큰 흐름이 오는 나이',
+    '극신강':'내 힘이 아주 셈', '극신약':'내 힘이 아주 여림', '신강':'내 힘이 센 편', '신약':'내 힘이 여린 편', '중화':'힘이 균형 잡힘',
+    '일간':'나를 뜻하는 글자', '일주':'태어난 날의 두 글자', '원국':'태어난 순간의 여덟 글자', '오행':'나무·불·흙·쇠·물 다섯 기운',
+    '용신':'나에게 가장 도움 되는 기운', '희신':'용신을 돕는 기운', '십성':'나와 다른 글자의 관계', '신살':'사주에 붙은 특별한 별', '공망':'비어 있는 자리',
+    '대운':'10년마다 바뀌는 큰 흐름', '천간':'하늘 글자(윗줄)', '지지':'땅 글자(아랫줄)', '순행':'흐름이 앞으로 감', '역행':'흐름이 거꾸로 감',
+    '비겁':'나와 같은 편', '식상':'표현·재주', '재성':'돈·실속', '관성':'책임·직장', '인성':'배움·도움',
+    '비견':'친구 같은 기운', '겁재':'경쟁하는 친구', '식신':'즐기며 만드는 재주', '상관':'튀는 말솜씨·끼', '편재':'크게 굴리는 돈', '정재':'꼬박꼬박 버는 돈',
+    '편관':'나를 단련하는 압박', '정관':'규칙·명예', '편인':'남다른 직감', '정인':'배움·보살핌'
+  };
+  var EZ_RE = new RegExp('(' + Object.keys(EZ_GLOSS).filter(function(k){ return EZ_GLOSS[k]; }).sort(function(a, b){ return b.length - a.length; }).join('|') + ')(?!일|없|하)', 'g');
+  var EZ_SKIP = 'h1,h2,h3,h4,.chart-sec-s,.prow-label,button,.chip,.pillars,.poster,.du,.luck-g,.sec-meta,.ezs,.ezg,.sb-cover,.ezw,.kv,.meter-labels,script,style';
+  function ezwOn(){ return store('unsu_ezw') !== 0; }
+  function ezwToggleHTML(){
+    var on = ezwOn();
+    return '<button type="button" class="ezw" aria-pressed="' + on + '"><span class="ezw-t"><b>어려운 말 옆에 뜻 같이 보기</b><small>일간·용신 같은 말 옆에 쉬운 뜻을 붙여요</small></span><span class="ezw-sw" aria-hidden="true"><i></i></span></button>';
+  }
+  function ezwSync(){
+    var on = ezwOn();
+    document.documentElement.classList.toggle('ezw-off', !on);
+    document.querySelectorAll('.ezw').forEach(function(b){ b.setAttribute('aria-pressed', on); });
+  }
+  function ezwApply(root){
+    if (!root) return;
+    var seen = new Map(), nodes = [], tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = tw.nextNode())){ if (n.nodeValue && EZ_RE.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(EZ_SKIP))) nodes.push(n); EZ_RE.lastIndex = 0; }
+    nodes.forEach(function(t){
+      var box = t.parentElement.closest('.card,.sub-block') || root, done = seen.get(box);
+      if (!done){ done = {}; seen.set(box, done); }
+      var txt = t.nodeValue, out = document.createDocumentFragment(), last = 0, m, hit = false;
+      EZ_RE.lastIndex = 0;
+      while ((m = EZ_RE.exec(txt))){
+        if (done[m[1]] || (m.index > 0 && /[가-힣]/.test(txt.charAt(m.index - 1)))) continue;   /* '번지지' 속 '지지'처럼 낱말 가운데는 건너뜀 */
+        done[m[1]] = 1; hit = true;
+        out.appendChild(document.createTextNode(txt.slice(last, m.index + m[1].length)));
+        var g = document.createElement('span'); g.className = 'ezg'; g.textContent = EZ_GLOSS[m[1]]; out.appendChild(g);
+        last = m.index + m[1].length;
+      }
+      if (!hit) return;
+      out.appendChild(document.createTextNode(txt.slice(last)));
+      t.parentNode.replaceChild(out, t);
+    });
+    root.querySelectorAll('.ezw').forEach(function(b){ b.onclick = function(){ store('unsu_ezw', ezwOn() ? 0 : 1); ezwSync(); toast(ezwOn() ? '어려운 말 옆에 뜻을 같이 보여 드려요' : '뜻풀이를 숨겼어요'); }; });
+    ezwSync();
+  }
   function openResult(entry, r, asTab){
     setTimeout(function(){ bond('saju'); }, 900);
     if (currentView !== 'result') prevView = currentView;
@@ -845,8 +932,9 @@
     h = '<div class="card sum-card ' + EL_CLASS[dEl] + '"><small class="sum-k">' + esc(entry.name) + '님의 사주 한 문단</small>' +
       '<h2 class="sum-t">' + ig.img + ' · ' + ig.t + '</h2><p class="body-text">' + ig.d + '</p>' +
       '<div class="chip-row sum-tags"><span class="chip">' + P.year.name + '년생 ' + r.animal + '띠</span><span class="chip">일간 ' + P.day.sh + '(' + MS.EL_K[dEl] + ')</span><span class="chip">' + manyE.map(function(e){ return MS.EL_K[e]; }).join('·') + ' 기운이 많아요</span></div></div>' +
+      ezSumHTML(entry, r) +
       bookCoverHTML(entry, ezOpen) +
-      '<section class="chart-sec" id="chartFold"><h2 class="chart-sec-t">근거로 보는 사주 풀이</h2><p class="chart-sec-s">원국 ' + (P.hour ? '8' : '6') + '글자 · 일간 풀이 · 오행 분포 · 만세력 계산</p><div class="chart-in">' + h + '</div></section>' + imgBtn;
+      '<section class="chart-sec" id="chartFold"><h2 class="chart-sec-t">근거로 보는 사주 풀이</h2><p class="chart-sec-s">원국 ' + (P.hour ? '8' : '6') + '글자 · 일간 풀이 · 오행 분포 · 만세력 계산</p>' + ezwToggleHTML() + '<div class="chart-in">' + h + '</div></section>' + imgBtn;
     h += adSlotHTML('원국과 오행을 본 뒤');
     var ezStart = h.length;
     h += zoneHTML('read', '풀이', '글자들이 말해 주는 것');
@@ -917,6 +1005,7 @@
     h += '<p class="disclaimer">전통 명리 이론을 바탕으로 계산한 참고용 풀이예요. 절기가 바뀌는 시각 전후 10분 이내에 태어났다면 월주가 달라질 수 있어요.</p>';
 
     $('resultBody').innerHTML = h;
+    ezwApply($('resultBody'));
     show('result', asTab ? 'saju' : prevView === 'today' ? 'today' : prevView === 'gunghap' ? 'gunghap' : 'saju');
     drawOn($('posterFig'));
     if ($('btnBook')) $('btnBook').onclick = function(){ openStory(entry, r, 0); };
@@ -1210,7 +1299,7 @@
   /* 원화 단건 결제 (2026-11-21 소율 결정): PG 심사 때문에 엽전은 팔지 않고, 엽전이 모자라면 그 콘텐츠 하나만 원화로 바로 결제한다.
      엽전은 출석·가입·선물로 모으는 무료 적립 포인트. 가격은 서버 api/_lib/shop.js WON 과 같게(서버 값이 오면 그 값을 쓴다).
      */
-  var WON = { cat:990, dream:1900, gh:990, ez:1900, tk:4900, tj:990, cal:990, lv:1900, chat:990, wl:1900, sal:990, gw:990, fl:2900, du:990 };
+  var WON = { cat:990, dream:1900, gh:990, ez:1900, tk:4900, tj:990, cal:990, lv:1900, chat:990, wl:1900, sal:990, gw:990, fl:2900, du:990, ny:2900 };
   function wonOf(k){ var w = SRV.cfg && SRV.cfg.won; return (w && w[k]) || WON[k] || 0; }
   function coinSale(){ return !!(SRV.cfg && SRV.cfg.packs); }
   /* 원화로 실제 파는 상품(서버 shop.js WON_SALE). 첫 판매 3종: 사주 이야기책·궁합 상세·중요한 날 잡기. 나머지는 미리보기 + 무료 엽전 */
@@ -1222,6 +1311,11 @@
   var PKG = { year:{ name:'2027 한 해 패키지', p:4900, items:['ny', 'tj', 'cal', 'lv'] }, life:{ name:'평생 사주 패키지', p:6900, items:['ez', 'wl', 'sal', 'gw', 'fl'] } };
   function pkgFor(k){ var ids = Object.keys((SRV.cfg && SRV.cfg.pkgs) || PKG); for (var i = 0; i < ids.length; i++){ var K = pkgOf(ids[i]); if (K && K.items.indexOf(k) > -1) return ids[i]; } return null; }
   function pkgOf(id){ var c = SRV.cfg && SRV.cfg.pkgs; return (c && c[id]) || (NS ? PKG[id] : null); }
+  /* 2026-12-04 소율: 패키지가 '싸다'는 걸 강조. 따로 사면 합계는 지금 원화로 실제 파는 단품만 더한다(판매 안 하는 항목은 빼서 부풀리지 않음) */
+  function pkgSave(K){
+    var sum = K.items.reduce(function(a, x){ return a + (wonSale(x) ? wonOf(x) : 0); }, 0), off = sum - K.p;
+    return { sum:sum, off:off > 0 ? off : 0, pct:off > 0 ? Math.floor(off / sum * 100) : 0 };
+  }
   function pkgOwnedBy(id){ return (SRV.orders || []).some(function(o){ var m = /^pkg:(\w+)/.exec(o.pack || ''), K = m && pkgOf(m[1]); return o.status === 'paid' && K && K.items.indexOf(id) > -1; }); }   /* 우니 패스 판매(서버 PASS_SALE=1)일 때만 보인다 */
   /* 잠금 버튼 가격 표시: 원화 판매 상품은 원화, 아니면 엽전 (GPT 검토 P0: 첫 잠금에 원화를 보여 준다) */
   /* 출시 기념 첫 결제 할인 — 서버(cfg.coupon + user.couponOk)가 켜 줄 때만. 실제 금액은 주문 때 서버가 다시 정한다 */
@@ -1391,8 +1485,8 @@
   /* 2026-11-24 피드백3 P0-2·P0-3: 상품 화면을 다시 연다(로그인 복귀·결제 뒤·취소 뒤 공통).
      buy=true 면 그 화면의 결제 버튼까지 눌러 '주문 확인' 시트로 돌아간다. 이미 산 상품이면 잠금이 풀린 화면이 열린다 */
   var PAY_VIEW = { ez:function(e, r, rs){ openStory(e, r, rs.ch || 1); }, tj:function(e, r){ openTojeong(e, r); }, cal:function(e, r){ openFortuneCal(e, r, 1); },
-    lv:function(e, r){ openLoveTiming(e, r); }, wl:function(e, r){ openWealth(e, r); }, sal:function(e, r){ openSal(e, r); }, gw:function(e, r){ openGuin(e, r); }, fl:function(e, r){ openLens(e, r); }, du:function(e, r){ openDecade(e, r); }, gh:function(){ go('gunghap'); } };
-  var PAY_BTN = { ez:'sbBuy', tj:'btnTjBuy', cal:'btnFcBuy', lv:'btnLvBuy', wl:'btnWlBuy', sal:'btnSalBuy', gw:'btnGwBuy', fl:'btnLzBuy', du:'btnDuBuy', gh:'btnGhBuy' };
+    lv:function(e, r){ openLoveTiming(e, r); }, wl:function(e, r){ openWealth(e, r); }, sal:function(e, r){ openSal(e, r); }, gw:function(e, r){ openGuin(e, r); }, fl:function(e, r){ openLens(e, r); }, du:function(e, r){ openDecade(e, r); }, gh:function(){ go('gunghap'); }, ny:function(e, r){ openNYSheet(e, r); } };
+  var PAY_BTN = { ez:'sbBuy', tj:'btnTjBuy', cal:'btnFcBuy', lv:'btnLvBuy', wl:'btnWlBuy', sal:'btnSalBuy', gw:'btnGwBuy', fl:'btnLzBuy', du:'btnDuBuy', gh:'btnGhBuy', ny:'btnNYOne' };
   function reopenProduct(rs, buy){
     if (!rs || !PAY_VIEW[rs.pid]) return false;
     var e = (rs.id && getList().filter(function(x){ return x.id === rs.id; })[0]) || getMe();
@@ -2165,9 +2259,11 @@
       (open ? nyFullHTML(me, r, sc) + adSlotHTML('신년운세를 다 본 뒤')
         : '<h4 class="ny-h">전체 보기에서 열려요 <small>2~7장</small></h4><ul class="ny-chaps">' + chap + '</ul>' +
           '<div class="ny-free"><div class="ny-free-fig">' + uniImg('u-newyear') + '</div><b>12개월 전체는 2027 한 해 패키지에 들어 있어요</b><p class="helper">4~12월 흐름과 2~7장(재물·직업·연애·건강·행운 처방)에 토정비결, 골든타이밍 달력, 인연이 오는 해와 달까지 한 번에 열려요.</p>' +
-          passLinkHTML() + '<button class="btn-primary btn-block sheen" id="btnNYBuy">2027 한 해 패키지 보기 · ' + (pkgOf('year') || PKG.year).p.toLocaleString() + '원</button></div>') +
+          passLinkHTML() + '<button class="btn-primary btn-block sheen" id="btnNYBuy">2027 한 해 패키지 보기 · ' + (pkgOf('year') || PKG.year).p.toLocaleString() + '원</button>' +
+          (wonSale('ny') ? '<button class="text-btn" id="btnNYOne">신년운세 12개월만 열기 · ' + priceTag('ny') + '</button>' : '') + '</div>') +
       '<button class="text-btn" data-close>' + (open ? '닫기' : '나중에 볼게요') + '</button>');
     /* 2026-12-02: 실제 광고 없이 5초 카운트다운만 돌던 '광고 보고 열기'를 없애고 2027 한 해 패키지로 (007 P0-2) */
+    if ($('btnNYOne')) $('btnNYOne').onclick = function(){ openPaySheet('ny', { onPaid:function(){ openNYSheet(me, r); } }); };
     if (!open) $('btnNYBuy').onclick = function(){ if (!pkgOf('year')){ toast('2027 한 해 패키지는 곧 열려요. 조금만 기다려 주세요'); return; } openPkgSheet('year', { onPaid:function(){ openNYSheet(me, r); }, back:function(){ openNYSheet(me, r); } }); };
   }
   /* 신년운세 전체 = 광고 시청(사람별, 한 번 열면 계속). 예시 모드도 광고 연출은 보여 준다 */
@@ -2841,7 +2937,7 @@
       '<button type="button" id="hm2Book" class="vi"><i aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9c-3-2-7-2.5-10-2v17c3-.5 7 0 10 2 3-2 7-2.5 10-2V7c-3-.5-7 0-10 2z"/><path d="M16 9v17"/></svg></i><span>이야기책</span></button></section>';
     /* 2026-12-03 P4 홈 5블록: 오늘의 추천 1개 — 12~2월은 2027 한 해 패키지, 그 밖엔 평생 사주 패키지 */
     var recK = [11, 0, 1].indexOf(now.getMonth()) > -1 ? 'year' : 'life', recP = PKG[recK];
-    h += '<button type="button" class="hm3-rep" data-pkg="' + recK + '"><span class="hm3-rt"><small>오늘의 추천 · ' + recP.items.length + '가지 풀이 무료 미리보기</small><b>' + (recK === 'year' ? TJ_YEAR + ' 한 해 리포트' : '평생 사주 리포트') + ' <span aria-hidden="true">›</span></b><em>' + (recK === 'year' ? '신년운세 · 토정 · 달력 · 인연' : '이야기책 · 재물 · 살 · 귀인 · 다섯 렌즈') + ' · ' + recP.p.toLocaleString() + '원</em></span><img src="img/ban-book.webp" alt="" class="hm3-book" width="188" height="152"></button>';
+    h += '<button type="button" class="hm3-rep" data-pkg="' + recK + '"><span class="hm3-rt"><small>오늘의 추천 · ' + recP.items.length + '가지 풀이 무료 미리보기</small><b>' + (recK === 'year' ? TJ_YEAR + ' 한 해 리포트' : '평생 사주 리포트') + ' <span aria-hidden="true">›</span></b><em>' + (recK === 'year' ? '신년운세 · 토정 · 달력 · 인연' : '이야기책 · 재물 · 살 · 귀인 · 다섯 렌즈') + ' · ' + (function(){ var S = pkgSave(pkgOf(recK) || recP); return (S.off ? '<s>' + S.sum.toLocaleString() + '원</s> ' : '') + (pkgOf(recK) || recP).p.toLocaleString() + '원' + (S.pct ? ' <i class="hm3-off">' + S.pct + '%↓</i>' : ''); })() + '</em></span><img src="img/ban-book.webp" alt="" class="hm3-book" width="188" height="152"></button>';
     h += homeQuestHTML();
     h += bokBannerHTML();
     h += adSlotHTML('오늘의 운세를 본 뒤');
@@ -4467,7 +4563,7 @@
     if ($('sbGoDu')) $('sbGoDu').onclick = function(){ close(); openDecade(sbCtx.entry, sbCtx.r); };
   }
   function bookCoverHTML(entry, open){
-    return '<div class="card sb-cover"><div class="sb-cfig">' + uniImg('u-book') + '</div><div class="sb-ck">사주 이야기책</div>' +
+    return '<div class="card sb-cover"><div class="sb-cfig">' + uniImg('u-book') + '</div><div class="sb-ck">쉬운 말 사주 풀이 · 이야기책</div>' +
       '<h2 class="sb-ct">우니가 읽어 주는<br>' + esc(entry.name) + '님의 사주 이야기책</h2>' +
       '<ul class="sb-cl"><li>여덟 글자로 그린 내 마음속 풍경과 일주의 겉과 속</li><li>가장 큰 힘이 일·돈·사람에서 보이는 모습</li><li>귀인이 되기 쉬운 띠, 열 번의 대운 계절, 올해 열두 달</li><li>천년 거북 느루의 편지와 한 장 사주 명함</li></ul>' +
       '<button class="btn-primary btn-block sheen" id="btnBook">' + (open ? '이야기책 다시 읽기' : '1장 무료로 읽어 보기') + '</button>' +
@@ -4768,13 +4864,22 @@
       '<span class="pk-t"><b>' + P.t.replace(/<br>/g, ' ') + '</b><small>' + P.s + '</small></span>' +
       '<span class="pk-pz">' + (have ? '<span class="own">열려 있어요</span>' : (P.p ? '<b>' + priceTag(P.p) + '</b>' : '<b>무료</b>') + (P.free ? '<span>' + P.free + '</span>' : '')) + '</span></button>';
   }
+  var PKG_NAMES = { ny:'신년운세 12개월', tj:'토정비결', cal:'골든타이밍 달력', lv:'인연이 오는 해와 달', ez:'사주 이야기책', wl:'재물 그릇', sal:'살 풀이', gw:'귀인 풀이', fl:'다섯 렌즈' };
+  /* 패키지 카드 (2026-12-04): 단품 줄(pk-row)과 다른 금박 액자 카드 — 할인 리본, 들어 있는 풀이 칩, 따로 사면 취소선, 아끼는 금액 도장 */
   function pickPkgHTML(id){
     var K = pkgOf(id) || PKG[id]; if (!K) return '';
-    var sum = K.items.reduce(function(a, x){ return a + wonOf(x); }, 0), all = K.items.every(function(x){ return owns(x); });
-    var names = { ny:'신년운세 12개월', tj:'토정비결', cal:'골든타이밍 달력', lv:'인연이 오는 해와 달', ez:'이야기책', wl:'재물 그릇', sal:'살 풀이', gw:'귀인 풀이', fl:'다섯 렌즈' };
-    return '<button type="button" class="pk-row pkg" data-pkg="' + id + '"><span class="pk-ic" aria-hidden="true">' + uniImg(id === 'year' ? 'uj-pouch' : 'u-book') + '</span>' +
-      '<span class="pk-t"><b>' + esc(K.name) + '</b><small>' + K.items.map(function(x){ return names[x] || x; }).join(' · ') + '</small>' + (sum > K.p ? '<em>따로 사면 ' + sum.toLocaleString() + '원</em>' : '') + '</span>' +
-      '<span class="pk-pz">' + (all ? '<span class="own">열려 있어요</span>' : '<b>' + K.p.toLocaleString() + '원</b>') + '</span></button>';
+    var S = pkgSave(K), all = K.items.every(function(x){ return owns(x); });
+    var cp = !all && couponOk() && !passActive() ? couponWon(K.p) : 0;
+    return '<button type="button" class="pkc" data-pkg="' + id + '">' +
+      (S.pct && !all ? '<span class="pkc-rib">패키지 <b>' + S.pct + '% 할인</b></span>' : '<span class="pkc-rib">패키지</span>') +
+      '<span class="pkc-top"><span class="pkc-ic" aria-hidden="true">' + uniImg(id === 'year' ? 'uj-pouch' : 'u-book') + '</span>' +
+      '<span class="pkc-tt"><b>' + esc(K.name) + '</b><small>' + K.items.length + '가지 풀이를 한 번 결제로 모두</small></span></span>' +
+      '<span class="pkc-items">' + K.items.map(function(x){ return '<i>' + (PKG_NAMES[x] || x) + '</i>'; }).join('') + '</span>' +
+      (all ? '<span class="pkc-bot"><span class="pkc-own">모두 열려 있어요 ›</span></span>'
+        : '<span class="pkc-bot"><span class="pkc-was">' + (S.off ? '따로 사면 <s>' + S.sum.toLocaleString() + '원</s>' : '') + '</span>' +
+          '<span class="pkc-now">' + (S.off ? '<em>' + S.off.toLocaleString() + '원 아껴요</em>' : '') + '<b>' + K.p.toLocaleString() + '원</b></span></span>' +
+          (cp && cp < K.p ? '<span class="pkc-cp">출시 기념 첫 결제라면 <b>' + cp.toLocaleString() + '원</b></span>' : '')) +
+      '</button>';
   }
   function renderPick(){
     var body = $('pickBody'), me = getMe(); if (!body) return;
@@ -4785,7 +4890,7 @@
     }
     var r = compute(me); if (r.error){ body.innerHTML = ''; return; }
     var h = '<div class="pk-head"><h1>풀이 고르기</h1><p class="helper">' + esc(me.name) + '님 사주로 볼 수 있는 풀이를 모두 모았어요. 줄마다 무료로 먼저 볼 수 있어요.</p></div>';
-    h += '<section class="pk-tier"><h2>패키지 <small>여러 풀이를 한 번에</small></h2><div class="pk-list">' + pickPkgHTML('year') + pickPkgHTML('life') + '</div></section>';
+    h += '<section class="pk-tier"><h2>패키지 <small>따로 사는 것보다 싸게</small></h2><div class="pkc-list">' + pickPkgHTML('year') + pickPkgHTML('life') + '</div></section>';
     PICK_TIERS.forEach(function(T){ h += '<section class="pk-tier"><h2>' + T[0] + ' <small>' + T[1] + '</small></h2><div class="pk-list">' + T[2].map(pickRowHTML).join('') + '</div></section>'; });
     h += '<section class="pk-tier"><h2>무료 <small>언제든 그냥</small></h2><div class="pk-list">' + pickRowHTML('ny') +
       '<button type="button" class="pk-row" data-tp="job"><span class="pk-ic" aria-hidden="true">' + uniImg('u-work') + '</span><span class="pk-t"><b>나에게 맞는 일</b><small>타고난 재능과 분야</small></span><span class="pk-pz"><b>무료</b></span></button>' +
@@ -5905,7 +6010,7 @@
   }
   function product(id){
     return ({
-      ny:{ id:'ny', name:'2027 신년운세 12개월', coin:0, art:'book', keep:'', items:[] },
+      ny:{ id:'ny', name:'2027 신년운세 12개월', coin:0, art:'book', keep:'저장한 모든 사람의 신년운세를 결제일부터 1년 동안 볼 수 있어요', items:['4~12월 달 점수와 그 달이 좋은 이유', '재물 · 직업 · 연애 · 건강 4장', '한 해 행운 처방(색 · 방향 · 습관)'] },
       gh:{ id:'gh', name:'우리 둘 3단 궁합', coin:COST.gh, art:'gh', keep:'이 두 사람의 리포트는 결제일부터 1년 동안 볼 수 있어요', items:['두 사람의 기질 비교','관계에서 빛나는 점과 부딪히기 쉬운 점','대화 팁과 올해 두 사람의 흐름'] },
       cal:{ id:'cal', name:'2027 골든타이밍 달력', coin:COST.cal, art:'book', keep:'저장한 모든 사람의 달력을 결제일부터 1년 동안 볼 수 있어요', items:['다음 달부터 12개월 날마다 점수','달마다 좋은 날·조심할 날','달마다 흐름 한 줄'] },
       lv:{ id:'lv', name:'인연이 오는 해와 달', coin:COST.lv, art:'gh', keep:'저장한 모든 사람의 연애·결혼 시기를 결제일부터 1년 동안 볼 수 있어요', items:['10년 연애운·결혼운 그래프','인연이 가장 가까운 해와 천천히 갈 해','2027년 인연 달과 잘 맞는 사람'] },
@@ -5924,8 +6029,8 @@
     var K = pkgOf(id); if (!K) return '';
     var left = K.items.filter(function(x){ return !owns(x); });
     if (!left.length || passActive()) return '';
-    var sum = K.items.reduce(function(a, x){ return a + wonOf(x); }, 0);
-    return '<button type="button" class="pkg-ban" data-pkg="' + id + '"><span class="pkg-t"><small>' + K.items.length + '가지 풀이를 한 번에</small><b>' + esc(K.name) + '</b><em><s>' + sum.toLocaleString() + '원</s> ' + K.p.toLocaleString() + '원</em></span>' + uniImg('u-gift', 'pkg-uni') + '</button>';
+    var S = pkgSave(K);
+    return '<button type="button" class="pkg-ban" data-pkg="' + id + '"><span class="pkg-t"><small>' + K.items.length + '가지 풀이를 한 번에' + (S.pct ? ' · ' + S.pct + '% 할인' : '') + '</small><b>' + esc(K.name) + '</b><em>' + (S.off ? '<s>' + S.sum.toLocaleString() + '원</s> ' : '') + K.p.toLocaleString() + '원</em></span>' + uniImg('u-gift', 'pkg-uni') + '</button>';
   }
   function bindPkg(root, from){ root.querySelectorAll('[data-pkg]').forEach(function(b){ b.onclick = function(){ if (!from && getMe()){ openRep(b.dataset.pkg); return; } openPkgSheet(b.dataset.pkg, from); }; }); }
   /* 상품 상세 안의 접힌 비교 링크 (P1-3: 묶음 비교는 보조) */
@@ -5941,14 +6046,15 @@
     PKG_FROM = from || null;
     var guest = isGuest(), cp = couponOk(), W = wonBlock(K.p, cp, guest);
     var had = K.items.filter(owns), left = K.items.filter(function(x){ return !owns(x); });
-    var leftSum = left.reduce(function(a, x){ return a + wonOf(x); }, 0), only = left.filter(function(x){ return !wonOf(x); });   /* only: 묶음으로만 열리는 항목(신년운세 12개월) */
+    var leftSum = left.reduce(function(a, x){ return a + (wonSale(x) ? wonOf(x) : 0); }, 0), only = left.filter(function(x){ return !wonSale(x); });   /* only: 묶음으로만 열리는 항목(신년운세 12개월) */
     var rs = { k:'pkg', pkg:id, from:from && from.rs ? from.rs : null };
     var all = !left.length;
     openSheet('<div class="pay-sheet pkg-sheet"><div class="short-fig">' + uniImg('u-gift') + '</div><h3 id="sheetTitle">' + esc(K.name) + '</h3>' +
       '<p class="pay-who">' + (had.length ? K.items.length + '개 중 ' + had.length + '개 보유 · 새로 열리는 ' + left.length + '개' : K.items.length + '가지 풀이를 한 번 결제로 모두 열어요') + '</p>' +
-      '<ul class="pkg-list">' + K.items.map(function(x){ var P = product(x); return '<li><b>' + esc(P ? P.name : x) + '</b><span>' + (owns(x) ? '<i>열림</i>' : wonOf(x) ? wonOf(x).toLocaleString() + '원' : '묶음 전용') + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="pkg-list">' + K.items.map(function(x){ var P = product(x); return '<li><b>' + esc(P ? P.name : x) + '</b><span>' + (owns(x) ? '<i>열림</i>' : wonSale(x) ? wonOf(x).toLocaleString() + '원' : '묶음 전용') + '</span></li>'; }).join('') + '</ul>' +
       (all ? '<p class="helper pay-note">이 묶음의 풀이를 이미 모두 열었어요.</p><button class="btn-primary btn-block" id="pkgMine">보관함 › 내 리포트에서 보기</button>'
-        : '<div class="pkg-cmp"><div><span>' + (had.length ? '남은 ' + left.length + '개 따로 사면' : '따로 사면') + '</span><s>' + leftSum.toLocaleString() + '원</s>' + (only.length ? '<small> + ' + only.map(function(x){ var P = product(x); return esc(P ? P.name : x); }).join(', ') + '</small>' : '') + '</div><div><span>묶음 결제' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div></div>' +
+        : '<div class="pkg-cmp"><div><span>' + (had.length ? '남은 ' + left.length + '개 따로 사면' : '따로 사면') + '</span><s>' + leftSum.toLocaleString() + '원</s>' + (only.length ? '<small> + ' + only.map(function(x){ var P = product(x); return esc(P ? P.name : x); }).join(', ') + '</small>' : '') + '</div><div><span>묶음 결제' + (cp && !guest ? ' · 첫 결제 혜택' : '') + '</span><b>' + (guest ? K.p : W.w).toLocaleString() + '원</b></div>' +
+          (leftSum > (guest ? K.p : W.w) ? '<div class="pkg-save"><span>아끼는 금액</span><b>' + (leftSum - (guest ? K.p : W.w)).toLocaleString() + '원 · ' + Math.floor((leftSum - (guest ? K.p : W.w)) / leftSum * 100) + '%</b></div>' : '') + '</div>' +
           (cp && guest ? '<p class="helper pay-note" style="margin-top:-4px">첫 결제 대상이면 ' + W.w.toLocaleString() + '원 · 일반 ' + K.p.toLocaleString() + '원</p>' : '') +
           (leftSum <= W.w && !only.length ? '<p class="helper pay-note">남은 풀이만 하나씩 여는 게 더 저렴해요.</p>' : '') +
           '<button class="btn-primary btn-block" id="pkgGo"' + (W.dis ? ' disabled' : '') + '>' + (W.st === 'demo' ? '예시 모드에서는 결제할 수 없어요' : W.st === 'on' ? '주문 확인 · ' + W.w.toLocaleString() + '원' : W.btn) + '</button>' +
@@ -5985,7 +6091,7 @@
     var r = compute(me); if (r.error) return;
     var K = pkgOf(id) || PKG[id], year = id === 'year';
     var had = K.items.filter(owns), all = had.length === K.items.length;
-    var sum = K.items.reduce(function(a, x){ return a + (wonOf(x) || 0); }, 0);
+    var sum = pkgSave(K).sum;
     var nm = esc(me.name);
     var h = '<div class="flow-header"><button class="icon-back" id="rpBack" aria-label="뒤로">‹</button><span class="ttl">' + (year ? TJ_YEAR + ' 한 해 리포트' : '평생 사주 리포트') + '</span></div>';
     /* 표지 */
@@ -6034,7 +6140,7 @@
     h += '<p class="rp-note">한 번 결제하는 상품이에요(자동 결제 · 충전 아님). 결제일부터 1년 동안 마이 › 보관함에서 다시 볼 수 있어요. 열지 않은 풀이는 7일 안에 그 몫만큼 부분 환불돼요.</p>';
     /* 아래 고정 결제 */
     h += '<div class="rp-buy">' + (all ? '<button class="rp-go" id="rpMine">보관함에서 보기 ›</button>'
-      : '<div class="rp-pr">' + (sum > K.p ? '<s>' + sum.toLocaleString() + '원</s>' : '') + '<b>' + K.p.toLocaleString() + '원</b><small>1회 결제</small></div><button class="rp-go" id="rpGo">' + (had.length ? '남은 ' + (K.items.length - had.length) + '개 열기' : '주문 확인') + ' <span aria-hidden="true">›</span></button>') + '</div>';
+      : '<div class="rp-pr">' + (sum > K.p ? '<s>' + sum.toLocaleString() + '원</s>' : '') + '<b>' + K.p.toLocaleString() + '원</b><small>' + (sum > K.p ? '<em class="rp-off">' + Math.floor((sum - K.p) / sum * 100) + '% 할인</em> · ' : '') + '1회 결제</small></div><button class="rp-go" id="rpGo">' + (had.length ? '남은 ' + (K.items.length - had.length) + '개 열기' : '주문 확인') + ' <span aria-hidden="true">›</span></button>') + '</div>';
     body.innerHTML = h;
     $('rpBack').onclick = function(){ var v = REP_PREV; if (v === 'pick') go('pick'); else if (v && v !== 'today' && VIEWS[v] && v !== 'rep') show(v); else go('today'); };
     if ($('rpGo')) $('rpGo').onclick = function(){ openPkgSheet(id, { onPaid:function(){ renderRep(id); }, back:null }); };

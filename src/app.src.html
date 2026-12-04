@@ -3911,6 +3911,71 @@ html[data-theme="light"] .ctour-tip b{color:#8A6A24;}
 html[data-theme="light"] .ctour-tip p{color:#5A4A72;}
 html[data-theme="light"] .ctour-next{background:#4A2C6D;color:#FFF8EC;}
 @media (prefers-reduced-motion:reduce){ .wel-say,.ctour,.ctour-tip{animation:none;} .ctour-ring,.ctour-tip{transition:none;} }
+
+/* ===== 패키지 카드 (2026-12-04 소율: 싸다는 걸 강조 + 단품과 구분) — 금박 액자 · 할인 리본 · 아끼는 금액 도장. 두 테마 모두 짙은 자두 카드(light-theme 변환 제외: SKIP_SEL pkc) ===== */
+.pkc-list{display:flex;flex-direction:column;gap:22px;padding-top:10px;}
+.pkc{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;text-align:left;padding:22px 18px 16px;border:0;border-radius:20px;cursor:pointer;font:inherit;color:#F6EFFF;
+  background:radial-gradient(120% 80% at 100% 0%,rgba(231,199,126,.20),rgba(231,199,126,0) 55%),linear-gradient(160deg,#4B2C72 0%,#2B1A4A 62%,#20143A 100%);
+  box-shadow:0 14px 32px rgba(8,4,24,.45),inset 0 0 0 1.5px rgba(231,199,126,.72),inset 0 0 0 5px rgba(43,26,74,.0),inset 0 0 0 6px rgba(231,199,126,.18);}
+.pkc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,240,200,.10) 45%,rgba(255,255,255,0) 60%);}
+.pkc:active{transform:scale(.985);}
+.pkc-rib{position:absolute;top:-11px;left:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.02em;color:#2A1A40;
+  background:linear-gradient(135deg,#FBEBB8 0%,#E7C77E 45%,#C9A158 100%);box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.6);}
+.pkc-rib b{font-weight:800;color:#7A1F1A;}
+.pkc-top{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;}
+.pkc-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(231,199,126,.35);}
+.pkc-ic img{width:52px;height:52px;object-fit:contain;}
+.pkc-tt b{display:block;font-family:var(--font-display);font-size:calc(18px*var(--fs));line-height:1.3;color:#FFF6DF;}
+.pkc-tt small{display:block;margin-top:3px;font-size:calc(12.5px*var(--fs));color:#D9CCEF;}
+.pkc-items{display:flex;flex-wrap:wrap;gap:6px 6px;}
+.pkc-items i{font-style:normal;font-size:calc(12.5px*var(--fs));line-height:1.2;padding:5px 9px 5px 8px;border-radius:8px;color:#F1E7FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(231,199,126,.22);}
+.pkc-items i::before{content:"✦";margin-right:4px;font-size:9px;color:#E7C77E;vertical-align:1px;}
+.pkc-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px dashed rgba(231,199,126,.32);}
+.pkc-was{font-size:calc(13px*var(--fs));color:#CFC2E6;}
+.pkc-was s{color:#CFC2E6;text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85);}
+.pkc-now{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.pkc-now em{font-style:normal;font-size:calc(12px*var(--fs));font-weight:800;padding:3px 9px;border-radius:6px;color:#fff;background:#B3362F;box-shadow:0 2px 8px rgba(179,54,47,.35);transform:rotate(-2deg);}
+.pkc-now b{font-family:var(--font-display);font-size:calc(26px*var(--fs));line-height:1;color:#F3D894;letter-spacing:-.01em;text-shadow:0 1px 10px rgba(231,199,126,.25);}
+.pkc-cp{display:block;margin-top:-4px;text-align:right;font-size:calc(12px*var(--fs));color:#E9DDB8;}
+.pkc-cp b{color:#FFE7A3;}
+.pkc-own{font-size:calc(14px*var(--fs));font-weight:700;color:#F3D894;}
+.pkg-save{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:6px;border-top:1px dashed rgba(231,199,126,.3);}
+.pkg-save span{font-size:calc(13px*var(--fs));color:#cfc7e6;}
+.pkg-save b{font-size:calc(14px*var(--fs))!important;font-weight:800;color:#fff!important;padding:2px 8px;border-radius:6px;background:#B3362F;}
+html[data-theme="light"] .pkc-tt small,html[data-theme="light"] .pkc-was,html[data-theme="light"] .pkc-was s{color:#D9CCEF!important;}
+html[data-theme="light"] .pkc-tt b{color:#FFF6DF!important;} html[data-theme="light"] .pkc-items i{color:#F1E7FF!important;} html[data-theme="light"] .pkc-now b{color:#F3D894!important;}
+.rp-off,.hm3-off{font-style:normal;font-weight:800;color:#fff;background:#B3362F;padding:1px 6px;border-radius:5px;font-size:.92em;}
+
+/* ===== 쉬운 말 풀이 (2026-12-04): 한눈에 카드 + 어려운 말 옆 뜻풀이 ===== */
+.ezs{display:flex;flex-direction:column;gap:12px;}
+.ezs-h small{display:inline-block;font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.04em;color:var(--gold,#E7C77E);}
+.ezs-h h2{margin:4px 0 0;font-family:var(--font-display);font-size:calc(19px*var(--fs));line-height:1.35;color:#fff;}
+.ezs-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.ezs-l li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08);}
+.ezs-l li:first-child{border-top:0;padding-top:2px;}
+.ezs-l i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#F3D894;background:rgba(231,199,126,.12);box-shadow:inset 0 0 0 1px rgba(231,199,126,.3);}
+.ezs-l b{display:block;font-size:calc(13px*var(--fs));font-weight:700;color:#D9CCEF;margin-bottom:3px;}
+.ezs-l p{margin:0;font-size:calc(15.5px*var(--fs));line-height:1.65;color:#F4EEFF;word-break:keep-all;}
+.ezw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;margin:4px 0 2px;border:0;border-radius:14px;cursor:pointer;font:inherit;text-align:left;color:inherit;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(231,199,126,.28);}
+.ezw-t b{display:block;font-size:calc(14px*var(--fs));color:#fff;}
+.ezw-t small{display:block;margin-top:2px;font-size:calc(12px*var(--fs));color:#CFC2E6;}
+.ezw-sw{flex:0 0 46px;height:28px;border-radius:999px;position:relative;background:rgba(255,255,255,.16);transition:background .2s;}
+.ezw-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s;}
+.ezw[aria-pressed="true"] .ezw-sw{background:var(--gold,#E7C77E);}
+.ezw[aria-pressed="true"] .ezw-sw i{transform:translateX(18px);}
+.chart-sec .ezw{margin:0 0 10px;}
+.ezg{display:inline;margin:0 2px 0 3px;padding:0 5px;border-radius:5px;font-size:.8em;font-weight:600;line-height:1.5;letter-spacing:0;color:#F3DFA8;background:rgba(231,199,126,.13);white-space:normal;vertical-align:1px;}
+.ezg::before{content:"= ";opacity:.7;}
+.sec-title .ezg,.prow-label .ezg{font-family:inherit;font-size:calc(11.5px*var(--fs));}
+html.ezw-off .ezg{display:none;}
+html[data-theme="light"] .ezs-h h2,html[data-theme="light"] .ezs-l p,html[data-theme="light"] .ezw-t b{color:#2E1F45;}
+html[data-theme="light"] .ezs-l b,html[data-theme="light"] .ezw-t small{color:#6B5C82;}
+html[data-theme="light"] .ezs-l i{color:#9A7530;background:#F6EBD3;box-shadow:inset 0 0 0 1px #E4CF9F;}
+html[data-theme="light"] .ezs-l li{border-top-color:#EDE3D3;}
+html[data-theme="light"] .ezg{color:#7A5A1C;background:#F6EBD3;}
+html[data-theme="light"] .ezw{background:#FFF8EC;box-shadow:inset 0 0 0 1px #E4CF9F;}
+html[data-theme="light"] .ezw-sw{background:#DDD3E6;}
+html[data-theme="light"] .ezw[aria-pressed="true"] .ezw-sw{background:#B8913F;}
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>
