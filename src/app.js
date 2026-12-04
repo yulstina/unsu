@@ -3409,6 +3409,7 @@
   /* =========================================================
      보관함 (005) — 저장한 번호, 꿈 기록, 사주 목록, 내 정보
      ========================================================= */
+  var LOCK_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
   var SAVE_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>';
   function bumpTab(t){ var b = document.querySelector('.tab[data-tab="' + t + '"]'); if (!b || reduceMotion) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   /* ---- 오늘 하면 좋은 것 0/3 (005) ---- */
@@ -6874,9 +6875,16 @@
             '<div class="today-fig" id="sharedFig">' + figSVG(ra.animal, f.auraEl) + '</div>' +
             '<div class="card score-card">' + scoreRowsHTML(f) + '<div class="divider"></div><p class="body-text">' + esc(A.name) + '님, ' + f.body + '</p></div>';
         } else {
+          /* 2026-12-04 소율: 공유받은 부적 화면이 색·방향 두 칸뿐이라 비어 보임 → 앱에서 보는 부적 카드를 그대로(저장·공유 버튼만 빼고) + 운세 점수 + 내 것 궁금증 */
           $('sharedTtl').textContent = A.name + '님의 행운 부적';
+          h += '<div class="today-head"><div class="today-date">' + md + ' ' + WD[dt.getDay()] + '요일, ' + esc(A.name) + '님의 행운 부적</div><h1 class="today-title">' + f.head + '</h1></div>' +
+            '<div class="sh-pouch" aria-hidden="true">' + uniImg('u-pouch') + '</div>' +
+            talismanHTML(A, ra, luck, true).replace(/<div class="row"><button class="btn-primary grow sheen" id="btnNumSave">[\s\S]*?<\/div>/, '').replace(/<div class="ad-slot[\s\S]*$/, '</div>') +
+            '<div class="card score-card">' + scoreRowsHTML(f) + '</div>' +
+            '<div class="card sh-tease"><div class="sht-lock" aria-hidden="true">' + LOCK_IC + '</div><div class="sht-txt"><b>내 부적은 무슨 색일까?</b><small>생년월일로 사람마다, 날마다 다르게 나와요. ' + esc(A.name) + '님은 ' + f.tip.color + ' · ' + EL_TEXT[f.luckyEl].dir + '이었어요.</small></div>' +
+            '<button type="button" class="btn-primary sht-btn" data-shared-mine>열어 보기</button></div>';
         }
-        h += '<div class="card ' + elc + '"><div class="sec-head"><h2 class="sec-title">' + md + ' 행운 부적</h2><span class="sec-meta">' + MS.EL_K[f.luckyEl] + ' 기운</span></div>' +
+        if (S.type === 'd') h += '<div class="card ' + elc + '"><div class="sec-head"><h2 class="sec-title">' + md + ' 행운 부적</h2><span class="sec-meta">' + MS.EL_K[f.luckyEl] + ' 기운</span></div>' +
           '<div class="tl-rows"><div class="tl-row"><span class="k">행운의 색</span><b>' + f.tip.color + '</b></div><div class="tl-row"><span class="k">행운의 방향</span><b>' + EL_TEXT[f.luckyEl].dir + '</b></div></div>' +
           '<p class="disclaimer">재미로 즐기는 운세 콘텐츠예요.</p></div>';
       } else if (S.type === 'c'){

@@ -836,6 +836,16 @@
   .ad-slot.ad-loading.ad-live{min-height:260px;}
   .dm-loading + .ad-slot{margin-top:12px;}
   .shared-bar span{min-width:0;}
+  /* 공유받은 부적 화면 (2026-12-04) */
+  .sh-pouch{display:flex;justify-content:center;margin:4px 0 -6px;}
+  .sh-pouch img{width:150px;height:auto;filter:drop-shadow(0 10px 24px rgba(160,120,255,.35));}
+  #sharedBody .num-reveal{margin-bottom:14px;}
+  .card.sh-tease{display:flex;flex-direction:row;text-align:left;align-items:center;gap:12px;border:1.5px dashed rgba(245,212,138,.7);background:linear-gradient(100deg,rgba(245,212,138,.12),rgba(176,91,224,.14));}
+  .sht-lock{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--c-gold-300);background:rgba(245,212,138,.14);}
+  .sht-txt{flex:1;min-width:0;display:grid;gap:4px;}
+  .sht-txt b{font-size:var(--t-16);color:var(--c-gold-200);}
+  .sht-txt small{font-size:var(--t-13);color:var(--c-text-sub);line-height:1.45;}
+  .sht-btn{flex:none;padding:10px 16px;min-height:0;font-size:var(--t-14);}
   .shared-cta{display:grid;gap:12px;text-align:center;}
   /* 공유 링크로 연 화면: 하단 메뉴를 숨기고 '내 것 보러 가기' 버튼만 고정 */
   body.shared-mode .tabbar{display:none;}
