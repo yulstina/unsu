@@ -233,6 +233,40 @@ var DREAM = (function(){
     { re:/(기뻤|기쁘|행복|웃었|웃으|설레|좋았|신났)/, line:'꿈속 기분이 밝았던 만큼 현실에서도 기대해 볼 만한 흐름이에요.' },
     { re:/(무서|두려|겁|소름|놀랐|불안|울었|슬펐|답답)/, line:'꿈속 감정이 무거웠다면 요즘 쌓인 긴장이 풀려 나오는 중이에요. 꿈에서 털어 낸 만큼 마음이 가벼워져요.' }
   ];
+  /* 2026-12-04 소율: 낱말만 읽지 말고 장면의 흐름(누가 → 무엇을 → 어떻게 됐는지)도 읽는다.
+     at: 글에서 나온 위치(흐름 순서), tag: 흐름 줄에 쓰는 짧은 말, cat: 꿈 분류에 더하는 무게 */
+  var SCENE = [
+    { k:'turn', re:/(변했|변함|변하|변해|변신|바뀌|바뀐|바꼈|으로 돼|로 돼|이 됐|가 됐|이 되었|가 되었)/, tag:'모습이 바뀜', cat:'c',
+      line:'꿈속에서 무언가 다른 모습으로 바뀌는 장면은 지금 관계나 상황이 한 단계 넘어간다는 신호예요.' },
+    { k:'cry', re:/(낑낑|끙끙|울었|울고|울길|울어|울면서|짖)/, tag:'울거나 낑낑댐', cat:'l',
+      line:'누군가 울거나 낑낑대는 장면은 도움을 바라는 마음이에요. 요즘 내가 챙겨 줘야 할 사람이나 일이 있다는 뜻으로 봐요.' },
+    { k:'care', over:1, re:/(안아|안았|껴안|품에|품었|쓰다듬|토닥|달래|보살|돌봐|돌봤)/, tag:'안아 주고 돌봄', cat:'l',
+      line:'내가 먼저 안아 주고 돌보는 장면은 베푼 마음이 고스란히 돌아오는 흐름이에요.' },
+    { k:'sudden', re:/(갑자기|순식간|눈 깜짝|번쩍)/, tag:'갑자기', cat:'c',
+      line:'갑자기 일어난 일은 생각보다 빨리 찾아올 소식을 뜻해요.' },
+    { k:'chase', re:/(쫓아|쫓기|도망|따라오|따라왔)/, tag:'쫓기고 도망침', cat:'w',
+      line:'쫓기는 장면은 미뤄 둔 일이 마음에 걸린다는 뜻이에요. 끝까지 잡히지 않았다면 결국 잘 피해 가는 흐름이에요.' },
+    { k:'fall', re:/(떨어졌|떨어지|추락|미끄러)/, tag:'떨어짐', cat:'w',
+      line:'떨어지는 장면은 요즘의 부담이 크다는 신호예요. 한 가지를 내려놓으면 오히려 몸이 가벼워져요.' },
+    { k:'get', re:/(주웠|받았|얻었|생겼|선물)/, tag:'무언가를 얻음', cat:'m',
+      line:'무언가를 얻는 장면은 들어올 몫이 생긴다는 뜻이에요.' },
+    { k:'lose', re:/(잃어|잃었|잃어버|없어졌|사라졌|놓쳤)/, tag:'잃어버림', cat:'w',
+      line:'무언가를 잃는 장면은 지금 가진 것을 한 번 더 챙기라는 귀띔이에요.' },
+    { k:'fly', re:/(날았|날아|하늘을 나|떠올랐)/, tag:'하늘을 낢', cat:'g',
+      line:'하늘을 나는 장면은 답답하던 일이 풀리고 한 단계 올라서는 흐름이에요.' },
+    { k:'move', re:/(이사|새 집|새집|옮겼)/, tag:'새 곳으로 옮김', cat:'c',
+      line:'새 곳으로 옮기는 장면은 생활에 새 판이 깔린다는 뜻이에요.' }
+  ];
+  /* 동물이 사람·아기로 바뀌는 장면은 따로: 마음을 주던 존재와 말이 통할 만큼 가까워지는 꿈 */
+  var TO_HUMAN = /(사람|아기|아이|여자|남자|소녀|소년)(으로|로|이 되|가 되|처럼)/;
+  /* '우리 집 ○○이', '우리 ○○' 처럼 부른 반려동물 이름 */
+  var PET = /(?:우리\s?집|우리|내|키우는)\s?([가-힣]{2,4}?)(?:이가|이는|이를|이랑|이도|이|가|는|를|랑|도)(?=\s|$)/;
+  var ANIMAL_CATS = { g:1, l:1, m:1, t:1, c:1, w:1 };
+  function scenes(text){
+    var out = [];
+    SCENE.forEach(function(sc){ var m = sc.re.exec(text); if (m) out.push({ k:sc.k, at:m.index, tag:sc.tag, cat:sc.cat, line:sc.line, re:sc.re, over:sc.over }); });
+    return out.sort(function(a, b){ return a.at - b.at; });
+  }
   /* 대화형 입력의 맥락: theme(주제) · who(누가 나왔는지) · name(사람 이름). 이름 글자는 상징으로 읽지 않는다 */
   var WHO = { celeb:'연예인', family:'가족', lover:'애인', ex:'전 애인', friend:'친구', stranger:'낯선 사람', ancestor:'조상' };
   var THEME_CAT = { person:'l', money:'m', event:'w', place:'c', nature:'c', animal:'g' };
@@ -256,20 +290,52 @@ var DREAM = (function(){
       if (d && !hits.some(function(h){ return h.w === d.w; }))
         hits.unshift({ w:d.w, cat:d.cat, m:d.m, at:-1, len:0, key:ctx.name && text.indexOf(ctx.name) >= 0 ? ctx.name : key });
     }
+    /* 동물 주제인데 '우리 집 ○○이'처럼 이름으로만 적었으면 반려동물로 읽는다 */
+    var pet = null;
+    if (ctx.theme === 'animal'){
+      var pm = PET.exec(text);
+      if (pm && !hits.some(function(h){ return h.at >= 0 && h.at <= pm.index + pm[0].length && h.at + h.len >= pm.index; })){
+        var suf = pm[0].slice(pm[0].lastIndexOf(pm[1]) + pm[1].length);
+        pet = pm[1] + (suf.length > 1 && suf.charAt(0) === '이' ? '이' : '');   /* '지콩이가' → 지콩이 */
+        hits.unshift({ w:'반려동물', cat:'l', m:'꿈에 나온 우리 집 동물은 곁을 지키는 가까운 인연이에요. 내가 마음을 주고 돌보는 존재가 꿈에 나왔다는 건 그 정이 나에게 다시 돌아온다는 뜻이에요.', at:pm.index, len:pm[0].length, key:pet });
+      }
+    }
+    var sc = scenes(text);
+    /* 사전 상징과 같은 장면은 하나만: 돌봄(안아)은 장면 풀이가 더 자세해서 상징을 빼고, 나머지는 사전 상징을 남긴다 */
+    sc = sc.filter(function(x){
+      var dup = hits.filter(function(h){ return h.at >= 0 && x.re.test(h.key); });
+      if (!dup.length) return true;
+      if (x.over){ hits = hits.filter(function(h){ return dup.indexOf(h) < 0; }); return true; }
+      return false;
+    });
+    var animal = !!pet || ctx.theme === 'animal' || hits.some(function(h){ return /동물|개|고양이|새|물고기/.test(h.w); });
+    var special = animal && sc.some(function(x){ return x.k === 'turn'; }) && TO_HUMAN.test(text);
     if (!hits.length && THEME_CAT[ctx.theme]) count[THEME_CAT[ctx.theme]] = 0.5;
     hits.forEach(function(h){ count[h.cat] = (count[h.cat] || 0) + (h.cat === 'w' ? 0.8 : 1); });
+    sc.forEach(function(x){ count[x.cat] = (count[x.cat] || 0) + 0.6; });
+    if (special) count.l = (count.l || 0) + 1.5;
     var ORDER = 'mgtlcw';
     var cat = Object.keys(count).sort(function(a, b){ return count[b] - count[a] || ORDER.indexOf(a) - ORDER.indexOf(b); })[0] || 'x';
     var C = CAT[cat];
     var lines = [C.lead];
-    hits.slice(0, 3).forEach(function(h){ lines.push(h.m); });
+    /* 흐름 한 줄: 나온 순서대로 '○○ → 안아 주고 돌봄 → 모습이 바뀜' */
+    var flow = hits.filter(function(h){ return h.at >= 0; }).map(function(h){ return { at:h.at, t:h.key }; })
+      .concat(sc.filter(function(x){ return x.k !== 'sudden'; }).map(function(x){ return { at:x.at, t:special && x.k === 'turn' ? '사람으로 바뀜' : x.tag }; }))
+      .sort(function(a, b){ return a.at - b.at; }).map(function(x){ return x.t; });
+    if (special) lines.push((pet ? pet + subj2(pet) + ' ' : '아끼는 동물이 ') + '사람으로 바뀌는 장면은 이 꿈의 핵심이에요. 말없이 마음을 주고받던 존재와 말이 통할 만큼 가까워진다는 뜻으로, 곁에 있는 누군가와 속마음을 나누게 되는 흐름이에요.');
+    var used = 0;
+    sc.forEach(function(x){ if (used >= 2 || (special && x.k === 'turn')) return; lines.push(x.line); used++; });
+    /* 장면을 읽었으면 낱말 풀이는 아래 '꿈속 상징'에만(같은 말 두 번 안 나오게) */
+    if (!used && !special) hits.slice(0, 3).forEach(function(h){ if (lines.indexOf(h.m) < 0) lines.push(h.m); });
     MOOD.some(function(md){ if (md.re.test(text)){ lines.push(md.line); return true; } return false; });
     return {
-      cat:cat, catName:C.name, title:C.title, summary:lines.join(' '),
+      cat:cat, catName:C.name, title:C.title, summary:lines.join(' '), flow:flow.length >= 2 ? flow.slice(0, 5) : [],
       symbols:hits.map(function(h){ return { word:h.key, label:h.w, meaning:h.m, cat:h.cat }; }),
+      scenes:sc.map(function(x){ return { tag:special && x.k === 'turn' ? '사람으로 바뀜' : x.tag, line:x.line }; }),
       caution:RX[cat].c, source:'local'
     };
   }
+  function subj2(w){ var c = String(w).charCodeAt(String(w).length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '이' : '가'; }
   return { analyze:analyze, find:find, cleanCtx:cleanCtx, maskName:maskName, WHO:WHO, CAT:CAT, RX:RX, DICT:DICT, size:DICT.length };
 })();
 if (typeof module !== 'undefined') module.exports = DREAM;
