@@ -18,15 +18,18 @@ function tree(c) {
   for (let i = 0; i < 46; i++) { const s = 2 + r() * 4; stars.push(h({ position: 'absolute', left: r() * 1200, top: r() * 630, width: s, height: s, borderRadius: 9, background: '#fff', opacity: .2 + r() * .55 })); }
   const body = [];
   body.push(h({ fontSize: 32, color: '#DCD2FF' }, c.kicker));
-  const F = (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
-  body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
+  const F = c.chips ? (c.head.length > 14 ? 36 : 44) : (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
+  body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', flexShrink: 0, maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
+  if (c.chips) body.push(h({ marginTop: 16, gap: 12, flexShrink: 0 }, c.chips.map(ch => h({ flexDirection: 'column', width: 196, padding: '10px 16px', borderRadius: 18, background: 'rgba(255,255,255,.09)', border: '2px solid rgba(214,196,255,.3)' }, [
+    h({ fontSize: 20, color: '#CFC4FF' }, ch[0]), h({ fontSize: 28, color: '#fff', marginTop: 2, overflow: 'hidden', whiteSpace: 'nowrap' }, String(ch[1]).slice(0, 8))]))));
   if (c.tag) body.push(h({ marginTop: 22 }, [h({ fontSize: 28, color: '#2a1c00', background: '#f5d48a', padding: '8px 24px', borderRadius: 999 }, c.tag)]));
   if (c.nums) body.push(h({ marginTop: 30, gap: 16 }, c.nums.map(n => h({ minWidth: 104, height: 84, padding: '0 22px', borderRadius: 22, alignItems: 'center', justifyContent: 'center', fontSize: 46, color: '#f5d48a',
     background: 'rgba(245,212,138,.14)', border: '2px solid #f5d48a' }, String(n)))));
-  if (c.rows) body.push(h({ flexDirection: 'column', marginTop: 26, gap: c.rows.length > 1 ? 14 : 0, width: 640 }, c.rows.map(rw => h({ alignItems: 'center', gap: 20 }, [
-    h({ width: c.rows.length > 1 ? 120 : 190, fontSize: 30, color: '#e6e1f7' }, rw[0]),
+  const tight = !!c.chips;   /* 부적: 칸 + 점수 3줄이 함께 들어가 줄 간격을 줄인다 */
+  if (c.rows) body.push(h({ flexDirection: 'column', marginTop: tight ? 16 : 26, gap: c.rows.length > 1 ? (tight ? 4 : 14) : 0, width: 640 }, c.rows.map(rw => h({ alignItems: 'center', gap: 20, height: tight ? 46 : 'auto' }, [
+    h({ width: c.rows.length > 1 ? 120 : 190, fontSize: tight ? 26 : 30, color: '#e6e1f7' }, rw[0]),
     h({ flexGrow: 1, height: 16, borderRadius: 8, background: 'rgba(255,255,255,.16)' }, [h({ width: Math.max(4, Math.min(100, rw[1])) + '%', height: 16, borderRadius: 8, background: tierCol(rw[1]) })]),
-    h({ width: 112, justifyContent: 'flex-end', fontSize: 42, color: tierCol(rw[1]) }, rw[1] + '점')
+    h({ width: 112, justifyContent: 'flex-end', fontSize: tight ? 34 : 42, color: tierCol(rw[1]) }, rw[1] + '점')
   ]))));
   /* 사주(kind s): 머리 아래를 해시태그 · 한 줄 성격 · 오행 다섯 칸으로 채운다 (2026-12-04) */
   if (c.kind === 's' && c.kws) {
@@ -57,7 +60,7 @@ function tree(c) {
     h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, '우니조아'),
     h({ position: 'absolute', left: 64, top: 112, width: 640, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
     h({ position: 'absolute', left: 64, bottom: 44, alignItems: 'center', gap: 20 }, [
-      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
+      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : c.kind === 'n' ? '내 부적은 무슨 색일까? 열어 보기 →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
       h({ fontSize: 24, color: '#cfc7f2' }, 'woonijoa.com')
     ])
   ]);

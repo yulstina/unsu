@@ -98,8 +98,12 @@ var SHARE = (function(){
         kicker:A.name + '님의 ' + md + ' 운세', head:f.head, rows:[['재물운', f.scores.w], ['연애운', f.scores.l], ['직업운', f.scores.j]] };
     if (S.type === 'n'){
       /* 2026-11-21: 숫자 추천을 없앴다 — 부적 카드는 색과 방향만 */
-      var lk = '행운의 색 ' + f.tip.color + ' · 방향 ' + EL_TEXT[f.luckyEl].dir;
-      return { kind:'n', title:A.name + '님의 ' + md + ' 행운 부적', desc:lk, kicker:A.name + '님의 ' + md + ' 행운 부적', head:lk };
+      /* 2026-12-04: 색·방향만 있어 비어 보임 → 오늘 한 줄 + 색·방향·아이템 칸 + 운세 점수 3줄 */
+      var dir = EL_TEXT[f.luckyEl].dir;
+      return { kind:'n', title:A.name + '님의 ' + md + ' 행운 부적 · ' + f.head, desc:'행운의 색 ' + f.tip.color + ' · 방향 ' + dir + ' · 아이템 ' + f.tip.item + ' · 내 부적은 무슨 색일까?',
+        kicker:A.name + '님의 ' + md + ' 행운 부적', head:f.head,
+        chips:[['행운의 색', f.tip.color], ['행운의 방향', dir], ['행운 아이템', f.tip.item]],
+        rows:[['재물운', f.scores.w], ['연애운', f.scores.l], ['직업운', f.scores.j]] };
     }
     var C = CAT[S.extra];
     if (C.sk) return { kind:'c', title:A.name + '님의 ' + C.name + ' ' + f.scores[C.sk] + '점', desc:f.lines[C.sk], kicker:A.name + '님의 ' + md + ' ' + C.name, head:f.lines[C.sk], rows:[[C.name, f.scores[C.sk]]] };
