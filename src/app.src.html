@@ -3811,6 +3811,44 @@ html:not([data-theme="light"]) .ak-g.me .ak-b{background:var(--gold)!important;c
 
 .ak-dock{margin-inline:-16px!important;padding-inline:16px!important;padding-bottom:8px!important;}
 html:not([data-theme="light"]) .ak-dock{background:rgba(20,15,42,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--gold-line)!important;}
+
+/* ===== 2026-12-04 첫 방문 안내: 우니 말풍선(첫 화면) + 홈 코치마크 3개(한 번만) ===== */
+.wel-say{position:relative;display:flex;align-items:center;gap:10px;max-width:320px;margin:4px auto 14px;padding:10px 14px 10px 10px;border-radius:16px;text-align:left;
+  background:rgba(22,17,44,.78);box-shadow:inset 0 0 0 1px var(--gold-line),0 10px 24px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  animation:welSay .5s .35s cubic-bezier(.2,.9,.3,1.2) both;}
+.wel-say::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:inherit;box-shadow:inset -1px -1px 0 var(--gold-line);border-radius:0 0 3px 0;}
+.wel-say img{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:rgba(231,199,126,.14);box-shadow:inset 0 0 0 1px var(--gold-line);}
+.wel-say span{font-size:14px;line-height:1.45;color:#EDE6FA;}
+.wel-say b{display:block;margin-bottom:1px;font-size:14.5px;color:var(--gold);}
+@keyframes welSay{from{opacity:0;transform:translateY(8px) scale(.96);}to{opacity:1;transform:none;}}
+.wel3 .hm3-arch{width:min(60vw,230px,calc((100svh - 450px) * .77));min-width:150px;}
+html[data-theme="light"] .wel-say{background:#FFFBF2;box-shadow:inset 0 0 0 1px rgba(184,145,63,.4),0 8px 20px rgba(74,44,109,.12);}
+html[data-theme="light"] .wel-say span{color:#3B2A55;}
+html[data-theme="light"] .wel-say b{color:#8A6A24;}
+
+.ctour{position:fixed;inset:0;z-index:calc(var(--z-overlay) + 20);animation:ctIn .3s ease both;}
+.ctour.out{opacity:0;transition:opacity .25s;}
+.ctour-ring{position:fixed;border-radius:18px;box-shadow:0 0 0 2px var(--gold),0 0 0 9999px rgba(8,5,24,.62),0 0 24px 4px rgba(231,199,126,.35);transition:all .35s cubic-bezier(.3,.8,.3,1);pointer-events:none;}
+.ctour-tip{position:fixed;display:flex;gap:10px;padding:14px 14px 12px;border-radius:16px;background:#1C1538;color:#EDE6FA;box-shadow:inset 0 0 0 1px var(--gold-line),0 14px 34px rgba(0,0,0,.45);transition:top .35s,bottom .35s,left .35s;animation:welSay .35s .1s ease both;}
+.ctour-tip::before{content:"";position:absolute;left:var(--ax,50%);top:-7px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:#1C1538;box-shadow:inset 1px 1px 0 var(--gold-line);border-radius:3px 0 0 0;}
+.ctour-tip.up::before{top:auto;bottom:-7px;box-shadow:inset -1px -1px 0 var(--gold-line);border-radius:0 0 3px 0;}
+.ctour-tip>img{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:rgba(231,199,126,.14);box-shadow:inset 0 0 0 1px var(--gold-line);}
+.ctour-tip>div{flex:1;min-width:0;}
+.ctour-tip b{display:block;font-size:15px;line-height:1.35;color:var(--gold);}
+.ctour-tip p{margin:3px 0 0;font-size:14px;line-height:1.5;color:#DCD3F0;}
+.ctour-ft{display:flex;align-items:center;gap:6px;margin-top:10px;}
+.ctour-ft span{flex:1;font-size:12px;color:#A99FC6;letter-spacing:.04em;}
+.ctour-ft button{min-height:36px;padding:0 12px;border:0;border-radius:10px;font:600 13.5px/1 var(--font-sans);cursor:pointer;}
+.ctour-skip{background:transparent;color:#B8AFD0;}
+.ctour-next{background:var(--gold);color:#1E1533;padding:0 16px!important;}
+.ctour-ft button:focus:not(:focus-visible){outline:none;}
+@keyframes ctIn{from{opacity:0;}to{opacity:1;}}
+html[data-theme="light"] .ctour-tip,html[data-theme="light"] .ctour-tip::before{background:#FFFBF2;}
+html[data-theme="light"] .ctour-tip{color:#3B2A55;box-shadow:inset 0 0 0 1px rgba(184,145,63,.45),0 14px 30px rgba(40,20,70,.28);}
+html[data-theme="light"] .ctour-tip b{color:#8A6A24;}
+html[data-theme="light"] .ctour-tip p{color:#5A4A72;}
+html[data-theme="light"] .ctour-next{background:#4A2C6D;color:#FFF8EC;}
+@media (prefers-reduced-motion:reduce){ .wel-say,.ctour,.ctour-tip{animation:none;} .ctour-ring,.ctour-tip{transition:none;} }
 </style>
 
 <canvas id="atmosphere" aria-hidden="true"></canvas>

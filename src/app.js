@@ -281,13 +281,58 @@
     document.body.appendChild(el);
     setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 400); }, 5000);
   }
+  /* 2026-12-04 소율 승인: 첫 결과(홈)에서 핵심 버튼 3개에 한 번씩만 짧은 말풍선. 닫거나 끝까지 보면 다시 안 뜬다(unsu_coach.tour) */
+  var TOUR = [
+    ['#btnGoNum', '매일 여기서 오늘의 부적을 열어요', '행운의 색·방향·숫자가 날마다 바뀌어요'],
+    ['#hmFt', '오늘 운세는 여기서 자세히', '분야별 점수와 내일·이번 주·이번 달까지 볼 수 있어요'],
+    ['.tab[data-tab="ask"] .tu-ball', '고민은 우니에게 물어봐요', '내 사주로 답해 줘요 · 하루 1번 무료']
+  ];
+  function coachTour(){
+    var c = store('unsu_coach') || {}; if (c.tour || document.querySelector('.ctour')) return;
+    var i = 0, ov = document.createElement('div'), tip = document.createElement('div'), ring = document.createElement('i');
+    ov.className = 'ctour'; ring.className = 'ctour-ring'; ring.setAttribute('aria-hidden', 'true');
+    tip.className = 'ctour-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-live', 'polite');
+    ov.appendChild(ring); ov.appendChild(tip); document.body.appendChild(ov);
+    var end = function(){
+      var cc = store('unsu_coach') || {}; cc.tour = 1; store('unsu_coach', cc);
+      window.removeEventListener('resize', place); ov.classList.add('out'); setTimeout(function(){ ov.remove(); }, 300);
+    };
+    var place = function(){
+      var t = document.querySelector(TOUR[i][0]); if (!t || currentView !== 'today'){ end(); return; }
+      var rc = t.getBoundingClientRect(), pad = 6, vw = window.innerWidth, vh = window.innerHeight;
+      ring.style.cssText = 'left:' + (rc.left - pad) + 'px;top:' + (rc.top - pad) + 'px;width:' + (rc.width + pad * 2) + 'px;height:' + (rc.height + pad * 2) + 'px;border-radius:' + (getComputedStyle(t).borderRadius === '50%' || parseFloat(getComputedStyle(t).borderRadius) >= rc.height / 2 ? '50%' : (parseFloat(getComputedStyle(t).borderRadius) || 12) + pad + 'px');
+      var below = rc.top + rc.height / 2 < vh * .55, tw = Math.min(300, vw - 32), cx = rc.left + rc.width / 2;
+      var left = Math.max(16, Math.min(vw - 16 - tw, cx - tw / 2));
+      tip.style.width = tw + 'px'; tip.style.left = left + 'px';
+      tip.style.setProperty('--ax', Math.max(18, Math.min(tw - 18, cx - left)) + 'px');
+      tip.classList.toggle('up', !below);
+      if (below){ tip.style.top = (rc.bottom + pad + 12) + 'px'; tip.style.bottom = 'auto'; }
+      else { tip.style.bottom = (vh - rc.top + pad + 12) + 'px'; tip.style.top = 'auto'; }
+    };
+    var step = function(){
+      var s = TOUR[i], t = document.querySelector(s[0]); if (!t){ end(); return; }
+      var last = i === TOUR.length - 1;
+      tip.innerHTML = '<img src="img/u-face.webp" width="64" height="64" alt="" aria-hidden="true"><div><b>' + s[1] + '</b><p>' + s[2] + '</p>' +
+        '<div class="ctour-ft"><span>' + (i + 1) + ' / ' + TOUR.length + '</span><button type="button" class="ctour-skip">' + (last ? '' : '그만 보기') + '</button><button type="button" class="ctour-next">' + (last ? '시작하기' : '다음') + '</button></div></div>';
+      if (last) tip.querySelector('.ctour-skip').remove();
+      tip.querySelector('.ctour-next').onclick = function(){ if (last) end(); else { i++; step(); } };
+      if (tip.querySelector('.ctour-skip')) tip.querySelector('.ctour-skip').onclick = end;
+      var rc = t.getBoundingClientRect();
+      if (getComputedStyle(t.closest('.tabbar') || t).position !== 'fixed' && (rc.top < 80 || rc.bottom > window.innerHeight - 220)){
+        window.scrollTo({ top:Math.max(0, window.scrollY + rc.top - window.innerHeight * .28), behavior:reduceMotion ? 'auto' : 'smooth' });
+        setTimeout(place, reduceMotion ? 0 : 380);
+      } else place();
+      setTimeout(function(){ var b = tip.querySelector('.ctour-next'); if (b) b.focus({ preventScroll:true }); }, 50);
+    };
+    ov.onclick = function(e){ if (e.target === ov) end(); };
+    window.addEventListener('resize', place);
+    step();
+  }
   function coachMaybe(view){
-    if (view !== currentView || document.querySelector('.sheet-backdrop:not([hidden])') || document.body.classList.contains('shared-mode')) return;
+    if (view !== currentView || !$('sheetWrap').hidden || document.querySelector('.gen, .story-ov:not([hidden])') || document.body.classList.contains('shared-mode')) return;
     var me = getMe();
-    if (view === 'today' && !me){
-      if (coachOnce('welTab')) coachTab('saju', '생년월일만 넣으면 여기서 사주 시작!');
-      else if (coachOnce('welScroll')) coachScroll('아래로 내리면 띠별 운세도 볼 수 있어요');
-    } else if (view === 'today' && me){ if (coachOnce('home')) coachScroll('아래로 내려 보면 오늘의 점수와 행운 부적이 있어요'); }
+    if (view === 'today' && !me){ /* 첫 화면은 우니 말풍선(.wel-say)이 안내한다 */ }
+    else if (view === 'today' && me && !NS){ coachTour(); }
     else if (view === 'result'){ if (coachOnce('result')) coachScroll('천천히 내려 보며 내 사주를 읽어 보세요'); }
     else if (view === 'fill' && me){ }
   }
@@ -1188,6 +1233,7 @@
   function passEndStr(){ var d = new Date(SRV.passUntil); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   /* 광고 보상 엽전은 실제 보상형 광고 + 서버 확인이 붙을 때까지 숨긴다(서버 AD_COIN_ON). 예시 모드는 연출만 보여 준다 */
   function adCoinOn(){ return NS || !!(SRV.cfg && SRV.cfg.adCoin); }
+  var IS_LOCAL_HOST = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
   function srvOn(){ var L = SRV.cfg && SRV.cfg.login; return !!(SRV.cfg && SRV.cfg.on && L && (L.kakao || L.google || L.naver || L.email)); }
   function srvLogin(p){ return !!(SRV.cfg && SRV.cfg.on && SRV.cfg.login && SRV.cfg.login[p]); }
   function srvUser(){ var a = store('unsu_auth'); return !NS && !!(a && a.srv); }
@@ -1223,11 +1269,14 @@
     });
   }
   function pushConsent(){ var c = getConsent(); if (c) api('/api/me', { method:'POST', body:{ consent:c } }).catch(function(){}); }
+  /* 2026-12-04: 서버 설정(/api/me)이 오기 전엔 '켜졌는지 모름' 상태라 예전엔 네 버튼을 다 그렸다가, 설정이 오면 키가 없는
+     네이버·이메일이 사라져 '나왔다 안 나왔다' 했다. 이제 기다리는 동안엔 운영에서 늘 켜져 있는 카카오·Google만 그린다 */
+  function srvPending(){ return !SRV.ready && !NS && /^https?:$/.test(location.protocol) && !IS_LOCAL_HOST; }
   function loginBtnsHTML(){
-    var on = srvOn();   /* 서버 로그인이 켜졌으면 실제로 연결된 것만 보여 준다 */
-    return (!on || srvLogin('kakao') ? '<button class="btn-social k" data-login="kakao">카카오로 계속하기</button>' : '') +
+    var on = srvOn() || srvPending();   /* 서버 로그인이 켜졌으면 실제로 연결된 것만 보여 준다 */
+    return (!on || srvLogin('kakao') || srvPending() ? '<button class="btn-social k" data-login="kakao">카카오로 계속하기</button>' : '') +
       (!on || srvLogin('naver') ? '<button class="btn-social n" data-login="naver"><span class="bs-ic" aria-hidden="true">N</span>네이버로 계속하기</button>' : '') +
-      (!on || srvLogin('google') ? '<button class="btn-social g" data-login="google">Google로 계속하기</button>' : '') +
+      (!on || srvLogin('google') || srvPending() ? '<button class="btn-social g" data-login="google">Google로 계속하기</button>' : '') +
       (!on || srvLogin('email') ? '<button class="btn-social e" data-login="email">이메일로 계속하기</button>' : '');
   }
   /* 서버 회원 정보를 이 기기에 반영 */
@@ -3791,6 +3840,8 @@
       '<section class="hm3-hero wel3-hero">' +
       '<h1 class="hm3-title">매일 열어보는<br>나만의 행운 부적</h1>' +
       '<figure class="hm3-arch" id="welFig"><img src="img/charm-arch.webp" alt="복주머니를 든 우니" width="415" height="540" decoding="async"></figure>' +
+      /* 2026-12-04 소율 승인: 슬라이드 튜토리얼 대신 우니가 말풍선 하나로 인사하고 바로 생년월일 입력으로 안내 */
+      '<p class="wel-say" role="note"><img src="img/u-face.webp" width="64" height="64" alt="" aria-hidden="true" decoding="async"><span><b>안녕, 나는 우니야!</b>생년월일만 알려 주면 오늘의 부적을 바로 열어 줄게</span></p>' +
       '<div class="hm3-acts"><button class="hm3-cta" id="btnWelStart">내 행운 부적 무료로 열기 <span aria-hidden="true">›</span></button></div></section>' +
       '<button type="button" class="wel3-demo" id="btnWelDemo"><span><b>입력 없이 홈 구경하기</b><small>예시 사주로 1분 둘러봐요</small></span><i aria-hidden="true">›</i></button>' +
       (isGuest() ? '<p class="wel-login">이미 쓰던 계정이 있나요? <button type="button" id="btnWelLogin">로그인</button></p>' : '') + '</div>';
@@ -4051,7 +4102,7 @@
     } else if (!auth){
       h += '<div class="acc-state"><span class="badge guest">게스트</span><span class="helper">지금은 이 기기의 브라우저에만 저장돼 있어요</span></div>' +
         '<ul class="benefits"><li>' + OK_SVG + '기기를 바꾸거나 앱을 지워도 출석·엽전이 그대로예요</li><li>' + OK_SVG + '저장한 사주와 열어 본 궁합 리포트가 보관돼요</li><li>' + OK_SVG + '가족·친구의 사주를 여러 기기에서 볼 수 있어요</li></ul>' +
-        loginBtnsHTML() + (srvOn() ? '' : '<p class="mock-note">미리보기 모드예요 · 이 브라우저 안에서만 로그인한 것처럼 동작해요</p>');
+        loginBtnsHTML() + (srvOn() || srvPending() ? '' : '<p class="mock-note">미리보기 모드예요 · 이 브라우저 안에서만 로그인한 것처럼 동작해요</p>');
     } else {
       var acc = store('unsu_account'), at = new Date(auth.srv ? (store('unsu_syncat') || Date.now()) : acc && acc.at ? acc.at : Date.now());
       h += '<div class="acc-state"><span class="badge member">로그인됨</span><span class="helper">' + PROV[auth.provider] + ' 계정 · ' + esc(auth.nick) + '</span></div>' +
@@ -6070,12 +6121,13 @@
     openSheet('<div class="sheet-fig">' + uniImg('u-wave') + '</div><h3 id="sheetTitle">' + (buying ? '로그인 후 주문 확인' : '로그인하고 기록 지키기') + '</h3>' + (reason ? '<p class="body-text" style="margin:-6px 0 14px">' + reason + '</p>' : '') +
       '<ul class="benefits"><li>' + OK_SVG + '<span><b>처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢</b>을 바로 드려요</span></li><li>' + OK_SVG + '<span>기기를 바꿔도 출석·엽전이 그대로예요</span></li><li>' + OK_SVG + '<span>저장한 사주와 궁합 리포트가 계정에 보관돼요</span></li></ul>' +
       '<div class="view" style="gap:8px;margin-top:18px">' + loginBtnsHTML() +
-      '<button class="text-btn" id="lgLater">' + (back ? '나중에 할게요 · 보던 화면으로' : '나중에 할게요') + '</button>' + (srvOn() ? '' : '<p class="mock-note">미리보기 모드예요 · 이 브라우저 안에서만 로그인한 것처럼 동작해요</p>') + '</div>');
+      '<button class="text-btn" id="lgLater">' + (back ? '나중에 할게요 · 보던 화면으로' : '나중에 할게요') + '</button>' + (srvOn() || srvPending() ? '' : '<p class="mock-note">미리보기 모드예요 · 이 브라우저 안에서만 로그인한 것처럼 동작해요</p>') + '</div>');
     $('sheetBody').querySelectorAll('[data-login]').forEach(function(b){ b.onclick = function(){ if (!getConsent() || !getConsent().terms){ openConsentSheet(b.dataset.login); return; } doLogin(b.dataset.login, b); }; });
     $('lgLater').onclick = function(){ LOGIN_RESUME = null; closeSheet(); if (back) setTimeout(back, 260); };
   }
   function doLogin(provider, btn){
     if (NS){ toast('예시 모드에서는 로그인할 수 없어요'); return; }
+    if (srvPending()){ toast('로그인 준비 중이에요. 잠시 후 다시 눌러 주세요'); return; }
     if (srvOn() && provider === 'email'){ openEmailSheet(); return; }
     if (srvOn()){   /* 실제 로그인: 동의 화면 → /auth/<provider>/callback → /?login=<provider> 로 돌아온다 */
       if (btn){ btn.disabled = true; btn.textContent = PROV[provider] + '로 이동 중…'; }
@@ -6176,6 +6228,7 @@
   updateSegCount();
   updateTopbar();
   renderToday();
+  setTimeout(function(){ coachMaybe(currentView); }, 1600);   /* 첫 화면은 show()를 거치지 않아 여기서 한 번 */
   (function intro(){
     if (store('unsu_intro')) return;
     store('unsu_intro', 1);
