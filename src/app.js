@@ -1217,7 +1217,8 @@
       openShare({ sheetTitle:'별자리 운세 공유', title:'오늘의 ' + z.name + ' (' + z.en + ')', desc:'오늘의 작은 행동 · ' + zAct,
         fig:figSVG(z.name, z.el, 'mini'),
         text:'[우니조아] 오늘의 ' + z.name + '(' + z.en + ') 운세\n오늘의 작은 행동 · ' + zAct,
-        cta:'내 별자리 운세도 보기 →', link:resultLink('z', zDate, [], z.name + '~' + (iso || '')) });
+        cta:'내 별자리 운세도 보기 →', link:resultLink('z', zDate, [], z.name + '~' + (iso || '')),
+        card:Object.assign(SHARE.card({ type:'z', extra:z.name, entries:[], date:nowD() }), { pose:'u-wave', quote:zAct }) });
     };
   }
 
@@ -3080,23 +3081,9 @@
     '관성':{ money:'책임이 커지면서 고정 수입이 안정되는 해예요. 무리한 투자보다 쌓는 쪽이 이득이에요.', love:'관계가 공식적으로 진전되는 해예요. 결혼이나 미래 약속 이야기가 오가기 좋아요.', career:'승진·합격·발령처럼 자리가 바뀌는 해예요. 취업운이 가장 강하게 들어오는 흐름이에요.' },
     '인성':{ money:'돈보다 배움에 투자할수록 남는 해예요. 자격증이나 교육비는 아끼지 마세요.', love:'편안하게 기대고 싶은 사람이 나타나는 해예요. 조급함만 내려놓으면 인연이 가까워져요.', career:'시험·자격증·학업에 유리한 해예요. 준비해 온 것이 문서로 결과가 나와요.' }
   };
-  var CAT_JOB = {
-    '비겁':{ t:'스스로 판을 짜는 일', jobs:['창업가', '프리랜서', '트레이너·코치', '영업 리더'] },
-    '식상':{ t:'만들고 표현하는 일', jobs:['디자이너', '콘텐츠 크리에이터', '마케터', '요리사', '강사'] },
-    '재성':{ t:'돈과 사람을 움직이는 일', jobs:['사업가', '재무·회계', '커머스 MD', '부동산'] },
-    '관성':{ t:'체계 안에서 책임지는 일', jobs:['공무원', '관리직', '법·행정', '군·경찰'] },
-    '인성':{ t:'배우고 전하는 일', jobs:['연구원', '교사·교수', '상담사', '의료·약학', '작가'] }
-  };
+  var CAT_JOB = SHARE.CAT_JOB;   /* share.js 로 옮김: 카톡 미리보기(서버)와 같은 직업 표를 쓰려고 */
   var EL_FIELD = ['교육·출판·환경', '미디어·IT·뷰티', '부동산·중개·컨설팅', '금융·기계·법조', '무역·유통·연구'];
-  function natalGroups(r){
-    var P = r.pillars, dS = P.day.stem, c = { '비겁':0, '식상':0, '재성':0, '관성':0, '인성':0 };
-    ['year', 'month', 'day', 'hour'].forEach(function(k){
-      var p = P[k]; if (!p) return;
-      if (k !== 'day') c[TEN_GRP[MS.tenGod(dS, p.stem)]]++;
-      c[TEN_GRP[MS.tenGod(dS, MS.BR_MAIN[p.br])]]++;
-    });
-    return c;
-  }
+  function natalGroups(r){ return SHARE.natalGroups(r); }
   function lvOf(n){ return n === 0 ? 0 : n <= 2 ? 1 : 2; }
   function catHTML(entry, r, cat){
     var C = CATS[cat], g = natalGroups(r), f = todayLuck(entry, r).f, nm = esc(entry.name);
@@ -3174,7 +3161,7 @@
         fig:figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
         text:'[우니조아] ' + entry.name + '님의 ' + C.name + (C.sk ? ' ' + f.scores[C.sk] + '점\n“' + f.lines[C.sk] + '”' : ''),
         cta:'내 ' + C.name + '도 보기 →', link:resultLink('c', date, [entry], cat), shareEntries:[entry],
-        card:C.sk ? { kicker:entry.name + '님의 오늘 ' + C.name, head:'“' + f.lines[C.sk] + '”', rows:[[C.name, f.scores[C.sk]]] } : null });
+        card:Object.assign(SHARE.card({ type:'c', extra:cat, entries:[entry], date:nowD() }), { pose:'u-wave' }) });
     };
   }
 
@@ -6488,7 +6475,7 @@
   function inFrame(){ try { return window.top !== window.self; } catch(e){ return true; } }
   function isHosted(){ return /^https?:$/.test(location.protocol) && !inFrame(); }
   var IS_LOCAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
-  function basePath(){ return /^\/s\//.test(location.pathname) ? '/' : location.pathname; }   /* /s/코드 로 들어왔어도 앱 주소는 루트 */
+  function basePath(){ return /^\/[si]\//.test(location.pathname) ? '/' : location.pathname; }   /* /s/코드 · /i/코드 로 들어왔어도 앱 주소는 루트 */
   function shareBase(){ return isHosted() ? location.origin + basePath() : APP_URL; }
   function linkFor(anchor){ return shareBase() + (anchor ? '#' + anchor : ''); }
   function b64u(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -6497,14 +6484,9 @@
     return b64u(['1', e.name.replace(/\|/g, ' ').slice(0, 12), e.gender, e.cal === 'lunar' ? 'l' : 's', e.leap ? '1' : '0',
       '' + e.y + pad2(e.m) + pad2(e.d), (withTime && !e.unknown) ? pad2(e.hour) + pad2(e.minute) : ''].join('|'));
   }
-  function decodeInvite(code){
-    var p = unb64u(code).split('|'); if (p[0] !== '1' || p.length < 7 || !/^\d{8}$/.test(p[5])) return null;
-    var t = /^\d{4}$/.test(p[6]) ? p[6] : '';
-    var e = { name:(p[1] || '친구').slice(0, 12), gender:p[2] === 'M' ? 'M' : 'F', cal:p[3] === 'l' ? 'lunar' : 'solar', leap:p[4] === '1',
-      y:+p[5].slice(0, 4), m:+p[5].slice(4, 6), d:+p[5].slice(6, 8), unknown:!t, hour:t ? +t.slice(0, 2) : null, minute:t ? +t.slice(2, 4) : null, corr:true };
-    return compute(e).error ? null : e;
-  }
-  function inviteLink(e, withTime){ var c = encodeInvite(e, withTime); return isHosted() ? shareBase() + '?i=' + c : APP_URL + '#i.' + c; }
+  function decodeInvite(code){ return SHARE.decodeInvite(code); }   /* 앱·서버(카톡 미리보기) 공용: src/share.js */
+  /* 배포 주소: /i/코드 → 서버가 궁합 신청 카드 미리보기(og)를 붙인다(2026-12-05). 로컬 미리보기는 ?i= */
+  function inviteLink(e, withTime){ var c = encodeInvite(e, withTime); return !isHosted() ? APP_URL + '#i.' + c : IS_LOCAL ? shareBase() + '?i=' + c : location.origin + '/i/' + c; }
   /* ---- 결과 공유 링크 (?r=…) ----
      입력값(이름·성별·양/음력·생년월일·시간·보정)과 공유한 날짜를 링크에 그대로 담는다.
      계산은 전부 seed 기반이라 같은 입력 + 같은 날짜면 어느 폰에서 열어도 숫자 하나까지 같다.
@@ -6685,7 +6667,7 @@
             x.textAlign = 'center'; x.fillStyle = '#F6D98C'; x.fillText(k, kx + kw0[i] / 2, Y + 33); kx += kw0[i] + kg; });
         }
         if (bk[0] === 'line'){
-          x.textAlign = 'center'; x.font = '700 27px ' + G; x.fillStyle = '#CFC4FF'; x.fillText('한 줄로 말하면', W / 2, Y + 18);
+          x.textAlign = 'center'; x.font = '700 27px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(c.lineLab || '한 줄로 말하면', W / 2, Y + 18);
           x.font = '700 46px ' + G; var lt = wrap(c.line, W - 260, 1)[0], lw2 = x.measureText(lt).width;
           x.fillStyle = '#fff'; x.fillText(lt, W / 2, Y + 74);
           x.font = '700 64px ' + G; x.fillStyle = '#F6D98C'; x.fillText('“', W / 2 - lw2 / 2 - 26, Y + 84); x.fillText('”', W / 2 + lw2 / 2 + 26, Y + 84);
@@ -6711,14 +6693,15 @@
           rr(lx - 22, ly - 10, 44, 36, 9); x.fillStyle = '#F6D98C'; x.fill(); x.fillStyle = '#3A2A08'; x.beginPath(); x.arc(lx, ly + 6, 5, 0, 7); x.fill();
           x.textAlign = 'left'; x.font = '700 33px ' + G; x.fillStyle = '#fff'; x.fillText(c.tease[0], 222, Y + 44); x.fillStyle = '#F6D98C'; x.fillText(c.tease[1], 222, Y + 88);
           rr(W - 106 - 34 - 150, Y + 30, 150, 68, 34); x.fillStyle = 'rgba(20,14,60,.55)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.6)'; x.stroke();
-          x.textAlign = 'center'; x.font = '700 40px ' + G; x.fillStyle = '#F6D98C'; x.fillText('?월', W - 106 - 34 - 75, Y + 65);
+          x.textAlign = 'center'; x.font = '700 40px ' + G; x.fillStyle = '#F6D98C'; x.fillText(c.teaseTag || '?월', W - 106 - 34 - 75, Y + 65);
         }
         y += bk[1] + gap;
       });
       /* 버튼 + 주소 */
       rr(170, 1180, W - 340, 100, 50); var bg2 = x.createLinearGradient(170, 0, W - 170, 0); bg2.addColorStop(0, '#7354E8'); bg2.addColorStop(1, '#B05BE0'); x.fillStyle = bg2; x.fill();
       x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
-      x.textAlign = 'center'; x.font = '700 44px ' + G; x.fillStyle = '#fff'; x.fillText((c.cta || '내 운세도 보러 가기') + '  →', W / 2, 1231);
+      x.textAlign = 'center'; var ctaT = (c.cta || '내 운세도 보러 가기') + '  →', cfs = 44; x.font = '700 44px ' + G; while (x.measureText(ctaT).width > W - 400 && cfs > 30){ cfs -= 2; x.font = '700 ' + cfs + 'px ' + G; }
+      x.fillStyle = '#fff'; x.fillText(ctaT, W / 2, 1231);
       x.font = '700 32px ' + G; x.fillStyle = '#E6DEFF'; x.fillText('woonijoa.com', W / 2, 1316);
       cv.toBlob(function(b){ if (b) cb(b, URL.createObjectURL(b)); }, 'image/png');
     }
@@ -6820,15 +6803,25 @@
     openShare({ sheetTitle:'친구에게 궁합 신청하기', title:me.name + '님의 궁합 신청', desc:'생년월일만 입력하면 두 사람의 궁합이 바로 나와요',
       fig:r.error ? '' : figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
       text:'[우니조아] ' + me.name + '님이 궁합 신청을 보냈어요\n생년월일만 입력하면 우리 둘의 궁합 점수와 풀이가 바로 나와요. 가입은 필요 없어요.',
-      cta:'궁합 보러 가기 →', inviteEntry:me });
+      cta:'궁합 보러 가기 →', inviteEntry:me, card:r.error ? null : SHARE.inviteCard(me, r) });
   }
 
   /* ---- 초대 링크로 들어온 경우 ---- */
   var INVITE = null;
   function clearInvite(){ INVITE = null; store('unsu_invite', null); }
-  function acceptInviteForMe(){
+  function isMyInvite(inv, me){ return inv.y === me.y && inv.m === me.m && inv.d === me.d && (inv.cal || 'solar') === (me.cal || 'solar'); }
+  function ownInviteSheet(inv){
+    openSheet('<div class="sheet-fig sm">' + uniImg('joa-letter', '', '편지를 든 조아') + '</div><h3 id="sheetTitle">내가 보낸 궁합 신청 링크예요</h3>' +
+      '<p class="helper" style="text-align:center">이 링크는 <b>친구가 열어야</b> 해요. 친구가 자기 생년월일만 넣으면 ' + esc(inv.name) + '님과의 궁합 점수가 바로 나와요.</p>' +
+      '<div class="share-actions"><button class="btn-primary btn-block" id="btnOwnInvSend">친구에게 궁합 신청 보내기</button>' +
+      '<button class="text-btn" id="btnOwnInvSame">생일이 같은 친구가 보낸 링크예요</button></div>');
+    $('btnOwnInvSend').onclick = function(){ closeSheet(); setTimeout(openInvite, 250); };
+    $('btnOwnInvSame').onclick = function(){ closeSheet(); INVITE = inv; acceptInviteForMe(true); };
+  }
+  function acceptInviteForMe(force){
     var inv = INVITE, me = getMe(); if (!inv || !me) return false;
-    if (inv.y === me.y && inv.m === me.m && inv.d === me.d && inv.name === me.name){ clearInvite(); toast('내가 보낸 초대 링크예요. 친구에게 보내 주세요'); return false; }
+    /* 2026-12-05: 이름이 달라도(예: '소율'로 저장 · 링크엔 '홍소율') 생일이 같으면 내가 보낸 링크로 본다 → 나×나 궁합이 열리지 않게 안내만 */
+    if (!force && isMyInvite(inv, me)){ clearInvite(); go('today'); setTimeout(function(){ ownInviteSheet(inv); }, 350); return true; }
     var list = getList(), found = list.filter(function(x){ return sameEntry(x, inv); })[0];
     if (!found){
       found = Object.assign({}, inv, { id:'s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), saved:Date.now(), invited:true });
@@ -6850,6 +6843,7 @@
       '<div class="inv-pair"><div class="inv-p">' + figSVG(ri.animal, MS.EL_KEY[ri.pillars.day.sEl]) + '<b>' + esc(inv.name) + '</b><small>' + ri.pillars.year.name + '년생 ' + ri.animal + '띠</small></div>' +
       '<span class="gh-amp">合</span><div class="inv-p"><span class="inv-q">?</span><b>나</b><small>생년월일 입력</small></div></div>' +
       '<h1 class="hero-title">' + esc(inv.name) + '님의 궁합 신청</h1>' +
+      (function(ic){ return ic.line ? '<p class="inv-line"><small>' + esc(inv.name) + '님을 한 줄로 말하면</small><b>“' + ic.line + '”</b><span>' + ic.kws.map(function(k){ return '#' + k; }).join(' ') + '</span></p>' : ''; })(SHARE.inviteCard(inv, ri)) +
       '<p class="helper">내 생년월일만 알려 주면 두 사람의 궁합 점수와 풀이가 바로 나와요. 가입 없이 30초면 끝나요.</p>' +
       '<div class="wel-cta"><button class="btn-primary btn-block" id="btnInvStart">내 생년월일 입력하기</button><button class="text-btn" id="btnInvSkip">초대는 나중에 볼게요</button></div></div>';
   }
@@ -6869,7 +6863,7 @@
     $('btnSharedGo').onclick = function(){ leaveShared(c[1]); };
     document.body.classList.add('shared-mode');
   }
-  function sharedOff(){ SHARED = null; document.body.classList.remove('shared-mode'); var d = $('sharedDock'); if (d) d.remove(); try { history.replaceState(null, '', basePath()); } catch(e){} }
+  function sharedOff(){ SHARED = null; document.body.classList.remove('shared-mode'); document.querySelectorAll('.sh-x').forEach(function(e){ e.remove(); }); var d = $('sharedDock'); if (d) d.remove(); try { history.replaceState(null, '', basePath()); } catch(e){} }
   /* 링크를 열면 잠깐 '분석 중'을 보여 주고 결과로 넘어간다 (짧게, 광고 없이) */
   function sharedLoading(S, cb){
     var A = S.entries[0];
@@ -6890,12 +6884,24 @@
   function bindSharedCta(root, target){
     root.querySelectorAll('[data-shared-mine]').forEach(function(b){ b.onclick = function(){ leaveShared(target); }; });
   }
+  /* 공유받은 화면 공통 (2026-12-04): 앱의 부적 카드 그대로(저장·공유 버튼과 광고만 빼고) + 맨 아래 '내 것은?' 궁금증 카드 */
+  function sharedTalisman(A, ra, luck){
+    return talismanHTML(A, ra, luck, true).replace(/<div class="row"><button class="btn-primary grow sheen" id="btnNumSave">[\s\S]*?<\/div>/, '').replace(/<div class="ad-slot[\s\S]*$/, '</div>');
+  }
+  var SH_TEASE = { d:['나는 오늘 몇 점일까?', '같은 날이라도 생년월일마다 점수가 달라요.', '내 운세 보기'], n:['내 부적은 무슨 색일까?', '생년월일로 사람마다, 날마다 다르게 나와요.', '열어 보기'],
+    g:['우리 둘은 몇 점일까?', '나와 그 사람 생년월일만 있으면 바로 나와요.', '궁합 보기'], c:['나에게 맞는 일은 뭘까?', '생년월일만 넣으면 30초면 나와요.', '보러 가기'], z:['내 별자리는 오늘 어떨까?', '열두 별자리마다 오늘의 기운이 달라요.', '보러 가기'], s:['나는 어떤 타입일까?', '2027년 가장 빛나는 달까지, 생년월일만 넣으면 무료로 봐요.', '내 사주 보기'] };
+  function sharedTeaseHTML(type, A, catName){
+    var t = SH_TEASE[type] || SH_TEASE.d, ttl = type === 'c' && catName ? '내 ' + catName + '은 몇 점일까?' : t[0];
+    return '<div class="card sh-tease sh-x"><div class="sht-lock" aria-hidden="true">' + LOCK_IC + '</div><div class="sht-txt"><b>' + ttl + '</b><small>' + t[1] + '</small></div>' +
+      '<button type="button" class="btn-primary sht-btn" data-shared-mine>' + t[2] + '</button></div>';
+  }
   function openShared(S){
     var A = S.entries[0], B = S.entries[1];
     if (S.type === 's'){
       var r = withDate(S.date, function(){ return compute(A); });
       withDate(S.date, function(){ openResult(A, r); });
       $('resultBody').insertAdjacentHTML('afterbegin', sharedBarHTML(S, A.name));
+      var ezs = $('resultBody').querySelector('.ezs'); (ezs || $('resultBody').firstElementChild).insertAdjacentHTML('afterend', sharedTeaseHTML('s', A));
       bindSharedCta($('resultBody'), 'saju');
       S.view = 'result'; sharedDock(S);
       return;
@@ -6906,6 +6912,7 @@
       $('zHome').hidden = true; $('zResult').hidden = false; show('zodiac');
       var zh = $('zResult').querySelector('.flow-header');
       if (zh) zh.insertAdjacentHTML('afterend', sharedBarHTML(S, '')); else $('zResult').insertAdjacentHTML('afterbegin', sharedBarHTML(S, ''));
+      $('zResult').insertAdjacentHTML('beforeend', sharedTeaseHTML('z'));
       bindSharedCta($('zResult'), 'today');
       S.view = 'zodiac'; sharedDock(S);
       return;
@@ -6927,17 +6934,15 @@
           $('sharedTtl').textContent = A.name + '님의 행운 부적';
           h += '<div class="today-head"><div class="today-date">' + md + ' ' + WD[dt.getDay()] + '요일, ' + esc(A.name) + '님의 행운 부적</div><h1 class="today-title">' + f.head + '</h1></div>' +
             '<div class="sh-pouch" aria-hidden="true">' + uniImg('u-pouch') + '</div>' +
-            talismanHTML(A, ra, luck, true).replace(/<div class="row"><button class="btn-primary grow sheen" id="btnNumSave">[\s\S]*?<\/div>/, '').replace(/<div class="ad-slot[\s\S]*$/, '</div>') +
-            '<div class="card score-card">' + scoreRowsHTML(f) + '</div>' +
-            '<div class="card sh-tease"><div class="sht-lock" aria-hidden="true">' + LOCK_IC + '</div><div class="sht-txt"><b>내 부적은 무슨 색일까?</b><small>생년월일로 사람마다, 날마다 다르게 나와요. ' + esc(A.name) + '님은 ' + f.tip.color + ' · ' + EL_TEXT[f.luckyEl].dir + '이었어요.</small></div>' +
-            '<button type="button" class="btn-primary sht-btn" data-shared-mine>열어 보기</button></div>';
+            sharedTalisman(A, ra, luck) +
+            '<div class="card score-card">' + scoreRowsHTML(f) + '</div>';
         }
-        if (S.type === 'd') h += '<div class="card ' + elc + '"><div class="sec-head"><h2 class="sec-title">' + md + ' 행운 부적</h2><span class="sec-meta">' + MS.EL_K[f.luckyEl] + ' 기운</span></div>' +
-          '<div class="tl-rows"><div class="tl-row"><span class="k">행운의 색</span><b>' + f.tip.color + '</b></div><div class="tl-row"><span class="k">행운의 방향</span><b>' + EL_TEXT[f.luckyEl].dir + '</b></div></div>' +
-          '<p class="disclaimer">재미로 즐기는 운세 콘텐츠예요.</p></div>';
+        if (S.type === 'd') h += sharedTalisman(A, ra, luck);
+        h += sharedTeaseHTML(S.type, A);
       } else if (S.type === 'c'){
         $('sharedTtl').textContent = A.name + '님의 ' + CATS[S.extra].name;
-        h += sharedBarHTML(S, A.name) + '<div class="card cat-sheet"' + (CATS[S.extra].sk ? ' data-tier="' + tierOf(todayLuck(A, ra).f.scores[CATS[S.extra].sk]) + '"' : '') + '>' + catHTML(A, ra, S.extra) + '</div>';
+        h += sharedBarHTML(S, A.name) + '<div class="card cat-sheet"' + (CATS[S.extra].sk ? ' data-tier="' + tierOf(todayLuck(A, ra).f.scores[CATS[S.extra].sk]) + '"' : '') + '>' + catHTML(A, ra, S.extra) + '</div>' +
+          sharedTeaseHTML('c', A, CATS[S.extra].sk ? CATS[S.extra].name : '');
       } else if (S.type === 'g'){
         var rb = compute(B), m = DAILY.match(A, ra, B, rb);
         $('sharedTtl').textContent = A.name + ' × ' + B.name + ' 궁합';
@@ -6947,7 +6952,10 @@
           '<div class="gh-score"><div class="num">' + m.score + '<small>점</small></div><div class="gr">' + m.grade + '</div><p class="poster-sub" style="max-width:20em">' + esc(A.name) + '님과 ' + esc(B.name) + '님은 ' + m.summary + '</p></div></div></div>' +
           '<div class="card"><div class="sec-head"><h2 class="sec-title">궁합 요약</h2></div><div class="gh-badges">' +
           '<div class="gh-badge"><span class="chip">일간</span><p>' + m.stemTxt.t.replace(/A/g, esc(A.name)).replace(/B/g, esc(B.name)) + '</p></div>' +
-          '<div class="gh-badge"><span class="chip">일지</span><p>' + m.dTxt + '</p></div></div></div>';
+          '<div class="gh-badge"><span class="chip">일지</span><p>' + m.dTxt + '</p></div></div></div>' +
+          (m.stemTxt && m.stemTxt.glow ? '<div class="card"><div class="sec-head"><h2 class="sec-title">두 사람 사이</h2></div><div class="tl-rows sh-gh">' +
+            [['잘 맞는 점', m.stemTxt.glow], ['부딪히는 점', m.stemTxt.clash], ['둘에게 한 마디', m.stemTxt.tip]].map(function(x){ return '<div class="tl-row tl-wide"><span class="k">' + x[0] + '</span><p>' + String(x[1] || '').replace(/A/g, esc(A.name)).replace(/B/g, esc(B.name)) + '</p></div>'; }).join('') + '</div></div>' : '') +
+          sharedTeaseHTML('g', A);
       }
     });
     h += adSlotHTML('공유받은 결과를 본 뒤');
@@ -6982,6 +6990,7 @@
     if (SHARED) return;
     var code = null;
     try { code = new URLSearchParams(location.search).get('i'); } catch(e){}
+    if (!code){ var pm = location.pathname.match(/^\/i\/([A-Za-z0-9_-]+)/); if (pm) code = pm[1]; }
     var hs = (location.hash || '').replace('#', '');
     if (!code && hs.indexOf('i.') === 0) code = hs.slice(2);
     if (code){

@@ -1,5 +1,5 @@
 /**
- * GET /api/og?r=code — 결과 공유 링크의 미리보기 이미지(1200×630 PNG)
+ * GET /api/og?r=code — 결과 공유 링크의 미리보기 이미지(1200×630 PNG) · ?i=code — 궁합 신청 링크 카드
  * 링크 코드로 서버에서 같은 계산을 다시 해서 "정리된 결과 카드"를 그린다(점수 · 행운 숫자 · 궁합 점수).
  * 주소에 들어온 글자를 그대로 그리지 않고 코드에서 계산한 값만 그리므로, 임의 문구를 넣은 이미지를 만들 수 없다.
  */
@@ -20,6 +20,8 @@ function tree(c) {
   body.push(h({ fontSize: 32, color: '#DCD2FF' }, c.kicker));
   const F = c.chips ? (c.head.length > 14 ? 36 : 44) : (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
   body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', flexShrink: 0, maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
+  if (c.kind !== 's' && c.kws && c.kws.length) body.push(h({ marginTop: 18, gap: 12, flexShrink: 0 }, c.kws.map(k => h({ fontSize: 26, color: '#F6D98C', padding: '6px 18px', borderRadius: 999, border: '2px solid rgba(246,217,140,.75)', background: 'rgba(246,217,140,.14)' }, '#' + k))));
+  if (c.kind !== 's' && c.line) body.push(h({ fontSize: 30, color: '#fff', marginTop: 16, flexShrink: 0 }, '“' + c.line + '”'));
   if (c.chips) body.push(h({ marginTop: 16, gap: 12, flexShrink: 0 }, c.chips.map(ch => h({ flexDirection: 'column', width: 196, padding: '10px 16px', borderRadius: 18, background: 'rgba(255,255,255,.09)', border: '2px solid rgba(214,196,255,.3)' }, [
     h({ fontSize: 20, color: '#CFC4FF' }, ch[0]), h({ fontSize: 28, color: '#fff', marginTop: 2, overflow: 'hidden', whiteSpace: 'nowrap' }, String(ch[1]).slice(0, 8))]))));
   if (c.tag) body.push(h({ marginTop: 22 }, [h({ fontSize: 28, color: '#2a1c00', background: '#f5d48a', padding: '8px 24px', borderRadius: 999 }, c.tag)]));
@@ -49,8 +51,24 @@ function tree(c) {
       ]);
     })));
   }
+  /* 궁합 신청(kind i, 2026-12-05): 띠·타입 · 해시태그 · 한 줄 성격 · 가려진 궁합 점수. 생년월일·시간은 그리지 않는다 */
+  if (c.kind === 'i') {
+    body.length = 0;
+    body.push(h({ fontSize: 30, color: '#DCD2FF' }, c.kicker));
+    body.push(h({ fontSize: 60, color: '#FFF4D8', lineHeight: 1.2, marginTop: 8, letterSpacing: '-0.02em' }, c.head));
+    body.push(h({ marginTop: 16, gap: 12, flexWrap: 'wrap' }, [h({ fontSize: 26, color: '#2a1c00', background: '#f5d48a', padding: '6px 20px', borderRadius: 999 }, c.tag)].concat(
+      (c.kws || []).map(k => h({ fontSize: 26, color: '#F6D98C', padding: '6px 18px', borderRadius: 999, border: '2px solid rgba(246,217,140,.75)', background: 'rgba(246,217,140,.14)' }, '#' + k)))));
+    if (c.line) body.push(h({ fontSize: 32, color: '#fff', marginTop: 18, letterSpacing: '-0.02em' }, '“' + c.line + '”'));
+    body.push(h({ marginTop: 22, alignItems: 'center', gap: 22, width: 620, padding: '16px 24px', borderRadius: 26, border: '3px dashed rgba(246,217,140,.8)', backgroundImage: 'linear-gradient(100deg,rgba(246,217,140,.16),rgba(176,91,224,.2))' }, [
+      h({ flexDirection: 'column', alignItems: 'center', width: 44 }, [
+        h({ width: 28, height: 20, borderTopLeftRadius: 14, borderTopRightRadius: 14, border: '5px solid #F6D98C', borderBottomWidth: 0 }),
+        h({ width: 44, height: 34, borderRadius: 8, background: '#F6D98C' })]),
+      h({ flexDirection: 'column', flexGrow: 1 }, [h({ fontSize: 30, color: '#fff' }, c.tease[0]), h({ fontSize: 26, color: '#F6D98C', marginTop: 4 }, c.tease[1])]),
+      h({ fontSize: 44, color: '#F6D98C', padding: '6px 22px', borderRadius: 999, background: 'rgba(20,14,60,.55)', border: '2px solid rgba(246,217,140,.6)' }, c.teaseTag)
+    ]));
+  }
   /* 2026-12-03 새 캐릭터(토끼 우니·조아)로 교체. 부적·운세 = 복주머니 우니 / 손 흔드는 우니, 궁합 = 껴안은 우니와 조아 */
-  const art = c.kind === 'g' ? 'uj-hug' : c.kind === 'n' ? 'u-pouch' : 'u-wave';
+  const art = c.kind === 'i' ? 'joa-letter' : c.kind === 'g' ? 'uj-hug' : c.kind === 'n' ? 'u-pouch' : 'u-wave';
   const G = c.kind === 'g';
   return h({ width: 1200, height: 630, position: 'relative', fontFamily: 'Pretendard', backgroundImage: 'linear-gradient(160deg,#16103f 0%,#2a1d73 55%,#4a37a3 100%)' }, [
     ...stars,
@@ -60,14 +78,15 @@ function tree(c) {
     h({ position: 'absolute', left: 64, top: 48, fontSize: 34, color: '#fff' }, '우니조아'),
     h({ position: 'absolute', left: 64, top: 112, width: 640, height: 400, flexDirection: 'column', justifyContent: 'center' }, body),
     h({ position: 'absolute', left: 64, bottom: 44, alignItems: 'center', gap: 20 }, [
-      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : c.kind === 'n' ? '내 부적은 무슨 색일까? 열어 보기 →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
+      h({ fontSize: 28, color: '#fff', backgroundImage: 'linear-gradient(100deg,#7354E8,#B05BE0)', padding: '14px 32px', borderRadius: 999 }, c.kind === 's' && c.kws ? '나는 어떤 타입일까? 내 사주도 무료로 보기 →' : c.cta ? c.cta + ' →' : '눌러서 결과 보기 · 내 운세도 보러 가기 →'),
       h({ fontSize: 24, color: '#cfc7f2' }, 'woonijoa.com')
     ])
   ]);
 }
 
 module.exports = async (req, res) => {
-  const got = core.read(String((req.query && req.query.r) || ''));
+  const q = req.query || {};
+  const got = q.i ? core.readInvite(String(q.i)) : core.read(String(q.r || ''));   /* i = 궁합 신청 링크 */
   if (!got) { res.statusCode = 302; res.setHeader('Location', '/og.jpg'); return res.end(); }
   try {
     if (!font) font = fs.readFileSync(A('Pretendard-Bold.subset.otf'));
