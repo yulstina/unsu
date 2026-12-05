@@ -94,6 +94,29 @@ var SHARE = (function(){
       kws:kws, line:line, els:cnt, elTop:top, elLine:top.map(function(i){ return EL_KO[i]; }).join('·') + ' 기운이 가장 센 사람',
       tease:['2027년, 나는 몇 월에', '가장 빛날까?'], cta:'내 사주도 무료로 보기' };
   }
+  /* ---- 궁합 신청(초대) 링크 /i/코드 (2026-12-05 소율: "공유 카드가 비어 보이고 카톡 미리보기도 그냥 우니조아") ----
+     형식: 1|이름|성별|양음|윤달|YYYYMMDD|HHMM(없으면 빈칸). 앱(초대 받기)과 서버(카톡 미리보기)가 같이 쓴다 */
+  function decodeInvite(code){
+    var p = unb64u(code).split('|'); if (p[0] !== '1' || p.length < 7 || !/^\d{8}$/.test(p[5])) return null;
+    var t = /^\d{4}$/.test(p[6]) ? p[6] : '';
+    var e = { name:(p[1] || '친구').slice(0, 12), gender:p[2] === 'M' ? 'M' : 'F', cal:p[3] === 'l' ? 'lunar' : 'solar', leap:p[4] === '1',
+      y:+p[5].slice(0, 4), m:+p[5].slice(4, 6), d:+p[5].slice(6, 8), unknown:!t, hour:t ? +t.slice(0, 2) : null, minute:t ? +t.slice(2, 4) : null, corr:true };
+    if (t && (e.hour > 23 || e.minute > 59)) return null;
+    return compute(e).error ? null : e;
+  }
+  /* 궁합 신청 카드: 보낸 사람 띠 · 한 줄 성격 · 해시태그 · 가려진 궁합 점수(?점).
+     생년월일·태어난 시간은 카드와 미리보기에 절대 그리지 않는다(띠와 성격 타입만) */
+  function inviteCard(A, ra){
+    var st = ra.pillars.day.stem, ig = (typeof ILGAN !== 'undefined' && ILGAN[st]) || {}, igT = String(ig.t || '').replace(/\(.*?\)/g, '');
+    var kws = (ig.kw || []).slice(0, 3), line = IG_LINE[st] || '', an = ra.animal || '';
+    return { kind:'i', style:'invite', pose:'joa-letter',
+      title:A.name + '님이 궁합 신청을 보냈어요',
+      desc:(an ? an + '띠 · ' : '') + (line ? '“' + line + '” · ' : '') + '우리 둘 궁합은 몇 점일까? 생년월일만 넣으면 바로 나와요',
+      kicker:A.name + '님의 궁합 신청', head:'나랑 궁합 볼래?',
+      tag:(an ? an + '띠 · ' : '') + (igT ? igT + ' 타입' : ra.pillars.day.name + '일주'),
+      kws:kws, line:line, lineLab:A.name + '님을 한 줄로 말하면',
+      tease:['우리 둘 궁합 점수는', '생년월일만 넣으면 바로!'], teaseTag:'?점', cta:'내 생년월일 넣고 궁합 보기' };
+  }
   /* 미리보기 카드 한 장에 들어갈 내용. title·desc 는 og:title · og:description 에도 쓴다
      { kind, title, desc, kicker, head, rows:[[이름, 점수]], nums:[..], tag } */
   function card(S){
@@ -133,6 +156,6 @@ var SHARE = (function(){
     return { kind:'c', title:A.name + '님은 ' + J.t + '에서 힘이 나요', desc:'잘 맞는 직업 ' + J.jobs.slice(0, 3).join(' · ') + ' · 나에게 맞는 일은 뭘까?', kicker:A.name + '님에게 맞는 직업', head:J.t + '에서 힘이 나는 사람',
       chips:J.jobs.slice(0, 3).map(function(x, i){ return ['잘 맞는 직업 ' + (i + 1), x]; }), kws:(igJ.kw || []).slice(0, 3), line:IG_LINE[ra.pillars.day.stem] || '', tease:['나에게 맞는 일은', '뭘까?'], teaseTag:'?', cta:'나에게 맞는 일은? 무료로 보기' };
   }
-  return { decode:decode, card:card, sajuCard:sajuCard, CAT_JOB:CAT_JOB, natalGroups:natalGroups, EL_KO:EL_KO, drawYong:drawYong, seedHash:seedHash, mulberry32:mulberry32, CAT:CAT };
+  return { decode:decode, card:card, sajuCard:sajuCard, decodeInvite:decodeInvite, inviteCard:inviteCard, CAT_JOB:CAT_JOB, natalGroups:natalGroups, EL_KO:EL_KO, drawYong:drawYong, seedHash:seedHash, mulberry32:mulberry32, CAT:CAT };
 })();
 if (typeof module !== 'undefined') module.exports = SHARE;

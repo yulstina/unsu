@@ -106,6 +106,10 @@
     {
       "source": "/s/:code",
       "destination": "/api/share?r=:code"
+    },
+    {
+      "source": "/i/:code",
+      "destination": "/api/share?i=:code"
     }
   ]
 }

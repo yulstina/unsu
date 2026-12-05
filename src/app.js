@@ -6475,7 +6475,7 @@
   function inFrame(){ try { return window.top !== window.self; } catch(e){ return true; } }
   function isHosted(){ return /^https?:$/.test(location.protocol) && !inFrame(); }
   var IS_LOCAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
-  function basePath(){ return /^\/s\//.test(location.pathname) ? '/' : location.pathname; }   /* /s/코드 로 들어왔어도 앱 주소는 루트 */
+  function basePath(){ return /^\/[si]\//.test(location.pathname) ? '/' : location.pathname; }   /* /s/코드 · /i/코드 로 들어왔어도 앱 주소는 루트 */
   function shareBase(){ return isHosted() ? location.origin + basePath() : APP_URL; }
   function linkFor(anchor){ return shareBase() + (anchor ? '#' + anchor : ''); }
   function b64u(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -6484,14 +6484,9 @@
     return b64u(['1', e.name.replace(/\|/g, ' ').slice(0, 12), e.gender, e.cal === 'lunar' ? 'l' : 's', e.leap ? '1' : '0',
       '' + e.y + pad2(e.m) + pad2(e.d), (withTime && !e.unknown) ? pad2(e.hour) + pad2(e.minute) : ''].join('|'));
   }
-  function decodeInvite(code){
-    var p = unb64u(code).split('|'); if (p[0] !== '1' || p.length < 7 || !/^\d{8}$/.test(p[5])) return null;
-    var t = /^\d{4}$/.test(p[6]) ? p[6] : '';
-    var e = { name:(p[1] || '친구').slice(0, 12), gender:p[2] === 'M' ? 'M' : 'F', cal:p[3] === 'l' ? 'lunar' : 'solar', leap:p[4] === '1',
-      y:+p[5].slice(0, 4), m:+p[5].slice(4, 6), d:+p[5].slice(6, 8), unknown:!t, hour:t ? +t.slice(0, 2) : null, minute:t ? +t.slice(2, 4) : null, corr:true };
-    return compute(e).error ? null : e;
-  }
-  function inviteLink(e, withTime){ var c = encodeInvite(e, withTime); return isHosted() ? shareBase() + '?i=' + c : APP_URL + '#i.' + c; }
+  function decodeInvite(code){ return SHARE.decodeInvite(code); }   /* 앱·서버(카톡 미리보기) 공용: src/share.js */
+  /* 배포 주소: /i/코드 → 서버가 궁합 신청 카드 미리보기(og)를 붙인다(2026-12-05). 로컬 미리보기는 ?i= */
+  function inviteLink(e, withTime){ var c = encodeInvite(e, withTime); return !isHosted() ? APP_URL + '#i.' + c : IS_LOCAL ? shareBase() + '?i=' + c : location.origin + '/i/' + c; }
   /* ---- 결과 공유 링크 (?r=…) ----
      입력값(이름·성별·양/음력·생년월일·시간·보정)과 공유한 날짜를 링크에 그대로 담는다.
      계산은 전부 seed 기반이라 같은 입력 + 같은 날짜면 어느 폰에서 열어도 숫자 하나까지 같다.
@@ -6672,7 +6667,7 @@
             x.textAlign = 'center'; x.fillStyle = '#F6D98C'; x.fillText(k, kx + kw0[i] / 2, Y + 33); kx += kw0[i] + kg; });
         }
         if (bk[0] === 'line'){
-          x.textAlign = 'center'; x.font = '700 27px ' + G; x.fillStyle = '#CFC4FF'; x.fillText('한 줄로 말하면', W / 2, Y + 18);
+          x.textAlign = 'center'; x.font = '700 27px ' + G; x.fillStyle = '#CFC4FF'; x.fillText(c.lineLab || '한 줄로 말하면', W / 2, Y + 18);
           x.font = '700 46px ' + G; var lt = wrap(c.line, W - 260, 1)[0], lw2 = x.measureText(lt).width;
           x.fillStyle = '#fff'; x.fillText(lt, W / 2, Y + 74);
           x.font = '700 64px ' + G; x.fillStyle = '#F6D98C'; x.fillText('“', W / 2 - lw2 / 2 - 26, Y + 84); x.fillText('”', W / 2 + lw2 / 2 + 26, Y + 84);
@@ -6808,15 +6803,25 @@
     openShare({ sheetTitle:'친구에게 궁합 신청하기', title:me.name + '님의 궁합 신청', desc:'생년월일만 입력하면 두 사람의 궁합이 바로 나와요',
       fig:r.error ? '' : figSVG(r.animal, ANIMAL_EL[r.animal], 'mini'),
       text:'[우니조아] ' + me.name + '님이 궁합 신청을 보냈어요\n생년월일만 입력하면 우리 둘의 궁합 점수와 풀이가 바로 나와요. 가입은 필요 없어요.',
-      cta:'궁합 보러 가기 →', inviteEntry:me });
+      cta:'궁합 보러 가기 →', inviteEntry:me, card:r.error ? null : SHARE.inviteCard(me, r) });
   }
 
   /* ---- 초대 링크로 들어온 경우 ---- */
   var INVITE = null;
   function clearInvite(){ INVITE = null; store('unsu_invite', null); }
-  function acceptInviteForMe(){
+  function isMyInvite(inv, me){ return inv.y === me.y && inv.m === me.m && inv.d === me.d && (inv.cal || 'solar') === (me.cal || 'solar'); }
+  function ownInviteSheet(inv){
+    openSheet('<div class="sheet-fig sm">' + uniImg('joa-letter', '', '편지를 든 조아') + '</div><h3 id="sheetTitle">내가 보낸 궁합 신청 링크예요</h3>' +
+      '<p class="helper" style="text-align:center">이 링크는 <b>친구가 열어야</b> 해요. 친구가 자기 생년월일만 넣으면 ' + esc(inv.name) + '님과의 궁합 점수가 바로 나와요.</p>' +
+      '<div class="share-actions"><button class="btn-primary btn-block" id="btnOwnInvSend">친구에게 궁합 신청 보내기</button>' +
+      '<button class="text-btn" id="btnOwnInvSame">생일이 같은 친구가 보낸 링크예요</button></div>');
+    $('btnOwnInvSend').onclick = function(){ closeSheet(); setTimeout(openInvite, 250); };
+    $('btnOwnInvSame').onclick = function(){ closeSheet(); INVITE = inv; acceptInviteForMe(true); };
+  }
+  function acceptInviteForMe(force){
     var inv = INVITE, me = getMe(); if (!inv || !me) return false;
-    if (inv.y === me.y && inv.m === me.m && inv.d === me.d && inv.name === me.name){ clearInvite(); toast('내가 보낸 초대 링크예요. 친구에게 보내 주세요'); return false; }
+    /* 2026-12-05: 이름이 달라도(예: '소율'로 저장 · 링크엔 '홍소율') 생일이 같으면 내가 보낸 링크로 본다 → 나×나 궁합이 열리지 않게 안내만 */
+    if (!force && isMyInvite(inv, me)){ clearInvite(); go('today'); setTimeout(function(){ ownInviteSheet(inv); }, 350); return true; }
     var list = getList(), found = list.filter(function(x){ return sameEntry(x, inv); })[0];
     if (!found){
       found = Object.assign({}, inv, { id:'s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), saved:Date.now(), invited:true });
@@ -6838,6 +6843,7 @@
       '<div class="inv-pair"><div class="inv-p">' + figSVG(ri.animal, MS.EL_KEY[ri.pillars.day.sEl]) + '<b>' + esc(inv.name) + '</b><small>' + ri.pillars.year.name + '년생 ' + ri.animal + '띠</small></div>' +
       '<span class="gh-amp">合</span><div class="inv-p"><span class="inv-q">?</span><b>나</b><small>생년월일 입력</small></div></div>' +
       '<h1 class="hero-title">' + esc(inv.name) + '님의 궁합 신청</h1>' +
+      (function(ic){ return ic.line ? '<p class="inv-line"><small>' + esc(inv.name) + '님을 한 줄로 말하면</small><b>“' + ic.line + '”</b><span>' + ic.kws.map(function(k){ return '#' + k; }).join(' ') + '</span></p>' : ''; })(SHARE.inviteCard(inv, ri)) +
       '<p class="helper">내 생년월일만 알려 주면 두 사람의 궁합 점수와 풀이가 바로 나와요. 가입 없이 30초면 끝나요.</p>' +
       '<div class="wel-cta"><button class="btn-primary btn-block" id="btnInvStart">내 생년월일 입력하기</button><button class="text-btn" id="btnInvSkip">초대는 나중에 볼게요</button></div></div>';
   }
@@ -6984,6 +6990,7 @@
     if (SHARED) return;
     var code = null;
     try { code = new URLSearchParams(location.search).get('i'); } catch(e){}
+    if (!code){ var pm = location.pathname.match(/^\/i\/([A-Za-z0-9_-]+)/); if (pm) code = pm[1]; }
     var hs = (location.hash || '').replace('#', '');
     if (!code && hs.indexOf('i.') === 0) code = hs.slice(2);
     if (code){

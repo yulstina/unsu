@@ -22,3 +22,14 @@ module.exports.read = function (code) {
     return S ? { S, card: SHARE.card(S) } : null;
   } catch (e) { return null; }
 };
+/* 궁합 신청(초대) 코드 → { e, card } · 잘못된 코드면 null (2026-12-05) */
+module.exports.readInvite = function (code) {
+  if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{8,200}$/.test(code)) return null;
+  try {
+    const c = module.exports();
+    const e = c.SHARE.decodeInvite(code);
+    if (!e) return null;
+    const ra = c.MS.calc({ y: e.y, m: e.m, d: e.d, cal: e.cal, leap: e.leap, hour: e.hour, minute: e.minute, unknownTime: e.unknown, gender: e.gender, lonCorr: true, lon: 127 });
+    return ra.error ? null : { e, card: c.SHARE.inviteCard(e, ra) };
+  } catch (err) { return null; }
+};
