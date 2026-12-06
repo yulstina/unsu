@@ -15,6 +15,8 @@
     { "type": "Data", "globs": ["**/*.otf", "**/*.png"], "fallthrough": true }
   ],
   "observability": { "enabled": true },
+  // 대시보드에서 넣은 일반 변수(Text)도 git 배포 때 지워지지 않게
+  "keep_vars": true,
   // 미리보기 주소(<버전>-woonijoa.<계정>.workers.dev)로 시험할 수 있게
   "preview_urls": true,
   "workers_dev": true
