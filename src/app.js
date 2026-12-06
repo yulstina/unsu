@@ -293,8 +293,14 @@
     ov.className = 'ctour'; ring.className = 'ctour-ring'; ring.setAttribute('aria-hidden', 'true');
     tip.className = 'ctour-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-live', 'polite');
     ov.appendChild(ring); ov.appendChild(tip); document.body.appendChild(ov);
+    /* 2026-12-06 소율: 안내 중엔 손으로 스크롤 못 하게 막고, 가리킬 곳으로 화면이 알아서 옮겨 간다(자리 어긋남 방지) */
+    var stop = function(e){ if (!tip.contains(e.target) || e.type === 'wheel') e.preventDefault(); };
+    var keys = function(e){ if ([32, 33, 34, 35, 36, 38, 40].indexOf(e.keyCode) > -1 && !/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); };
+    document.documentElement.classList.add('tour-lock');
+    ov.addEventListener('wheel', stop, { passive:false }); ov.addEventListener('touchmove', stop, { passive:false }); window.addEventListener('keydown', keys);
     var end = function(){
       var cc = store('unsu_coach') || {}; cc.tour = 1; store('unsu_coach', cc);
+      document.documentElement.classList.remove('tour-lock'); window.removeEventListener('keydown', keys);
       window.removeEventListener('resize', place); ov.classList.add('out'); setTimeout(function(){ ov.remove(); }, 300);
     };
     var place = function(){
@@ -317,10 +323,20 @@
       if (last) tip.querySelector('.ctour-skip').remove();
       tip.querySelector('.ctour-next').onclick = function(){ if (last) end(); else { i++; step(); } };
       if (tip.querySelector('.ctour-skip')) tip.querySelector('.ctour-skip').onclick = end;
-      var rc = t.getBoundingClientRect();
-      if (getComputedStyle(t.closest('.tabbar') || t).position !== 'fixed' && (rc.top < 80 || rc.bottom > window.innerHeight - 220)){
-        window.scrollTo({ top:Math.max(0, window.scrollY + rc.top - window.innerHeight * .28), behavior:reduceMotion ? 'auto' : 'smooth' });
-        setTimeout(place, reduceMotion ? 0 : 380);
+      /* 가리킬 곳이 화면 밖이면 그쪽으로 옮긴 뒤, 스크롤이 멈춘 걸 확인하고 테두리를 그린다(부드러운 스크롤 중에 재면 자리가 어긋났다) */
+      var rc = t.getBoundingClientRect(), fixedT = !!t.closest('.tabbar, .topbar');
+      if (!fixedT && (rc.top < 90 || rc.bottom > window.innerHeight - 230)){
+        var to = Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + rc.top - window.innerHeight * .28));
+        ring.style.opacity = '0'; tip.style.opacity = '0';
+        window.scrollTo({ top:to, behavior:reduceMotion ? 'auto' : 'smooth' });
+        var py = -1, still = 0, t0 = Date.now();
+        (function wait(){
+          var y = window.scrollY;
+          if (Math.abs(y - py) < 1) still++; else still = 0;
+          py = y;
+          if (still >= 3 || Date.now() - t0 > 1200){ if (Date.now() - t0 > 1200) window.scrollTo(0, to); place(); ring.style.opacity = ''; tip.style.opacity = ''; return; }
+          requestAnimationFrame(wait);
+        })();
       } else place();
       setTimeout(function(){ var b = tip.querySelector('.ctour-next'); if (b) b.focus({ preventScroll:true }); }, 50);
     };
@@ -329,7 +345,7 @@
     step();
   }
   function coachMaybe(view){
-    if (view !== currentView || !$('sheetWrap').hidden || document.querySelector('.gen, .story-ov:not([hidden])') || document.body.classList.contains('shared-mode')) return;
+    if (view !== currentView || !$('sheetWrap').hidden || document.querySelector('.gen, .story-ov:not([hidden]), .st-ov:not([hidden])') || document.body.classList.contains('shared-mode')) return;
     var me = getMe();
     if (view === 'today' && !me){ /* 첫 화면은 우니 말풍선(.wel-say)이 안내한다 */ }
     else if (view === 'today' && me && !NS){ coachTour(); }
@@ -6215,11 +6231,11 @@
     ST = { me:me, r:r, S:S, at:at, beats:[], i:0, wait:false, guess:0, hit:0 };
     var ov = $('stOv');
     if (!ov){ ov = document.createElement('div'); ov.id = 'stOv'; ov.className = 'st-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
-    ov.hidden = false; document.body.classList.add('st-lock');
+    ov.hidden = false; document.body.classList.add('st-lock'); document.documentElement.classList.add('st-lock');
     if (at === 0 || (typeof at === 'number' && at <= 4)) setTimeout(function(){ bond('saju'); }, 900);
     stRender();
   }
-  function stClose(){ var ov = $('stOv'); if (ov){ ov.hidden = true; ov.innerHTML = ''; } document.body.classList.remove('st-lock'); ST = null; }
+  function stClose(){ var ov = $('stOv'); if (ov){ ov.hidden = true; ov.innerHTML = ''; } document.body.classList.remove('st-lock'); document.documentElement.classList.remove('st-lock'); ST = null; }
   function stLbl(at){ return at === 0 ? '프롤로그' : at === 'cliff' ? '여기까지 무료' : at + '장'; }
   function stRender(){
     var me = ST.me, S = ST.S, at = ST.at, ov = $('stOv');
