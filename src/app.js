@@ -242,8 +242,8 @@
   /* =========================================================
      탭 네비게이션
      ========================================================= */
-  var VIEWS = { rep:$('v-rep'), pick:$('v-pick'), today:$('v-today'), onboard:$('v-onboard'), my:$('v-my'), input:$('v-input'), result:$('v-result'), list:$('v-list'), zodiac:$('v-zodiac'), gunghap:$('v-gunghap'), fill:$('v-fill'), dream:$('v-dream'), shared:$('v-shared'), box:$('v-box'), ask:$('v-ask') };
-  var TAB_OF = { rep:'', pick:'saju', today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'today', dream:'dream', shared:'', box:'box', ask:'ask' };   /* 2026-12-02 소율: 우니에게 묻기는 성격이 달라 가운데 탭. 부적은 홈 첫 카드(안 열었으면 홈 탭에 분홍 점) */
+  var VIEWS = { reveal:$('v-reveal'), rep:$('v-rep'), pick:$('v-pick'), today:$('v-today'), onboard:$('v-onboard'), my:$('v-my'), input:$('v-input'), result:$('v-result'), list:$('v-list'), zodiac:$('v-zodiac'), gunghap:$('v-gunghap'), fill:$('v-fill'), dream:$('v-dream'), shared:$('v-shared'), box:$('v-box'), ask:$('v-ask') };
+  var TAB_OF = { reveal:'saju', rep:'', pick:'saju', today:'today', onboard:'', my:'', input:'saju', result:'saju', list:'saju', zodiac:'today', gunghap:'saju', fill:'today', dream:'dream', shared:'', box:'box', ask:'ask' };   /* 2026-12-02 소율: 우니에게 묻기는 성격이 달라 가운데 탭. 부적은 홈 첫 카드(안 열었으면 홈 탭에 분홍 점) */
   var currentTab = 'today', currentView = 'today', lastSajuView = null;
   function tuDot(){ var d = document.querySelector('.tu-dot'); if (d) d.hidden = !(typeof getMe === 'function' && getMe()) || (typeof todoDone === 'function' && todoDone('drawn')); }   /* 오늘 부적을 아직 안 열었으면 가운데 탭에 분홍 점 */
   function show(view, tab){
@@ -872,6 +872,7 @@
     $('btnSaveResult').textContent = saved ? '저장됨' : '저장';
     $('resultTtl').textContent = entry.name + '님의 사주';
     var h = '';
+    var isMe = getMe() && sameEntry(getMe(), entry);
 
     /* --- 포스터 --- */
     var yEl = P.year.sEl;
@@ -929,7 +930,8 @@
     /* 2026-11-24 피드백3 P1-5 (소율 승인): 내 사주 한 문단 → 이야기책 → 명식·오행·계산 근거는 펼치기 안으로.
        원국·포스터·계산 근거는 지우지 않고 접어 둔다. 계산 근거 링크를 누르면 펼쳐서 그 자리로 간다 */
     var ezOpen = owns('ez'), manyE = [0,1,2,3,4].filter(function(e){ return r.cnt[e] === Math.max.apply(null, [0,1,2,3,4].map(function(x){ return r.cnt[x] || 0; })); });
-    h = '<div class="card sum-card ' + EL_CLASS[dEl] + '"><small class="sum-k">' + esc(entry.name) + '님의 사주 한 문단</small>' +
+    h = (isMe ? revealTeaserHTML(entry, r, 'resRv') : '') +   /* 2026-12-06: 사주 한 문단보다 먼저 '찌르는 한 줄' */
+      '<div class="card sum-card ' + EL_CLASS[dEl] + '"><small class="sum-k">' + esc(entry.name) + '님의 사주 한 문단</small>' +
       '<h2 class="sum-t">' + ig.img + ' · ' + ig.t + '</h2><p class="body-text">' + ig.d + '</p>' +
       '<div class="chip-row sum-tags"><span class="chip">' + P.year.name + '년생 ' + r.animal + '띠</span><span class="chip">일간 ' + P.day.sh + '(' + MS.EL_K[dEl] + ')</span><span class="chip">' + manyE.map(function(e){ return MS.EL_K[e]; }).join('·') + ' 기운이 많아요</span></div></div>' +
       ezSumHTML(entry, r) +
@@ -1016,6 +1018,7 @@
     bindTopics(entry, r, $('resultBody'));
     $('btnDraw').onclick = function(){ go('num'); window.scrollTo(0, 0); };
     $('btnImgRes').onclick = function(){ shareResultImage(entry, r); };
+    if ($('resRv')) $('resRv').onclick = function(){ openReveal(getMe(), r); };
     if ($('btnBasis')) $('btnBasis').onclick = function(){ var b = $('basisCard'); if (b) b.scrollIntoView({ block:'start', behavior: reduceMotion ? 'auto' : 'smooth' }); };
     $('btnCopyRes').onclick = function(){ copyText(summaryText(), '결과를 복사했어요'); };
     $('btnShareRes').onclick = function(){
@@ -3001,6 +3004,7 @@
     /* 2026-11-25 소율: ① 메인 배너 느낌(배지·반짝이·우니 후광) ② 분야 이모티콘이 들어간 오늘 운세 카드 ③ 이야기책 배너와 버튼을 한 카드로 */
     /* 2026-12-02 소율 결정 '주요 화면 손으로 새로 그리기': 첫 밝은 시안 구성 — 캐릭터 배너 → 오늘 운세 점수(유지) → 무엇을 볼까요 4칸 → 패키지 배너 */
     /* 2026-12-03 22:52 소율 결정(지피티 시안 톤): 가운데 날짜 → 명조 제목 → 아치 액자 부적 그림 → 자두색 버튼 */
+    h += revealTeaserHTML(me, r, 'hmRv');   /* 2026-12-06: 홈 맨 위 = 우니 도사가 짚은 비밀 한 줄 */
     h += '<section class="hm3-hero">' +
       '<h1 class="hm3-title">오늘의 행운 부적</h1><p class="hm3-head">' + f.head + '</p>' +
       '<figure class="hm3-arch"><img src="img/charm-arch.webp" alt="복주머니를 든 우니" width="415" height="540" decoding="async"></figure>' +
@@ -3054,6 +3058,7 @@
     $('hmDream').onclick = function(){ openDream(); };
     $('dpSet').onclick = function(){ openCoinSheet(); };
     $('btnGoNum').onclick = function(){ go('num'); window.scrollTo(0, 0); };
+    if ($('hmRv')) $('hmRv').onclick = function(){ openReveal(me, r); };
     bindPeek(me, nums);
     renderCoin();
     $('btnAtt').onclick = function(){ openAttSheet(me, r); };
@@ -4003,11 +4008,11 @@
     /* 2026-12-03 소율: 첫 화면 다시 — 홈과 같은 아치 부적 그림 · 자두색 버튼 · 부적에 담기는 것 3칸 · 체험은 한 줄 */
     var h = INVITE ? inviteHeroHTML() : '<div class="wel-hero wel3">' +
       '<section class="hm3-hero wel3-hero">' +
-      '<h1 class="hm3-title">매일 열어보는<br>나만의 행운 부적</h1>' +
+      '<h1 class="hm3-title">재물운, 신년운은 조각이야.<br>진짜 너부터 봐야지.</h1>' +
       '<figure class="hm3-arch" id="welFig"><img src="img/charm-arch.webp" alt="복주머니를 든 우니" width="415" height="540" decoding="async"></figure>' +
       /* 2026-12-04 소율 승인: 슬라이드 튜토리얼 대신 우니가 말풍선 하나로 인사하고 바로 생년월일 입력으로 안내 */
-      '<p class="wel-say" role="note"><img src="img/u-face.webp" width="64" height="64" alt="" aria-hidden="true" decoding="async"><span><b>안녕, 나는 우니야!</b>생년월일만 알려 주면 오늘의 부적을 바로 열어 줄게</span></p>' +
-      '<div class="hm3-acts"><button class="hm3-cta" id="btnWelStart">내 행운 부적 무료로 열기 <span aria-hidden="true">›</span></button></div></section>' +
+      '<p class="wel-say" role="note"><img src="img/u-face.webp" width="64" height="64" alt="" aria-hidden="true" decoding="async"><span><b>생년월일만 대 봐.</b>너한테 없는 기운부터 짚어 줄게. 숨은 것도 있어.</span></p>' +
+      '<div class="hm3-acts"><button class="hm3-cta sheen" id="btnWelStart">내 사주 숨은 비밀 보기 <span aria-hidden="true">›</span></button></div></section>' +
       '<button type="button" class="wel3-demo" id="btnWelDemo"><span><b>입력 없이 홈 구경하기</b><small>예시 사주로 1분 둘러봐요</small></span><i aria-hidden="true">›</i></button>' +
       (isGuest() ? '<p class="wel-login">이미 쓰던 계정이 있나요? <button type="button" id="btnWelLogin">로그인</button></p>' : '') + '</div>';
     if (acc && acc.snapshot && acc.snapshot.unsu_me){
@@ -4032,9 +4037,9 @@
     $('todayBody').innerHTML = h;
     drawOn($('welFig'));
     updateTopbar();
-    $('btnWelMore').onclick = function(){ startOnboarding('new', 'today'); };
+    $('btnWelMore').onclick = function(){ startOnboarding('new', 'reveal'); };
     $('ftToday').onclick = function(){ openDream(); };
-    if ($('btnWelStart')) $('btnWelStart').onclick = function(){ startOnboarding('new'); };
+    if ($('btnWelStart')) $('btnWelStart').onclick = function(){ startOnboarding('new', 'reveal'); };
     if ($('btnWelDemo')) $('btnWelDemo').onclick = function(){ enterDemo('today'); };
     if ($('btnWelLogin')) $('btnWelLogin').onclick = function(){ openLoginSheet('이전에 쓰던 계정으로 로그인하면 사주·행운 부적·엽전을 그대로 불러와요.'); };
     if ($('btnInvStart')) $('btnInvStart').onclick = function(){ startOnboarding('new'); };
@@ -4206,6 +4211,7 @@
     if (saveOnly){ toast(e.name + '님 정보를 저장했어요'); go('today'); return; }
     showGen(r, function(){
       if (INVITE && acceptInviteForMe()) return;
+      if (after === 'reveal'){ openReveal(e, r); return; }   /* 2026-12-06: 첫 방문은 부적보다 비밀 풀이부터 */
       go(after);
       if (after === 'num') setTimeout(function(){ toast(e.name + '님의 사주를 저장했어요. 복주머니를 열어 보세요'); }, 500);
     }, { name:e.name });
@@ -6143,6 +6149,92 @@
       if (!payReady()) return;
       startCharge({ pkg:id, rs:rs }, this);
     };
+  }
+  /* =========================================================
+     우니 도사의 비밀 풀이 (2026-12-06 소율 확정 "제안 그대로 시작", src/reveal.js)
+     한 화면에 말풍선 하나씩 → 떡밥 칩 3개(심기·절반 풀기) → 맞히기 [맞아]/[좀 달라] → "여기까지 무료" 잠금 미리보기
+     ========================================================= */
+  var RV = null;
+  function revealOf(me, r){ return REVEAL.build(r, { name:me.name, year:TJ_YEAR }); }
+  function revealTeaserHTML(me, r, id){
+    var o = revealOf(me, r), seen = (store('unsu_rv') || {})[me.id];
+    return '<button type="button" class="rv-tease" id="' + id + '"><img src="img/u-thinking.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async">' +
+      '<span><small>' + (seen ? '아직 안 풀린 비밀 2개' : '우니 도사가 짚은 너의 비밀') + '</small><b>' + esc(o.teaser) + '</b></span><i aria-hidden="true">›</i></button>';
+  }
+  function openReveal(me, r){
+    me = me || getMe(); if (!me) { startOnboarding('new', 'reveal'); return; }
+    r = r || compute(me); if (r.error) return;
+    setTimeout(function(){ bond('saju'); }, 900);
+    var prev = currentView === 'reveal' ? (RV && RV.prev) : currentView;
+    RV = { me:me, r:r, o:revealOf(me, r), i:0, st:[0,0,0], prev:prev, busy:false };
+    var nm = esc(me.name);
+    $('rvBody').innerHTML = '<div class="flow-header"><button class="icon-back" id="rvBack" aria-label="뒤로">‹</button><span class="ttl">' + nm + '님 사주, 우니 도사 풀이</span></div>' +
+      '<div class="rv-chips" role="list" aria-label="아직 안 풀린 비밀">' + RV.o.secrets.map(function(x, k){ return '<span class="rv-chip" role="listitem" data-k="' + k + '"><em>' + x.s + '</em>' + esc(x.k) + '<i aria-hidden="true">' + LOCK_SVG + '</i></span>'; }).join('') + '</div>' +
+      '<div class="rv-log" id="rvLog" aria-live="polite"></div><div class="rv-acts" id="rvActs"></div>';
+    $('rvBack').onclick = function(){ var v = RV && RV.prev; if (v && VIEWS[v] && v !== 'reveal' && v !== 'onboard') { if (v === 'today') go('today'); else show(v); } else go('today'); };
+    show('reveal', 'saju'); window.scrollTo(0, 0);
+    rvStep();
+  }
+  function rvChip(k, state){
+    RV.st[k] = state;
+    var c = document.querySelector('.rv-chip[data-k="' + k + '"]'); if (!c) return;
+    c.classList.toggle('on', state >= 1); c.classList.toggle('half', state === 2);
+    if (state === 1 && !reduceMotion){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  }
+  function rvSay(lines, cb, me){
+    var log = $('rvLog'), k = 0, fast = reduceMotion || document.documentElement.getAttribute('data-perf') === 'lite';
+    (function next(){
+      if (!RV || k >= lines.length){ if (cb) cb(); return; }
+      var row = document.createElement('div');
+      row.className = 'rv-msg' + (me ? ' me' : '');
+      row.innerHTML = me ? '<p>' + esc(lines[k]) + '</p>' : '<img src="img/u-face.webp" width="36" height="36" alt="" aria-hidden="true"><p>' + esc(lines[k]) + '</p>';
+      var wait = fast || me ? 0 : Math.min(900, 260 + lines[k].length * 14);
+      if (!me && !fast){ row.classList.add('typing'); row.querySelector('p').innerHTML = '<span class="rv-dots"><i></i><i></i><i></i></span>'; }
+      log.appendChild(row); rvScroll(row);
+      var txt = lines[k]; k++;
+      setTimeout(function(){ row.classList.remove('typing'); row.querySelector('p').textContent = txt; rvScroll(row); setTimeout(next, fast ? 0 : 180); }, wait);
+    })();
+  }
+  function rvScroll(el){ var b = el.getBoundingClientRect().bottom, vh = window.innerHeight - 150; if (b > vh) window.scrollBy({ top:b - vh, behavior:reduceMotion ? 'auto' : 'smooth' }); }
+  function rvStep(){
+    if (!RV) return;
+    var s = RV.o.steps[RV.i], acts = $('rvActs'); acts.innerHTML = '';
+    rvSay(s.say, function(){
+      if (s.plant !== undefined) rvChip(s.plant, 1);
+      if (s.half !== undefined) rvChip(s.half, 2);
+      if (s.end){ rvEnd(); return; }
+      var btns = s.ask ? ['맞아', '좀 달라'] : s.btns;
+      acts.innerHTML = btns.map(function(t, k){ return '<button type="button" class="rv-btn' + (k ? ' sub' : '') + '" data-k="' + k + '">' + esc(t) + '</button>'; }).join('');
+      acts.querySelectorAll('.rv-btn').forEach(function(b){ b.onclick = function(){
+        if (RV.busy) return; RV.busy = true; acts.innerHTML = '';
+        var k = +b.dataset.k, reply = s.ask ? (k ? ['흠, 겉으로 안 드러나게 눌러 두는 타입이네. 그것도 이따 나와.'] : [['역시. 원국에 다 써 있거든.', '거봐.', '그치? 숨길 수가 없어.'][RV.i % 3]]) : null;
+        rvSay([b.textContent], function(){
+          var go2 = function(){ RV.busy = false; RV.i++; rvStep(); };
+          if (reply) rvSay(reply, go2); else go2();
+        }, true);
+      }; });
+      rvScroll(acts);
+    });
+  }
+  function rvEnd(){
+    var me = RV.me, o = RV.o, seen = store('unsu_rv') || {}; seen[me.id] = Date.now(); store('unsu_rv', seen);
+    var allOwn = function(id){ var K = pkgOf(id) || PKG[id]; return !!(K && K.items.length && K.items.every(owns)); };
+    var lifeOwned = allOwn('life'), yearOwned = allOwn('year');
+    var h = '<div class="rv-lock"><div class="rv-lock-h"><small>아직 안 풀린 비밀</small><b>' + esc(me.name) + '님만 보는 남은 이야기</b></div><ul>' +
+      o.locked.map(function(l, k){
+        return '<li><em>' + RV.o.secrets[k].s + '</em><div><b>' + esc(l.head) + '</b><p>' + esc(l.t) + (l.blank ? '<span class="rv-ink" aria-label="가려진 숫자">' + LOCK_SVG + '</span>' + esc(l.t2) : '') + ' <span class="rv-cut" aria-label="이어지는 내용은 잠겨 있어요">▒▒▒▒▒▒</span></p></div></li>';
+      }).join('') + '</ul>' +
+      (lifeOwned ? '<button class="btn-primary btn-block" id="rvMine">완전판에서 이어 보기 ›</button>'
+        : '<button class="hm3-cta rv-cta sheen" id="rvLife">평생 사주 완전판으로 다 열기 <span aria-hidden="true">›</span></button>') +
+      (yearOwned ? '' : '<button type="button" class="rv-sub" id="rvYear">' + TJ_YEAR + '년 이야기만 먼저 볼래요</button>') +
+      '<p class="rv-note">한 번 결제로 평생 보관함에 남아요. 자동 결제·충전이 아니에요. 열기 전이면 7일 안에 환불돼요.</p></div>' +
+      '<button type="button" class="text-btn" id="rvAgain">처음부터 다시 듣기</button>' +
+      '<p class="disclaimer">전통 명리 이론을 바탕으로 한 재미용 풀이예요.</p>';
+    var box = document.createElement('div'); box.className = 'rv-end'; box.innerHTML = h; $('rvActs').innerHTML = ''; $('rvLog').appendChild(box); rvScroll(box);
+    if ($('rvLife')) $('rvLife').onclick = function(){ openRep('life'); };
+    if ($('rvYear')) $('rvYear').onclick = function(){ openRep('year'); };
+    if ($('rvMine')) $('rvMine').onclick = function(){ boxTab = 'bought'; go('box'); };
+    $('rvAgain').onclick = function(){ openReveal(RV.me, RV.r); };
   }
   /* =========================================================
      리포트 상품 페이지 (2026-12-03 소율: 지피티 시안 '책 표지 리포트' + 구매 전환 분석)

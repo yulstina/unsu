@@ -110,7 +110,7 @@ function prefixSel(sel){
   }).filter(Boolean).join(',');
 }
 /* 손으로 칠한 종이·도장 등 고유 색을 가진 화면은 건드리지 않는다 */
-const SKIP_SEL = /\.(sb-|story|dsl-|ob-paper|paper|pkc|rp-off|hm3-off|ezs|ezw|ezg)/;   /* 2026-12-03 lz-(다섯 렌즈)·dc-big(대운)은 어두운 색으로 칠해져 있어 밝은 테마에서 흰 글씨가 남았다 → 변환 대상에 넣음 */
+const SKIP_SEL = /\.(sb-|story|dsl-|ob-paper|paper|pkc|rp-off|hm3-off|ezs|ezw|ezg|rv-)/;   /* 2026-12-03 lz-(다섯 렌즈)·dc-big(대운)은 어두운 색으로 칠해져 있어 밝은 테마에서 흰 글씨가 남았다 → 변환 대상에 넣음 */
 
 function transformRule(sel, body){
   if (SKIP_SEL.test(sel)) return '';
