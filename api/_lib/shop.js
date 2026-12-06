@@ -35,7 +35,7 @@ const AD_COIN_ON = process.env.AD_COIN_ON === '1';
 /* 2026-12-02 소율 가격표 3층: 맛보기 990 · 리포트 1,900(이야기책·재물 그릇 990→1,900) · 다섯 렌즈 2,900 · 중요한 날 4,900 */
 const WON = { cat: 990, dream: 1900, gh: 990, ez: 1900, tk: 4900, tj: 990, cal: 990, lv: 1900, chat: 990, wl: 1900, sal: 990, gw: 990, fl: 2900, du: 990, ny: 2900 };
 /* 결제창·구매 내역에 나오는 상품명 — '로또·당첨·번호 추천' 같은 말은 쓰지 않는다(PG 심사) */
-const WON_NAMES = { cat: '분야별 운세', dream: '꿈 풀이 리포트', gh: '우리 둘 3단 궁합', ez: '사주 이야기책', tk: '중요한 날 잡기', tj: '2027 토정비결', cal: '2027 골든타이밍 달력', lv: '인연이 오는 해와 달', chat: '우니에게 묻기 질문권 10번', wl: '내 재물 그릇', sal: '나에게 든 살 풀이', gw: '나를 돕는 귀인 풀이', fl: '다섯 렌즈 사주 풀이', du: '대운 10년 세운표', ny: '2027 신년운세 12개월' };
+const WON_NAMES = { sa: '내 이야기 5~7장', sb: '내 이야기 8~12장', cat: '분야별 운세', dream: '꿈 풀이 리포트', gh: '우리 둘 3단 궁합', ez: '사주 이야기책', tk: '중요한 날 잡기', tj: '2027 토정비결', cal: '2027 골든타이밍 달력', lv: '인연이 오는 해와 달', chat: '우니에게 묻기 질문권 10번', wl: '내 재물 그릇', sal: '나에게 든 살 풀이', gw: '나를 돕는 귀인 풀이', fl: '다섯 렌즈 사주 풀이', du: '대운 10년 세운표', ny: '2027 신년운세 12개월' };
 const COIN_SALE = process.env.COIN_SALE === '1';
 if (COIN_SALE) Object.assign(PRICES, PRICES_SALE);
 /* 묶음 패키지(2026-11-24 소율 검토): 여러 풀이를 한 번에 원화 결제 → 결제 즉시 전부 열린다(충전·기간권 아님).
@@ -43,9 +43,19 @@ if (COIN_SALE) Object.assign(PRICES, PRICES_SALE);
    판매를 끄려면 Vercel 환경변수 PKG_SALE=0 */
 /* 2026-12-02 소율: 패키지 2개.
    2026-12-04: ny(신년운세 12개월)도 단품 2,900원으로 판다 → '따로 사면' 합계가 실제 판매가라 할인 표시가 정직해진다 */
+/* 2026-12-06 소율 결정(카드 "제안 그대로 시작" · "시안대로 진행"): 단건 대신 이야기형 3단.
+   year·life 는 판매를 끝내고(off) 이미 산 사람의 열람 확인용으로만 남긴다.
+   sa = 내 이야기 5~7장, sb = 8~12장 (묶음으로만 파는 항목). gh 는 3단 궁합 2쌍(화면이 쌍마다 연다).
+   nc = 첫 결제 50% 쿠폰을 겹치지 않음(출시 기념가가 대신). full 은 출시 기념가 기간(LAUNCH)에 29,900, 그 뒤 44,000 */
+const LAUNCH = { from: Date.parse('2026-12-14T00:00:00+09:00'), to: Date.parse('2027-01-31T23:59:59+09:00') };
+const launchOn = () => process.env.LAUNCH_PRICE !== '0' && Date.now() <= LAUNCH.to;   /* 출시 전 미리보기 기간에도 기념가로 보여 준다 */
+const FULL_ITEMS = ['sa', 'sb', 'wl', 'ny', 'du', 'lv', 'gw', 'sal', 'ez', 'fl', 'tj', 'cal'];
 const PKGS = {
-  year: { name: '2027 한 해 패키지', p: 4900, items: ['ny', 'tj', 'cal', 'lv'] },
-  life: { name: '평생 사주 패키지', p: 6900, items: ['ez', 'wl', 'sal', 'gw', 'fl'] }
+  year: { name: '2027 한 해 패키지', p: 4900, off: 1, items: ['ny', 'tj', 'cal', 'lv'] },
+  life: { name: '평생 사주 패키지', p: 6900, off: 1, items: ['ez', 'wl', 'sal', 'gw', 'fl'] },
+  secret: { name: '첫 비밀 풀이', p: 9900, nc: 1, items: ['sa', 'wl', 'ny'] },
+  full: { name: '평생 사주 완전판', get p(){ return launchOn() ? 29900 : 44000; }, get was(){ return launchOn() ? 44000 : undefined; }, until: '12/14~1/31', nc: 1, items: FULL_ITEMS },
+  duo: { name: '완전판 + 우리 둘', p: 69000, nc: 1, items: FULL_ITEMS.concat(['gh', 'tk']) }
 };
 const PKG_SALE = process.env.PKG_SALE !== '0';
 /* 원화로 실제 판매하는 상품 (2026-11-21 GPT 최종 검토: 첫 판매는 3종만 — 사주 이야기책·궁합 상세·중요한 날 잡기).

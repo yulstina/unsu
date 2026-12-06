@@ -82,11 +82,11 @@ async function order(req, res){
   }
   if (b.pkg){   /* 묶음 패키지: 들어 있는 풀이를 한 번에 결제 */
     const K = PKG_SALE && Object.prototype.hasOwnProperty.call(PKGS, b.pkg) ? PKGS[b.pkg] : null;
-    if (!K) return S.send(res, 400, { ok: false, err: 'pkg' });
+    if (!K || K.off) return S.send(res, 400, { ok: false, err: 'pkg' });   /* off: 판매 끝난 묶음 */
     const keys = K.items.map(k => 'spend:' + k);
     const had = await S.db('coin_ledger?user_id=eq.' + uid + '&ikey=in.(' + keys.map(encodeURIComponent).join(',') + ')&select=ikey');
     if (Array.isArray(had) && had.length >= keys.length) return S.send(res, 409, { ok: false, err: 'owned' });   /* 이미 전부 열었다 */
-    const coupon = couponOn() && !(await S.one('orders?user_id=eq.' + uid + '&status=in.(paid,refunded,canceled)&select=order_id&limit=1'));
+    const coupon = !K.nc && couponOn() && !(await S.one('orders?user_id=eq.' + uid + '&status=in.(paid,refunded,canceled)&select=order_id&limit=1'));
     const won = coupon ? couponPrice(K.p) : K.p;
     await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'pkg:' + b.pkg, coins: 0, bonus: 0, amount: won, raw: coupon ? { coupon: 'launch50', base: K.p } : null } });
     return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: won, base: K.p, coupon: coupon ? COUPON.name : null, orderName: '우니조아 ' + K.name, customerKey: cust });
