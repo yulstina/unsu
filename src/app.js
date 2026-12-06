@@ -1498,15 +1498,48 @@
     if (buy) setTimeout(function(){ var b = $(PAY_BTN[rs.pid]); if (b && !owns(rs.pid)) b.click(); }, 420);
     return true;
   }
+  /* 2026-12-06 소율: '로그인하자마자 하려던 곳으로'. 로그인하면 계정 기록으로 바뀌어 사람 id가 달라질 수 있어서
+     로그인하러 가기 전에 id 와 함께 생년월일 서명(sajuSig)·내 사주 id·궁합 두 사람·적던 꿈을 맡겨 두고, 돌아와서 계정 기록에서 다시 찾는다 */
+  function stampResume(rs){
+    var list = getList(), sig = function(id){ var x = id && list.filter(function(y){ return y.id === id; })[0]; return x ? sajuSig(x) : null; };
+    rs.sig = {}; rs.meId = store('unsu_me') || null;
+    [rs.id, rs.from && rs.from.id].forEach(function(id){ var s0 = sig(id); if (s0) rs.sig[id] = s0; });
+    if (rs.pid === 'gh' || (rs.from && rs.from.pid === 'gh') || rs.tab === 'gunghap') rs.gh = { a:sig(gh.a), b:sig(gh.b) };
+    if (rs.k === 'dream'){ rs.text = rs.text || store('unsu_dmdraft') || ''; rs.dmCtx = Object.assign({}, dmCtx); }
+    return rs;
+  }
+  function findEntry(id, rs, meOk){
+    var list = getList(), s0 = rs && rs.sig && rs.sig[id];
+    return (id && list.filter(function(x){ return x.id === id; })[0]) || (s0 && list.filter(function(x){ return sajuSig(x) === s0; })[0]) || ((meOk || !id || (rs && id === rs.meId)) ? getMe() : null);
+  }
+  function remapResume(rs){
+    if (!rs || !rs.sig) return rs;
+    var fix = function(o){ if (o && o.id){ var e = findEntry(o.id, rs); o.id = e ? e.id : null; } };
+    fix(rs); fix(rs.from);
+    if (rs.gh){ var bySig = function(s0){ return s0 && getList().filter(function(x){ return sajuSig(x) === s0; })[0]; }, A = bySig(rs.gh.a), B = bySig(rs.gh.b); if (A) gh.a = A.id; if (B){ gh.b = B.id; gh.bCleared = false; } }
+    rs.sig = null;
+    return rs;
+  }
   function resumeAfterLogin(rs){
     if (!rs || !rs.k) return;
-    var e = rs.id ? getList().filter(function(x){ return x.id === rs.id; })[0] : null;
+    remapResume(rs);
+    var e = rs.id ? findEntry(rs.id, rs, true) : getMe();
     try {
       if (rs.k === 'pay') reopenProduct(rs, true);
       else if (rs.k === 'pkg'){ if (rs.from) reopenProduct(rs.from, false); setTimeout(function(){ openPkgSheet(rs.pkg, rs.from ? { rs:rs.from } : null); }, rs.from ? 480 : 0); }
       else if (rs.k === 'coin') openCoinSheet();
-      else if (rs.k === 'cat' && e && CATS[rs.cat]) openCatLock(e, compute(e), rs.cat);
+      else if (rs.k === 'cat' && e && CATS[rs.cat]) openCat(e, compute(e), rs.cat);   /* 이미 연 분야면 바로 내용, 아니면 잠금(받은 엽전으로 열기) */
       else if (rs.k === 'tk' && e && TAEKIL.PURPOSES[rs.p]) openTaekil(e, compute(e), rs.p);
+      else if (rs.k === 'chat' && e){ if (currentView !== 'ask') go('ask'); askTopic = rs.topic || askTopic; setTimeout(function(){ chatBuy(e, compute(e), askTopic); }, 200); }
+      else if (rs.k === 'dream'){
+        if (currentView !== 'dream') go('dream');
+        if (rs.dmCtx) Object.assign(dmCtx, rs.dmCtx);
+        if (rs.text){ store('unsu_dmdraft', rs.text); store('unsu_dmsaved', rs.text); }   /* 계정 기록으로 바뀌어도 적던 꿈은 그대로 */
+        renderDreamInput(); setTimeout(function(){ var b = $('btnDmGo'); if (b) b.scrollIntoView({ block:'center', behavior:reduceMotion ? 'auto' : 'smooth' }); else dmScroll(); }, 120);
+        if (rs.text) toast('적어 둔 꿈을 그대로 가져왔어요. 이어서 풀이를 받아 보세요');
+      }
+      else if (rs.k === 'pet'){ if (currentView !== 'today') go('today'); setDailyTab('pet'); if (getPet().g >= 100) claimPet(); }
+      else if (rs.k === 'bok'){ if (currentView !== 'today') go('today'); openBokSheet(); }
     } catch(err){}
   }
   /* 단건 결제가 끝난 콘텐츠를 연다. 서버 원장에 'spend:<item>' 구매 기록이 있어서 spendCoins 가 dup 으로 차감 없이 통과한다 */
@@ -1533,7 +1566,7 @@
   /* 엽전이 모자랄 때: 그 콘텐츠 하나만 원화로 바로 결제 (엽전 충전은 팔지 않는다 — 2026-11-21)
      o: { cost, why, item, rs } — item 은 서버 구매 기록 키, rs 는 결제 뒤 다시 열 곳 */
   function openBuySheet(o){
-    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요.'); return; }
+    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요.', o.rs || null); return; }
     var k = o.item.split(':')[0], w = wonOf(k), coins = getCoins(), W = wonBlock(w, couponOk() && !passActive(), false);
     if (!wonSale(k)){ openCoinSheet('엽전이 ' + Math.max(1, o.cost - coins).toLocaleString() + '닢 더 필요해요. 이 콘텐츠는 지금 무료 적립 엽전으로만 열 수 있어요.'); return; }
     o.rs = Object.assign({ item:o.item, cost:o.cost, why:o.why }, o.rs || {});
@@ -2464,7 +2497,7 @@
     var bad = text.length < DM.min ? DM.min + '자 이상 적어 주세요.' : dmCheck(text);
     if (bad){ store('unsu_dmsaved', ''); renderDreamInput(); if ($('dmHint')) $('dmHint').textContent = bad; return; }
     if (!paid){ dreamRun(text, false); return; }
-    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요. 적은 꿈은 그대로 남아 있어요.'); return; }
+    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요. 적은 꿈은 그대로 남아 있어요.', { k:'dream', text:text }); return; }
     var cp = dmCoupon();
     if (!cp && !passActive() && !NS && (!DM.cost || getCoins() < DM.cost)){ dreamShortSheet(text); return; }
     if (false){   /* 2026-11-29 소율: 꿈 내용은 10글자 이상이면 바로 풀이(40자 미만 '조금 더 적어 볼까요' 단계 없앰) */
@@ -2531,7 +2564,7 @@
   }
   /* 무료 해몽 결과에서 '이 꿈으로 오늘의 처방 받기' */
   function dreamUpgrade(d){
-    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요.'); return; }
+    if (isGuest()){ openLoginSheet('꿈 풀이 리포트(' + dmPrice() + ')는 로그인하고 결제하면 바로 받아요. 적은 꿈은 그대로 남아 있어요.', { k:'dream', text:d.text }); return; }
     if (!NS && !dmCoupon() && !passActive() && (!DM.cost || getCoins() < DM.cost)){ dreamShortSheet(d.text); return; }
     dreamRun(d.text, true, d);
   }
@@ -2858,7 +2891,7 @@
   }
   function claimPet(){
     var p = getPet(); if (p.g < 100) return;
-    if (isGuest()){ openLoginSheet('우니의 선물은 로그인하면 받을 수 있어요. 교감 게이지는 그대로 남아 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢도 드려요.'); return; }
+    if (isGuest()){ openLoginSheet('우니의 선물은 로그인하면 받을 수 있어요. 교감 게이지는 그대로 남아 있어요. 처음 로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢도 드려요.', { k:'pet' }); return; }
     var gift = '<div class="pet-ticket gold"><small>GIFT</small><b>엽전 ' + PET_GIFT + '닢</b><span>분야별 운세·궁합 같은 990원 풀이를 열 때 써요</span></div>';
     var carry = Math.min(99, p.over || 0);
     p.g = carry; p.over = 0; p.lv += 1; p.n = (p.n || 0) + 1; p.upDay = todayStr(); p.carry = carry; savePet(p);
@@ -2915,7 +2948,7 @@
       '<span class="bb-uni" aria-hidden="true">' + uniImg('u-pouch') + '</span></button>';
   }
   function openBokSheet(){
-    if (isGuest()){ openLoginSheet('새해 복주머니는 로그인한 계정에 엽전이 쌓여요. 처음 로그인하면 ' + SIGNUP_COINS.toLocaleString() + '닢도 함께 받아요.'); return; }
+    if (isGuest()){ openLoginSheet('새해 복주머니는 로그인한 계정에 엽전이 쌓여요. 처음 로그인하면 ' + SIGNUP_COINS.toLocaleString() + '닢도 함께 받아요.', { k:'bok' }); return; }
     var done = bokDone();
     openSheet('<div class="bok-sheet"><h3 id="sheetTitle">2027 새해 복주머니</h3>' +
       '<p class="body-text" style="margin:-4px 0 6px">' + (done ? '오늘 복주머니는 이미 열었어요. 내일 또 만나요.' : '복주머니를 눌러 열어 보세요. 하루 한 번이에요.') + '</p>' +
@@ -5905,7 +5938,7 @@
       '<div class="ak">' +
       '<header class="ak-head"><span class="ak-hav">' + uniImg('u-calm') + '<i aria-hidden="true"></i></span><div><b>우니</b><small>' + esc(me.name) + '님 사주를 읽고 있어요</small></div><span class="ak-left" id="akLeft">' + akMeta() + '</span></header>' +
       '<div class="ak-stream" id="chatLog" aria-live="polite">' +
-      (log.length ? '<div class="ak-day"><span>지난 이야기</span></div>' + log.map(function(x){ return akMe(x.q, x.t) + akBot(akParas(x.a).join(''), true); }).join('') : '') +
+      (log.length ? '<div class="ak-day"><span>지난 이야기</span></div>' + log.map(function(x, i){ return akMe(x.q, x.t) + akBot(akParas(x.a).join('') + (i === log.length - 1 ? akB('이 고민이라면 이 풀이도 같이 보면 좋아요.') + akRecs(me, x.topic) : ''), true); }).join('') : '') +   /* 2026-12-06 소율: 로그인하고 돌아오면 추천 카드가 사라져 같은 질문을 다시 해야 했음 → 마지막 답의 추천 카드는 다시 그릴 때도 남긴다 */
       '<div class="ak-day"><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일</span></div>' +
       '</div>' +
       '<div class="ak-dock"><div class="ak-qr" id="akQr" role="group" aria-label="빠른 답장"></div>' +
@@ -5913,6 +5946,13 @@
       '<details class="disclaimer ak-disc"><summary>AI가 사주로 만든 재미용 답변이에요 <span>자세히</span></summary><p>건강·법률·투자처럼 중요한 결정은 전문가와 상의해 주세요. 질문과 생년월일은 답을 만들 때만 쓰고 서버에 남기지 않아요. 대화 기록은 이 기기에만 저장돼요.</p></details>' +   /* 2026-11-25 P1-9: 3줄 → 1줄 + 펼치기 */
       '</div>';
     bindDemoBar();
+    function bindAkRecs(){
+      box.querySelectorAll('[data-akrec]').forEach(function(b){ if (b.onclick) return; b.onclick = function(){
+        var k = b.dataset.akrec; if (k === 'fill'){ go('num'); window.scrollTo(0, 0); return; }
+        var fn = topicActs(me, r)[k]; if (fn) fn();
+      }; });
+    }
+    bindAkRecs();
     var q = $('chatQ');
     q.oninput = function(){ q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 120) + 'px'; };
     q.onkeydown = function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('akBar').requestSubmit ? $('akBar').requestSubmit() : $('chatGo').click(); } };
@@ -5936,10 +5976,7 @@
     }
     renderAsk.after = function(topic){
       akSay([akB('이 고민이라면 이 풀이도 같이 보면 좋아요.') + akRecs(me, topic)], function(){
-        box.querySelectorAll('[data-akrec]').forEach(function(b){ if (b.onclick) return; b.onclick = function(){
-          var k = b.dataset.akrec; if (k === 'fill'){ go('num'); window.scrollTo(0, 0); return; }
-          var fn = topicActs(me, r)[k]; if (fn) fn();
-        }; });
+        bindAkRecs();
         if (!akCan()){ akOut(); return; }
         akChips([['더 물어볼래요', function(){ akChips([]); q.focus(); }], ['다른 고민', function(){ akUser('다른 고민도 있어요'); akSay([akB('좋아요. 어떤 이야기를 할까요?')], akTopics); }], ['예시 더 보기', akExamples, 'ghost']]);
       });
@@ -5948,7 +5985,7 @@
       akInputState();
       akSay([akB('오늘 무료 질문은 다 썼어요. 내일 다시 한 번 무료로 물어볼 수 있어요.')].concat(CHAT_SALE ? [akB('더 묻고 싶다면 <b>질문권 10번</b>으로 이어서 물어볼 수 있어요. 기한 없이 남은 만큼 써요.') + akPassCard()] : []), function(){
         var pcs = $('chatLog').querySelectorAll('.ak-pass button'), pc = pcs[pcs.length - 1]; if (pc) pc.onclick = function(){ chatBuy(me, r, askTopic); };
-        akChips((CHAT_SALE ? [['질문권 10번 · ' + priceTag('chat'), function(){ chatBuy(me, r, askTopic); }]] : []).concat([['내일 할게요', function(){ akChips([]); akUser('내일 다시 올게요'); akSay([akB('좋아요, 내일 기다릴게요. 그동안 오늘의 행운 부적도 열어 보세요.') + akRecs(me, 'day')], function(){ box.querySelectorAll('[data-akrec]').forEach(function(b){ if (b.onclick) return; b.onclick = function(){ var k = b.dataset.akrec; if (k === 'fill'){ go('num'); window.scrollTo(0, 0); return; } var fn = topicActs(me, r)[k]; if (fn) fn(); }; }); }); }, 'ghost']]));
+        akChips((CHAT_SALE ? [['질문권 10번 · ' + priceTag('chat'), function(){ chatBuy(me, r, askTopic); }]] : []).concat([['내일 할게요', function(){ akChips([]); akUser('내일 다시 올게요'); akSay([akB('좋아요, 내일 기다릴게요. 그동안 오늘의 행운 부적도 열어 보세요.') + akRecs(me, 'day')], bindAkRecs); }, 'ghost']]));
       });
     }
     renderAsk.out = akOut;
@@ -6014,7 +6051,7 @@
     return '<div class="ak-pass"><span class="ak-pass-art">' + uniImg('u-love') + '</span><div><b>우니에게 묻기 질문권 10번</b><small>기한 없이 10번 · 주제 상관없이 · 하루 1번 무료는 따로</small></div><em>' + priceTag('chat') + '</em><button type="button" class="btn-primary">질문권 받기</button></div>';
   }
   function chatBuy(me, r, topic){
-    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 질문권 10번은 ' + COST.chat + '닢이에요.'); return; }
+    if (isGuest()){ openLoginSheet('로그인하면 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 드려요. 질문권 10번은 ' + COST.chat + '닢이에요.', { k:'chat', id:me.id, topic:topic }); return; }
     openChoice({ k:'chat', name:'우니에게 묻기 질문권 10번', who:'기한 없이 10번', art:'book',
       items:['우니에게 10번 더 물어볼 수 있어요(하루 1번 무료는 따로)', '연애·일·돈·가족·마음 등 12가지 주제 모두', '내 사주 원국과 오늘 일진을 바탕으로 한 답'],
       coin:COST.chat, item:'chat:' + Date.now().toString(36), keep:'남은 질문은 기한 없이 쓸 수 있어요', rs:{ k:'chat', id:me.id, topic:topic },
@@ -6359,12 +6396,13 @@
     if (srvOn() && provider === 'email'){ openEmailSheet(); return; }
     if (srvOn()){   /* 실제 로그인: 동의 화면 → /auth/<provider>/callback → /?login=<provider> 로 돌아온다 */
       if (btn){ btn.disabled = true; btn.textContent = PROV[provider] + '로 이동 중…'; }
-      var rs = Object.assign({}, LOGIN_RESUME || {}); rs.tab = rs.tab || currentTab || 'today'; LOGIN_RESUME = null;
+      var rs = Object.assign({}, LOGIN_RESUME || {}); rs.tab = rs.tab || currentTab || 'today'; LOGIN_RESUME = null; stampResume(rs);
       try { sessionStorage.setItem('wj_back', JSON.stringify(rs)); } catch(e){}
       location.href = '/auth/' + (/^(google|naver)$/.test(provider) ? provider : 'kakao');
       return;
     }
     if (btn){ btn.disabled = true; btn.textContent = '연결 중…'; }
+    var rsM = LOGIN_RESUME; LOGIN_RESUME = null;   /* 미리보기 로그인도 하려던 곳으로 */
     setTimeout(function(){
       var acc = store('unsu_account'), restored = false;
       if (acc && acc.provider === provider && acc.snapshot && acc.snapshot.unsu_me && !getMe()){
@@ -6377,6 +6415,7 @@
       if (gift){ store('unsu_gift', 1); addCoins(SIGNUP_COINS, '가입 환영 선물'); }
       writeAccount(); closeSheet(); updateSegCount(); updateTopbar();
       toast(gift ? PROV[provider] + ' 계정으로 로그인했어요 · 가입 선물 엽전 ' + SIGNUP_COINS.toLocaleString() + '닢을 받았어요' : restored ? '다시 오셨네요! 계정의 기록을 불러왔어요' : PROV[provider] + ' 계정으로 로그인했어요 · 기록이 동기화돼요');
+      if (rsM && rsM.k){ setTimeout(function(){ resumeAfterLogin(rsM); }, 300); return; }
       if (currentView === 'my') renderMy();
       else if (currentView === 'dream' && $('dmInput') && !$('dmInput').hidden){ renderDreamInput(); }  /* 꿈해몽 입력 중 로그인하면 작성하던 내용 그대로 유지 */
       else go('today');
@@ -6384,7 +6423,7 @@
   }
   /* 이메일 인증번호 로그인: 메일 → 6자리 번호 → 로그인 (비밀번호 없음, 메일 주소는 서버에 저장하지 않음) */
   function openEmailSheet(){
-    var rs = Object.assign({}, LOGIN_RESUME || {}); rs.tab = rs.tab || currentTab || 'today'; LOGIN_RESUME = null;
+    var rs = Object.assign({}, LOGIN_RESUME || {}); rs.tab = rs.tab || currentTab || 'today'; LOGIN_RESUME = null; stampResume(rs);
     var mail = '';
     var ERR = { email:'메일 주소를 다시 확인해 주세요', wait:'잠시 뒤에 다시 보낼 수 있어요', day:'오늘은 더 보낼 수 없어요. 내일 다시 시도해 주세요', mail:'메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요',
       code:'인증번호가 맞지 않아요', expired:'인증번호 시간이 지났어요. 다시 받아 주세요', tries:'여러 번 틀렸어요. 인증번호를 다시 받아 주세요', off:'지금은 이메일 로그인을 쓸 수 없어요', server:'문제가 생겼어요. 잠시 뒤 다시 시도해 주세요' };
