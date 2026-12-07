@@ -1,0 +1,23 @@
+// 우니조아 Cloudflare Worker 설정 (2026-12-07 Vercel → Cloudflare 이전)
+// 비밀 값(키)은 여기 쓰지 말고 Cloudflare 대시보드 > Workers > woonijoa > Settings > Variables and Secrets 에 넣는다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "woonijoa",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*", "/pay/*", "/s/*", "/i/*"]
+  },
+  "rules": [
+    { "type": "Data", "globs": ["**/*.otf", "**/*.png"], "fallthrough": true }
+  ],
+  "observability": { "enabled": true },
+  // 대시보드에서 넣은 일반 변수(Text)도 git 배포 때 지워지지 않게
+  "keep_vars": true,
+  // 미리보기 주소(<버전>-woonijoa.<계정>.workers.dev)로 시험할 수 있게
+  "preview_urls": true,
+  "workers_dev": true
+}

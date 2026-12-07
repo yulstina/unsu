@@ -124,6 +124,8 @@ ${d.html()}
     fs.writeFileSync(path.join(OUT, slug, 'index.html'), page(k, slug));
   }
   fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+  /* 서버(api/_lib/core.js)가 쓰는 계산 엔진 묶음 — Cloudflare Workers 용(vm 없이) */
+  require('./engine.js')();
   
   for (const f of fs.readdirSync(OUT, { recursive: true })) {
     const p = path.join(OUT, f); if (fs.statSync(p).isFile()) console.log(f.padEnd(26), fs.statSync(p).size);

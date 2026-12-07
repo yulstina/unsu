@@ -1,16 +1,11 @@
 /* 브라우저용 계산 코드(public/js/lunar.js + core.js)를 서버에서 그대로 불러 쓴다.
-   → 링크 미리보기(og)와 실제 화면이 같은 엔진으로 계산된다. 빌드 결과물이라 `npm run build:site` 후에 반영된다. */
-const vm = require('vm');
-const fs = require('fs');
-const path = require('path');
+   → 링크 미리보기(og)와 실제 화면이 같은 엔진으로 계산된다.
+   예전엔 vm 으로 읽었지만 Cloudflare Workers 에선 node:vm 이 동작하지 않아서(2026-12-07),
+   빌드 때 하나로 묶은 engine.gen.js 를 require 한다. `npm run build:site` 가 함께 다시 만든다. */
 let ctx = null;
 module.exports = function core() {
   if (ctx) return ctx;
-  const dir = path.join(__dirname, '..', '..', 'public', 'js');
-  const c = vm.createContext({ console, Buffer });
-  vm.runInContext(fs.readFileSync(path.join(dir, 'lunar.js'), 'utf8'), c, { filename: 'lunar.js' });
-  vm.runInContext(fs.readFileSync(path.join(dir, 'core.js'), 'utf8'), c, { filename: 'core.js' });
-  ctx = c;
+  ctx = require('./engine.gen.js');
   return ctx;
 };
 /* 링크 코드 → { S, card } · 잘못된 코드면 null */

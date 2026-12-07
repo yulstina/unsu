@@ -1,0 +1,13 @@
+# Cloudflare Workers Static Assets 용 헤더 (vercel.json 의 headers 와 같은 규칙. 둘 다 고칠 것)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/css/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/js/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/icons/*
+  Cache-Control: public, max-age=3600, must-revalidate

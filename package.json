@@ -6,12 +6,19 @@
   "scripts": {
     "build:site": "node scripts/build.js",
     "build:og": "node scripts/og.js",
-    "dev": "npx -y serve public"
+    "dev": "npx -y serve public",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "cf:check": "wrangler deploy --dry-run --outdir .wrangler/dry"
   },
   "devDependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "clean-css": "^5.3.3",
     "korean-lunar-calendar": "0.4.0",
-    "terser": "^5.31.0"
+    "satori-w": "npm:satori@^0.12.2",
+    "terser": "^5.31.0",
+    "wrangler": "^4.171.0",
+    "yoga-wasm-web": "^0.3.3"
   },
   "license": "UNLICENSED",
   "dependencies": {
