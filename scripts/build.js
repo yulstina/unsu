@@ -123,6 +123,45 @@ ${d.html()}
     fs.mkdirSync(path.join(OUT, slug), { recursive: true });
     fs.writeFileSync(path.join(OUT, slug, 'index.html'), page(k, slug));
   }
+  /* 개편판(v2) 베타 — /v2/ . 엔진·해설은 /js/core.js 그대로, 화면은 src/v2/ (2026-12-07 결정) */
+  {
+    fs.mkdirSync(path.join(OUT, 'v2'), { recursive: true });
+    const v2css = new CleanCSS({ level: 1 }).minify(r('v2/style.css')).styles;
+    const v2js = (await minify(r('v2/score.js').replace(/if \(typeof module[^\n]*\n?/, '') + '\nwindow.V2RANK=' + r('v2/rank.json').trim() + ';\n' + r('v2/app.js'), jsOpts)).code;
+    fs.writeFileSync(path.join(OUT, 'v2/v2.css'), v2css);
+    fs.writeFileSync(path.join(OUT, 'v2/v2.js'), v2js);
+    const ico = {
+      home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+      rep: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+      ask: '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
+      my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+    };
+    const tab = [['#/', 'home', '오늘'], ['#/cat/0', 'rep', '리포트'], ['#/chat/0', 'ask', '물어보기'], ['#/my', 'my', '내 리포트']]
+      .map(([h, k, t]) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg>${t}</a>`).join('');
+    fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우니조아 — 고민 하나, 날짜까지 읽어 드려요</title>
+<meta name="description" content="내 사주로 2027년 돈·인연·건강 순위, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13102A">
+<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/v2/v2.css?v=${ver(v2css)}">
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<nav id="tab" aria-label="주요 메뉴">${tab}</nav>
+<script src="/js/lunar.js?v=${ver(lunar)}"></script>
+<script src="/js/core.js?v=${ver(core)}"></script>
+<script src="/v2/v2.js?v=${ver(v2js)}"></script>
+</body>
+</html>
+`);
+  }
   fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n');
   /* 서버(api/_lib/core.js)가 쓰는 계산 엔진 묶음 — Cloudflare Workers 용(vm 없이) */
   require('./engine.js')();

@@ -20,6 +20,14 @@ const BAN = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|개새|지랄|미친놈|미
 const PHONE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
 const RRN = /\d{6}[-\s]?[1-4]\d{6}/;
 const TOPIC = { love: '연애', marry: '결혼', work: '일·직장', study: '시험·공부', money: '돈', people: '인간관계', family: '가족', mind: '마음', move: '이사·이동', self: '나라는 사람', day: '오늘 하루', etc: '그 밖의 고민' };
+/* 개편판(v2) 캐릭터 5명 — body.who. 없으면 예전 마스코트 '우니'(옛 화면 그대로) */
+const PERSONA = {
+  reader: { name: '별을 읽는 여인', i: '이', tone: '차분하고 신비로운 해요체. 결론은 또렷하게 먼저 말하고, 시기(몇 월·어느 계절)가 보이면 짚어 줘요.' },
+  dory: { name: '홍연 도령', i: '이', tone: '다정하고 정중한 해요체. 인연을 실에 빗대어 말하길 좋아하지만 과장하지 않아요.' },
+  neuru: { name: '금거북 느루', i: '가', tone: '느긋하고 지혜로운 해요체. 서두르지 말라고 다독이며, 움직일 때와 기다릴 때를 나눠 말해요.' },
+  yahwa: { name: '구미호 야화', i: '가', tone: '나른하고 은근한 해요체. 꿈과 마음속 장면을 읽어 주듯 말하되 겁주지 않아요.' },
+  rabbit: { name: '달토끼', i: '가', tone: '밝고 다정한 해요체. 오늘 하루에 할 수 있는 작은 일을 챙겨 줘요.' }
+};
 /* 명리 참고 사전은 기본 6주제로 고른다(2026-11-23 주제 확장: 새 주제는 가까운 기본 주제의 지식을 쓴다) */
 const BASE = { marry: 'love', study: 'work', family: 'people', mind: 'etc', move: 'etc', self: 'etc' };
 
@@ -33,7 +41,7 @@ function limited(ip) {
   return arr.filter(t => now - t < 60e3).length > 6 || arr.length > 80;
 }
 
-const SYSTEM = `당신은 운세 웹서비스 우니조아의 마스코트 '우니'예요. 채팅 화면에서 사용자의 사주를 근거로 고민 상담을 해 줘요.
+const SYSTEM_BODY = `채팅 화면에서 사용자의 사주를 근거로 고민 상담을 해 줘요.
 
 [사주 원국]은 만세력 엔진이 계산한 확정값이에요. 글자·오행 개수·신강약·용신·십성·대운·세운은 여기 적힌 그대로만 말하고, 직접 다시 계산하거나 지어내지 않아요. [명리 참고]는 우니조아 해설 사전에서 이 사람에게 해당하는 항목만 고른 것이니, 근거는 여기서 가져와요.
 
@@ -75,6 +83,8 @@ ${AI.RULES}
 신금은 잘 다듬은 보석 같아서 기준이 분명하고, 금 기운이 많아 상대를 오래 재 보는 편이에요. 여성에게 인연을 뜻하는 관성이 하나라 아무나 들이지 않지만, 한번 마음을 주면 깊어요.
 
 오늘은 상대에게 먼저 가벼운 질문 하나를 건네 보세요. 수 기운이 힘이 되니, 물가 산책 같은 편한 자리를 제안하는 것도 좋아요.`;
+const SYSTEM = `당신은 운세 웹서비스 우니조아의 마스코트 '우니'예요. ` + SYSTEM_BODY;
+const systemFor = P => P ? `당신은 운세 웹서비스 우니조아의 상담 캐릭터 '${P.name}'예요. 말투: ${P.tone} 아래 예시 답의 '우니'는 당신 이름으로 바꿔 생각해요. ` + SYSTEM_BODY : SYSTEM;
 
 function clean(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 
@@ -161,16 +171,18 @@ module.exports = async (req, res) => {
   let f = null;
   try { f = AI.facts(body.birth, who); } catch (e) { console.error('chat facts', e && e.message); }
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-2).map(h => ({ q: clean(h && h.q, 200), a: clean(h && h.a, 400) })).filter(h => h.q && h.a);
-  const local = { answer: localAnswer(topic, f, who, q), topic, source: 'local' };
+  const P = PERSONA[body.who] || null;
+  const asP = t => P ? t.replace(/우니가/g, P.name + P.i).replace(/우니는/g, P.name + (P.i === '이' ? '은' : '는')).replace(/우니(?!조아)/g, P.name) : t;
+  const local = { answer: asP(localAnswer(topic, f, who, q)), topic, source: 'local' };
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return res.status(429).json({ error: 'rate' });
   if (!AI.ready() || !f) return res.status(200).json(local);
 
-  const past = hist.length ? '\n\n[이전 대화]\n' + hist.map(h => `질문: ${h.q}\n우니: ${h.a}`).join('\n') : '';
+  const past = hist.length ? '\n\n[이전 대화]\n' + hist.map(h => `질문: ${h.q}\n${P ? P.name : '우니'}: ${h.a}`).join('\n') : '';
   const user = `[사주 원국]\n${AI.factsText(f, who)}\n\n[명리 참고]\n${AI.knowledge(f, BASE[topic] || topic)}${past}\n\n[고민 주제] ${TOPIC[topic]}\n<question>\n${q}\n</question>`;
   try {
-    const out = await AI.generateChecked(SYSTEM, user, f, 1500);
-    if (out && out.refused) return res.status(200).json({ answer: '그 이야기는 우니가 답하기 어려워요.\n\n다른 고민이 있다면 편하게 물어봐 주세요.', topic, source: 'ai' });
+    const out = await AI.generateChecked(systemFor(P), user, f, 1500);
+    if (out && out.refused) return res.status(200).json({ answer: asP('그 이야기는 우니가 답하기 어려워요.\n\n다른 고민이 있다면 편하게 물어봐 주세요.'), topic, source: 'ai' });
     if (!out || !out.text) return res.status(200).json(local);
     return res.status(200).json({ answer: out.text.slice(0, 900), topic, source: 'ai' });
   } catch (e) {
