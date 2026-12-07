@@ -14,12 +14,12 @@
       hello:'{n}, 오셨어요. 사주는 미리 펼쳐 두었어요. 무엇이든 하나만 물어보세요.',
       chips:['올해 이직해도 될까요','저는 어떤 사람이에요','지금 힘든 게 언제 끝나요'],
       items:['one','life','@정통 사주 풀이|여덟 글자 하나하나 · 출시 후'], rec:'y2027' },
-    { id:'dory', name:'홍연 도령', short:'도령', ch:'緣', img:'', tab:'연애·궁합·재회', area:'연애 · 궁합 · 재회', topic:'love',
+    { id:'dory', name:'홍연 도령', short:'도령', ch:'緣', img:'v2-dory', pos:'50% 18%', tab:'연애·궁합·재회', area:'연애 · 궁합 · 재회', topic:'love',
       say:'인연은 실처럼 이미 이어져 있어요. 어디쯤 걸려 있는지 같이 봐요.',
       hello:'인연 이야기라면 제가 들을게요. 그 사람 생일을 알면 더 또렷하게 보여요.',
       chips:['그 사람 속마음이 궁금해요','헤어진 사람, 다시 올까요','고백은 언제가 좋을까요'],
       items:['love','duo','@재회 궁합|다시 이어질 수 있을까 · 출시 후'], rec:'love' },
-    { id:'neuru', name:'금거북 느루', short:'느루', ch:'財', img:'', tab:'돈·일·2027', area:'돈 · 일 · 2027 · 대운', topic:'money',
+    { id:'neuru', name:'금거북 느루', short:'느루', ch:'財', img:'v2-neuru', pos:'62% 40%', tab:'돈·일·2027', area:'돈 · 일 · 2027 · 대운', topic:'money',
       say:'서두르지 않아도 돼요. 움직일 달은 이미 정해져 있으니까요.',
       hello:'천천히 말씀하세요. 돈과 일은 서두르는 쪽이 늘 손해를 보더군요.',
       chips:['돈이 왜 안 모일까요','부업 해도 될까요','이직은 언제가 좋아요'],
@@ -29,9 +29,9 @@
       hello:'어젯밤 무슨 꿈을 꾸셨어요? 흐릿해도 괜찮아요. 기억나는 장면 하나면 돼요.',
       chips:['뱀이 나오는 꿈','돌아가신 분이 나온 꿈','이가 빠지는 꿈'],
       items:['dream','@타로 세 장|마음 가는 카드 세 장 · 출시 후'], rec:'dream' },
-    { id:'rabbit', name:'달토끼', short:'달토끼', ch:'月', img:'v2-rabbit', fit:'contain', tab:'매일 무료', area:'오늘 운세 · 부적 · 행운 숫자', topic:'day',
-      say:'오늘 것은 제가 챙길게요. 매일 자정에 새로 바뀌어요.',
-      hello:'오늘 것 챙겨 왔어요. 궁금한 거 있으면 편하게 물어봐요.',
+    { id:'unijoa', name:'우니와 조아', short:'우니·조아', ch:'福', img:'uj-duo', fit:'contain', cute:true, tab:'매일 무료', area:'오늘 운세 · 부적 · 행운 숫자', topic:'day',
+      say:'오늘 것은 우리가 챙길게요! 매일 자정에 새로 바뀌어요.',
+      hello:'우니랑 조아가 오늘 것 챙겨 왔어요. 궁금한 거 있으면 편하게 물어봐요!',
       chips:['오늘 조심할 거 있어?','오늘 입으면 좋은 색','오늘 연락해도 될까?'],
       items:['lucky','rank','sal','today'], rec:'lucky' }
   ];
@@ -43,7 +43,7 @@
     life:{ title:'타고난 내 운, 전부 펼치기', free:'프롤로그와 1~3장', meta:'12장', price:'29,900원', img:'v2-life', cat:'나라는 사람', href:'#/r/life' },
     one:{ title:'고민 하나, 날짜까지 판정', free:'되는지 · 언제 · 할 일', meta:'', price:'3,900원', img:'', cat:'고민 하나', href:'#/r/one' },
     dream:{ title:'꿈 풀이', free:'꿈의 흐름 · 길흉 · 오늘의 처방', meta:'', price:'1,900원', img:'v2-yahwa', href:'/#dream' },
-    lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 4개와 고른 이유', price:'무료', img:'v2-rabbit', href:'#/lucky' },
+    lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 4개와 고른 이유', price:'무료', img:'u-pouch', href:'#/lucky' },
     rank:{ title:'2027 내 운 순위', free:'재물 · 연애 · 건강, 친구랑 비교', price:'무료', href:'#/rank' },
     sal:{ title:'내 사주에 이 살이 있을까', free:'도화살 · 홍염살 · 역마살 · 천을귀인', price:'무료', href:'#/sal/dohwa' },
     today:{ title:'오늘 운세 · 오늘 부적', free:'아침 7시 카톡으로도 받기', price:'무료', href:'/' }
@@ -98,9 +98,9 @@
   function arch(c, w, h){
     var inner = c.img ? img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%') + (c.fit ? ';object-fit:' + c.fit : ''))
       : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>';
-    return '<span class="arch"' + (w ? ' style="width:' + w + 'px;height:' + h + 'px"' : '') + '>' + inner + '</span>';
+    return '<span class="arch' + (c.cute ? ' cute' : '') + '"' + (w ? ' style="width:' + w + 'px;height:' + h + 'px"' : '') + '>' + inner + '</span>';
   }
-  function av(c){ return '<span class="av">' + (c.img ? img(c.img, '', 'object-position:' + (c.pos || '50% 40%') + (c.fit ? ';object-fit:' + c.fit : '')) : c.ch) + '</span>'; }
+  function av(c){ return '<span class="av' + (c.cute ? ' cute' : '') + '">' + (c.img ? img(c.img, '', 'object-position:' + (c.pos || '50% 40%') + (c.fit ? ';object-fit:' + c.fit : '')) : c.ch) + '</span>'; }
   function h2(t){ return '<div class="h2row"><h2>' + t + '</h2><span class="dia" aria-hidden="true">◆</span></div>'; }
   function back(t, to){ return '<div class="back"><a href="' + (to || '#/') + '" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>' + t + '</span></div>'; }
   function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
@@ -203,7 +203,7 @@
         TABS.map(function(t, i){ return '<button type="button" role="tab" class="chip' + (i === tab ? ' on' : '') + '" aria-selected="' + (i === tab) + '" data-tab="' + i + '">' + t + '</button>'; }).join('') + '</div>' +
         reps.map(repCard).join('') + '</section>' +
       '<a class="paperban" href="#/r/one"><span class="seal" aria-hidden="true">問</span><span class="t"><b>질문 하나만 콕 집어서</b><small>되는지, 언제인지, 뭘 하면 되는지</small></span><span class="p">3,900원</span></a>' +
-      '<section class="sec"><div class="rabbithead">' + img('v2-rabbit', '') + '<h2>무료로 가볍게 · 달토끼가 챙겨 줘요</h2></div>' +
+      '<section class="sec"><div class="rabbithead">' + img('uj-duo', '') + '<h2>무료로 가볍게 · 우니와 조아가 챙겨 줘요</h2></div>' +
         '<a class="row" href="#/rank"><span class="t"><b>2027 내 운 순위</b><small>재물·연애·건강, 친구랑 링크로 비교해요</small></span><em>보기</em></a>' +
         '<div class="trio" style="margin-top:10px"><a href="/">오늘 운세</a><a href="/">오늘 부적</a><a href="/">꿈해몽</a></div>' +
         '<p class="note" style="margin-top:16px">내 사주에 이 살이 있을까</p><div class="wrapchips" style="margin-top:8px">' +
@@ -234,7 +234,7 @@
         '<span class="cap"><small>' + c.area + '</small><b>' + c.name + '</b></span></section>' +
       '<p class="say">“' + c.say + '”</p>' +
       '<section class="sec" style="padding-top:24px">' + h2(josa(c.name, '이', '가') + ' 보는 풀이') + items +
-        (c.id !== 'rabbit' ? '<a class="row dash" style="margin-top:22px" href="#/chat/' + i + '"><span class="t"><b>' + josa(c.short, '에게', '에게') + ' 직접 물어보기</b><small>하루 1번 무료</small></span><em>물어보기</em></a>' : '') +
+        (c.id !== 'unijoa' ? '<a class="row dash" style="margin-top:22px" href="#/chat/' + i + '"><span class="t"><b>' + josa(c.short, '에게', '에게') + ' 직접 물어보기</b><small>하루 1번 무료</small></span><em>물어보기</em></a>' : '') +
       '</section><div style="height:30px"></div></div>';
   };
 
@@ -282,7 +282,7 @@
     var numsHtml = NUMS_ON ? '<div class="nums">' + L.nums.map(function(o){ return '<span class="num">' + o.n + '</span>'; }).join('') + '</div>' : '';
     var lack = r.cnt[r.yong] === 0 ? '하나도 없는' : '모자란';
     return '<div class="scr">' + back('오늘 내 사주의 행운 숫자') +
-      '<section class="luckbox">' + img('v2-rabbit', '') + '<p class="tiny" style="font-size:13px;color:var(--sub)">' + ds + ' · ' + esc(N) + '</p>' + numsHtml +
+      '<section class="luckbox">' + img('u-wave', '') + '<p class="tiny" style="font-size:13px;color:var(--sub)">' + ds + ' · ' + esc(N) + '</p>' + numsHtml +
         '<p style="font-family:var(--serif);font-size:16px;line-height:1.5;color:var(--head)">' + EL_SHORT[r.yong] + ' 기운이 필요한 사주라,<br>오늘은 이 기운 쪽 숫자가 붙어요.</p></section>' +
       (NUMS_ON ? '<section class="sec" style="padding-top:24px">' + h2('왜 이 숫자인지') + L.nums.map(function(o){ return '<div class="why"><b>' + o.n + '</b><span>' + o.why + '</span></div>'; }).join('') : '<section class="sec" style="padding-top:24px">' + h2('오늘 챙길 것')) +
         '<div class="trip"><span>행운 색<br><b>' + L.el.color.split(',')[0] + '</b></span><span>방향<br><b>' + L.el.dir + '</b></span><span>하면 좋은 일<br><b>' + L.el.act.split(',')[0] + '</b></span></div></section>' +
@@ -436,5 +436,26 @@
   fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){
     if (j && j.cfg && j.cfg.nums === false){ NUMS_ON = false; route(); }
   }).catch(function(){});
+  /* 가로 줄(캐릭터·칩·물어보기 상대): PC에서도 마우스로 끌어 넘기기. 터치는 브라우저 기본 스크롤 */
+  (function(){
+    var ROWS = '.cast,.chips,.who', st = null, moved = false;
+    document.addEventListener('mousedown', function(e){
+      if (e.button !== 0) return;
+      var row = e.target.closest && e.target.closest(ROWS);
+      if (!row || row.scrollWidth <= row.clientWidth + 2) return;
+      st = { row:row, x:e.clientX, left:row.scrollLeft }; moved = false;
+      e.preventDefault();   /* 글자 선택·그림 끌기 막기 */
+    });
+    document.addEventListener('mousemove', function(e){
+      if (!st) return;
+      var dx = e.clientX - st.x;
+      if (!moved){ if (Math.abs(dx) < 6) return; moved = true; st.row.classList.add('hs-drag'); }
+      st.row.scrollLeft = st.left - dx;
+    });
+    function up(){ if (!st) return; var row = st.row; st = null; if (moved){ row.classList.remove('hs-drag'); setTimeout(function(){ moved = false; }, 0); } }
+    document.addEventListener('mouseup', up); window.addEventListener('blur', up);
+    document.addEventListener('click', function(e){ if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    document.addEventListener('dragstart', function(e){ if (e.target.closest && e.target.closest(ROWS)) e.preventDefault(); });
+  })();
   route();
 })();
