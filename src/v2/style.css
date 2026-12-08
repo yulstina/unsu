@@ -274,3 +274,27 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 .cast,.chips,.who{cursor:grab}
 .hs-drag{cursor:grabbing;scroll-snap-type:none!important;user-select:none}
 
+
+/* ---- 12-08 섹션 1: 홈 '부름' (언니 피드백 7막의 1막) ---- */
+.hero.call{height:600px}
+.hero.call .tit{bottom:28px}
+.who-tag{display:inline-block;font-family:var(--serif);font-size:13px;color:var(--gold2);letter-spacing:.04em;padding:3px 10px;border:1px solid rgba(212,175,106,.5);border-radius:999px;background:rgba(13,11,30,.45);margin-bottom:10px}
+.hero.call h1{font-size:30px;line-height:1.32}
+.hero.call p{font-family:var(--serif);font-size:15.5px;line-height:1.7;color:#E4DAF4;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.hero.call .btn{margin-top:18px}
+.say1,.say2,.say3{opacity:0;transform:translateY(6px);animation:say .7s ease-out forwards}
+.say1{animation-delay:.15s}.say2{animation-delay:.9s}.say3{animation-delay:1.6s}
+@keyframes say{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.say1,.say2,.say3{opacity:1;transform:none;animation:none}}
+.lockline{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(212,175,106,.5);background:rgba(13,11,30,.35);text-decoration:none;color:var(--tx)}
+.lockline .t{display:flex;flex-direction:column;gap:4px}
+.lockline small{font-size:11px;color:var(--gold2)}
+.lockline b{font-family:var(--serif);font-weight:400;font-size:14px;line-height:1.6}
+.lockline .lk{flex:none;font-size:16px;opacity:.8}
+/* 출시가 기한 바(진짜 기한만) */
+#deal{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px));width:100%;max-width:480px;display:flex;align-items:center;gap:10px;padding:9px 16px;background:linear-gradient(90deg,rgba(184,66,58,.92),rgba(120,40,70,.92));color:#FBEFE6;font-size:12.5px;z-index:19}
+#deal b{font-weight:700}
+#deal .clk{font-variant-numeric:tabular-nums;font-weight:700;color:#FFE3B0}
+#deal .aft{margin-left:auto;opacity:.85}
+#deal[hidden]{display:none}
+body.has-deal #app{padding-bottom:calc(var(--tab) + 40px + env(safe-area-inset-bottom,0px))}

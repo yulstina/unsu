@@ -126,6 +126,21 @@
   function callName(me){ var n = me && me.name ? me.name.trim() : ''; return n ? n + ' 님' : '당신'; }
   function needMe(next){ if (getMe()) return false; go('#/birth?next=' + encodeURIComponent(next)); return true; }
 
+
+  /* 출시가 기한 바: 진짜 기한(2027-01-31 23:59:59 KST)만 센다. 새로고침해도 줄지 않는 가짜 시계 금지 */
+  var DEAL_END = Date.UTC(2027, 0, 31, 14, 59, 59), $deal = null, dealT = 0;
+  function dealText(){
+    var ms = DEAL_END - Date.now(); if (ms <= 0) return '';
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sec = Math.floor(ms % 6e4 / 1e3);
+    function z(n){ return (n < 10 ? '0' : '') + n; }
+    return '<b>출시가 D-' + d + '</b><span class="clk">' + z(h) + ':' + z(m) + ':' + z(sec) + '</span><span class="aft">2월 1일부터 리포트 24,900원</span>';
+  }
+  function dealShow(on){
+    if (!$deal){ $deal = document.createElement('div'); $deal.id = 'deal'; $deal.setAttribute('role', 'status'); document.body.appendChild($deal); }
+    var t = on ? dealText() : '';
+    $deal.hidden = !t; document.body.classList.toggle('has-deal', !!t);
+    clearInterval(dealT); if (t){ $deal.innerHTML = t; dealT = setInterval(function(){ var x = dealText(); if (x) $deal.innerHTML = x; else dealShow(false); }, 1000); }
+  }
   /* ---------------- 행운 숫자 (무료, 매일 자정 바뀜) ----------------
      PG 안전 규칙(2026-11-21): 숫자는 무료로만, 판매 상품에 넣지 않음, 로또·추첨·당첨 같은 말 금지. 서버 LUCKY_NUMS=0 이면 숨김 */
   var NUMS_ON = true;
@@ -183,17 +198,22 @@
     var nums = L && NUMS_ON ? L.nums.map(function(o){ return '<span class="num">' + o.n + '</span>'; }).join('')
       : [0,0,0,0].map(function(){ return '<span class="num q">?</span>'; }).join('');
     var luckyBody = L
-      ? '<p class="note" style="margin:0 0 14px">' + esc(callName(me)) + ' 사주에 필요한 ' + EL_SHORT[r.yong] + ' 기운에서 골랐어요.</p><a class="btn" href="#/lucky">왜 이 숫자인지 보기</a>'
-      : '<p class="note" style="margin:0 0 14px">생년월일을 넣으면 내 사주에 필요한 기운에서 숫자 4개를 골라 드려요. 무료예요.</p><a class="btn" href="#/birth?next=lucky">내 행운 숫자 받기</a>';
+      ? '<p class="note" style="margin:0 0 14px">' + esc(callName(me)) + ' 사주에 모자란 ' + EL_SHORT[r.yong] + ' 기운을 채우는 숫자예요.</p><a class="btn ghost" href="#/lucky">왜 이 숫자인지 보기</a>'
+      : '<p class="note" style="margin:0 0 14px">생년월일만 알려 주면, 내 사주에 모자란 기운을 채우는 숫자 4개를 골라 드려요.</p><a class="btn" href="#/birth?next=lucky">내 시크릿 넘버 받기</a>';
     var tab = V.home.tab || 0;
     var reps = HOME_REPORTS.filter(function(k){ return !tab || PROD[k].cat === TABS[tab]; });
     if (TABS[tab] === '고민 하나') reps = ['one'];
     return '<div class="scr">' +
-      '<section class="hero" aria-label="대표 그림">' + img('v2-hero', '열두 띠와 팔괘가 새겨진 금빛 원반에 손을 뻗은 여인') +
+      '<section class="hero call" aria-label="별을 읽는 여인의 부름">' + img('v2-hero', '열두 띠와 팔괘가 새겨진 금빛 원반에 손을 뻗은 여인') +
         '<header><span class="logo">우니조아</span><a href="#/my">내 리포트 찾기</a></header>' +
-        '<div class="tit"><h1>고민 하나,<br>날짜까지 판정해 드려요</h1><p>태어난 날의 여덟 글자로, 되는지와 언제인지를 말씀드려요.</p></div></section>' +
-      '<section class="lucky" aria-labelledby="lk"><div class="top"><h2 id="lk">오늘 내 사주의 행운 숫자</h2><span class="tiny">매일 자정에 바뀌어요</span></div>' +
-        (NUMS_ON ? '<div class="nums">' + nums + '</div>' : '<div style="height:14px"></div>') + luckyBody + '</section>' +
+        '<div class="tit"><span class="who-tag">별을 읽는 여인</span>' +
+          '<h1 class="say1">' + (me ? esc(me.name ? me.name : '그대') + ', 또 왔구나.' : '왔구나.<br>기다리고 있었다.') + '</h1>' +
+          '<p class="say2">' + (me ? '네 별은 오늘도 그 자리에 있다.<br>오늘의 숫자부터 짚어주마.' : '하늘 장부에 네 이름이 한 줄 있더구나.<br>너만의 시크릿 넘버, 내가 짚어주마.') + '</p>' +
+          '<a class="btn say3" href="' + (me ? '#lk' : '#/birth?next=lucky') + '"' + (me ? ' data-act="tolucky"' : '') + '>' + (me ? '오늘의 숫자 보기' : '따라가기') + '</a></div></section>' +
+      '<section class="lucky" aria-labelledby="lk"><div class="top"><h2 id="lk">오늘의 시크릿 넘버</h2><span class="tiny">매일 자정에 바뀌어요 · 무료</span></div>' +
+        (NUMS_ON ? '<div class="nums">' + nums + '</div>' : '<div style="height:14px"></div>') + luckyBody +
+        (L ? '<a class="lockline" href="#/cat/0"><span class="t"><small>여인의 말</small><b>"숫자만 알면 뭘 하느냐. 이 숫자가 가장 세게 열리는 해는 <span class="mask" aria-label="리포트에서 공개">0000년</span>이다."</b></span><span class="lk" aria-hidden="true">🔒</span></a>' : '') +
+      '</section>' +
       '<section style="padding-top:30px">' + '<div class="pad">' + h2('누구에게 물어볼까요') + '</div><div class="cast">' +
         CAST.map(function(c, i){ return '<a href="#/cat/' + i + '">' + arch(c) + '<strong>' + esc(c.name) + '</strong><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
       '<section class="sec">' + h2('요즘 무슨 고민 있으세요') + '<div class="worries">' +
@@ -212,6 +232,8 @@
       '</section>' + foot() + '</div>';
   };
   V.home.bind = function(){
+    var tl = $app.querySelector('[data-act=tolucky]');
+    if (tl) tl.onclick = function(e){ e.preventDefault(); document.getElementById('lk').scrollIntoView({ behavior:'smooth', block:'center' }); };
     $app.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ V.home.tab = +b.dataset.tab; var y = window.scrollY; route(); window.scrollTo(0, y); }; });
   };
   function repCard(k){
@@ -416,6 +438,7 @@
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
     bindCommon();
+    dealShow(name === '' || name === 'cat' || name === 'r');
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
     document.title = '우니조아 — ' + ({ '':'고민 하나, 날짜까지 판정해 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보' }[name] || '판정 리포트');
   }
