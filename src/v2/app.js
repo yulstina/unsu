@@ -9,32 +9,63 @@
 
   /* ---------------- 데이터 ---------------- */
   var CAST = [
-    { id:'reader', name:'별을 읽는 여인', short:'여인', ch:'命', img:'v2-reader', pos:'45% 25%', tab:'고민 하나·나라는 사람', area:'고민 하나 · 평생 사주', topic:'etc',
+    { id:'reader', epi:'하늘 장부를 지키는 별지기', legend:'천 년 동안 밤하늘 장부를 지켜 왔어요. 태어난 날의 별자리를 펼치면 그 사람이 걸어갈 길이 보인다고 해요.',  name:'별을 읽는 여인', short:'여인', ch:'命', img:'v2-reader', pos:'45% 25%', tab:'고민 하나·나라는 사람', area:'고민 하나 · 평생 사주', topic:'etc',
       say:'고민 하나만 말씀해 주세요. 되는지, 그리고 언제인지까지 읽어 드릴게요.',
       hello:'{n}, 오셨어요. 사주는 미리 펼쳐 두었어요. 무엇이든 하나만 물어보세요.',
       chips:['올해 이직해도 될까요','저는 어떤 사람이에요','지금 힘든 게 언제 끝나요'],
       items:['one','life','@정통 사주 풀이|여덟 글자 하나하나 · 출시 후'], rec:'y2027' },
-    { id:'dory', name:'적사 도령', short:'도령', ch:'緣', img:'v2-dory', pos:'40% 12%', tab:'연애·궁합·재회', area:'연애 · 궁합 · 재회', topic:'love',
+    { id:'dory', epi:'붉은 실을 잇는 도령', legend:'사람과 사람 사이에 걸린 붉은 실(赤絲)을 보는 도령이에요. 실이 엉킨 곳과 다시 이어질 자리를 짚어 줘요.',  name:'적사 도령', short:'도령', ch:'緣', img:'v2-dory', pos:'40% 12%', tab:'연애·궁합·재회', area:'연애 · 궁합 · 재회', topic:'love',
       say:'인연은 실처럼 이미 이어져 있어요. 어디쯤 걸려 있는지 같이 봐요.',
       hello:'인연 이야기라면 제가 들을게요. 그 사람 생일을 알면 더 또렷하게 보여요.',
       chips:['그 사람 속마음이 궁금해요','헤어진 사람, 다시 올까요','고백은 언제가 좋을까요'],
       items:['love','duo','@재회 궁합|다시 이어질 수 있을까 · 출시 후'], rec:'love' },
-    { id:'neuru', name:'금거북 느루', short:'느루', ch:'財', img:'v2-neuru', pos:'72% 30%', tab:'돈·일·2027', area:'돈 · 일 · 2027 · 대운', topic:'money',
+    { id:'neuru', epi:'천 년을 산 재물 거북', legend:'천 년을 살며 부자 만 명의 등껍질 무늬를 읽었대요. 돈이 들어오는 달과 새는 자리를 기억하는 거북이에요.',  name:'금거북 느루', short:'느루', ch:'財', img:'v2-neuru', pos:'72% 30%', tab:'돈·일·2027', area:'돈 · 일 · 2027 · 대운', topic:'money',
       say:'서두르지 않아도 돼요. 움직일 달은 이미 정해져 있으니까요.',
       hello:'천천히 말씀하세요. 돈과 일은 서두르는 쪽이 늘 손해를 보더군요.',
       chips:['돈이 왜 안 모일까요','부업 해도 될까요','이직은 언제가 좋아요'],
       items:['money','y2027','@사주로 보는 커리어|이직 · 합격 · 창업 시기 · 출시 후'], rec:'money' },
-    { id:'yahwa', name:'구미호 야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'58% 32%', tab:'꿈·타로', area:'꿈해몽 · 타로', topic:'mind',
+    { id:'yahwa', epi:'꿈길을 건너는 여우', legend:'아홉 꼬리로 꿈과 생시 사이를 오가는 여우예요. 꿈이 무엇을 말하려 했는지 가장 먼저 알아채요.',  name:'구미호 야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'58% 32%', tab:'꿈·타로', area:'꿈해몽 · 타로', topic:'mind',
       say:'어젯밤 꿈, 그냥 넘기기엔 아까워요. 무엇을 알려 주려 했는지 들려 드릴게요.',
       hello:'어젯밤 무슨 꿈을 꾸셨어요? 흐릿해도 괜찮아요. 기억나는 장면 하나면 돼요.',
       chips:['뱀이 나오는 꿈','돌아가신 분이 나온 꿈','이가 빠지는 꿈'],
       items:['dream','@타로 세 장|마음 가는 카드 세 장 · 출시 후'], rec:'dream' },
-    { id:'unijoa', name:'우니와 조아', short:'우니·조아', ch:'福', img:'uj-duo', fit:'contain', cute:true, tab:'매일 무료', area:'매일 무료 · 행운 숫자', topic:'day',
+    { id:'unijoa', epi:'매일 행운을 챙기는 토끼 둘', legend:'보라 망토 우니와 분홍 망토 조아. 매일 자정, 오늘 필요한 기운과 숫자를 새로 챙겨 와요.',  name:'우니와 조아', short:'우니·조아', ch:'福', img:'uj-duo', fit:'contain', cute:true, tab:'매일 무료', area:'매일 무료 · 행운 숫자', topic:'day',
       say:'오늘 것은 우리가 챙길게요! 매일 자정에 새로 바뀌어요.',
       hello:'우니랑 조아가 오늘 것 챙겨 왔어요. 궁금한 거 있으면 편하게 물어봐요!',
       chips:['오늘 조심할 거 있어?','오늘 입으면 좋은 색','오늘 연락해도 될까?'],
       items:['lucky','rank','sal','today'], rec:'lucky' }
   ];
+  /* 캐릭터 부름: 말풍선은 캐릭터 말투(반말·하오체), 값은 엔진 결과만 씀. 가린 값(mask)은 리포트에서 공개 */
+  var EL_K = ['나무', '불', '흙', '쇠', '물'];
+  function mask(t){ return '<span class="mask" aria-label="리포트에서 공개">' + t + '</span>'; }
+  function weakEl(r){ var m = 0; for (var i = 1; i < 5; i++) if (r.cnt[i] < r.cnt[m]) m = i; return m; }
+  var CALL = {
+    reader:function(n, r){ return [n + ', 네 여덟 글자를 펼쳐 두었다.',
+      '타고난 힘은 <b>' + r.strength + '</b>. 혼자 버티느라 애쓴 날이 많았겠구나.',
+      '고민 하나만 말해라. 되는지, 그리고 ' + mask('○○월') + '까지 짚어주마.']; },
+    dory:function(n, r){ var d = salCheck('dohwa', r);
+      return [n + ', 그대 새끼손가락에 걸린 실을 따라와 보았소.',
+        d.has.length ? '도화(桃花)가 사주에 들어 있구려. 사람이 먼저 다가오는 팔자요.' : '도화는 없지만, 실은 조용한 자리에서 단단히 이어지는 법이오.',
+        '그 실이 팽팽해지는 해는 ' + mask('0000년') + '이오.']; },
+    neuru:function(n, r){ var j = (r.dEl + 2) % 5, c = r.cnt[j];
+      return ['어디 보자… ' + n + ', 네 사주 무늬를 좀 읽어 볼까.',
+        '돈 자리인 <b>' + EL_K[j] + '</b> 기운이 ' + (c ? c + '개 있구먼. ' + (c >= 2 ? '그릇은 넉넉한데 새는 구멍이 있어.' : '그릇이 작은 게 아니라 아직 덜 열린 거야.') : '비어 있구먼. 그래서 벌어도 손에 안 붙었던 게야.'),
+        '서두르지 마. 돈이 들어오는 달은 ' + mask('○○월') + '로 이미 정해져 있으니.']; },
+    yahwa:function(n, r){ var w = weakEl(r);
+      return ['쉿, ' + n + '. 어젯밤 꿈, 아직 기억나?',
+        '네 사주엔 <b>' + EL_K[w] + '</b> 기운이 ' + (r.cnt[w] ? '옅어' : '비어 있어') + '. 꿈은 늘 모자란 쪽으로 말을 걸지.',
+        '그 꿈이 맞아떨어지는 날은 ' + mask('○일 안') + '이야. 들려줘 봐.']; },
+    unijoa:function(n, r){ return [n + ', 오늘 것 챙겨 왔어요!',
+        '오늘 가장 필요한 건 <b>' + EL_K[r.yong] + '</b> 기운이에요. 숫자 4개랑 색까지 골라 뒀어요.',
+        '매일 자정에 새로 바뀌니까 내일도 꼭 와요!']; }
+  };
+  var CALL0 = {
+    reader:['왔구나. 네 별자리를 아직 펼치지 못했다.', '생년월일을 내어 주면, 고민 하나를 날짜까지 짚어주마.'],
+    dory:['실 끝이 그대 쪽으로 와 있소.', '생년월일을 알려 주면 그 실이 어디로 이어졌는지 보여 드리리다.'],
+    neuru:['어서 와. 천천히 앉아.', '생년월일을 알려 주면 돈 그릇부터 읽어 주지.'],
+    yahwa:['쉿. 꿈 이야기는 조용히 해야 해.', '생년월일을 알려 주면 네 꿈이 어디서 왔는지 알려 줄게.'],
+    unijoa:['안녕하세요! 우니랑 조아예요.', '생년월일만 알려 주면 오늘의 숫자랑 색을 바로 챙겨 줄게요!']
+  };
   var PROD = {
     y2027:{ title:'2027년, 나는 언제 움직여야 할까', free:'올해 한 줄 판정, 가장 좋은 달 하나', meta:'8장 · 12달 달력', price:'19,900원', img:'v2-2027', cat:'올해와 앞으로', href:'#/r/y2027' },
     money:{ title:'내 돈은 어디서 나올까', free:'내 질문 판정, 골든타임 달', meta:'7장', price:'19,900원', img:'v2-money', cat:'돈·일·시험', href:'#/r/money' },
@@ -215,7 +246,7 @@
         (L ? '<a class="lockline" href="#/cat/0"><span class="t"><small>여인의 말</small><b>"숫자만 알면 뭘 하느냐. 이 숫자가 가장 세게 열리는 해는 <span class="mask" aria-label="리포트에서 공개">0000년</span>이다."</b></span><span class="lk" aria-hidden="true">🔒</span></a>' : '') +
       '</section>' +
       '<section style="padding-top:30px">' + '<div class="pad">' + h2('누구에게 물어볼까요') + '</div><div class="cast">' +
-        CAST.map(function(c, i){ return '<a href="#/cat/' + i + '">' + arch(c) + '<strong>' + esc(c.name) + '</strong><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
+        CAST.map(function(c, i){ return '<a href="#/cat/' + i + '">' + arch(c) + '<strong>' + esc(c.name) + '</strong><i class="epi">' + esc(c.epi) + '</i><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
       '<section class="sec">' + h2('요즘 무슨 고민 있으세요') + '<div class="worries">' +
         WORRIES.map(function(w){ return '<a class="worry" href="' + w.to + '"><i aria-hidden="true">' + w.ch + '</i><small>' + w.tag + '</small><b>' + w.q + '</b></a>'; }).join('') +
         '</div><p class="note">고르시면 무료 판정부터 보여 드려요. 가린 값이 궁금할 때만 결제하시면 돼요.</p></section>' +
@@ -254,7 +285,14 @@
       CAST.map(function(x, j){ return '<a class="chip' + (j === i ? ' on' : '') + '" role="tab" aria-selected="' + (j === i) + '" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + '</div>' +
       '<section class="arch bigarch">' + (c.img ? img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%') + (c.fit ? ';object-fit:contain;padding:30px' : '')) : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>') +
         '<span class="cap"><small>' + c.area + '</small><b>' + c.name + '</b></span></section>' +
-      '<p class="say">“' + c.say + '”</p>' +
+      '<p class="legend">' + c.legend + '</p>' +
+      (function(){
+        var me = getMe(), r = calc(me), n = me ? (me.name || '그대') : '', L = r ? CALL[c.id](esc(n), r) : CALL0[c.id], rp = PROD[c.rec];
+        return '<section class="callbox" aria-label="' + esc(c.name) + '의 말">' + av(c) + '<div class="lines">' +
+          L.map(function(t, k){ return '<p class="cl" style="animation-delay:' + (.2 + k * .7) + 's">' + t + '</p>'; }).join('') + '</div>' +
+          '<a class="btn" href="' + (r ? rp.href : '#/birth?next=' + encodeURIComponent('cat/' + i)) + '">' + (r ? (c.cute ? '오늘의 숫자 보기' : '따라가기') : '생년월일 알려 주기') + '</a>' +
+          (r && !c.cute ? '<p class="tiny" style="text-align:center;margin-top:8px">' + rp.title + ' · 무료로 먼저: ' + rp.free + '</p>' : '') + '</section>';
+      })() +
       '<section class="sec" style="padding-top:24px">' + h2(josa(c.name, '이', '가') + ' 보는 풀이') + items +
         (c.id !== 'unijoa' ? '<a class="row dash" style="margin-top:22px" href="#/chat/' + i + '"><span class="t"><b>' + josa(c.short, '에게', '에게') + ' 직접 물어보기</b><small>하루 1번 무료</small></span><em>물어보기</em></a>' : '') +
       '</section><div style="height:30px"></div></div>';
