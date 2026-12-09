@@ -80,4 +80,19 @@ const EVENT = {
 const eventOn = () => { const t = Date.now(); return t >= EVENT.from && t <= EVENT.to; };
 function bokPrize(rand){ let r = rand * 100; for (const [n, w] of EVENT.prizes){ if ((r -= w) < 0) return n; } return 10; }
 const SPEND_MAX = 5000;
-module.exports = { PKGS, PKG_SALE, COUPON, couponOn, couponPrice, EVENT, eventOn, bokPrize, PACKS, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, EARN, PRICES, AD_COIN_ON, PASSES, PASS_DREAM_MAX, SPEND_MAX };
+/* 개편판(v2) 리포트 가격 — 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'):
+   리포트 하나 12,900원(출시가 1/31까지 9,900원), 두 개 묶음 19,900원, 평생 사주 19,900원, 고민 하나 2,900원.
+   전체 묶음은 평생 사주가 열릴 때까지 팔지 않는다(all: 0). 화면 src/v2/app.js 의 V2P 와 같이 바꾼다 */
+const V2_END = Date.parse('2027-01-31T23:59:59+09:00');
+const V2_LIVE = ['y2027', 'money', 'love', 'duo'];   /* 지금 파는 리포트 */
+const V2_NAMES = { y2027: '2027 신년운세 리포트', money: '재물운 리포트', love: '인연 리포트', duo: '우리 둘 궁합 리포트', life: '평생 사주 리포트', one: '고민 하나 상세 풀이' };
+function v2Price(){ const L = Date.now() <= V2_END; return { rep: L ? 9900 : 12900, two: 19900, all: 0, life: 19900, one: 2900 }; }
+function v2Plan(key, plan){
+  if (!V2_LIVE.includes(key)) return null;
+  const P = v2Price(), pair = key === 'y2027' ? 'money' : 'y2027';
+  if (plan === 'one') return { items: [key], amount: P.rep, name: V2_NAMES[key] };
+  if (plan === 'two') return { items: [key, pair], amount: P.two, name: V2_NAMES[key] + ' 외 1개' };
+  if (plan === 'all' && P.all) return { items: V2_LIVE.slice(), amount: P.all, name: '리포트 전체' };
+  return null;
+}
+module.exports = { v2Price, v2Plan, V2_NAMES, V2_LIVE, PKGS, PKG_SALE, COUPON, couponOn, couponPrice, EVENT, eventOn, bokPrize, PACKS, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, EARN, PRICES, AD_COIN_ON, PASSES, PASS_DREAM_MAX, SPEND_MAX };
