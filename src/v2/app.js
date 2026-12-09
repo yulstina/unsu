@@ -150,6 +150,16 @@
     }[id];
     return inner ? '<span class="fx fx-' + id + '" aria-hidden="true">' + inner + '</span>' : '';
   }
+  /* 캐릭터 아치 줄: 넘길 때 가운데 카드는 크게, 멀어질수록 작고 흐리게(부드럽게) */
+  function bindCast(){
+    $app.querySelectorAll('.cast').forEach(function(row){
+      var cards = row.querySelectorAll('a'), raf = 0;
+      function upd(){ raf = 0; var mid = row.scrollLeft + row.clientWidth / 2, span = row.clientWidth * .62;
+        cards.forEach(function(a){ var d = Math.min(1, Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) / span); a.style.setProperty('--s', (1 - d * .14).toFixed(3)); a.style.setProperty('--o', (1 - d * .38).toFixed(3)); }); }
+      row.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(upd); }, { passive:true });
+      upd();
+    });
+  }
   /* 중요한 말에 밑줄(형광 밑줄): 기운·글자 수·해·합충·가린 달 */
   function hl(t){ return String(t).replace(/(\d{4}년|\d+글자|[가-힣]+\s기운|[가-힣]+(?:\(合\)|\(沖\)|\(三合\))|재다신약\(財多身弱\)|상위 \d+%)/g, '<u class="hl">$1</u>'); }
   function arch(c, w, h){
@@ -157,7 +167,8 @@
       : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>';
     return '<span class="arch' + (c.cute ? ' cute' : '') + '"' + (w ? ' style="width:' + w + 'px;height:' + h + 'px"' : '') + '>' + inner + fx(c.id) + '</span>';
   }
-  function av(c){ return '<span class="av' + (c.cute ? ' cute' : '') + '">' + (c.img ? img(c.img, '', 'object-position:' + (c.pos || '50% 40%') + (c.fit ? ';object-fit:' + c.fit : '')) : c.ch) + '</span>'; }
+  /* 아바타는 얼굴만 잘라 둔 그림(v2-face-<id>.webp)을 쓴다 */
+  function av(c){ return '<span class="av' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span>'; }
   function h2(t){ return '<div class="h2row"><h2>' + t + '</h2><span class="dia" aria-hidden="true">◆</span></div>'; }
   function back(t, to){ return '<div class="back"><a href="' + (to || '#/') + '" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>' + t + '</span></div>'; }
   function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
@@ -423,17 +434,24 @@
   var CHAT = { who:0, log:{} };
   function chatLeft(){ var c = ls('v2_chat') || {}; return c.day === today() ? Math.max(0, 1 - (c.n || 0)) : 1; }
   function chatUse(){ var c = ls('v2_chat') || {}; if (c.day !== today()) c = { day:today(), n:0 }; c.n++; ls('v2_chat', c); }
+  /* 2026-12-09 소율: 물어보기 UIUX 전면 개편. 얼굴 아바타로 상대 고르기 → 상대 소개 카드 → 대화 → 추천 질문 → 입력 */
   V.chat = function(i){
     i = Math.max(0, Math.min(CAST.length - 1, +i || 0)); CHAT.who = i;
     var c = CAST[i], me = getMe(), r = calc(me), N = callName(me), left = chatLeft();
-    var P = r && r.pillars;
-    var mini = P ? '<div class="mini">' + ['hour', 'day', 'month', 'year'].map(function(k){ var x = P[k]; return '<span><small>' + { hour:'시', day:'일', month:'월', year:'년' }[k] + '</small><i>' + (x ? x.sh : '?') + '</i><u>' + (x ? x.bh : '?') + '</u></span>'; }).join('') + '</div>' : '';
-    var log = (CHAT.log[c.id] || []).map(renderTurn).join('');
-    return '<div class="scr"><div class="chathead"><b>물어보기</b><small>오늘 무료 <b>' + left + '번</b> 남음</small></div>' +
-      '<div class="who">' + CAST.map(function(x, j){ return '<button type="button" data-who="' + j + '" aria-pressed="' + (j === i) + '">' + av(x) + '<span>' + x.short + '</span></button>'; }).join('') + '</div>' +
-      '<div class="log" id="log"><div class="msg">' + av(c) + '<div class="col"><span class="nm">' + c.name + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p>' + mini + '</div></div>' +
-        '<div class="qchips">' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' + log + '</div>' +
-      '<form class="composer" id="cf"><label for="cq" class="sr">질문 적기</label><input id="cq" maxlength="200" autocomplete="off" placeholder="' + josa(c.short, '에게', '에게') + ' 물어보기"><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>';
+    var turns = CHAT.log[c.id] || [], log = turns.map(renderTurn).join('');
+    var mine = r ? '<p class="ctx"><span class="dot" aria-hidden="true"></span>' + esc(N) + ' 사주(' + r.pillars.day.name + ' 일주)를 펼쳐 놓고 답해요</p>'
+      : '<a class="ctx link" href="#/birth?next=' + encodeURIComponent('chat/' + i) + '"><span class="dot" aria-hidden="true"></span>생년월일을 알려 주시면 내 사주로 답해요 ›</a>';
+    return '<div class="scr chat2">' +
+      '<header class="chtop"><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">오늘 무료 <b>' + left + '</b>번</span></header>' +
+      '<div class="who2" role="tablist" aria-label="물어볼 상대">' + CAST.map(function(x, j){
+        return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span></button>'; }).join('') + '</div>' +
+      '<section class="chcard"><span class="fav big' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><span class="t"><b>' + c.name + '</b><small>' + c.epi + '</small><span class="tags">' +
+        c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
+      '<div class="log2" id="log">' + mine +
+        '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
+        (turns.length ? '' : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
+        log + '</div>' +
+      '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><input id="cq" maxlength="200" autocomplete="off" placeholder="' + josa(c.short, '에게', '에게') + ' 궁금한 것 하나"><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
   };
   function renderTurn(t){
     var c = CAST[t.who];
@@ -441,7 +459,7 @@
       : t.a.map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('');
     var p = PROD[c.rec];
     var rec = !t.wait && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 판정</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 판정부터 · ' + p.price) + '</span></span></a>' : '';
-    return '<p class="me">' + esc(t.q) + '</p><div class="msg"><span style="flex:none;width:34px"></span><div class="col">' + ans + rec + '</div></div>';
+    return '<p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div>';
   }
   V.chat.bind = function(i){
     $app.querySelectorAll('[data-who]').forEach(function(b){ b.onclick = function(){ go('#/chat/' + b.dataset.who); }; });
@@ -774,7 +792,7 @@
     var R = duoScore(r, pr, na, nb), D = r.pillars.day, E = pr.pillars.day;
     return '<div class="scr mflow">' + top +
       '<section class="duohead"><div class="pp"><b class="g on e' + D.sEl + '">' + D.sh + '</b><b class="g on e' + D.bEl + '">' + D.bh + '</b><small>' + na + '</small></div>' +
-        '<div class="ring" style="--p:' + R.s + '"><b>' + R.s + '</b><small>점</small></div>' +
+        '<div class="dring" style="--p:' + R.s + '"><b>' + R.s + '</b><small>점</small></div>' +
         '<div class="pp"><b class="g on e' + E.sEl + '">' + E.sh + '</b><b class="g on e' + E.bEl + '">' + E.bh + '</b><small>' + nb + '</small></div></section>' +
       '<section class="mres"><div class="stamp ' + R.v[1] + '" aria-label="판정"><small>도령의 판정</small><b>' + R.v[0] + '</b></div>' +
         '<details class="why" open><summary>왜 이 점수인지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">60점에서 시작해 두 사람 일주와 오행이 맞물리는 만큼 더하고 빼요.</p></details></section>' +
@@ -805,7 +823,7 @@
   };
 
   /* ---------------- 라우터 ---------------- */
-  var TABMAP = { '':0, cat:1, chat:2, my:3 };
+  var TABMAP = { '':0, cat:1, chat:2, lucky:3, my:4 };
   function route(){
     var h = location.hash.replace(/^#\/?/, ''), q = h.split('?'), parts = q[0].split('/'), name = parts[0] || '', arg = parts[1];
     var params = {}; (q[1] || '').split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) params[a[0]] = decodeURIComponent(a[1] || ''); });
@@ -827,7 +845,7 @@
     $app.classList.toggle('notab', name === 'birth');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
-    bindCommon(); bindVideos();
+    bindCommon(); bindVideos(); bindCast();
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
     document.title = '우니조아 — ' + ({ '':'고민 하나, 날짜까지 판정해 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보' }[name] || '판정 리포트');
