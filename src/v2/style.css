@@ -143,9 +143,9 @@ img{display:block;max-width:100%}
 .luckbox .nums{gap:10px;margin:0}
 .luckbox .num{width:68px;height:68px;font-weight:700;font-size:26px;box-shadow:inset 0 0 0 4px var(--raise),inset 0 0 0 5px #8C7650}
 .luckbox p{margin:0}
-.why{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line2)}
-.why b{flex:none;width:34px;font-family:var(--serif);font-size:20px;font-weight:400;color:var(--gold2)}
-.why span{font-size:14px;line-height:1.6;color:var(--tx2)}
+.nwhy{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line2)}
+.nwhy b{flex:none;width:34px;font-family:var(--serif);font-size:20px;font-weight:400;color:var(--gold2)}
+.nwhy span{font-size:14px;line-height:1.6;color:var(--tx2)}
 .trip{display:flex;gap:8px;margin-top:10px}
 .trip span{flex:1;padding:12px 8px;border-radius:12px;background:var(--card2);font-size:13px;color:var(--tx2);text-align:center;line-height:1.5}
 .trip b{color:var(--head)}
@@ -579,3 +579,96 @@ a.rep:hover .arch img,.tease:hover img{transform:scale(1.06)}
 .seg button[aria-pressed=true]{background:#fff;color:#14102B;font-weight:800;border:0}
 .form input,.form select{border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--stroke2)}
 .form h1{font-weight:800}
+
+/* =====================================================================
+   2026-12-09 23시 소율: "캐릭터 영상화 + 콘텐츠별 여백·글꼴·크기·색 다시, 가독성, 탭메뉴 가독성, 내용은 밑줄"
+   글자 단계: 28 / 22 / 18 / 16(본문) / 14(보조) / 12.5(최소). 여백: 섹션 48, 카드 안 20, 카드 사이 12
+   ===================================================================== */
+:root{--tx:#F4F0FF;--tx2:#E6DFF7;--sub:#CBC2E6;--mute:#A79FC6;--head:#FFFFFF}
+body{font-size:16px;line-height:1.7}
+.sec{padding:48px 20px 0}
+.h2row{margin:0 0 16px}
+.h2row h2{font-size:22px;line-height:1.3}
+.note{font-size:14.5px;line-height:1.7;color:var(--sub);margin-top:14px}
+.tiny{font-size:12.5px;line-height:1.6;color:var(--mute)}
+.rep .t b,.item b,.row b,.tease .t b{font-size:17px;line-height:1.4;color:#fff}
+.rep .t small,.item small,.row small,.tease .t span{font-size:14px;line-height:1.55;color:var(--sub)}
+.rep{padding:16px}.item,.row{padding:18px 18px}
+.worry b{font-size:18px}
+.cast a{width:146px}.cast .arch{width:146px;height:188px}
+.cast strong{font-size:16px}.cast .epi{font-size:13px;line-height:1.45}.cast small{font-size:13px;color:var(--sub)}
+.legend{font-size:15.5px;line-height:1.8;color:var(--tx2);margin:18px 22px 0}
+.callbox{padding:24px 20px 20px}
+.callbox .cl{font-size:17px;line-height:1.75}
+.callbox .cl b{color:#fff;background:linear-gradient(transparent 58%,rgba(246,223,164,.38) 58%);padding:0 2px}
+.lucky{padding:22px 20px}
+.lucky .note{font-size:15px;color:var(--tx2)}
+.mq h1{font-size:24px;line-height:1.45}
+.opt{font-size:16.5px;padding:18px 20px}
+.mres .echo{font-size:16px;line-height:1.75;color:var(--tx2)}
+.tsk{padding:18px}.tsk p{font-size:17px;line-height:1.7}
+.why summary{font-size:15px;font-weight:700}
+.why ol{font-size:15.5px;line-height:1.8;gap:12px;color:var(--tx2)}
+.hrow small{font-size:13.5px}.hrow b{font-size:17px}
+.toc li b{font-size:15.5px}
+.nwhy span{font-size:15.5px;line-height:1.7}
+.salhead p,.verdict p{font-size:16px;line-height:1.8}
+.bar small{font-size:14px;line-height:1.6}
+.bub{font-size:16px;line-height:1.75}
+
+/* 밑줄 강조: 형광펜처럼 글자 아래쪽만 칠한다 */
+u.hl{text-decoration:none;color:#fff;font-weight:700;background:linear-gradient(transparent 58%,rgba(246,223,164,.38) 58%);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tsk u.hl{font-weight:600;background:linear-gradient(transparent 62%,rgba(245,179,203,.34) 62%)}
+
+/* 하단 탭: 더 크게, 안 고른 메뉴도 또렷하게, 고른 메뉴는 금 알약 + 점 */
+:root{--tab:70px}
+#tab{background:rgba(16,12,36,.9);padding:6px 8px}
+#tab a{color:#D9D1F0;font-size:12.5px;font-weight:700;gap:4px;position:relative}
+#tab svg{width:24px;height:24px}
+#tab a[aria-current=page]{background:linear-gradient(160deg,rgba(246,223,164,.26),rgba(246,223,164,.12));color:#FBE7B5}
+#tab a[aria-current=page]:after{content:'';position:absolute;top:6px;right:calc(50% - 20px);width:6px;height:6px;border-radius:50%;background:#F5B3CB}
+
+/* 영상 */
+.hero>video,.bigarch>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.hero.call:has(video):before{display:none}
+.motioncard{position:relative;display:block;margin:48px 20px 0;height:300px;border-radius:26px;overflow:hidden;border:1px solid var(--stroke2);text-decoration:none;color:#fff;box-shadow:var(--lift)}
+.motioncard>video,.motioncard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.motioncard:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,30,0) 35%,rgba(13,11,30,.9) 100%)}
+.motioncard .t{position:absolute;z-index:1;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.motioncard small{font-size:13px;font-weight:700;color:var(--gold3)}
+.motioncard b{font-size:22px;line-height:1.35}
+.motioncard:active{transform:scale(.98)}
+
+/* 캐릭터별 움직임 (가이드 2장): 여인=성도 회전·별빛, 도령=붉은 실 물결·꽃잎, 느루=엽전·금빛, 야화=여우불·안개, 우니조아=별 공전 */
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bigarch .cap{z-index:2}
+.fx i{position:absolute;display:block}
+.fx-reader .ring{left:50%;top:34%;width:120%;aspect-ratio:1;margin-left:-60%;border-radius:50%;border:1px dashed rgba(246,223,164,.38);transform-origin:50% 50%;animation:spin 40s linear infinite;mix-blend-mode:screen}
+.fx-reader .r2{width:80%;margin-left:-40%;top:44%;border-style:dotted;border-color:rgba(246,223,164,.5);animation-duration:26s;animation-direction:reverse}
+.fx .dust{width:4px;height:4px;border-radius:50%;background:#FBE7B5;box-shadow:0 0 8px 2px rgba(251,231,181,.8);left:calc(10% + var(--i) * 12%);bottom:-6px;opacity:0;animation:rise 6s ease-in infinite;animation-delay:calc(var(--i) * -.9s)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-260px) translateX(12px)}}
+.fx-dory .thread{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+.fx-dory path{fill:none;stroke:#FF5A6E;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:60 340;filter:drop-shadow(0 0 4px #FF3B5C);animation:flow 5s linear infinite}
+.fx-dory .t2{stroke:#FF8A9A;animation-duration:7s;animation-direction:reverse}
+@keyframes flow{to{stroke-dashoffset:-400}}
+.fx .petal{width:9px;height:7px;border-radius:70% 0 70% 0;background:#FFC7D6;opacity:0;left:calc(var(--i) * 17%);top:-10px;animation:fall 7s linear infinite;animation-delay:calc(var(--i) * -1.2s)}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translate(40px,300px) rotate(260deg)}}
+.fx-neuru .sheen{inset:-20% auto -20% -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,228,160,.35),transparent);animation:sheen 4.5s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes sheen{0%{transform:translateX(0)}60%,100%{transform:translateX(420%)}}
+.fx .coin{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,transparent 26%,#F6D27A 28%,#C9962E 70%);box-shadow:0 0 10px rgba(246,210,122,.7);left:calc(12% + var(--i) * 18%);top:calc(20% + var(--i) * 11%);animation:coin 4s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.8s)}
+@keyframes coin{from{transform:translateY(0) rotateY(0)}to{transform:translateY(-16px) rotateY(180deg)}}
+.fx-yahwa .mist{inset:auto -20% -10% -20%;height:45%;background:radial-gradient(60% 60% at 50% 100%,rgba(190,160,255,.35),transparent 70%);animation:mist 8s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.fx .fire{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#E9D8FF 10%,#A77BFF 45%,transparent 70%);left:calc(8% + var(--i) * 13%);bottom:0;opacity:0;animation:fire 5s ease-in infinite;animation-delay:calc(var(--i) * -.7s)}
+@keyframes fire{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-200px) translateX(-14px) scale(1.2)}}
+.fx-unijoa .orbit{left:50%;top:50%;width:84%;aspect-ratio:1;margin:-42% 0 0 -42%;animation:spin 14s linear infinite}
+.fx .star{width:8px;height:8px;left:50%;top:0;background:#FBE7B5;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);transform-origin:0 0;transform:rotate(calc(var(--i) * 72deg)) translate(0,0);
+  offset-path:none;filter:drop-shadow(0 0 4px #FBE7B5)}
+.fx-unijoa .star:nth-child(1){left:50%;top:0}.fx-unijoa .star:nth-child(2){left:98%;top:38%}.fx-unijoa .star:nth-child(3){left:80%;top:94%}.fx-unijoa .star:nth-child(4){left:16%;top:92%}.fx-unijoa .star:nth-child(5){left:0;top:36%}
+.cast .fx .dust,.cast .fx .fire{width:3px;height:3px}
+@media (prefers-reduced-motion:reduce){.fx{display:none}}
+.fx .star{transform:none}
+/* 밑줄: 형광 칠 대신 또렷한 금색 밑줄 */
+u.hl,.callbox .cl b{background:none;padding:0;color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:#E9C27A;text-decoration-thickness:2.5px;text-underline-offset:5px;text-decoration-skip-ink:none}
+.tsk u.hl{font-weight:600;text-decoration-color:#F5B3CB;text-decoration-thickness:2px;text-underline-offset:6px;background:none}
