@@ -12,7 +12,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const setMeta = (html, attr, key, val) => html.replace(new RegExp('(<meta ' + attr + '="' + key + '" content=")[^"]*(")'), (m, a, b) => a + esc(val) + b);
 
 module.exports = (req, res) => {
-  if (!page) page = globalThis.__WJ_INDEX_HTML || fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');   /* Cloudflare: worker/index.js 가 정적 파일에서 받아 넣어 준다 */
+  if (!page) page = globalThis.__WJ_INDEX_HTML || fs.readFileSync(path.join(__dirname, '..', 'public', 'old', 'index.html'), 'utf8');   /* Cloudflare: worker/index.js 가 정적 파일에서 받아 넣어 준다 */
   /* /i/코드 = 궁합 신청 링크(?i=), /s/코드 = 결과 공유(?r=) */
   const inv = String((req.query && req.query.i) || '');
   const code = inv || String((req.query && req.query.r) || '');

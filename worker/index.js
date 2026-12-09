@@ -111,7 +111,7 @@ export default {
       }
       if (name === 'share' && !indexHtml){
         /* api/share.js 는 Vercel 에선 파일에서 index.html 을 읽는다. 여기선 정적 파일에서 받아 넘긴다 */
-        const r = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));
+        const r = await env.ASSETS.fetch(new Request(url.origin + '/old/', { headers: { accept: 'text/html' } }));
         indexHtml = await r.text();
         globalThis.__WJ_INDEX_HTML = indexHtml;
       }
