@@ -99,7 +99,16 @@ export default {
       let name = null, extra = null;
       for (const [re, n, q] of REWRITE){ const m = path.match(re); if (m){ name = n; extra = typeof q === 'function' ? q(m) : q; break; } }
       if (!name){ const m = path.match(/^\/api\/([a-z]+)\/?$/); if (m) name = m[1]; }
-      if (name === 'og') return withHeaders(await og(url), path);
+      if (name === 'og'){
+        /* 2026-12-09: Worker 응답은 Cloudflare 가장자리에 저절로 캐시되지 않는다 → 같은 카드는 한 번만 그리고 캐시에서 바로 준다.
+           (카카오 미리보기 수집기는 기다려 주는 시간이 짧아서 매번 새로 그리면 카드 없이 주소만 갈 수 있다) */
+        const cache = caches.default, key = new Request(url.toString(), { method: 'GET' });
+        const hit = await cache.match(key);
+        if (hit) return hit;
+        const resp = withHeaders(await og(url), path);
+        if (resp.status === 200) ctx.waitUntil(cache.put(key, resp.clone()));
+        return resp;
+      }
       if (name === 'share' && !indexHtml){
         /* api/share.js 는 Vercel 에선 파일에서 index.html 을 읽는다. 여기선 정적 파일에서 받아 넘긴다 */
         const r = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));
