@@ -159,7 +159,7 @@ ${d.html()}
 <script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
 <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/v2/v2.css?v=${ver(v2css)}">
 </head>
 <body>
