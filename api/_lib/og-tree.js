@@ -9,7 +9,7 @@ function tree(c, png) {
   for (let i = 0; i < 46; i++) { const s = 2 + r() * 4; stars.push(h({ position: 'absolute', left: r() * 1200, top: r() * 630, width: s, height: s, borderRadius: 9, background: '#fff', opacity: .2 + r() * .55 })); }
   const body = [];
   body.push(h({ fontSize: 32, color: '#DCD2FF' }, c.kicker));
-  const F = c.chips ? (c.head.length > 14 ? 36 : 44) : (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
+  const F = c.chips ? (c.head.length > 14 ? 36 : 44) : (c.rows && c.rows.length === 1) ? (c.head.length > 15 ? 38 : 48) : (c.head.length > 26 || (c.rows && c.rows.length > 1 && c.head.length > 15)) ? 46 : 58;   /* 두 줄까지만, 길면 글자를 줄인다 */
   body.push(h({ fontSize: F, color: '#FFF4D8', lineHeight: 1.25, marginTop: 12, letterSpacing: '-0.02em', flexShrink: 0, maxHeight: Math.ceil(F * 1.25 * 2) + 4, overflow: 'hidden' }, c.head));
   if (c.kind !== 's' && c.kws && c.kws.length) body.push(h({ marginTop: 18, gap: 12, flexShrink: 0 }, c.kws.map(k => h({ fontSize: 26, color: '#F6D98C', padding: '6px 18px', borderRadius: 999, border: '2px solid rgba(246,217,140,.75)', background: 'rgba(246,217,140,.14)' }, '#' + k))));
   if (c.kind !== 's' && c.line) body.push(h({ fontSize: 30, color: '#fff', marginTop: 16, flexShrink: 0 }, '“' + c.line + '”'));
@@ -19,7 +19,15 @@ function tree(c, png) {
   if (c.nums) body.push(h({ marginTop: 30, gap: 16 }, c.nums.map(n => h({ minWidth: 104, height: 84, padding: '0 22px', borderRadius: 22, alignItems: 'center', justifyContent: 'center', fontSize: 46, color: '#f5d48a',
     background: 'rgba(245,212,138,.14)', border: '2px solid #f5d48a' }, String(n)))));
   const tight = !!c.chips;   /* 부적: 칸 + 점수 3줄이 함께 들어가 줄 간격을 줄인다 */
-  if (c.rows) body.push(h({ flexDirection: 'column', marginTop: tight ? 16 : 26, gap: c.rows.length > 1 ? (tight ? 4 : 14) : 0, width: 640 }, c.rows.map(rw => h({ alignItems: 'center', gap: 20, height: tight ? 46 : 'auto' }, [
+  /* 점수가 하나뿐(궁합)이면 숫자를 크게 (2026-12-09) */
+  if (c.rows && c.rows.length === 1) body.push(h({ flexDirection: 'column', marginTop: 18, width: 520 }, [
+    h({ alignItems: 'flex-end', gap: 16 }, [
+      h({ fontSize: 108, lineHeight: 1, color: '#F6D98C', letterSpacing: '-0.03em' }, String(c.rows[0][1])),
+      h({ flexDirection: 'column', marginBottom: 12 }, [h({ fontSize: 26, color: '#e6e1f7' }, c.rows[0][0]), h({ fontSize: 46, color: '#FFF4D8', lineHeight: 1.1 }, '점')])
+    ]),
+    h({ marginTop: 10, width: 520, height: 16, borderRadius: 8, background: 'rgba(255,255,255,.16)' }, [h({ width: Math.max(4, Math.min(100, c.rows[0][1])) + '%', height: 16, borderRadius: 8, background: '#F6D98C' })])
+  ]));
+  else if (c.rows) body.push(h({ flexDirection: 'column', marginTop: tight ? 16 : 26, gap: c.rows.length > 1 ? (tight ? 4 : 14) : 0, width: 640 }, c.rows.map(rw => h({ alignItems: 'center', gap: 20, height: tight ? 46 : 'auto' }, [
     h({ flexShrink: 0, width: c.rows.length > 1 ? 120 : 190, fontSize: tight ? 26 : 30, color: '#e6e1f7' }, rw[0]),
     h({ flexShrink: 0, width: 640 - (c.rows.length > 1 ? 120 : 190) - 112 - 40, height: 16, borderRadius: 8, background: 'rgba(255,255,255,.16)' }, [h({ width: Math.max(4, Math.min(100, rw[1])) + '%', height: 16, borderRadius: 8, background: tierCol(rw[1]) })]),
     h({ flexShrink: 0, width: 112, justifyContent: 'flex-end', fontSize: tight ? 34 : 42, color: tierCol(rw[1]) }, rw[1] + '점')
