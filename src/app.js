@@ -6874,7 +6874,6 @@
 
   var shareState = null;
   function currentLink(){ var o = shareState; return o.inviteEntry ? inviteLink(o.inviteEntry, o.withTime) : o.link; }
-  function fullMsg(){ return shareState.text + '\n\n' + shareState.cta + '\n' + currentLink(); }
   /* ---- 공유 카드 이미지 (1080×1350): 결과만 깔끔하게 ---- */
   var DL_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
   function makeShareCard(o, cb){
@@ -6961,9 +6960,11 @@
       var hl = wrap(c.head || '', W - 220, 2), hy = hl.length > 1 ? 452 : 480;
       hl.forEach(function(l){ x.fillText(l, W / 2, hy); hy += 78; });
       /* 아래 칸들은 있는 것만, 패널 안에서 세로 가운데로 쌓는다 (오늘의 운세·부적·궁합·좋은 날 공통) */
-      var rows = (c.rows || []).slice(0, 3), blocks = [];
+      var rows = (c.rows || []).slice(0, 3), blocks = [], big = rows.length === 1;
+      /* 점수가 하나뿐이면(궁합) 숫자를 크게 보여 주는 칸으로 (2026-12-09 소율: 궁합 숫자가 작아 안 보임) */
+      if (big) blocks.push(['big', 300]);
       if (c.tag) blocks.push(['tag', 70]);
-      if (rows.length) blocks.push(['rows', 40 + rows.length * 60]);
+      if (rows.length && !big) blocks.push(['rows', 40 + rows.length * 60]);
       if (c.quote) blocks.push(['quote', 122]);
       if (c.chips && c.chips.length) blocks.push(['chips', 104]);
       if (c.nums && c.nums.length) blocks.push(['nums', 60]);
@@ -6979,6 +6980,17 @@
       blocks.forEach(function(bk){
         var Y = y;
         if (bk[0] === 'tag'){ x.font = '700 34px ' + G; var tw = x.measureText(c.tag).width + 64; rr(W / 2 - tw / 2, Y + 3, tw, 64, 32); x.fillStyle = '#F6D98C'; x.fill(); x.textAlign = 'center'; x.fillStyle = '#3A2A08'; x.fillText(c.tag, W / 2, Y + 36); }
+        if (bk[0] === 'big'){
+          var bv = rows[0][1], bp = Math.max(.05, Math.min(1, bv / 100));
+          rr(116, Y, W - 232, bk[1], 40); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.45)'; x.stroke();
+          x.textAlign = 'center'; x.font = '700 34px ' + G; x.fillStyle = '#DCD2FF'; x.fillText(String(rows[0][0]), W / 2, Y + 46);
+          x.font = '700 200px ' + G; var nT = String(bv), nW = x.measureText(nT).width; x.font = '700 72px ' + G; var uW = x.measureText('점').width, nx = W / 2 - (nW + 10 + uW) / 2;
+          x.textAlign = 'left'; x.shadowColor = 'rgba(246,217,140,.55)'; x.shadowBlur = 30;
+          x.font = '700 200px ' + G; x.fillStyle = '#F6D98C'; x.fillText(nT, nx, Y + 168);
+          x.shadowBlur = 0; x.font = '700 72px ' + G; x.fillStyle = '#FFF4D8'; x.fillText('점', nx + nW + 10, Y + 206);
+          rr(196, Y + 258, W - 392, 18, 9); x.fillStyle = 'rgba(255,255,255,.16)'; x.fill();
+          rr(196, Y + 258, (W - 392) * bp, 18, 9); x.fillStyle = '#F6D98C'; x.fill();
+        }
         if (bk[0] === 'rows'){
           rr(116, Y, W - 232, bk[1], 36); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(214,196,255,.28)'; x.stroke();
           rows.forEach(function(rw, k){
@@ -7043,8 +7055,8 @@
           var lx = 170, ly = Y + 64; x.lineWidth = 5; x.strokeStyle = '#F6D98C'; x.beginPath(); x.arc(lx, ly - 10, 14, Math.PI, 0); x.stroke();
           rr(lx - 22, ly - 10, 44, 36, 9); x.fillStyle = '#F6D98C'; x.fill(); x.fillStyle = '#3A2A08'; x.beginPath(); x.arc(lx, ly + 6, 5, 0, 7); x.fill();
           x.textAlign = 'left'; x.font = '700 33px ' + G; x.fillStyle = '#fff'; x.fillText(c.tease[0], 222, Y + 44); x.fillStyle = '#F6D98C'; x.fillText(c.tease[1], 222, Y + 88);
-          rr(W - 106 - 34 - 150, Y + 30, 150, 68, 34); x.fillStyle = 'rgba(20,14,60,.55)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.6)'; x.stroke();
-          x.textAlign = 'center'; x.font = '700 40px ' + G; x.fillStyle = '#F6D98C'; x.fillText(c.teaseTag || '?월', W - 106 - 34 - 75, Y + 65);
+          rr(W - 106 - 30 - 180, Y + 20, 180, 88, 44); x.fillStyle = 'rgba(20,14,60,.55)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(246,217,140,.6)'; x.stroke();
+          x.textAlign = 'center'; x.font = '700 56px ' + G; x.fillStyle = '#F6D98C'; x.fillText(c.teaseTag || '?월', W - 106 - 30 - 90, Y + 66);
         }
         y += bk[1] + gap;
       });
@@ -7095,7 +7107,8 @@
     }).catch(function(){ copyText(link, '카카오톡을 열 수 없어 링크를 복사했어요. 카톡에 붙여넣어 주세요'); });
   }
   function openShare(o){ shareState = o; o.withTime = true; renderShareSheet(); }
-  document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#shNative,#shLink,#shMsg,#shKakao')) markTodo('shared'); });
+  function isPcPointer(){ return !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches); }
+  document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#shNative,#shLink,#shKakao')) markTodo('shared'); });
   function renderShareSheet(){
     var o = shareState, link = currentLink();
     var h = '<div class="sheet-fig sm">' + uniImg('u-share') + '</div><h3 id="sheetTitle">' + o.sheetTitle + '</h3>' +
@@ -7109,10 +7122,18 @@
       h += '<p class="privacy" style="margin-top:10px">' + SHIELD_SVG + '<span>받는 사람도 똑같은 결과를 보도록 이 링크에 ' + o.shareEntries.map(function(e){ return esc(e.name); }).join('·') + '님의 이름·생년월일' +
         (o.shareEntries.some(function(e){ return !e.unknown; }) ? '·태어난 시간' : '') + '이 담겨요. 믿을 수 있는 사람에게만 보내 주세요.</span></p>';
     }
-    h += '<div class="share-actions">' + (kakaoShareOn() ? '<button type="button" class="btn-social k sh-kakao" id="shKakao">' + KAKAO_IC + '카카오톡으로 보내기</button>' : '') +
-      '<div class="sh-3"><button class="btn-soft" id="shSave">' + DL_IC + '이미지 저장</button><button class="btn-soft" id="shLink">' + SH_IC.link + '링크 복사</button><button class="btn-primary" id="shNative">' + SH_IC.send + '공유하기</button></div>' +
-      '<button class="text-btn" id="shMsg">메시지와 링크만 복사</button></div>' +
-      '<details class="sh-qr" id="shQrBox"><summary>QR 코드로 열기 <span class="helper">PC에서 휴대폰으로 넘길 때</span></summary><div id="shQr"></div></details>';
+    /* 2026-12-09 소율: 버튼이 너무 많다 → 큰 버튼 1개 + 작은 버튼 2개만.
+       카카오 키가 있으면 큰 버튼 = 카카오톡(카드만 깔끔), 작은 버튼 = 이미지 저장 · 다른 앱으로(시스템 공유).
+       키가 없으면 큰 버튼 = 공유하기(시스템 공유), 작은 버튼 = 이미지 저장 · 링크 복사.
+       '메시지와 링크만 복사'는 뺐다. QR은 PC(마우스)에서만 접어서 보여 준다. */
+    var kOn = kakaoShareOn();
+    h += '<div class="share-actions">' +
+      (kOn ? '<button type="button" class="btn-social k sh-kakao" id="shKakao">' + KAKAO_IC + '카카오톡으로 보내기</button>'
+           : '<button type="button" class="btn-primary btn-block sh-main" id="shNative">' + SH_IC.send + '공유하기</button>') +
+      '<div class="sh-2"><button class="btn-soft" id="shSave">' + DL_IC + '이미지 저장</button>' +
+      (kOn ? '<button class="btn-soft" id="shNative">' + SH_IC.send + '다른 앱으로</button>' : '<button class="btn-soft" id="shLink">' + SH_IC.link + '링크 복사</button>') +
+      '</div></div>' +
+      (isPcPointer() ? '<details class="sh-qr" id="shQrBox"><summary>QR 코드로 열기 <span class="helper">PC에서 휴대폰으로 넘길 때</span></summary><div id="shQr"></div></details>' : '');
     if (!isHosted()) h += '<p class="mock-note" style="margin-top:12px">지금은 Claude 공유 링크로 연결돼요. 직접 배포한 주소에서 열면 그 주소로 공유돼요.</p>';
     openSheet(h);
     var cardBlob = null;
@@ -7136,10 +7157,9 @@
       } else copyText(link, '링크를 복사했어요. 카톡에 붙여넣어 주세요');
     };
     if ($('shKakao')) $('shKakao').onclick = function(){ kakaoSendCard(currentLink()); };
-    $('shLink').onclick = function(){ copyText(currentLink(), '링크를 복사했어요'); };
-    $('shMsg').onclick = function(){ copyText(fullMsg(), '메시지와 링크를 복사했어요'); };
-    if ($('shTime')) $('shTime').onclick = function(){ o.withTime = !o.withTime; var open = $('shQrBox').open; renderShareSheet(); if (open){ $('shQrBox').open = true; drawQr(); } };
-    $('shQrBox').addEventListener('toggle', function(){ if (this.open) drawQr(); });
+    if ($('shLink')) $('shLink').onclick = function(){ copyText(currentLink(), '링크를 복사했어요'); };
+    if ($('shTime')) $('shTime').onclick = function(){ o.withTime = !o.withTime; var open = $('shQrBox') && $('shQrBox').open; renderShareSheet(); if (open && $('shQrBox')){ $('shQrBox').open = true; drawQr(); } };
+    if ($('shQrBox')) $('shQrBox').addEventListener('toggle', function(){ if (this.open) drawQr(); });
   }
   function drawQr(){
     var box = $('shQr'); if (!box) return;
