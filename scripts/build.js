@@ -95,7 +95,7 @@ ${markupMin}
   fs.writeFileSync(path.join(OUT, 'old/index.html'), html.replace('<link rel="canonical" href="https://woonijoa.com/">', '<link rel="canonical" href="https://woonijoa.com/old/">'));
 
   fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
-    name:'우니조아 — 매일 열어보는 나만의 행운 부적', short_name:'우니조아', lang:'ko', start_url:'/', scope:'/', display:'standalone',
+    name:'우니조아 — 고민 하나, 날짜까지 읽어 드려요', short_name:'우니조아', lang:'ko', start_url:'/', scope:'/', display:'standalone',
     background_color:'#0d0b1e', theme_color:'#0d0b1e',
     icons:[{ src:'/icons/icon-192.png', sizes:'192x192', type:'image/png' }, { src:'/icons/icon-512.png', sizes:'512x512', type:'image/png' }]
   }));
