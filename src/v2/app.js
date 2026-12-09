@@ -9,7 +9,7 @@
 
   /* ---------------- 데이터 ---------------- */
   var CAST = [
-    { id:'reader', epi:'하늘 장부를 지키는 별지기', legend:'천 년 동안 밤하늘 장부를 지켜 왔어요. 태어난 날의 별자리를 펼치면 그 사람이 걸어갈 길이 보인다고 해요.',  name:'별을 읽는 여인', short:'여인', ch:'命', img:'v2-reader', pos:'45% 25%', tab:'고민 하나·나라는 사람', area:'고민 하나 · 평생 사주', topic:'etc',
+    { id:'reader', epi:'하늘 장부를 지키는 별지기', legend:'천 년 동안 밤하늘 장부를 지켜 왔어요. 태어난 날의 별자리를 펼치면 그 사람이 걸어갈 길이 보인다고 해요.',  name:'별을 읽는 여인', short:'여인', ch:'命', img:'v2-reader', vid:'v2-hero', pos:'45% 25%', tab:'고민 하나·나라는 사람', area:'고민 하나 · 평생 사주', topic:'etc',
       say:'고민 하나만 말씀해 주세요. 되는지, 그리고 언제인지까지 읽어 드릴게요.',
       hello:'{n}, 반가워요. 사주는 미리 펼쳐 두었어요. 궁금한 것 하나만 물어보세요.',
       chips:['올해 이직해도 될까요','저는 어떤 사람이에요','지금 힘든 게 언제 끝나요'],
@@ -130,10 +130,32 @@
   function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   var IMGV = '?v=1209';  /* 그림을 같은 이름으로 바꿨을 때 휴대폰에 남은 옛 그림을 다시 받게 한다. 그림 바꾸면 숫자도 바꿀 것 */
   function img(name, alt, style){ return name ? '<img src="' + IMG + name + '.webp' + IMGV + '" alt="' + esc(alt || '') + '" loading="lazy"' + (style ? ' style="' + style + '"' : '') + '>' : ''; }
+  /* 2026-12-09 소율: 캐릭터 영상화. 영상은 소리 없이 반복, 화면 밖이면 멈춤, 동작 줄이기 설정·실패 시 정지 그림 */
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function vid(name, poster, alt, style){
+    if (RM) return img(poster, alt, style);
+    return '<video class="mv" muted loop playsinline autoplay preload="metadata" poster="' + IMG + poster + '.webp' + IMGV + '"' + (alt ? ' aria-label="' + esc(alt) + '"' : ' aria-hidden="true"') + (style ? ' style="' + style + '"' : '') + '><source src="' + IMG + name + '.mp4' + IMGV + '" type="video/mp4"></video>';
+  }
+  var vidIO = window.IntersectionObserver ? new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target; if (e.isIntersecting){ var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause(); }); }, { threshold:.15 }) : null;
+  function bindVideos(){ $app.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; if (vidIO) vidIO.observe(v); v.addEventListener('error', function(){ v.removeAttribute('autoplay'); }, true); }); }
+  /* 영상이 없는 캐릭터: 가이드(모션 일러스트)대로 캐릭터마다 다른 움직임을 그림 위에 얹는다(transform·opacity만) */
+  function fx(id){
+    function n(k, cls){ var o = ''; for (var i = 0; i < k; i++) o += '<i class="' + cls + '" style="--i:' + i + '"></i>'; return o; }
+    var inner = {
+      reader:'<i class="ring"></i><i class="ring r2"></i>' + n(7, 'dust'),
+      dory:'<svg class="thread" viewBox="0 0 200 260" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 70 C 40 30, 80 120, 120 80 S 190 40, 220 90"/><path class="t2" d="M-10 170 C 50 130, 90 220, 130 170 S 190 140, 220 190"/></svg>' + n(6, 'petal'),
+      neuru:'<i class="sheen"></i>' + n(5, 'coin'),
+      yahwa:'<i class="mist"></i>' + n(7, 'fire'),
+      unijoa:'<i class="orbit">' + n(5, 'star') + '</i>'
+    }[id];
+    return inner ? '<span class="fx fx-' + id + '" aria-hidden="true">' + inner + '</span>' : '';
+  }
+  /* 중요한 말에 밑줄(형광 밑줄): 기운·글자 수·해·합충·가린 달 */
+  function hl(t){ return String(t).replace(/(\d{4}년|\d+글자|[가-힣]+\s기운|[가-힣]+(?:\(合\)|\(沖\)|\(三合\))|재다신약\(財多身弱\)|상위 \d+%)/g, '<u class="hl">$1</u>'); }
   function arch(c, w, h){
     var inner = c.img ? img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%') + (c.fit ? ';object-fit:' + c.fit : ''))
       : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>';
-    return '<span class="arch' + (c.cute ? ' cute' : '') + '"' + (w ? ' style="width:' + w + 'px;height:' + h + 'px"' : '') + '>' + inner + '</span>';
+    return '<span class="arch' + (c.cute ? ' cute' : '') + '"' + (w ? ' style="width:' + w + 'px;height:' + h + 'px"' : '') + '>' + inner + fx(c.id) + '</span>';
   }
   function av(c){ return '<span class="av' + (c.cute ? ' cute' : '') + '">' + (c.img ? img(c.img, '', 'object-position:' + (c.pos || '50% 40%') + (c.fit ? ';object-fit:' + c.fit : '')) : c.ch) + '</span>'; }
   function h2(t){ return '<div class="h2row"><h2>' + t + '</h2><span class="dia" aria-hidden="true">◆</span></div>'; }
@@ -240,7 +262,7 @@
     var reps = HOME_REPORTS.filter(function(k){ return !tab || PROD[k].cat === TABS[tab]; });
     if (TABS[tab] === '고민 하나') reps = ['money', 'y2027'];
     return '<div class="scr">' +
-      '<section class="hero call" aria-label="별을 읽는 여인의 부름">' + img('v2-hero', '열두 띠와 팔괘가 새겨진 금빛 원반에 손을 뻗은 여인') +
+      '<section class="hero call" aria-label="별을 읽는 여인의 부름">' + vid('v2-hero', 'v2-hero-poster', '열두 띠와 팔괘가 새겨진 금빛 원반에 손을 뻗은 여인') +
         '<header><span class="logo">우니조아</span><a href="#/my">내 리포트 찾기</a></header>' +
         '<div class="tit"><span class="who-tag">별을 읽는 여인</span>' +
           '<h1 class="say1">' + (me ? esc(callName(me)) + '의 오늘,<br>먼저 읽어 두었어요' : '생년월일 하나로<br>내 별자리를 읽어요') + '</h1>' +
@@ -258,7 +280,7 @@
       '<section class="sec">' + h2('판정 리포트') + dealHTML() + '<div class="chips" role="tablist">' +
         TABS.map(function(t, i){ return '<button type="button" role="tab" class="chip' + (i === tab ? ' on' : '') + '" aria-selected="' + (i === tab) + '" data-tab="' + i + '">' + t + '</button>'; }).join('') + '</div>' +
         reps.map(repCard).join('') + '</section>' +
-      '<a class="paperban" href="#/chat/0"><span class="seal" aria-hidden="true">問</span><span class="t"><b>질문 하나만 콕 집어서</b><small>별을 읽는 여인에게 바로 물어보세요</small></span><span class="p">오늘 1번 무료</span></a>' +
+      '<a class="motioncard" href="#/chat/0">' + vid('v2-tarot', 'v2-tarot', '') + '<span class="t"><small>고민 하나만 콕 집어서</small><b>별을 읽는 여인에게<br>바로 물어보세요</b><span class="cta">오늘 1번 무료 ' + ARR + '</span></span></a>' +
       '<section class="sec"><div class="rabbithead">' + img('uj-duo', '') + '<h2>무료로 가볍게 · 우니와 조아가 챙겨 줘요</h2></div>' +
         '<a class="row" href="#/rank"><span class="t"><b>2027 내 운 순위</b><small>재물·연애·건강, 친구랑 링크로 비교해요</small></span><em>보기</em></a>' +
         '<div class="trio" style="margin-top:10px"><a href="#/lucky">오늘의 색·방향</a><a href="#/chat/3">꿈 이야기</a><a href="#/sal/dohwa">내 사주의 살</a></div>' +
@@ -291,7 +313,7 @@
     }).join('');
     return '<div class="scr"><div class="chips" style="padding-top:14px;margin:0" role="tablist">' +
       CAST.map(function(x, j){ return '<a class="chip' + (j === i ? ' on' : '') + '" role="tab" aria-selected="' + (j === i) + '" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + '</div>' +
-      '<section class="arch bigarch">' + (c.img ? img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%') + (c.fit ? ';object-fit:contain;padding:30px' : '')) : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>') +
+      '<section class="arch bigarch' + (c.cute ? ' cute' : '') + '">' + (c.vid ? vid(c.vid, c.vid + '-poster', c.name, 'object-position:50% 30%') : c.img ? img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%') + (c.fit ? ';object-fit:contain;padding:30px' : '')) : '<span class="ph"><b>' + c.ch + '</b><small>' + esc(c.name) + ' 그림 준비 중</small></span>') + (c.vid ? '' : fx(c.id)) +
         '<span class="cap"><small>' + c.area + '</small><b>' + c.name + '</b></span></section>' +
       '<p class="legend">' + c.legend + '</p>' +
       (function(){
@@ -352,7 +374,7 @@
     return '<div class="scr">' + back('오늘 내 사주의 행운 숫자') +
       '<section class="luckbox">' + img('u-wave', '') + '<p class="tiny" style="font-size:13px;color:var(--sub)">' + ds + ' · ' + esc(N) + '</p>' + numsHtml +
         '<p style="font-family:var(--serif);font-size:16px;line-height:1.5;color:var(--head)">' + EL_SHORT[r.yong] + ' 기운이 필요한 사주라,<br>오늘은 이 기운 쪽 숫자가 붙어요.</p></section>' +
-      (NUMS_ON ? '<section class="sec" style="padding-top:24px">' + h2('왜 이 숫자인지') + L.nums.map(function(o){ return '<div class="why"><b>' + o.n + '</b><span>' + o.why + '</span></div>'; }).join('') : '<section class="sec" style="padding-top:24px">' + h2('오늘 챙길 것')) +
+      (NUMS_ON ? '<section class="sec" style="padding-top:24px">' + h2('왜 이 숫자인지') + L.nums.map(function(o){ return '<div class="nwhy"><b>' + o.n + '</b><span>' + hl(o.why) + '</span></div>'; }).join('') : '<section class="sec" style="padding-top:24px">' + h2('오늘 챙길 것')) +
         '<div class="trip"><span>행운 색<br><b>' + L.el.color.split(',')[0] + '</b></span><span>방향<br><b>' + L.el.dir + '</b></span><span>하면 좋은 일<br><b>' + L.el.act.split(',')[0] + '</b></span></div></section>' +
       '<section class="papercard"><small>숫자보다 궁금한 게 있다면</small><b>' + EL_SHORT[r.yong] + ' 기운이 ' + lack + ' 사주는<br>돈이 들어오는 때가 따로 있어요.<br>' + esc(N) + '은 언제부터일까요?</b><a class="btn ink" href="#/r/money">무료 판정 먼저 보기</a></section>' +
       '<div class="trio pad" style="margin-top:14px"><a href="#/chat/4">우니·조아에게 묻기</a><a href="#" data-act="share">공유하기</a></div>' +
@@ -371,7 +393,7 @@
     };
     var rows = [['money', '재물'], ['love', '연애'], ['health', '건강']].map(function(a){
       var p = V2SCORE.topPct(T, a[0], s[a[0]]);
-      return '<div class="bar"><div class="k"><span>' + a[1] + '</span><em>상위 ' + p + '%</em></div><div class="tr"><i style="width:' + (100 - p) + '%"></i></div><small>' + notes[a[0]] + '</small></div>';
+      return '<div class="bar"><div class="k"><span>' + a[1] + '</span><em>상위 ' + p + '%</em></div><div class="tr"><i style="width:' + (100 - p) + '%"></i></div><small>' + hl(notes[a[0]]) + '</small></div>';
     }).join('');
     return '<div class="scr">' + back('2027 내 운 순위') +
       '<section class="rank"><div class="hd"><b>' + esc(N) + '의 2027</b><small>정미년 · 붉은 양</small></div>' + rows +
@@ -649,7 +671,7 @@
     var m = base(r, F.focus(r)), top = back(F.title, '#/cat/' + F.cast), who = '<p class="mwho"><span>' + av(c) + '</span>' + c.name + '</p>';
     if (s === 0){
       var L = F.call(n, r);
-      return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img(F.cover, c.name, 'object-position:' + (F.cover === c.img ? c.pos : '50% 35%')) + '<span class="cap"><small>' + F.kicker + ' · 무료로 먼저</small><b>' + F.title + '</b></span></section>' +
+      return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img(F.cover, c.name, 'object-position:' + (F.cover === c.img ? c.pos : '50% 35%')) + fx(c.id) + '<span class="cap"><small>' + F.kicker + ' · 무료로 먼저</small><b>' + F.title + '</b></span></section>' +
         '<section class="callbox">' + av(c) + '<div class="lines">' + L.map(function(t, k){ return '<p class="cl" style="animation-delay:' + (.2 + k * .7) + 's">' + t + '</p>'; }).join('') + '</div>' +
         '<a class="btn" href="' + H + '1">따라가기</a><p class="tiny" style="text-align:center;margin-top:8px">질문 3개 · 1분 · 판정까지 무료</p></section>' +
         (A.ask != null ? '<a class="row dash" style="margin:16px 20px 0" href="' + H + '6"><span class="t"><b>지난번 판정 다시 보기</b><small>' + F.Q[2].o[A.ask] + '</small></span><em>보기</em></a>' : '') + '</div>';
@@ -678,9 +700,9 @@
     return '<div class="scr mflow">' + top + chart(r, 8) +
       '<section class="mres"><p class="q">“' + F.Q[2].o[A.ask] + '”</p>' +
         '<div class="stamp ' + R.v[1] + '" aria-label="판정"><small>' + c.short + '의 판정</small><b>' + R.v[0] + '</b></div>' +
-        (A.hit != null ? '<p class="echo">' + F.echo[A.hit ? 0 : 1] + '</p>' : '') +
-        '<div class="tsk"><span>' + av(c) + '</span><p>' + R.say + '</p></div>' +
-        '<details class="why"><summary>왜 이렇게 판정했는지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + w + '</li>'; }).join('') + '</ol><p class="tiny">근거는 모두 내 생년월일로 계산한 여덟 글자에서 나왔어요.</p></details>' +
+        (A.hit != null ? '<p class="echo">' + hl(F.echo[A.hit ? 0 : 1]) + '</p>' : '') +
+        '<div class="tsk"><span>' + av(c) + '</span><p><u class="hl">' + R.say + '</u></p></div>' +
+        '<details class="why"><summary>왜 이렇게 판정했는지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">근거는 모두 내 생년월일로 계산한 여덟 글자에서 나왔어요.</p></details>' +
       '</section>' +
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         F.half(r, m).map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
@@ -731,7 +753,7 @@
     if (s === 0){
       var p = P || { gender:me.gender === 'M' ? 'F' : 'M', cal:'solar', unknown:true, y:1990, m:1, d:1 }, y = new Date().getFullYear();
       function opts(a, b, sel){ var o = ''; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (i < 10 ? '0' + i : i) + '</option>'; return o; }
-      return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img('v2-dory', c.name, 'object-position:' + c.pos) + '<span class="cap"><small>궁합 판정 · 무료로 먼저</small><b>우리 둘 궁합</b></span></section>' +
+      return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img('v2-dory', c.name, 'object-position:' + c.pos) + fx('dory') + '<span class="cap"><small>궁합 판정 · 무료로 먼저</small><b>우리 둘 궁합</b></span></section>' +
         '<section class="callbox">' + av(c) + '<div class="lines"><p class="cl" style="animation-delay:.2s">' + esc(N) + ', 두 사람 사이에 걸린 붉은 실을 볼게요.</p><p class="cl" style="animation-delay:.9s">그 사람 생일만 알려 주시면 점수와 근거까지 바로 보여 드려요.</p></div></section>' +
         '<form class="form duoform" id="df" novalidate><h2>그 사람 생일</h2>' +
         '<div><label for="dn">이름 또는 별명 (선택)</label><input id="dn" maxlength="12" value="' + esc(p.name || '') + '" placeholder="예: 그 사람"></div>' +
@@ -755,7 +777,7 @@
         '<div class="ring" style="--p:' + R.s + '"><b>' + R.s + '</b><small>점</small></div>' +
         '<div class="pp"><b class="g on e' + E.sEl + '">' + E.sh + '</b><b class="g on e' + E.bEl + '">' + E.bh + '</b><small>' + nb + '</small></div></section>' +
       '<section class="mres"><div class="stamp ' + R.v[1] + '" aria-label="판정"><small>도령의 판정</small><b>' + R.v[0] + '</b></div>' +
-        '<details class="why" open><summary>왜 이 점수인지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + w + '</li>'; }).join('') + '</ol><p class="tiny">60점에서 시작해 두 사람 일주와 오행이 맞물리는 만큼 더하고 빼요.</p></details></section>' +
+        '<details class="why" open><summary>왜 이 점수인지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">60점에서 시작해 두 사람 일주와 오행이 맞물리는 만큼 더하고 빼요.</p></details></section>' +
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         [['서로를 채워 주는 기운', EL_K[weakEl(r)] + ' · ' + EL_K[weakEl(pr)], 1], ['두 사람이 가까워지는 해', '0000년'], ['자주 부딪히는 달', '○○월'], ['다툼이 생기는 말버릇', '○○○○○'], ['오래 가려면 지킬 것 하나', '○○○○ ○○']].map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
         '<div class="freecut"><span>여기까지 무료</span></div>' + cutHTML('duo') + dealHTML() +
@@ -805,7 +827,7 @@
     $app.classList.toggle('notab', name === 'birth');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
-    bindCommon();
+    bindCommon(); bindVideos();
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
     document.title = '우니조아 — ' + ({ '':'고민 하나, 날짜까지 판정해 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보' }[name] || '판정 리포트');
