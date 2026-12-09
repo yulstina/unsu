@@ -454,6 +454,54 @@
       '<div class="soonbox">“' + p.title + '” 판정 흐름을 만드는 중이에요.<br>질문 고르기 → 무료 판정 → 가린 값 열기 순서로 곧 열려요.</div></div>';
   };
 
+  /* ---------------- 끊기 · 질문형 목차 · 3단 결제 시트 (섹션 4) ----------------
+     가격 = 기획안(소율 12-07 확정). 출시가는 1/31까지, 2/1부터 단품 24,900 · 평생 39,000.
+     '따로 사면' 금액은 실제 단품가 합계만 쓴다. 가짜 정가 취소선 금지 */
+  var TOC = {
+    money:['내 돈 그릇, 얼마나 큰가요', '돈이 새는 진짜 구멍은 어디인가요', '2027년 열두 달, 언제 벌고 언제 아껴야 하나요', '나한테 돈이 되는 일 1~3위는요', '투자·부업, 해도 되는 해와 안 되는 해', '돈을 부르는 방향 · 색 · 사람', '앞으로 10년, 가장 큰돈이 오는 때']
+  };
+  var PAY_ALL = ['y2027', 'money', 'love', 'duo', 'life'];
+  function won(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function plans(k){
+    var pair = k === 'y2027' ? 'money' : 'y2027';
+    return [
+      { id:'one', name:'이 리포트만', items:[k], price:19900, sub:PROD[k].title },
+      { id:'two', name:'두 개 같이', items:[k, pair], price:34900, sub:PROD[k].title + ' + ' + PROD[pair].title, sep:39800, rec:true },
+      { id:'all', name:'전부 열기', items:PAY_ALL, price:69000, sub:'2027·재물·인연·궁합·평생, 다섯 개 전부', sep:19900 * 4 + 29900 }
+    ];
+  }
+  function cutHTML(k){
+    var t = TOC[k] || [];
+    return '<section class="toc"><h2>리포트에 들어 있는 것</h2><ol>' + t.map(function(q, i){ return '<li><span class="no">' + (i + 1) + '</span><b>' + q + '</b><i aria-hidden="true">🔒</i></li>'; }).join('') + '</ol>' +
+      '<ul class="plus"><li>느루에게 직접 묻기 3번</li><li>내 사주 오행 색 처방전</li><li>보관 코드로 언제든 다시 보기</li></ul></section>';
+  }
+  function sheetOpen(k){
+    var P = plans(k), sel = 'two', el = document.createElement('div');
+    el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
+      '<span class="grab" aria-hidden="true"></span><h2 id="shT">어디까지 열어 볼까요</h2>' +
+      '<div class="plans" role="radiogroup">' + P.map(function(p){
+        return '<button type="button" role="radio" class="plan' + (p.rec ? ' rec' : '') + '" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
+          (p.rec ? '<span class="badge">추천 · ' + won(p.sep - p.price) + ' 아껴요</span>' : '') +
+          '<span class="pt"><b>' + p.name + '</b><small>' + p.sub + '</small></span><span class="pp"><b>' + won(p.price) + '</b>' + (p.sep ? '<small>따로 사면 ' + won(p.sep) + '</small>' : '') + '</span></button>';
+      }).join('') + '</div>' +
+      '<p class="shnote">1월 31일까지 출시가예요. 2월 1일부터 리포트 하나에 24,900원이에요.</p>' +
+      '<button type="button" class="btn" data-go>' + won(P[1].price) + ' 결제하기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">결제하면 바로 열려요 · 회원가입 없이 보관 코드로 다시 봐요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    document.body.appendChild(el); document.body.classList.add('noscroll');
+    var go = el.querySelector('[data-go]');
+    function close(){ el.remove(); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', esc1); }
+    function esc1(e){ if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc1);
+    el.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = close; });
+    el.querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){
+      sel = b.dataset.p; el.querySelectorAll('[data-p]').forEach(function(x){ x.setAttribute('aria-checked', x === b); });
+      go.textContent = won(P.filter(function(p){ return p.id === sel; })[0].price) + ' 결제하기';
+    }; });
+    go.onclick = function(){ toast('결제 연결은 비회원 결제·보관 코드 단계에서 열려요'); };
+    setTimeout(function(){ el.querySelector('[aria-checked=true]').focus(); }, 30);
+  }
+
   /* ---------------- 재물 판정 7막 (#/r/money?s=0..6) ----------------
      차별점: 판정마다 '내 여덟 글자 중 어느 글자 때문인지' 근거가 보이고, 지난 해를 먼저 맞혀 본 뒤 판정한다.
      가린 값은 실제로 계산은 되지만 화면에는 안 보낸다(결제 후 공개). 가짜 숫자·가짜 후기 없음 */
@@ -555,6 +603,7 @@
         '<div class="hrow"><small>돈이 오는 방향</small><b>' + mask('○쪽') + '</b><em>🔒</em></div>' +
         '<div class="hrow"><small>나한테 돈이 되는 일 1~3위</small><b>' + mask('○○○ · ○○ · ○○○') + '</b><em>🔒</em></div>' +
         '<div class="freecut"><span>여기까지 무료</span></div>' +
+        cutHTML('money') +
         '<a class="btn" href="#" data-act="buy">나머지 전부 열기 · 19,900원</a>' +
         '<p class="tiny" style="text-align:center;margin-top:8px">결제하면 바로 열려요 · 느루에게 묻기 3번 포함</p>' +
         '<a class="row dash" style="margin-top:18px" href="#/r/money?s=1"><span class="t"><b>다른 질문으로 다시 보기</b><small>질문 3개부터 다시</small></span><em>다시</em></a>' +
@@ -569,7 +618,7 @@
     $app.querySelectorAll('.opt[data-hit]').forEach(function(b){ b.onclick = function(){ var A = mAns(); A.hit = b.dataset.hit === '1'; ls('v2_money', A); go('#/r/money?s=6'); }; });
     if (s === 4){ clearTimeout(V.money.t); V.money.t = setTimeout(function(){ if (location.hash.indexOf('money?s=4') > -1) location.replace('#/r/money?s=5'); }, 4200); }
     var buy = $app.querySelector('[data-act=buy]');
-    if (buy) buy.onclick = function(e){ e.preventDefault(); toast('결제 시트는 다음 섹션에서 열려요'); };
+    if (buy) buy.onclick = function(e){ e.preventDefault(); sheetOpen('money'); };
   };
 
   /* ---------------- 라우터 ---------------- */
