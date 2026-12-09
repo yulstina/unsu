@@ -7107,6 +7107,15 @@
     }).catch(function(){ copyText(link, '카카오톡을 열 수 없어 링크를 복사했어요. 카톡에 붙여넣어 주세요'); });
   }
   function openShare(o){ shareState = o; o.withTime = true; renderShareSheet(); }
+  /* 2026-12-09: 공유 시트를 여는 순간 서버 미리보기 이미지(/api/og)를 미리 한 번 불러 캐시에 올려 둔다.
+     사용자가 카톡으로 보낼 때쯤엔 카카오 수집기가 이미 만들어진 이미지를 바로 받아 간다. 주소는 api/share.js 의 og:image 와 같게(v=2) */
+  var ogWarmed = {};
+  function warmOg(link){
+    var m = /\/(s|i)\/([^/?#]+)/.exec(link || ''); if (!m || !isHosted() || IS_LOCAL) return;
+    var u = '/api/og?v=2&' + (m[1] === 'i' ? 'i=' : 'r=') + m[2];
+    if (ogWarmed[u]) return; ogWarmed[u] = 1;
+    try { fetch(u, { credentials:'omit' }).catch(function(){}); } catch(e){}
+  }
   function isPcPointer(){ return !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches); }
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#shNative,#shLink,#shKakao')) markTodo('shared'); });
   function renderShareSheet(){
@@ -7138,6 +7147,7 @@
     openSheet(h);
     var cardBlob = null;
     makeShareCard(o, function(blob, url){ cardBlob = blob; if ($('shImg')) $('shImg').src = url; });
+    warmOg(currentLink());
     $('shSave').onclick = function(){
       if (!cardBlob){ toast('카드를 만드는 중이에요. 잠시 후 다시 눌러 주세요'); return; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = 'woonijoa-' + todayStr() + '.png';
