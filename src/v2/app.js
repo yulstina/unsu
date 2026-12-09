@@ -73,11 +73,11 @@
     duo:{ title:'우리 둘 궁합', free:'궁합 점수, 부딪히는 지점', meta:'7장', price:'19,900원', img:'v2-love', cat:'연애·재회', href:'#/r/duo' },
     life:{ title:'타고난 내 운, 전부 펼치기', free:'프롤로그와 1~3장', meta:'12장', price:'29,900원', img:'v2-life', cat:'나라는 사람', href:'#/r/life' },
     one:{ title:'고민 하나, 날짜까지 판정', free:'되는지 · 언제 · 할 일', meta:'', price:'3,900원', img:'', cat:'고민 하나', href:'#/r/one' },
-    dream:{ title:'꿈 풀이', free:'꿈의 흐름 · 길흉 · 오늘의 처방', meta:'', price:'1,900원', img:'v2-yahwa', href:'/#dream' },
+    dream:{ title:'꿈 풀이', free:'꿈의 흐름 · 길흉 · 오늘의 처방', meta:'', price:'1,900원', img:'v2-yahwa', href:'/old/#dream' },
     lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 4개와 고른 이유', price:'무료', img:'u-pouch', href:'#/lucky' },
     rank:{ title:'2027 내 운 순위', free:'재물 · 연애 · 건강, 친구랑 비교', price:'무료', href:'#/rank' },
     sal:{ title:'내 사주에 이 살이 있을까', free:'도화살 · 홍염살 · 역마살 · 천을귀인', price:'무료', href:'#/sal/dohwa' },
-    today:{ title:'오늘 운세 · 오늘 부적', free:'아침 7시 카톡으로도 받기', price:'무료', href:'/' }
+    today:{ title:'오늘 운세 · 오늘 부적', free:'아침 7시 카톡으로도 받기', price:'무료', href:'/old/' }
   };
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life'];
   var TABS = ['전체', '고민 하나', '연애·재회', '돈·일·시험', '올해와 앞으로', '나라는 사람'];
@@ -256,7 +256,7 @@
       '<a class="paperban" href="#/r/one"><span class="seal" aria-hidden="true">問</span><span class="t"><b>질문 하나만 콕 집어서</b><small>되는지, 언제인지, 뭘 하면 되는지</small></span><span class="p">3,900원</span></a>' +
       '<section class="sec"><div class="rabbithead">' + img('uj-duo', '') + '<h2>무료로 가볍게 · 우니와 조아가 챙겨 줘요</h2></div>' +
         '<a class="row" href="#/rank"><span class="t"><b>2027 내 운 순위</b><small>재물·연애·건강, 친구랑 링크로 비교해요</small></span><em>보기</em></a>' +
-        '<div class="trio" style="margin-top:10px"><a href="/">오늘 운세</a><a href="/">오늘 부적</a><a href="/">꿈해몽</a></div>' +
+        '<div class="trio" style="margin-top:10px"><a href="/old/">오늘 운세</a><a href="/old/">오늘 부적</a><a href="/old/#dream">꿈해몽</a></div>' +
         '<p class="note" style="margin-top:16px">내 사주에 이 살이 있을까</p><div class="wrapchips" style="margin-top:8px">' +
         SAL_KEYS.map(function(k){ return '<a class="chip" href="#/sal/' + k + '">' + SAL[k].name + '</a>'; }).join('') + '</div>' +
         '<a class="row dash" style="margin-top:14px" href="#" data-act="kakao"><span class="t"><b>아침 7시, 오늘 운세를 카톡으로</b><small>카카오톡 채널 추가하면 매일 보내 드려요</small></span><em>받기</em></a>' +
@@ -347,7 +347,7 @@
       (NUMS_ON ? '<section class="sec" style="padding-top:24px">' + h2('왜 이 숫자인지') + L.nums.map(function(o){ return '<div class="why"><b>' + o.n + '</b><span>' + o.why + '</span></div>'; }).join('') : '<section class="sec" style="padding-top:24px">' + h2('오늘 챙길 것')) +
         '<div class="trip"><span>행운 색<br><b>' + L.el.color.split(',')[0] + '</b></span><span>방향<br><b>' + L.el.dir + '</b></span><span>하면 좋은 일<br><b>' + L.el.act.split(',')[0] + '</b></span></div></section>' +
       '<section class="papercard"><small>숫자보다 궁금한 게 있다면</small><b>' + EL_SHORT[r.yong] + ' 기운이 ' + lack + ' 사주는<br>돈이 들어오는 때가 따로 있어요.<br>' + esc(N) + '은 언제부터일까요?</b><a class="btn ink" href="#/r/money">무료 판정 먼저 보기</a></section>' +
-      '<div class="trio pad" style="margin-top:14px"><a href="/">오늘 부적도 보기</a><a href="#" data-act="share">공유하기</a></div>' +
+      '<div class="trio pad" style="margin-top:14px"><a href="/old/">오늘 부적도 보기</a><a href="#" data-act="share">공유하기</a></div>' +
       '<p class="tiny pad" style="margin-top:18px">행운 숫자는 사주 오행을 바탕으로 매일 바뀌는 참고용 재미 콘텐츠예요. 매일 자정에 새로 나와요.</p><div style="height:30px"></div></div>';
   };
 

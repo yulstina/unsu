@@ -90,7 +90,9 @@ ${markupMin}
 </body>
 </html>
 `;
-  fs.writeFileSync(path.join(OUT, 'index.html'), html);
+  /* 2026-12-09 소율: woonijoa.com 첫 화면은 개편판(v2). 예전 앱은 /old/ 에 그대로 둔다(공유 링크 /s/·/i/ 도 예전 앱으로 열림) */
+  fs.mkdirSync(path.join(OUT, 'old'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'old/index.html'), html.replace('<link rel="canonical" href="https://woonijoa.com/">', '<link rel="canonical" href="https://woonijoa.com/old/">'));
 
   fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
     name:'우니조아 — 매일 열어보는 나만의 행운 부적', short_name:'우니조아', lang:'ko', start_url:'/', scope:'/', display:'standalone',
@@ -138,15 +140,23 @@ ${d.html()}
     };
     const tab = [['#/', 'home', '오늘'], ['#/cat/0', 'rep', '리포트'], ['#/chat/0', 'ask', '물어보기'], ['#/my', 'my', '내 리포트']]
       .map(([h, k, t]) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg>${t}</a>`).join('');
-    fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html>
+    fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
+    fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>우니조아 — 고민 하나, 날짜까지 읽어 드려요</title>
 <meta name="description" content="내 사주로 2027년 돈·인연·건강 순위, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#13102A">
+<link rel="canonical" href="https://woonijoa.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 고민 하나, 날짜까지 읽어 드려요">
+<meta property="og:description" content="내 여덟 글자로 읽는 판정 리포트. 돈 · 인연 · 2027년, 근거까지 보여 드려요. 매일 바뀌는 행운 숫자는 무료.">
+<meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0D0B1E">
+<script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
 <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
