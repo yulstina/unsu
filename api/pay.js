@@ -14,7 +14,7 @@ const itemOf = pack => (/^buy:/.test(pack || '') ? pack.slice(4) : null);
 const pkgOf = pack => (/^pkg:/.test(pack || '') && PKGS[pack.slice(4)]) || null;   /* 묶음 패키지 주문 */
 /* 결제 완료 후 돌아갈 곳. 단건은 json=1 이면 JSON, 아니면 /?pay=ok&buy=1 (무엇을 샀는지는 화면이 sessionStorage 에 들고 있다) */
 function doneUrl(o){
-  if (itemOf(o.pack) || pkgOf(o.pack)) return '/?pay=ok&buy=1';
+  if (itemOf(o.pack) || pkgOf(o.pack)) return '/?pay=ok&buy=1&o=' + o.order_id;   /* o: 화면이 맡겨 둔 복귀 기록(wj_payback)과 맞춰 보는 주문 번호 */
   return PASSES[o.pack] ? '/?pay=ok&pass=' + o.pack : '/?pay=ok&n=' + (o.coins + o.bonus);
 }
 function finish(req, res, url){

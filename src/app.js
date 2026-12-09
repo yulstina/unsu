@@ -1496,14 +1496,17 @@
   /* 2026-11-24 피드백3 P0-2·P0-3: 상품 화면을 다시 연다(로그인 복귀·결제 뒤·취소 뒤 공통).
      buy=true 면 그 화면의 결제 버튼까지 눌러 '주문 확인' 시트로 돌아간다. 이미 산 상품이면 잠금이 풀린 화면이 열린다 */
   var PAY_VIEW = { story:function(e, r){ openStoryMap(e, r); }, ez:function(e, r, rs){ openStory(e, r, rs.ch || 1); }, tj:function(e, r){ openTojeong(e, r); }, cal:function(e, r){ openFortuneCal(e, r, 1); },
-    lv:function(e, r){ openLoveTiming(e, r); }, wl:function(e, r){ openWealth(e, r); }, sal:function(e, r){ openSal(e, r); }, gw:function(e, r){ openGuin(e, r); }, fl:function(e, r){ openLens(e, r); }, du:function(e, r){ openDecade(e, r); }, gh:function(){ go('gunghap'); }, ny:function(e, r){ openNYSheet(e, r); } };
+    lv:function(e, r){ openLoveTiming(e, r); }, wl:function(e, r){ openWealth(e, r); }, sal:function(e, r){ openSal(e, r); }, gw:function(e, r){ openGuin(e, r); }, fl:function(e, r){ openLens(e, r); }, du:function(e, r){ openDecade(e, r); }, gh:function(){ go('gunghap'); }, ny:function(e, r){ openNYSheet(e, r); },
+    rep:function(e, r, rs){ openRep(rs.pkg); } };
+  PAY_VIEW.story = function(e, r, rs){ if (rs.done) stAfterPaid(e, r, rs.at); else openStoryMap(e, r); };   /* 결제를 마쳤으면 막혔던 장(5장~)을 바로 펼친다 */
   var PAY_BTN = { ez:'sbBuy', tj:'btnTjBuy', cal:'btnFcBuy', lv:'btnLvBuy', wl:'btnWlBuy', sal:'btnSalBuy', gw:'btnGwBuy', fl:'btnLzBuy', du:'btnDuBuy', gh:'btnGhBuy', ny:'btnNYOne' };
   function reopenProduct(rs, buy){
     if (!rs || !PAY_VIEW[rs.pid]) return false;
     var e = (rs.id && getList().filter(function(x){ return x.id === rs.id; })[0]) || getMe();
     if (!e && rs.pid !== 'gh') return false;
     PAY_VIEW[rs.pid](e, e ? compute(e) : null, rs);
-    if (buy) setTimeout(function(){ var b = $(PAY_BTN[rs.pid]); if (b && !owns(rs.pid)) b.click(); }, 420);
+    /* 상품 화면은 '펼치는 중' 연출 뒤에 결제 버튼이 생기는 것도 있어서, 버튼이 나타날 때까지 잠깐 기다렸다 누른다 */
+    if (buy){ var tries = 0, tick = function(){ var b = $(PAY_BTN[rs.pid]); if (b && b.offsetParent){ if (!owns(rs.pid)) b.click(); return; } if (++tries < 24) setTimeout(tick, 300); }; setTimeout(tick, 420); }
     return true;
   }
   /* 2026-12-06 소율: '로그인하자마자 하려던 곳으로'. 로그인하면 계정 기록으로 바뀌어 사람 id가 달라질 수 있어서
@@ -1534,7 +1537,10 @@
     var e = rs.id ? findEntry(rs.id, rs, true) : getMe();
     try {
       if (rs.k === 'pay') reopenProduct(rs, true);
-      else if (rs.k === 'pkg'){ if (rs.from) reopenProduct(rs.from, false); setTimeout(function(){ openPkgSheet(rs.pkg, rs.from ? { rs:rs.from } : null); }, rs.from ? 480 : 0); }
+      else if (rs.k === 'pkg'){
+        var fr = rs.from, stBack = fr && fr.pid === 'story' && e ? function(){ stOpen(e, compute(e), fr.at || 'cliff'); } : null;   /* 이야기에서 고른 거면 '이전으로' = 그 장 */
+        if (fr) reopenProduct(fr, false); setTimeout(function(){ openPkgSheet(rs.pkg, fr ? { rs:fr, back:stBack } : null); }, fr ? 480 : 0);
+      }
       else if (rs.k === 'coin') openCoinSheet();
       else if (rs.k === 'cat' && e && CATS[rs.cat]) openCat(e, compute(e), rs.cat);   /* 이미 연 분야면 바로 내용, 아니면 잠금(받은 엽전으로 열기) */
       else if (rs.k === 'tk' && e && TAEKIL.PURPOSES[rs.p]) openTaekil(e, compute(e), rs.p);
@@ -1552,7 +1558,16 @@
   }
   /* 단건 결제가 끝난 콘텐츠를 연다. 서버 원장에 'spend:<item>' 구매 기록이 있어서 spendCoins 가 dup 으로 차감 없이 통과한다 */
   function resumeBuy(rs){
-    if (rs && rs.k === 'pkg'){ var K = pkgOf(rs.pkg); if (K){ K.items.forEach(function(id){ if (product(id) && !owns(id)) addOrder(id, { pkg:rs.pkg, via:'pkg' }); }); refreshOrders(); if (currentView === 'today') renderToday(); openPkgDone(K, rs.from); } return; }
+    if (rs && rs.k === 'pkg'){
+      var K = pkgOf(rs.pkg); if (!K) return;
+      K.items.forEach(function(id){ if (product(id) && !owns(id)) addOrder(id, { pkg:rs.pkg, via:'pkg' }); }); refreshOrders(); if (currentView === 'today') renderToday();
+      /* 2026-12-09 소율: 결제가 끝나면 '완료' 시트에서 멈추지 말고 결제하려던 곳으로 바로 (같은 페이지면 그 화면 콜백, 결제창에서 돌아왔으면 rs.from 으로 다시 연다) */
+      var cont = PKG_FROM && PKG_FROM.onPaid ? PKG_FROM.onPaid : rs.from && PAY_VIEW[rs.from.pid] ? function(){ reopenProduct(Object.assign({}, rs.from, { done:true }), false); } : null;
+      if (!cont){ openPkgDone(K, null); return; }
+      closeSheet(); PKG_FROM = null;
+      setTimeout(function(){ cont(); toast(K.name + ' 결제 완료 · ' + K.items.length + '가지 풀이가 모두 열렸어요'); }, 260);
+      return;
+    }
     if (!rs || !rs.item) return;
     var e = rs.id ? getList().filter(function(x){ return x.id === rs.id; })[0] : null;
     var open = function(fn){ spendCoins(rs.cost, rs.why, rs.item, fn); };
@@ -1601,6 +1616,33 @@
     if (window.PortOne) return Promise.resolve();
     return portoneLoad || (portoneLoad = new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = 'https://cdn.portone.io/v2/browser-sdk.js'; sc.onload = ok; sc.onerror = function(){ portoneLoad = null; no(); }; document.head.appendChild(sc); }));
   }
+  /* 2026-12-09 결제 뒤 돌아올 곳: 같은 탭이면 sessionStorage(wj_back). 카드사 앱·간편결제 앱을 거치며 새 탭으로 돌아오는 폰도 있어서
+     localStorage(wj_payback)에도 주문 번호와 함께 2시간 맡겨 둔다. 돌아오면 어느 쪽이든 한 번 읽고 지운다 */
+  function savePayBack(v, oid){
+    try { sessionStorage.setItem('wj_back', v); } catch(e){}
+    try { localStorage.setItem('wj_payback', JSON.stringify({ v:v, oid:oid || null, t:Date.now() })); } catch(e){}
+  }
+  function clearPayBack(){ try { sessionStorage.removeItem('wj_back'); localStorage.removeItem('wj_payback'); } catch(e){} }
+  function takePayBack(oid){
+    var x = null; try { x = JSON.parse(localStorage.getItem('wj_payback')); localStorage.removeItem('wj_payback'); } catch(e){}
+    if (!x || !x.v || Date.now() - (x.t || 0) > 72e5) return null;
+    if (oid && x.oid && oid !== x.oid) return null;   /* 다른 주문의 기록이면 쓰지 않는다 */
+    return x.v;
+  }
+  /* 결제·로그인에서 돌아와 보던 화면을 다시 띄운다. go() 가 모르는 화면(이야기 지도·리포트 페이지·원국표·마이·별자리)도 */
+  function restoreView(back, rs){
+    var me = getMe();
+    try {
+      if (back === 'reveal'){ if (me) openStoryMap(me); else go('today'); }
+      else if (back === 'rep' && rs && rs.rep){ REP_PREV = 'today'; openRep(rs.rep); }
+      else if (back === 'result'){ openMine(); }
+      else if (back === 'my'){ openMy(); }
+      else if (back === 'zodiac'){ show('zodiac'); }
+      else if (back === 'list'){ renderList(); show('list'); }
+      else if (back === 'input'){ show('input'); }
+      else if (back && !(back === 'today' && currentView === 'today')) go(back);
+    } catch(e){ go('today'); }
+  }
   /* k: { id } 패스·엽전 패키지 / { item, rs } 콘텐츠 하나 단건. rs = 결제 뒤 다시 열 곳(resumeBuy) */
   function startCharge(k, btn){
     var pc = SRV.cfg && SRV.cfg.pay;
@@ -1615,7 +1657,7 @@
       if (!o.ok && o.err === 'owned' && k.item){ closeSheet(); resumeBuy(k.rs); return; }
       if (!o.ok && o.err === 'owned' && k.pkg){ closeSheet(); toast('패키지에 든 풀이를 이미 모두 열었어요'); return; }   /* 이미 결제한 콘텐츠 → 그냥 연다 */
       if (!o.ok) throw o;
-      try { sessionStorage.setItem('wj_back', k.item || k.pkg ? JSON.stringify({ tab:currentView || 'today', k:'buy', rs:k.rs }) : 'coin'); } catch(e){}
+      savePayBack(k.item || k.pkg ? JSON.stringify({ tab:currentView || 'today', k:'buy', rs:k.rs ? stampResume(Object.assign({}, k.rs)) : null, rep:currentView === 'rep' ? REP_CUR : null }) : 'coin', o.orderId);
       if (pp){
         var c = SRV.cfg.pay;
         var kp = k.method === 'kakao' && c.kakaoChannelKey;
@@ -1623,7 +1665,7 @@
           totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:kp ? 'EASY_PAY' : 'CARD', redirectUrl:location.origin + '/pay/success' }).then(function(r){
           if (r && r.code){ if (/CANCEL/i.test(r.code + (r.message || ''))) return; var er = new Error(r.message || r.code); throw er; }
           if (k.item || k.pkg){   /* PC 단건·패키지: 페이지를 떠나지 않고 서버 확인 → 그 자리에서 연다 */
-            try { sessionStorage.removeItem('wj_back'); } catch(e){}
+            clearPayBack();
             return api('/pay/success?json=1&paymentId=' + encodeURIComponent(o.orderId)).then(function(c){
               if (!c.ok){ toast('결제가 완료되지 않았어요' + (c.code ? ' (' + c.code + ')' : '') + '. 다시 시도해 주세요'); return; }
               closeSheet(); toast('결제가 완료됐어요'); setTimeout(function(){ resumeBuy(k.rs); }, 300);
@@ -1634,7 +1676,7 @@
       }
       var pay = window.TossPayments(SRV.cfg.pay.clientKey).payment({ customerKey:o.customerKey });
       return pay.requestPayment({ method:'CARD', amount:{ currency:'KRW', value:o.amount }, orderId:o.orderId, orderName:o.orderName,
-        successUrl:location.origin + '/pay/success', failUrl:location.origin + '/?pay=fail', card:{ flowMode:'DEFAULT' } });
+        successUrl:location.origin + '/pay/success', failUrl:location.origin + '/?pay=fail' + (k.item || k.pkg ? '&buy=1' : ''), card:{ flowMode:'DEFAULT' } });
     }).then(reset, function(e){
       reset();
       if (e && e.code === 'USER_CANCEL') return;
@@ -1673,6 +1715,7 @@
   function srvInit(){
     var q = {}; try { new URLSearchParams(location.search).forEach(function(v, k){ q[k] = v; }); } catch(e){}
     var back = null, rs = null; try { back = sessionStorage.getItem('wj_back'); sessionStorage.removeItem('wj_back'); } catch(e){}
+    if (q.pay){ var lb = takePayBack(q.o || q.orderId); if (!back) back = lb; }   /* 결제에서 돌아왔는데 탭 기록이 없으면(새 탭으로 열림) 맡겨 둔 기록 */
     if (back && back.charAt(0) === '{'){ try { rs = JSON.parse(back); back = rs.tab || 'today'; } catch(e){ back = null; } }
     if (q.login || q.pay || q.owner){ try { history.replaceState(null, '', location.pathname + location.hash); } catch(e){} }
     if (NS || !/^https?:$/.test(location.protocol)){ SRV.ready = true; return; }
@@ -1695,14 +1738,19 @@
         var buyBack = rs && rs.k === 'buy';
         if (q.pay === 'ok') toast(q.buy ? '결제가 완료됐어요' : q.pass ? '우니 패스가 시작됐어요 · ' + passEndStr() + '까지 전부 열려요' : '엽전 ' + (+q.n || 0).toLocaleString() + '닢을 충전했어요');
         if (fromServer || q.login) { if (currentView === 'today' || !currentView) renderToday(); }
-        if (buyBack && q.pay){   /* 단건 결제에서 돌아옴: 보던 탭으로 → 산 콘텐츠를 연다(실패면 안내만) */
-          if (back !== 'today' || currentView !== 'today') go(back === 'my' ? 'today' : back);
+        if (buyBack && q.pay){   /* 단건·패키지 결제에서 돌아옴: 보던 화면으로 → 산 콘텐츠를 연다(실패면 그 상품 결제 화면으로) */
+          remapResume(rs.rs);   /* 계정 기록이 다시 내려와 사람 id 가 바뀌었어도 생년월일 서명으로 찾는다 */
+          restoreView(back, rs);
           if (q.pay === 'ok') setTimeout(function(){ resumeBuy(rs.rs); }, 450);
           else { toast('결제가 완료되지 않았어요' + (q.code && q.code !== 'PAY_PROCESS_CANCELED' && q.code !== 'USER_CANCEL' ? ' (' + q.code + ')' : '') + '. 다시 시도해 주세요'); setTimeout(function(){ var b = rs.rs || {}; if (b.k === 'pkg') resumeAfterLogin(b); else if (b.k === 'pay') reopenProduct(b, true); else resumeAfterLogin(b); }, 600); }   /* P0-3: 취소·실패면 보던 상품으로 돌아가 다시 시도 */
         }
+        else if (back !== 'coin' && (q.buy || q.pay === 'fail')){   /* 돌아올 곳 기록이 없을 때(다른 브라우저로 돌아옴 등): 엽전 시트 대신 내 리포트로 */
+          if (q.pay === 'ok'){ boxTab = 'bought'; go('box'); setTimeout(function(){ toast('결제가 완료됐어요 · 보관함 › 내 리포트에서 열 수 있어요'); }, 300); }
+          else toast('결제가 완료되지 않았어요' + (q.code && q.code !== 'PAY_PROCESS_CANCELED' && q.code !== 'USER_CANCEL' ? ' (' + q.code + ')' : '') + '. 다시 시도해 주세요');
+        }
         else if (back === 'coin' || q.pay) setTimeout(function(){ openCoinSheet(q.pay === 'fail' ? '결제가 완료되지 않았어요' + (q.code && q.code !== 'PAY_PROCESS_CANCELED' && q.code !== 'USER_CANCEL' ? ' (' + q.code + ')' : '') + '. 다시 시도해 주세요.' : undefined); }, 400);
         else if (back && q.login){
-          if (back !== 'today' || currentView !== 'today') go(back === 'my' ? 'today' : back);
+          restoreView(back, rs);
           var after = function(){ resumeAfterLogin(rs); };
           if (lp && pendingMergeCount()) setTimeout(function(){ openMergeSheet(after); }, 700); else setTimeout(after, 450);
         }
@@ -1713,7 +1761,7 @@
         if (q.login === 'cancel') toast('로그인을 취소했어요');
         else if (q.login === 'error') toast('로그인 중 문제가 생겼어요. 다시 시도해 주세요');
         if (back && (q.login === 'cancel' || q.login === 'error')){   /* 취소해도 보던 화면 그대로 */
-          if (back !== 'today') go(back === 'my' ? 'today' : back);
+          restoreView(back, rs);
           setTimeout(function(){ resumeAfterLogin(rs); }, 450);
         }
       }
@@ -2308,7 +2356,7 @@
       '<button class="text-btn" data-close>' + (open ? '닫기' : '나중에 볼게요') + '</button>');
     /* 2026-12-02: 실제 광고 없이 5초 카운트다운만 돌던 '광고 보고 열기'를 없애고 2027 한 해 패키지로 (007 P0-2) */
     if ($('btnNYOne')) $('btnNYOne').onclick = function(){ openPaySheet('ny', { onPaid:function(){ openNYSheet(me, r); } }); };
-    if (!open) $('btnNYBuy').onclick = function(){ if (!pkgOf('secret')){ toast('첫 비밀 풀이는 곧 열려요. 조금만 기다려 주세요'); return; } openPkgSheet('secret', { onPaid:function(){ openNYSheet(me, r); }, back:function(){ openNYSheet(me, r); } }); };
+    if (!open) $('btnNYBuy').onclick = function(){ if (!pkgOf('secret')){ toast('첫 비밀 풀이는 곧 열려요. 조금만 기다려 주세요'); return; } openPkgSheet('secret', { rs:{ pid:'ny', id:me.id }, onPaid:function(){ openNYSheet(me, r); }, back:function(){ openNYSheet(me, r); } }); };
   }
   /* 신년운세 전체 = 광고 시청(사람별, 한 번 열면 계속). 예시 모드도 광고 연출은 보여 준다 */
   function nyOpen(me){ var o = store('unsu_ny_open'); return !!(o && typeof o === 'object' && me && o[me.id]) || owns('ny') || passActive(); }   /* 예전에 광고로 연 사람은 그대로 둔다 */
@@ -6184,6 +6232,12 @@
   function stProg(id){ return (store('unsu_story') || {})[id] || { read:-1 }; }
   function stSave(id, o){ var a = store('unsu_story') || {}; a[id] = Object.assign(stProg(id), o); store('unsu_story', a); }
   function stOwn(n){ var k = STORY_OPEN[n]; return !!k && owns(k); }
+  /* 이야기 결제 뒤: 보던 유료 장이 열렸으면 그 장, '여기까지 무료'에서 샀으면 5장부터. 열린 장이 없으면 이야기 지도 */
+  function stAfterPaid(me, r, at){
+    me = me || getMe(); if (!me) return; r = r || compute(me); if (r.error) return;
+    var n = typeof at === 'number' && at >= 5 && stOwn(at) ? at : [5,6,7,8,9,10,12].filter(stOwn)[0];
+    if (n){ if (ST) stClose(); stOpen(me, r, n); } else openStoryMap(me, r);
+  }
   function stReadN(id){ var p = stProg(id), n = Math.max(0, p.read); for (var c = 5; c <= 12; c++) if (p['c' + c]) n++; return n; }
   /* 홈 · 내 사주 맨 위: 이어 읽기 한 장 */
   function revealTeaserHTML(me, r, id){
@@ -6318,7 +6372,7 @@
       var id = b.dataset.st; if (!pkgOf(id)){ toast('결제 준비 중이에요'); return; }
       var wasOv = !!ST, at = ST && ST.at;
       if (wasOv) stClose();
-      openPkgSheet(id, { rs:{ pid:'story' }, onPaid:function(){ openStoryMap(me, r); }, back:wasOv ? function(){ stOpen(me, r, at); } : null });
+      openPkgSheet(id, { rs:{ pid:'story', id:me.id, at:wasOv ? at : 'cliff' }, onPaid:function(){ stAfterPaid(me, r, wasOv ? at : 'cliff'); }, back:wasOv ? function(){ stOpen(me, r, at); } : null });
     }; });
   }
   function stCliff(S, me){
@@ -6406,7 +6460,7 @@
      리포트 상품 페이지 (2026-12-03 소율: 지피티 시안 '책 표지 리포트' + 구매 전환 분석)
      표지 → 내 사주로 만든 무료 미리보기 → 골든타이밍 달력 강조 → 인연 그래프 일부 → 구성 → 아래 고정 결제 버튼
      ========================================================= */
-  var REP_PREV = null;
+  var REP_PREV = null, REP_CUR = null;
   var REP_ROW = {
     ny:{ pose:'u-newyear', t:'2027 신년운세 12개월', d:['열두 달 점수와 그 달이 좋은 이유(월운 풀이)', '재물 · 직업 · 연애 · 건강 4장', '한 해 행운 처방(색 · 방향 · 습관)'] },
     tj:{ pose:'u-newyear', t:'2027 토정비결', d:['옛 괘로 보는 상반기 · 하반기', '4~12월 달마다 한 줄', '좋은 달 · 조심할 달 · 한 해 처방'] },
@@ -6415,7 +6469,7 @@
   };
   function openRep(id){
     if (!pkgOf(id) && !PKG[id]) return;
-    REP_PREV = currentView === 'rep' ? REP_PREV : currentView;
+    REP_PREV = currentView === 'rep' ? REP_PREV : currentView; REP_CUR = id;
     renderRep(id); show('rep', currentTab);
   }
   function renderRep(id){
@@ -6475,7 +6529,7 @@
       : '<div class="rp-pr">' + (sum > K.p ? '<s>' + sum.toLocaleString() + '원</s>' : '') + '<b>' + K.p.toLocaleString() + '원</b><small>' + (sum > K.p ? '<em class="rp-off">' + Math.floor((sum - K.p) / sum * 100) + '% 할인</em> · ' : '') + '1회 결제</small></div><button class="rp-go" id="rpGo">' + (had.length ? '남은 ' + (K.items.length - had.length) + '개 열기' : '주문 확인') + ' <span aria-hidden="true">›</span></button>') + '</div>';
     body.innerHTML = h;
     $('rpBack').onclick = function(){ var v = REP_PREV; if (v === 'pick') go('pick'); else if (v && v !== 'today' && VIEWS[v] && v !== 'rep') show(v); else go('today'); };
-    if ($('rpGo')) $('rpGo').onclick = function(){ openPkgSheet(id, { onPaid:function(){ renderRep(id); }, back:null }); };
+    if ($('rpGo')) $('rpGo').onclick = function(){ openPkgSheet(id, { rs:{ pid:'rep', pkg:id }, onPaid:function(){ renderRep(id); }, back:null }); };
     if ($('rpMine')) $('rpMine').onclick = function(){ boxTab = 'bought'; go('box'); };
     body.querySelectorAll('[data-try]').forEach(function(b){ b.onclick = function(){ var f = opener[b.dataset.try]; if (f) f(); }; });
   }
