@@ -15,7 +15,7 @@ var LEGAL = (function(){
     email: 'sylostudio.official@gmail.com',                    /* 고객센터·개인정보 보호책임자 메일 */
     tel: '010-7475-5393',                      /* 고객센터 전화 (전자상거래법상 표시 필요) */
     site: 'https://woonijoa.com',
-    hosting: 'Vercel Inc.',
+    hosting: 'Cloudflare, Inc.',
     revised: '2026-12-10',        /* 이번 개정안 작성일(개편판: 로그인 없이 결제·보관 코드, 리포트 상품 추가) */
     effective: '2026-12-04'       /* 약관·방침 시행일 = 개업일. 실결제가 열릴 수 있는 첫날(api/_lib/srv.js PAY_OPEN_AT)과 같게 유지 */
   };
