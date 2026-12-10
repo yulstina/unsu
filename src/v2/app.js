@@ -272,7 +272,7 @@
   V.home = function(){
     var me = getMe(), r = calc(me), L = me && r ? luck(me, r) : null;
     var nums = L && NUMS_ON ? L.nums.map(function(o, i){ return '<span class="num rv" style="animation-delay:' + (.15 + i * .14).toFixed(2) + 's">' + o.n + '</span>'; }).join('')
-      : [0,0,0,0].map(function(){ return '<span class="num q">?</span>'; }).join('');
+      : [0,0,0].map(function(){ return '<span class="num q">?</span>'; }).join('');
     var luckyBody = L
       ? '<p class="note" style="margin:0 0 14px">' + esc(callName(me)) + ' 사주에 모자란 ' + EL_SHORT[r.yong] + ' 기운을 채우는 숫자예요.</p><a class="btn ghost" href="#/lucky">왜 이 숫자인지 보기</a>'
       : '<p class="note" style="margin:0 0 14px">오늘 나에게 어울리는 행운의 숫자는? 생년월일만 알려 주시면 내 사주에 모자란 기운을 채우는 숫자 3개를 골라 드려요.</p><a class="btn" href="#/birth?next=lucky">무료 행운 열어보기</a>';
