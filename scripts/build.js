@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const ver = s => crypto.createHash('md5').update(s).digest('hex').slice(0, 8);
 const path = require('path');
 /* GA4 측정 ID(G-XXXX). 받으면 여기 넣거나 빌드 환경변수 GA4_ID 로. 없으면 화면은 dataLayer 에만 쌓는다 */
-const GA4 = /^G-[A-Z0-9]{4,}$/.test(process.env.GA4_ID || '') ? process.env.GA4_ID : '';
+const GA4_ENV = process.env.GA4_ID || 'G-EX8GBFH6TZ';
+const GA4 = /^G-[A-Z0-9]{4,}$/.test(GA4_ENV) ? GA4_ENV : '';
 const { minify } = require('terser');
 const CleanCSS = require('clean-css');
 const ROOT = path.join(__dirname, '..');
