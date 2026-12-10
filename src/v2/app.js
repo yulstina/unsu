@@ -56,7 +56,7 @@
         '사주에 <b>' + EL_K[w] + '</b> 기운이 ' + (r.cnt[w] ? '옅어요' : '비어 있어요') + '. 꿈은 늘 모자란 쪽으로 말을 걸어요.',
         '그 꿈이 맞아떨어지는 때는 ' + mask('○일 안') + '이에요. 편하게 들려주세요.']; },
     unijoa:function(n, r){ return [n + ', 오늘 것 챙겨 왔어요!',
-        '오늘 가장 필요한 건 <b>' + EL_K[r.yong] + '</b> 기운이에요. 숫자 4개랑 색까지 골라 뒀어요.',
+        '오늘 가장 필요한 건 <b>' + EL_K[r.yong] + '</b> 기운이에요. 숫자 3개랑 색까지 골라 뒀어요.',
         '매일 자정에 새로 바뀌니까 내일도 꼭 와요!']; }
   };
   var CALL0 = {
@@ -74,7 +74,7 @@
     life:{ hook:'나는 왜 늘 비슷한 선택을 할까?', cta:'내 사주 이야기 읽기', title:'타고난 내 운, 전부 펼치기', free:'프롤로그와 1~3장', meta:'12장', price:'29,900원', img:'v2-life', cat:'나라는 사람', href:'#/r/life' },
     one:{ title:'고민 하나, 시기까지 풀이', free:'되는지 · 언제 · 할 일', meta:'', price:'3,900원', img:'', cat:'고민 하나', href:'#/r/one' },
     dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'하루 1번 무료', img:'v2-yahwa', href:'#/chat/3' },
-    lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 4개와 고른 이유', price:'무료', img:'u-pouch', href:'#/lucky' },
+    lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 3개와 고른 이유', price:'무료', img:'u-pouch', href:'#/lucky' },
     rank:{ title:'2027 내 운 순위', free:'재물 · 연애 · 건강, 친구랑 비교', price:'무료', href:'#/rank' },
     sal:{ title:'내 사주에 이 살이 있을까', free:'도화살 · 홍염살 · 역마살 · 천을귀인', price:'무료', href:'#/sal/dohwa' },
     today:{ title:'오늘 챙길 색 · 방향 · 할 일', free:'행운 숫자와 함께 매일 바뀌어요', price:'무료', href:'#/lucky' }
@@ -226,7 +226,7 @@
     function pool(el){ var dg = EL_TEXT[el].num.map(function(n){ return n % 10; }), p = []; for (var i = 1; i <= 50; i++) if (dg.indexOf(i % 10) > -1) p.push(i); return p; }
     function take(p){ var ix = Math.floor(rand() * p.length); return p.splice(ix, 1)[0]; }
     var py = pool(r.yong), ph = pool(r.hee), out = [];
-    for (var a = 0; a < 3; a++) out.push({ n:take(py), el:r.yong, k:'y' });
+    for (var a = 0; a < 2; a++) out.push({ n:take(py), el:r.yong, k:'y' });
     var h = take(ph.filter(function(x){ return !out.some(function(o){ return o.n === x; }); }));
     out.push({ n:h, el:r.hee, k:'h' });
     out.sort(function(p, q){ return p.n - q.n; });
@@ -275,7 +275,7 @@
       : [0,0,0,0].map(function(){ return '<span class="num q">?</span>'; }).join('');
     var luckyBody = L
       ? '<p class="note" style="margin:0 0 14px">' + esc(callName(me)) + ' 사주에 모자란 ' + EL_SHORT[r.yong] + ' 기운을 채우는 숫자예요.</p><a class="btn ghost" href="#/lucky">왜 이 숫자인지 보기</a>'
-      : '<p class="note" style="margin:0 0 14px">오늘 나에게 어울리는 행운의 숫자는? 생년월일만 알려 주시면 내 사주에 모자란 기운을 채우는 숫자 4개를 골라 드려요.</p><a class="btn" href="#/birth?next=lucky">무료 행운 열어보기</a>';
+      : '<p class="note" style="margin:0 0 14px">오늘 나에게 어울리는 행운의 숫자는? 생년월일만 알려 주시면 내 사주에 모자란 기운을 채우는 숫자 3개를 골라 드려요.</p><a class="btn" href="#/birth?next=lucky">무료 행운 열어보기</a>';
     var tab = V.home.tab || 0;
     var reps = HOME_REPORTS.filter(function(k){ return !SOON[k] && k !== 'y2027' && (!tab || PROD[k].cat === TABS[tab]); });
     if (TABS[tab] === '고민 하나') reps = ['money'];
