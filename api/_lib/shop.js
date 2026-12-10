@@ -88,6 +88,8 @@ const V2_LIVE = ['y2027', 'money', 'love', 'duo'];   /* 지금 파는 리포트 
 const V2_NAMES = { y2027: '2027 신년운세 리포트', money: '재물운 리포트', love: '인연 리포트', duo: '우리 둘 궁합 리포트', life: '평생 사주 리포트', one: '고민 하나 상세 풀이' };
 function v2Price(){ const L = Date.now() <= V2_END; return { rep: L ? 9900 : 12900, two: 19900, all: 0, life: 19900, one: 2900 }; }
 function v2Plan(key, plan){
+  /* 평생 사주·고민 하나는 단품만(2026-12-10 열림) */
+  if (key === 'life' || key === 'one') return plan === 'one' ? { items: [key], amount: v2Price()[key], name: V2_NAMES[key] } : null;
   if (!V2_LIVE.includes(key)) return null;
   const P = v2Price(), pair = key === 'y2027' ? 'money' : 'y2027';
   if (plan === 'one') return { items: [key], amount: P.rep, name: V2_NAMES[key] };

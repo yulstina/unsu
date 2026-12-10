@@ -7,6 +7,7 @@
    GET  /pay/success        결제창 복귀 주소(포트원: paymentId, 토스: paymentKey·orderId) (vercel.json rewrite → /api/pay?a=confirm). 금액 대조 → 승인 API → 엽전 적립 → /?pay=ok
    실패·취소는 failUrl(/?pay=fail)로 바로 돌아온다. */
 const crypto = require('crypto');
+const TXT = require('../src/textcheck.js');   /* 고민 하나 질문 글 검사(앱과 같은 규칙) */
 const S = require('./_lib/srv');
 const { v2Plan, PKGS, PKG_SALE, PACKS, PASSES, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, COUPON, couponOn, couponPrice } = require('./_lib/shop');
 const ITEM_RE = /^([a-z]+):?([^\s]{0,100})$/;   /* api/coins.js 와 같은 규칙 */
@@ -74,9 +75,9 @@ const VAULT_RE = /^WJ-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 const VA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newVault(){ const b = crypto.randomBytes(8); let s = ''; for (let i = 0; i < 8; i++) s += VA[b[i] % VA.length]; return 'WJ-' + s.slice(0, 4) + '-' + s.slice(4); }
 async function v2paidItems(code){
-  const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at&order=created_at.desc&limit=50');
+  const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at,q:raw->>q&order=created_at.desc&limit=50');
   const items = [], list = [];
-  (Array.isArray(rows) ? rows : []).forEach(o => { const it = o.pack.split(':')[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, amount: o.amount, at: o.approved_at }); });
+  (Array.isArray(rows) ? rows : []).forEach(o => { const it = o.pack.split(':')[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, amount: o.amount, at: o.approved_at, q: o.q || undefined }); });
   return { items, list };
 }
 async function v2order(req, res){
@@ -86,15 +87,22 @@ async function v2order(req, res){
   const plan = String(b.plan || ''), key = String(b.key || '');
   const P = v2Plan(key, plan);
   if (!P) return S.send(res, 400, { ok: false, err: 'item' });
+  /* 고민 하나: 질문마다 따로 결제한다. 질문 글은 서버가 다듬어 주문에 붙이고, 본문은 이 질문으로 쓴다 */
+  let q = '', cat = 0;
+  if (key === 'one'){
+    q = String(b.q || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    cat = Math.max(0, Math.min(5, parseInt(b.cat, 10) || 0));
+    if (q.length < 4 || TXT.junk(q)) return S.send(res, 400, { ok: false, err: 'q' });
+  }
   let code = String(b.vault || '').toUpperCase();
   if (!VAULT_RE.test(code)) code = newVault();
-  else {
+  else if (key !== 'one') {
     const had = await v2paidItems(code);
     if (P.items.every(k => had.items.includes(k))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
   const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
   const uid = S.sessionUid(req) || null;
-  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: { vault: code } } });
+  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: key === 'one' ? { vault: code, q, cat } : { vault: code } } });
   return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P.amount, orderName: '우니조아 ' + P.name, customerKey: 'wjg_' + S.sha(code).slice(0, 32), vault: code });
 }
 /* GET /api/pay?a=vault&code=WJ-XXXX-XXXX → 그 코드로 결제한 리포트 목록. 코드 대입을 막으려고 IP당 1분 20번 */
