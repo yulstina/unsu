@@ -7,6 +7,9 @@ const path = require('path');
 /* GA4 측정 ID(G-XXXX). 받으면 여기 넣거나 빌드 환경변수 GA4_ID 로. 없으면 화면은 dataLayer 에만 쌓는다 */
 const GA4_ENV = process.env.GA4_ID || 'G-EX8GBFH6TZ';
 const GA4 = /^G-[A-Z0-9]{4,}$/.test(GA4_ENV) ? GA4_ENV : '';
+/* 카카오톡 채널 주소(https://pf.kakao.com/_xxxx). 받으면 빌드 환경변수 KAKAO_CHANNEL_URL 로. 없으면 개편판 홈의 '카톡으로 소식 받기' 줄을 숨긴다 */
+const KCH_ENV = process.env.KAKAO_CHANNEL_URL || '';
+const KCH = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+$/.test(KCH_ENV) ? KCH_ENV : '';
 const { minify } = require('terser');
 const CleanCSS = require('clean-css');
 const ROOT = path.join(__dirname, '..');
@@ -167,6 +170,7 @@ ${d.html()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/v2/v2.css?v=${ver(v2css)}">
+${KCH ? `<meta name="wj-kch" content="${KCH}">` : ''}
 ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}')</script>` : ''}
 </head>
 <body>
