@@ -1,6 +1,6 @@
 /**
  * POST /api/report — 개편판(v2) 결제한 리포트 본문 (2026-12-09 PM 리뷰 P0 '결제 후 유료 콘텐츠 열림')
- * body: { code: 'WJ-XXXX-XXXX', key: 'y2027'|'money'|'love'|'duo', birth, name, partner? (궁합 상대 생일) }
+ * body: { code: 'WJ-XXXX-XXXX', key: 'y2027'|'money'|'love'|'duo'|'life'|'one', birth, name, partner? (궁합 상대 생일), oid? (고민 하나: 그 질문의 주문번호) }
  * 1) 보관 코드로 결제(paid)한 주문에 key 가 들어 있는지 서버가 확인한다
  * 2) 원국은 서버 엔진으로 다시 계산하고(saju-ai facts), Claude Haiku 로 장마다 본문을 쓴다. 검증에 걸리면 한 번 고쳐 쓴다
  * 3) 같은 코드·리포트·생일이면 처음 쓴 본문을 그 주문 raw.rep 에 보관해 두고 다시 준다(다시 열어도 내용이 바뀌지 않게, AI 비용도 한 번)
@@ -15,9 +15,15 @@ const TOC = {
   y2027: ['2027년, 나에게 어떤 해인가요', '열두 달 운세, 달마다 흐름으로', '움직일 달과 쉬어 갈 달', '돈 · 일 · 사람, 어디에 힘을 줄까요', '2027년 조심할 사람과 자리', '나를 끌어 줄 귀인의 띠와 방향', '2028년까지 이어지는 흐름'],
   money: ['내 돈 그릇, 얼마나 큰가요', '돈이 새는 진짜 구멍은 어디인가요', '2027년 열두 달, 언제 벌고 언제 아껴야 하나요', '나한테 돈이 되는 일 1~3위는요', '투자·부업, 움직이기 좋은 해와 조심할 해', '돈을 부르는 방향 · 색 · 사람', '앞으로 10년, 재물 기운이 가장 크게 열리는 때'],
   love: ['내 인연 기운이 열리는 해와 달', '나와 잘 맞는 사람의 성격', '어디서 만나기 쉬운가요', '나와 맞는 띠, 조심할 띠', '내 연애가 늘 비슷하게 끝나는 이유', '결혼 운이 열리는 때', '인연을 당기는 색과 방향'],
-  duo: ['우리 둘, 어떤 궁합인가요', '서로에게 끌린 이유', '자주 부딪히는 지점과 그 달', '두 사람이 가까워지는 해', '결혼까지 간다면 언제가 좋을까요', '다툼이 생길 때 먼저 할 말', '오래 가는 두 사람의 약속 하나']
+  duo: ['우리 둘, 어떤 궁합인가요', '서로에게 끌린 이유', '자주 부딪히는 지점과 그 달', '두 사람이 가까워지는 해', '결혼까지 간다면 언제가 좋을까요', '다툼이 생길 때 먼저 할 말', '오래 가는 두 사람의 약속 하나'],
+  life: ['내 여덟 글자, 한 글자씩 읽기', '타고난 성격과 마음의 결', '나를 살리는 기운, 나를 지치게 하는 기운', '일과 재능, 나한테 맞는 길', '돈을 대하는 방식과 재물 그릇', '사람과 인연, 나와 맞는 관계', '대운으로 보는 인생 흐름과 큰 전환점', '지금 대운과 앞으로 10년', '평생 곁에 두면 좋은 색 · 방향 · 습관'],
+  one: ['한 줄 답과 그렇게 본 이유', '내 사주로 보는 이 고민의 뿌리', '움직이기 좋은 때와 피할 때', '지금 해 볼 일 하나']
 };
-const TOPIC = { y2027: 'etc', money: 'money', love: 'love', duo: 'love' };
+const TOPIC = { y2027: 'etc', money: 'money', love: 'love', duo: 'love', life: 'work' };
+const ONE_TOPIC = ['money', 'love', 'people', 'etc', 'etc', 'work'];   /* 고민 하나 분야(화면 FL.one 첫 질문 순서) */
+const NAME = { y2027: '2027 신년운세', money: '재물운', love: '인연', duo: '우리 둘 궁합', life: '평생 사주(타고난 운 전체)', one: '고민 하나 상세 풀이' };
+const MAXTOK = { life: 7200, one: 2400 };
+const OID_RE = /^wjv[a-z0-9]{6,40}$/;
 
 const SYSTEM = `우니조아의 유료 사주 리포트 본문을 써요. 읽는 사람은 이 리포트를 돈을 내고 열었어요.
 
@@ -50,7 +56,9 @@ module.exports = async (req, res) => {
     if (limited(ip)) return S.send(res, 429, { ok: false, err: 'slow' });
 
     const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,raw&order=created_at.asc&limit=50');
-    const o = (Array.isArray(rows) ? rows : []).find(x => x.pack.split(':')[2].split('+').includes(key));
+    const oid = String(b.oid || '');
+    if (key === 'one' && !OID_RE.test(oid)) return S.send(res, 400, { ok: false, err: 'bad' });
+    const o = (Array.isArray(rows) ? rows : []).find(x => x.pack.split(':')[2].split('+').includes(key) && (key !== 'one' || x.order_id === oid));
     if (!o) return S.send(res, 403, { ok: false, err: 'not_paid' });
 
     const f = AI.facts(b.birth, String(b.name || '').slice(0, 12));
@@ -63,10 +71,13 @@ module.exports = async (req, res) => {
 
     if (!AI.ready()) return S.send(res, 503, { ok: false, err: 'ai_off' });
     const who = String(b.name || '').slice(0, 12);
-    const user = `[리포트] ${{ y2027: '2027 신년운세', money: '재물운', love: '인연', duo: '우리 둘 궁합' }[key]}\n[목차]\n${TOC[key].map((t, i) => (i + 1) + '. ' + t).join('\n')}\n\n[사주 원국]\n${AI.factsText(f, who)}` +
+    const oq = key === 'one' ? String((o.raw && o.raw.q) || '').slice(0, 80) : '';
+    if (key === 'one' && !oq) return S.send(res, 400, { ok: false, err: 'q' });
+    const topic = key === 'one' ? ONE_TOPIC[(o.raw && o.raw.cat) | 0] || 'etc' : TOPIC[key];
+    const user = `[리포트] ${NAME[key]}\n` + (oq ? `[고민] ${oq}\n이 고민 하나에 직접 답해요. 1장 첫 문장은 질문에 대한 답(해도 되는 쪽인지, 기다리는 쪽인지, 언제쯤인지)이에요.\n` : '') + `[목차]\n${TOC[key].map((t, i) => (i + 1) + '. ' + t).join('\n')}\n\n[사주 원국]\n${AI.factsText(f, who)}` +
       (pf ? `\n\n[상대 사주 원국]\n${AI.factsText(pf, b.pname || '그 사람')}` : '') +
-      `\n\n[명리 참고]\n${AI.RULES}\n${AI.knowledge(f, TOPIC[key]) || ''}\n\n목차 ${TOC[key].length}장을 순서대로 모두 써 주세요.`;
-    const out = await AI.generateChecked(SYSTEM, user, f, 4200);
+      `\n\n[명리 참고]\n${AI.RULES}\n${AI.knowledge(f, topic) || ''}\n\n목차 ${TOC[key].length}장을 순서대로 모두 써 주세요.`;
+    const out = await AI.generateChecked(SYSTEM, user, f, MAXTOK[key] || 4200);
     if (!out || !out.text) return S.send(res, 502, { ok: false, err: 'ai' });
     const ch = out.text.split(/^\s*=+\s*\d+\s*=+\s*$/m).map(x => x.trim()).filter(Boolean).map(x => x.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean));
     if (ch.length < TOC[key].length - 1) return S.send(res, 502, { ok: false, err: 'ai_format' });
