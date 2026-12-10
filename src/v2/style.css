@@ -828,3 +828,16 @@ u.hl,.callbox .cl b{background:none;padding:0;color:#fff;font-weight:700;text-de
 
 .feat+.dealbar{margin-top:14px}
 .pitch+.toc h2,.toc h2{margin-top:26px}
+/* 12-10 첫 화면: 그림(얼굴)은 위, 글자는 그림 아래로 — 겹치지 않게 */
+.hero.call{--hh:min(108vw,440px,56vh);height:auto;min-height:0;padding-bottom:26px}
+.hero.call>img,.hero.call>video{inset:0 0 auto 0;height:calc(var(--hh) + 60px);object-position:50% 30%}
+.hero.call:after{inset:0 0 auto 0;height:calc(var(--hh) + 62px);background:linear-gradient(180deg,rgba(13,11,30,.45) 0%,rgba(13,11,30,0) 16%,rgba(13,11,30,0) 62%,rgba(13,11,30,.9) 88%,var(--bg,#0D0B1E) 100%)}
+.hero.call .tit{position:relative;left:auto;right:auto;bottom:auto;margin:calc(var(--hh) - 96px) 20px 0}
+.hero.call:before{top:8%;height:34%}
+/* 물어보기 입력창: 하단 메뉴 구슬과 떨어진 바닥 띠로, 내용은 그 위에서 끝나게 */
+.composer2{bottom:calc(var(--tab) + 46px + env(safe-area-inset-bottom,0px))}
+.composer2{box-shadow:0 16px 34px -14px rgba(0,0,0,.9),0 0 0 10px rgba(13,11,30,.55)}
+.chat2{padding-bottom:calc(var(--tab) + 150px)}
+.nums{justify-content:center;gap:22px}
+.hero.call>img,.hero.call>video{-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.hero.call:after{background:linear-gradient(180deg,rgba(13,11,30,.45) 0%,rgba(13,11,30,0) 16%,rgba(13,11,30,0) 64%,rgba(13,11,30,.55) 82%,rgba(13,11,30,0) 100%)}
