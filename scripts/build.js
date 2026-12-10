@@ -4,6 +4,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const ver = s => crypto.createHash('md5').update(s).digest('hex').slice(0, 8);
 const path = require('path');
+/* GA4 측정 ID(G-XXXX). 받으면 여기 넣거나 빌드 환경변수 GA4_ID 로. 없으면 화면은 dataLayer 에만 쌓는다 */
+const GA4 = /^G-[A-Z0-9]{4,}$/.test(process.env.GA4_ID || '') ? process.env.GA4_ID : '';
 const { minify } = require('terser');
 const CleanCSS = require('clean-css');
 const ROOT = path.join(__dirname, '..');
@@ -149,12 +151,12 @@ ${d.html()}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>우니조아 — 고민 하나, 날짜까지 읽어 드려요</title>
+<title>우니조아 — 운명을 읽고, 매일의 행운을 만나다</title>
 <meta name="description" content="내 사주로 2027년 돈·인연·건강 순위, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.">
 <link rel="canonical" href="https://woonijoa.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 고민 하나, 날짜까지 읽어 드려요">
-<meta property="og:description" content="내 여덟 글자로 읽는 판정 리포트. 돈 · 인연 · 2027년, 근거까지 보여 드려요. 매일 바뀌는 행운 숫자는 무료.">
+<meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 운명을 읽고, 매일의 행운을 만나다">
+<meta property="og:description" content="나를 이해하는 사주부터 오늘의 행운까지. 돈 · 인연 · 2027년을 근거와 함께 읽어 드려요. 매일 바뀌는 행운 숫자는 무료.">
 <meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -164,6 +166,7 @@ ${d.html()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/v2/v2.css?v=${ver(v2css)}">
+${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}')</script>` : ''}
 </head>
 <body>
 <main id="app" aria-live="polite"></main>

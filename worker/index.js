@@ -10,9 +10,10 @@ import pay from '../api/pay.js';
 import share from '../api/share.js';
 import chat from '../api/chat.js';
 import dream from '../api/dream.js';
+import report from '../api/report.js';
 import { og } from './og.js';
 
-const API = { auth, me, coins, pay, share, chat, dream };
+const API = { auth, me, coins, pay, share, chat, dream, report };
 /* vercel.json rewrites 와 같은 표 */
 const REWRITE = [
   [/^\/auth\/kakao$/, 'auth', { a: 'kakao' }],
@@ -80,7 +81,7 @@ async function node(handler, request, url, extraQuery){
 /* vercel.json headers 와 같은 규칙(정적 파일 쪽은 public/_headers) */
 function withHeaders(resp, path){
   const r = new Response(resp.body, resp);
-  if (/^\/api\/(me|coins|pay|auth)/.test(path)) r.headers.set('Cache-Control', 'no-store');
+  if (/^\/api\/(me|coins|pay|auth|report)/.test(path)) r.headers.set('Cache-Control', 'no-store');
   if (path.startsWith('/api/')) r.headers.set('X-Robots-Tag', 'noindex');
   r.headers.set('X-Content-Type-Options', 'nosniff');
   r.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');

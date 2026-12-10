@@ -758,3 +758,73 @@ u.hl,.callbox .cl b{background:none;padding:0;color:#fff;font-weight:700;text-de
 .lucky .top{flex-direction:column;align-items:flex-start;gap:6px}
 .lucky .top h2{white-space:nowrap}
 .chat2{padding-bottom:96px}
+/* ===== 2026-12-09 PM 리뷰 반영 ===== */
+/* 글꼴: 본문 Pretendard(HTML에서 이미 불러옴), 제목 고운바탕 */
+:root{--sans:'Pretendard Variable',Pretendard,system-ui,-apple-system,sans-serif;--dim:#9C8CC8;
+  --c-reader:#D4AF6A;--c-dory:#E5A2A8;--c-neuru:#E9CC88;--c-yahwa:#C1AFE1;--c-unijoa:#D99CAC}
+/* 작은 글씨 13px 이상(리뷰: 11~12px 설명 가독성) */
+.tiny,.foot,.lockline small,.who button,.rec small,.mchart .col small{font-size:13px}
+.cast small,.worry small,.rep .t small,.rep .t .m,.row small,.bigarch .cap small,.item small,.papercard small,.rank .hd small,.bar small,.tease .t small,.verdict small,.msg .nm,.rec span,.cast .epi,.stamp small{font-size:13.5px}
+.arch .ph small,.mini small{font-size:12px}
+.num{box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px #9C8CC8}
+/* 첫 화면: 그림 높이 줄이고 버튼은 기다리지 않게 */
+.hero.call{height:min(440px,62vh);min-height:380px}
+.say1,.say2{animation-duration:.35s}.say1{animation-delay:0s}.say2{animation-delay:.08s}
+.say3{opacity:1;transform:none;animation:ctaGlow 1.2s ease-out .2s 1}
+@keyframes ctaGlow{0%{box-shadow:0 0 0 0 rgba(246,223,164,.55)}100%{box-shadow:0 0 0 14px rgba(246,223,164,0)}}
+.hero header .hnav{display:flex;gap:4px}
+.hero header .hnav a{padding:0 12px;border-radius:999px;background:rgba(16,12,36,.45);border:1px solid rgba(255,255,255,.14);min-height:36px;font-size:13.5px;font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero .who-tag{font-size:13px}
+/* 버튼 눌림 · 화면 전환 짧게 */
+.btn,.opt,.plan,.chip,.worry,.rep,.row,.feat,.item{transition:transform .12s ease-out}
+.btn:active,.opt:active,.plan:active,.chip:active,.worry:active,.rep:active,.row:active,.feat:active,.item:active{transform:scale(.98)}
+.scr{animation:in .22s ease-out}
+/* 시크릿 넘버: 하나씩 나타나기 */
+.num.rv{animation:numIn .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes numIn{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+/* 신년운세 추천 카드 */
+.feat{display:block;position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;background:linear-gradient(170deg,rgba(212,175,106,.16),rgba(46,33,69,.9) 55%);border:1px solid rgba(212,175,106,.35)}
+.feat .arch{display:block;width:100%;height:190px;border-radius:0}
+.feat .arch img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.feat .t{display:flex;flex-direction:column;gap:8px;padding:18px 18px 20px}
+.feat small{font-size:13px;color:var(--gold2)}
+.feat b{font-family:var(--serif);font-size:22px;line-height:1.38;color:var(--head)}
+.feat .d{font-size:14.5px;line-height:1.6;color:var(--sub)}
+.feat .btn{margin-top:6px}
+.feat .pr{font-size:13px;color:var(--mute);text-align:center}
+.rep .t .hk{display:block;font-style:normal;font-size:13px;color:var(--gold2);margin-bottom:2px}
+/* 무료 결과 아래 결제 안내 · 예시 그래프 */
+.pitch{margin:18px 0 0;font-size:15.5px;line-height:1.75;color:var(--tx2)}
+.toc .sample{margin:16px 0 4px;padding:14px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.03)}
+.toc .sample small{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.m12{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:120px;align-items:end}
+.m12 span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.m12 i{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#9C8CC8,#4A3D80);min-height:6px;transform-origin:bottom;animation:barUp .6s ease-out both}
+.m12 .hi i{background:linear-gradient(180deg,#F6DFA4,#D4AF6A)}
+.m12 .lo i{background:linear-gradient(180deg,#E5A2A8,#8E4A5A)}
+.m12 small{font-size:12px;color:var(--sub)}
+.m12.ex{opacity:.85;filter:saturate(.8)}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:none}}
+/* 결제 시트 */
+.sheet .shlead{margin:-4px 0 14px;font-size:14px;color:var(--sub)}
+/* 결제한 리포트 */
+.rephead{position:relative;margin:8px 20px 0;padding:26px 20px 22px;border-radius:22px;background:linear-gradient(165deg,#EFE6D6,#E2D3B8);color:#2A1E14;overflow:hidden}
+.rephead small{font-size:13px;color:#7A6A55}
+.rephead h1{margin:6px 0 0;font-family:var(--serif);font-size:24px;line-height:1.4;color:#2A1E14;padding-right:64px}
+.rephead .seal{position:absolute;right:18px;top:18px;width:56px;height:56px;border-radius:10px;border:3px solid #B8423A;color:#B8423A;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:28px;transform:rotate(-6deg);background:rgba(184,66,58,.06)}
+.rephead .seal.new{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) .15s both}
+.vault{margin:16px 0 0;font-size:14px;line-height:1.6;color:inherit}
+.vault b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:.06em}
+.vault span{font-size:13px;opacity:.75}
+.vault .cpy{margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;cursor:pointer}
+.chap{padding:34px 20px 0}
+.chap .no{display:inline-block;font-size:13px;font-weight:700;color:var(--gold2);padding:3px 10px;border-radius:999px;border:1px solid rgba(212,175,106,.4)}
+.chap h2{margin:10px 0 12px;font-family:var(--serif);font-size:21px;line-height:1.45;color:var(--head)}
+.chap p{margin:0 0 14px;font-size:16.5px;line-height:1.85;color:var(--tx)}
+/* 캐릭터별 색: 분류 화면 칩·이름 강조 */
+.scr[style*="--acc"] .chips .chip.on{background:var(--acc);color:#1A1430}
+.scr[style*="--acc"] .bigarch .cap small{color:var(--acc)}
+.cast a .epi{color:var(--acc,var(--gold))}
+
+.feat+.dealbar{margin-top:14px}
+.pitch+.toc h2,.toc h2{margin-top:26px}

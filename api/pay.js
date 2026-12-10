@@ -8,16 +8,19 @@
    실패·취소는 failUrl(/?pay=fail)로 바로 돌아온다. */
 const crypto = require('crypto');
 const S = require('./_lib/srv');
-const { PKGS, PKG_SALE, PACKS, PASSES, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, COUPON, couponOn, couponPrice } = require('./_lib/shop');
+const { v2Plan, PKGS, PKG_SALE, PACKS, PASSES, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, COUPON, couponOn, couponPrice } = require('./_lib/shop');
 const ITEM_RE = /^([a-z]+):?([^\s]{0,100})$/;   /* api/coins.js 와 같은 규칙 */
 const itemOf = pack => (/^buy:/.test(pack || '') ? pack.slice(4) : null);
 const pkgOf = pack => (/^pkg:/.test(pack || '') && PKGS[pack.slice(4)]) || null;   /* 묶음 패키지 주문 */
 /* 결제 완료 후 돌아갈 곳. 단건은 json=1 이면 JSON, 아니면 /?pay=ok&buy=1 (무엇을 샀는지는 화면이 sessionStorage 에 들고 있다) */
 function doneUrl(o){
+  if (/^v2:/.test(o.pack || '')) return '/?v2paid=' + o.order_id;   /* 개편판: 루트(개편판)로 돌아가 보관 코드로 연다 */
   if (itemOf(o.pack) || pkgOf(o.pack)) return '/?pay=ok&buy=1&o=' + o.order_id;   /* o: 화면이 맡겨 둔 복귀 기록(wj_payback)과 맞춰 보는 주문 번호 */
   return PASSES[o.pack] ? '/?pay=ok&pass=' + o.pack : '/?pay=ok&n=' + (o.coins + o.bonus);
 }
 function finish(req, res, url){
+  const q = req.query || {}, oid = String(q.orderId || q.paymentId || '');
+  if (/^wjv/.test(oid) && /pay=fail/.test(url)) url = url.replace('pay=fail', 'v2pay=fail');   /* 개편판 주문 실패는 개편판으로(예전 앱 /old/ 로 가지 않게) */
   if (req.query && req.query.json === '1'){
     const ok = /pay=ok/.test(url), m = /code=([^&]*)/.exec(url);
     return S.send(res, ok ? 200 : 409, { ok, code: m ? decodeURIComponent(m[1]) : null });
@@ -31,6 +34,8 @@ module.exports = async (req, res) => {
     if (a === 'order') return await order(req, res);
     if (a === 'confirm') return await confirm(req, res);
     if (a === 'webhook') return await webhook(req, res);
+    if (a === 'v2order') return await v2order(req, res);
+    if (a === 'vault') return await vault(req, res);
     return S.send(res, 404, { ok: false });
   } catch (e) {
     console.error('pay', a, e.message);
@@ -60,6 +65,49 @@ async function webhook(req, res){
       body: { status: full ? 'refunded' : 'paid', refunded_at: last.canceledAt || new Date().toISOString(), refund_amount: refunded } });
   }
   return S.send(res, 200, { ok: true });
+}
+
+/* ---------- 개편판(v2) 비회원 결제 + 보관 코드 (2026-12-09 PM 리뷰 P0) ----------
+   로그인 없이 결제한다. 주문마다 보관 코드(WJ-XXXX-XXXX)를 raw.vault 에 붙이고, 같은 기기는 같은 코드를 다시 쓴다.
+   코드를 아는 사람은 어느 기기에서든 그 코드로 결제한 리포트를 연다(/api/pay?a=vault). 금액은 서버가 정한다 */
+const VAULT_RE = /^WJ-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+const VA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newVault(){ const b = crypto.randomBytes(8); let s = ''; for (let i = 0; i < 8; i++) s += VA[b[i] % VA.length]; return 'WJ-' + s.slice(0, 4) + '-' + s.slice(4); }
+async function v2paidItems(code){
+  const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at&order=created_at.desc&limit=50');
+  const items = [], list = [];
+  (Array.isArray(rows) ? rows : []).forEach(o => { const it = o.pack.split(':')[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, amount: o.amount, at: o.approved_at }); });
+  return { items, list };
+}
+async function v2order(req, res){
+  if (req.method !== 'POST' || !S.sameOrigin(req)) return S.send(res, 405, { ok: false });
+  if (!S.CONF.pay) return S.send(res, 503, { ok: false, err: 'off' });
+  const b = await S.body(req);
+  const plan = String(b.plan || ''), key = String(b.key || '');
+  const P = v2Plan(key, plan);
+  if (!P) return S.send(res, 400, { ok: false, err: 'item' });
+  let code = String(b.vault || '').toUpperCase();
+  if (!VAULT_RE.test(code)) code = newVault();
+  else {
+    const had = await v2paidItems(code);
+    if (P.items.every(k => had.items.includes(k))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
+  }
+  const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
+  const uid = S.sessionUid(req) || null;
+  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: { vault: code } } });
+  return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P.amount, orderName: '우니조아 ' + P.name, customerKey: 'wjg_' + S.sha(code).slice(0, 32), vault: code });
+}
+/* GET /api/pay?a=vault&code=WJ-XXXX-XXXX → 그 코드로 결제한 리포트 목록. 코드 대입을 막으려고 IP당 1분 20번 */
+const vhits = new Map();
+async function vault(req, res){
+  const code = String((req.query && req.query.code) || '').toUpperCase().trim();
+  if (!VAULT_RE.test(code)) return S.send(res, 400, { ok: false, err: 'code' });
+  const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0];
+  const now = Date.now(), arr = (vhits.get(ip) || []).filter(t => now - t < 60e3); arr.push(now); vhits.set(ip, arr); if (vhits.size > 5000) vhits.clear();
+  if (arr.length > 20) return S.send(res, 429, { ok: false, err: 'slow' });
+  if (!S.CONF.db) return S.send(res, 503, { ok: false, err: 'off' });
+  const r = await v2paidItems(code);
+  return S.send(res, 200, { ok: true, vault: code, items: r.items, orders: r.list });
 }
 
 async function order(req, res){
@@ -105,7 +153,7 @@ async function confirm(req, res){
   if (q.paymentId) return confirmPortone(req, res, q);
   const paymentKey = String(q.paymentKey || ''), orderId = String(q.orderId || ''), amount = Number(q.amount);
   if (!paymentKey || !/^wj[a-z0-9]+$/.test(orderId)) return finish(req, res, '/?pay=fail&code=BAD_REQUEST');
-  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status');
+  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status,raw');
   if (!o) return finish(req, res, '/?pay=fail&code=NO_ORDER');
   const done = () => finish(req, res, doneUrl(o));
   if (o.status === 'paid') return done();                                   /* 새로고침 등으로 두 번 온 경우 */
@@ -134,8 +182,10 @@ async function confirm(req, res){
 async function settle(o, patch){
   const orderId = o.order_id, pass = PASSES[o.pack], item = itemOf(o.pack), pkg = pkgOf(o.pack);
   /* ready → paid 를 한 번만: 같은 주문의 복귀 요청이 동시에 두 번 와도 지급·중복 취소 판단은 먼저 바꾼 쪽만 한다 */
+  if (o.raw && o.raw.vault) patch = Object.assign({}, patch, { raw: Object.assign({}, patch.raw, { vault: o.raw.vault }) });   /* 개편판 보관 코드는 결제 기록과 함께 남긴다 */
   const upd = await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', body: patch });
   if (Array.isArray(upd) && !upd.length) return;
+  if (/^v2:/.test(o.pack || '')) return;   /* 개편판 리포트: 주문이 paid 가 되는 것 자체가 열람 권한(보관 코드로 조회) */
   if (o.user_id && pkg){   /* 패키지: 들어 있는 풀이마다 구매 기록 키. 이미 연 것은 원장이 dup 으로 건너뛴다 */
     let fresh = 0;
     for (const k of pkg.items){ const r = await S.rpc('coin_apply', { p_user: o.user_id, p_delta: 0, p_kind: 'buy', p_why: pkg.name + ' · ' + (WON_NAMES[k] || '콘텐츠'), p_key: 'spend:' + k, p_day: S.kstDay(), p_daily_max: null, p_paid: 0 }); if (r && r.ok && !r.dup) fresh++; }
@@ -174,7 +224,7 @@ async function confirmPortone(req, res, q){
   const orderId = String(q.paymentId || '');
   if (!/^wj[a-z0-9]+$/.test(orderId)) return finish(req, res, '/?pay=fail&code=BAD_REQUEST');
   if (q.code) return finish(req, res, '/?pay=fail&code=' + encodeURIComponent(String(q.code).slice(0, 40)));   /* 사용자가 취소했거나 결제 실패 */
-  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status');
+  const o = await S.one('orders?order_id=eq.' + orderId + '&select=order_id,user_id,pack,coins,bonus,amount,status,raw');
   if (!o) return finish(req, res, '/?pay=fail&code=NO_ORDER');
   const done = () => finish(req, res, doneUrl(o));
   if (o.status === 'paid') return done();
