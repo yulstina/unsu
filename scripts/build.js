@@ -147,8 +147,9 @@ ${d.html()}
     };
     const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
     const tab = ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '리포트') +
-      '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><i class="au"></i><i class="sw"></i><i class="sh"></i></span><span>물어보기</span></a>' +
+      '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
       ti('#/lucky', 'luck', '오늘 행운') + ti('#/my', 'my', '내 리포트');
+    const QR = fs.readFileSync(path.join(ROOT, 'src/img/qr-woonijoa.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
     fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
     fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
 <html lang="ko">
@@ -164,7 +165,7 @@ ${d.html()}
 <meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#121622">
+<meta name="theme-color" content="#110B18">
 <script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
 <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,6 +177,8 @@ ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}">
 <body>
 <main id="app" aria-live="polite"></main>
 <nav id="tab" aria-label="주요 메뉴">${tab}</nav>
+<aside class="side l" aria-label="우니조아 소개"><span class="moon" aria-hidden="true"></span><span class="brand">우니조아</span><p class="tag">여섯 수호자가 당신의 여덟 글자를 읽어요.<br>풀이까지는 언제나 무료예요.</p><div class="crew" aria-hidden="true"><img src="/img/v2-reader.webp?v=1211" alt=""><img src="/img/v2-dory.webp?v=1211" alt=""><img src="/img/v2-neuru.webp?v=1211" alt=""><img src="/img/v2-yahwa.webp?v=1211" alt=""></div><p class="names">서월 · 적사 · 느루 · 야화 · 우니 · 조아</p></aside>
+<aside class="side r" aria-label="휴대폰으로 보기"><span class="moon" aria-hidden="true"></span><div class="qr"><span class="code" role="img" aria-label="woonijoa.com 으로 가는 QR 코드">${QR}</span><b>휴대폰으로 이어 보기</b><small>카메라로 비추면 바로 열려요.<br>홈 화면에 추가하면 앱처럼 써요.</small></div><div class="r2"><a href="#/past"><img src="/img/v2-reader.webp?v=1211" alt=""><span>전생 체험<small>천 년 전, 나는 누구였을까</small></span></a><a href="#/r/love?s=1"><img src="/img/v2-face-dory.webp?v=1211" alt=""><span>적사 따라가기<small>내 인연은 언제, 어떤 사람일까</small></span></a><a href="#/lucky"><img src="/img/v2-face-joa.webp?v=1211" alt=""><span>조아의 복주머니<small>오늘의 행운 숫자 세 개</small></span></a></div></aside>
 <script src="/js/lunar.js?v=${ver(lunar)}"></script>
 <script src="/js/core.js?v=${ver(core)}"></script>
 <script src="/v2/v2.js?v=${ver(v2js)}"></script>
