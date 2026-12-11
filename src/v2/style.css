@@ -1389,3 +1389,20 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 88px + env(safe-area-inset
 @keyframes moonGlow{50%{box-shadow:0 0 0 3px rgba(229,198,148,.22),0 0 22px rgba(229,198,148,.7)}}
 .fx-unijoa .orbit{margin:0;aspect-ratio:auto}
 .repv .chap .hl{color:inherit;font-weight:700}
+
+/* 2026-12-11 꿈 분류 고르기 (야화 물어보기) */
+.dpick{margin:4px 0 0 46px}
+.dpick>p{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--tx)}
+.dpick>p small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--sub)}
+.dcats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.dcats button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid rgba(229,198,148,.22);background:rgba(28,34,49,.8);color:var(--tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.dcats button span{font-size:15px;line-height:1}
+.dcats button:active{transform:scale(.96)}
+.dcats button[aria-selected=true]{background:rgba(155,120,210,.22);border-color:rgba(196,163,240,.7);color:#fff;box-shadow:0 0 0 3px rgba(155,120,210,.14)}
+.dpick .dex{margin:0}
+.dpick .dex p{font-size:13px;line-height:1.5}
+.dpick .dex button{animation:dexIn .35s both}
+.dpick .dex button:nth-child(3){animation-delay:.04s}.dpick .dex button:nth-child(4){animation-delay:.08s}.dpick .dex button:nth-child(5){animation-delay:.12s}.dpick .dex button:nth-child(6){animation-delay:.16s}.dpick .dex button:nth-child(7){animation-delay:.2s}
+@keyframes dexIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:360px){.dpick{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.dpick .dex button{animation:none}}

@@ -502,7 +502,24 @@
   };
 
   /* 물어보기: /api/chat (서버가 원국을 다시 계산, 키 없으면 규칙 답). 하루 1번 무료(이 기기 기준) */
-  var CHAT = { who:0, log:{} };
+  /* 2026-12-11 소율: 꿈해몽 카테고리 더 많이 → 야화 물어보기 첫 화면에 꿈 분류 칩 + 분류별 예시 장면(누르면 입력창에 채워 덧붙여 쓰게) */
+  var DREAM_CATS = [
+    { k:'animal', t:'동물', e:'🐍', q:['뱀이 나오는 꿈','호랑이를 본 꿈','돼지가 집에 들어온 꿈','개한테 물린 꿈','고양이가 따라오는 꿈','물고기를 잡은 꿈'] },
+    { k:'dead', t:'돌아가신 분', e:'🕯️', q:['돌아가신 분이 나온 꿈','돌아가신 분이 웃으며 무언가 준 꿈','돌아가신 분과 함께 밥 먹은 꿈','돌아가신 분이 말없이 서 있던 꿈'] },
+    { k:'people', t:'가족·사람', e:'👪', q:['헤어진 사람이 나온 꿈','엄마가 우는 꿈','모르는 사람과 다툰 꿈','연예인을 만난 꿈','친구가 다친 꿈'] },
+    { k:'body', t:'몸·이빨', e:'🦷', q:['이가 빠지는 꿈','머리카락이 빠지는 꿈','피를 흘리는 꿈','다쳐서 병원에 간 꿈','몸이 움직이지 않는 꿈'] },
+    { k:'baby', t:'태몽·아기', e:'👶', q:['태몽 같은 꿈','아기를 안고 있는 꿈','복숭아나 과일을 받은 꿈','큰 구렁이가 품에 안긴 꿈'] },
+    { k:'love', t:'연애·결혼', e:'💍', q:['결혼식을 올리는 꿈','좋아하는 사람이 고백한 꿈','연인이 바람피운 꿈','반지를 받은 꿈'] },
+    { k:'money', t:'돈·재물', e:'💰', q:['돈을 줍는 꿈','지갑을 잃어버린 꿈','금이나 보석을 받은 꿈','복권에 당첨된 꿈'] },
+    { k:'water', t:'물·바다·비', e:'🌊', q:['맑은 물에 들어간 꿈','홍수가 난 꿈','바다에 빠진 꿈','비를 흠뻑 맞은 꿈'] },
+    { k:'fire', t:'불·하늘', e:'🔥', q:['집에 불이 난 꿈','해나 달이 품에 들어온 꿈','하늘을 나는 꿈','무지개를 본 꿈','별이 떨어지는 꿈'] },
+    { k:'chase', t:'쫓김·위험', e:'🏃', q:['누군가에게 쫓기는 꿈','높은 곳에서 떨어지는 꿈','길을 잃은 꿈','지진이나 건물이 무너진 꿈'] },
+    { k:'death', t:'죽음·장례', e:'⚰️', q:['내가 죽는 꿈','장례식에 간 꿈','관을 본 꿈','누가 죽었다는 소식을 들은 꿈'] },
+    { k:'home', t:'집·장소', e:'🏠', q:['이사 가는 꿈','낯선 집에 들어간 꿈','화장실을 찾아 헤맨 꿈','학교로 돌아간 꿈'] },
+    { k:'work', t:'시험·일', e:'📝', q:['시험에 늦는 꿈','시험을 망친 꿈','회사에서 혼난 꿈','합격 소식을 들은 꿈'] },
+    { k:'thing', t:'물건·음식', e:'🎁', q:['선물을 받은 꿈','신발을 잃어버린 꿈','밥을 배불리 먹은 꿈','거울이 깨지는 꿈','열쇠를 받은 꿈'] }
+  ];
+  var CHAT = { who:0, log:{}, dc:'animal' };
   function chatLeft(){ var c = ls('v2_chat') || {}; return c.day === today() ? Math.max(0, 1 - (c.n || 0)) : 1; }
   function chatUse(){ var c = ls('v2_chat') || {}; if (c.day !== today()) c = { day:today(), n:0 }; c.n++; ls('v2_chat', c); }
   /* 2026-12-09 소율: 물어보기 UIUX 전면 개편. 얼굴 아바타로 상대 고르기 → 상대 소개 카드 → 대화 → 추천 질문 → 입력 */
@@ -520,10 +537,18 @@
         c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
       '<div class="log2" id="log">' + mine +
         '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
-        (turns.length ? '' : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
+        (turns.length ? '' : c.id === 'yahwa' ? dreamPick() : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
         log + '</div>' +
       '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><input id="cq" maxlength="200" autocomplete="off" placeholder="' + josa(c.short, '에게', '에게') + ' 궁금한 것 하나"><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
   };
+  function dreamPick(){
+    var cur = DREAM_CATS.filter(function(x){ return x.k === CHAT.dc; })[0] || DREAM_CATS[0];
+    return '<div class="dpick"><p>어떤 꿈이었어요? <small>' + DREAM_CATS.length + '가지 중 골라 보세요</small></p>' +
+      '<div class="dcats" role="tablist" aria-label="꿈 분류">' + DREAM_CATS.map(function(x){
+        return '<button type="button" role="tab" data-dc="' + x.k + '" aria-selected="' + (x === cur) + '"><span aria-hidden="true">' + x.e + '</span>' + x.t + '</button>'; }).join('') + '</div>' +
+      '<div class="sugg dex"><p>' + cur.t + ' 꿈 · 누르면 입력창에 담겨요. 장면을 한 줄 더 적으면 더 또렷해요</p>' + cur.q.map(function(q){
+        return '<button type="button" data-dq="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div></div>';
+  }
   function renderTurn(t){
     var c = CAST[t.who];
     var ans = t.wait ? '<p class="bub"><span class="typing" aria-label="답을 쓰는 중"><i></i><i></i><i></i></span></p>'
@@ -535,6 +560,12 @@
   V.chat.bind = function(i){
     $app.querySelectorAll('[data-who]').forEach(function(b){ b.onclick = function(){ go('#/chat/' + b.dataset.who); }; });
     $app.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ send(b.dataset.q); }; });
+    $app.querySelectorAll('[data-dc]').forEach(function(b){ b.onclick = function(){
+      CHAT.dc = b.dataset.dc; var y = window.scrollY, box = $app.querySelector('.dpick'); if (box) box.outerHTML = dreamPick(); window.scrollTo(0, y); V.chat.bind(i);
+      var on = $app.querySelector('[data-dc="' + CHAT.dc + '"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'center' }); }; });
+    $app.querySelectorAll('[data-dq]').forEach(function(b){ b.onclick = function(){
+      var f = document.getElementById('cq'); f.value = b.dataset.dq + '을 꿨어요. '; f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch(e){}
+      track('select_dream_cat', { cat:CHAT.dc }); }; });
     document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = document.getElementById('cq').value.trim(); if (v) send(v); };
     function send(q){
       if (needMe('chat/' + i)) return;
