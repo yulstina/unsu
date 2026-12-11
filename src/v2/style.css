@@ -1673,7 +1673,7 @@ body:after{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;o
 #app{background:transparent}
 
 /* 자개 머리카락선: 카드 테두리를 무지갯빛 한 줄로 */
-.dcard,.lockline,.care a,.quick a,.chcard,.plan,.papercard,.peek,.callbox,.rank,.rec,.row,.item{
+.dcard,.lockline,.care a,.quick a,.chcard,.plan,.callbox,.rank,.rec,.row,.item{
   border:1px solid transparent!important;
   background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(115deg,rgba(247,198,218,.38),rgba(196,233,242,.22) 30%,rgba(217,203,248,.12) 55%,rgba(251,229,191,.34) 80%,rgba(189,232,212,.22)) border-box!important}
 .book .cov,.cast .arch{box-shadow:0 0 0 1px rgba(248,240,232,.08),0 20px 36px -24px rgba(0,0,0,.9)}
@@ -1865,3 +1865,137 @@ html[data-perf=lite] body:after,html[data-perf=lite] .gdust{display:none}
 .mirror{display:block;padding:0;border:0;background:none;font:inherit}
 .pcard .seal{top:18px;right:18px;bottom:auto}
 .side a,.side a *{text-decoration:none}
+
+/* 2026-12-12 00시 소율: "누를 때마다 페이드되며 위아래로 따닥거려 어지럽다" → 움직임은 부드러운 페이드 하나만.
+   위아래·좌우 이동, 흐림, 눌림 축소, 스크롤 시차, 떠 있는 머리를 모두 뺀다 */
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes clIn{from{opacity:0}to{opacity:1}}
+@keyframes pIn{to{opacity:1}}
+.scr{animation:none}
+#app.enter>.scr,html[data-dir=back] #app.enter>.scr{animation:in .35s ease-out both}
+::view-transition-old(root),html[data-dir=back]::view-transition-old(root){animation:vtFadeOut .22s ease-out both}
+::view-transition-new(root),html[data-dir=back]::view-transition-new(root){animation:vtFadeIn .32s ease-out both}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+.rv{opacity:0;transform:none;filter:none}
+.rv.in{opacity:1;transition:opacity .5s ease-out}
+.pres .rv2{transform:none;filter:none;animation:pIn .6s ease-out var(--d,0s) forwards}
+:is(.btn,.dbtn,.book,.care a,.quick a,.cast a,.ftabs button,.lockline,.row,.plan,.opt,.chip,.dcats button,.pcta):active{transform:none}
+:is(.btn,.dbtn,.book,.care a,.quick a,.cast a,.ftabs button,.lockline,.row,.plan,.chip,.dcats button,.pcta){transition:opacity .2s,filter .2s,background .2s,border-color .2s}
+:is(.btn,.dbtn,.pastin .go):active{filter:brightness(.92)}
+.fslide .stage>img{translate:none}
+.home3>.top{position:relative}
+body.scrolled .home3>.top{background:none;box-shadow:none}
+@keyframes bubIn{from{opacity:0}to{opacity:1}}
+@keyframes dexIn{from{opacity:0}to{opacity:1}}
+@keyframes rkIn{from{opacity:0}to{opacity:1}}
+
+/* ===== 2026-12-12 00:12 소율 피드백 ===== */
+/* 1) 오늘의 부름: 그림과 글 상자를 하나의 아치 카드로 (두 상자가 겹쳐 보이던 것) */
+.fslide{position:relative;border-radius:200px 200px 22px 22px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,var(--card),#160F1F);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.fslide:before{content:'';position:absolute;inset:0;z-index:6;border-radius:inherit;padding:1.5px;background:var(--nacre-c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:angSpin 9s linear infinite}
+.fslide .stage{border:0!important;border-radius:0!important;background:transparent}
+.fslide .stage:before{display:none}
+.fslide .stage:after{background:linear-gradient(180deg,rgba(28,20,38,0) 48%,rgba(28,20,38,.85) 82%,var(--card) 100%)}
+.callcard{margin:0;border:0!important;border-radius:0;background:transparent!important;padding:6px 18px 18px}
+@media (prefers-reduced-motion:reduce){.fslide:before{animation:none}}
+
+/* 2) 리포트 서가: 옆으로 끌리지 않게 두 칸 격자로 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;overflow:visible;margin:0;padding:0;scroll-snap-type:none}
+.book{flex:none;min-width:0}
+.book .cov{aspect-ratio:3/4;height:auto}
+
+/* 3) 배경 전체에 자개 결: 무지갯빛 번짐 + 결 무늬가 보이게 */
+body:before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .018' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .98  0 0 0 0 .72  0 0 0 0 .88  .75 -.25 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .02' numOctaves='3' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .62  0 0 0 0 .90  0 0 0 0 .96  .7 -.25 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+  radial-gradient(110% 55% at 100% 0%,rgba(247,198,218,.22),transparent 60%),
+  radial-gradient(90% 50% at 0% 35%,rgba(196,233,242,.16),transparent 62%),
+  radial-gradient(100% 55% at 85% 75%,rgba(217,203,248,.20),transparent 62%),
+  radial-gradient(90% 45% at 5% 100%,rgba(251,229,191,.14),transparent 62%),
+  #120B1A}
+body:after{opacity:.8}
+/* 4) 안 보이던 글씨 */
+:root{--mute:#A89BAF;--sub:#CABDCB}
+.mirror .zod i{color:#FFE6A8;text-shadow:0 0 6px rgba(0,0,0,.8)}
+.mirror .zod{inset:3%}
+.past .hint{color:var(--gold3)}
+.fx-reader .bell{display:none}
+body{background:transparent!important}
+.past{background:radial-gradient(90% 50% at 50% 30%,rgba(243,203,114,.16),transparent 65%),radial-gradient(70% 40% at 50% 100%,rgba(217,203,248,.10),transparent 70%)}
+
+/* ===== 2026-12-12 00:20 소율: 자개 더 진하고 빛나게 · 금박 반짝임 · 제목 쓰기 · 스크롤/공유 ===== */
+@property --wp{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{--bg:#0E0817;--deep:#09050F;--bg-rgb:14,8,23;--deep-rgb:9,5,15;--card:#1B1226;--card-rgb:27,18,38}
+/* 자개 바탕: 분홍·하늘·보라·살구가 결을 따라 비치는 결 무늬 (진하게) */
+body:before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .013' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96  0 0 0 0 .55  0 0 0 0 .78  1.5 -.5 0 0 -.60'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .015' numOctaves='4' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38  0 0 0 0 .86  0 0 0 0 .95  1.5 -.5 0 0 -.64'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='3' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .68  0 0 0 0 .5  0 0 0 0 .98  1.4 -.5 0 0 -.58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+  radial-gradient(120% 55% at 100% 0%,rgba(247,180,214,.30),transparent 62%),
+  radial-gradient(100% 50% at 0% 40%,rgba(150,225,240,.20),transparent 64%),
+  radial-gradient(110% 55% at 90% 80%,rgba(190,160,250,.28),transparent 64%),
+  radial-gradient(100% 45% at 0% 100%,rgba(250,215,160,.20),transparent 64%),
+  #0E0817}
+/* 지나가는 진주빛 + 반짝임 */
+body:after{inset:-30%;opacity:1;background:
+  linear-gradient(115deg,transparent 36%,rgba(255,255,255,.07) 43%,rgba(247,198,218,.16) 47%,rgba(196,233,242,.16) 51%,rgba(217,203,248,.12) 55%,transparent 62%);
+  animation:pearl 14s ease-in-out infinite alternate}
+@keyframes pearl{0%{transform:translate3d(-18%,-6%,0)}100%{transform:translate3d(18%,6%,0)}}
+html:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+  background:
+   radial-gradient(1.6px 1.6px at 12% 18%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 78% 12%,#FFE9B8,transparent 60%),
+   radial-gradient(1.8px 1.8px at 34% 44%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 90% 38%,#CFEFFF,transparent 60%),
+   radial-gradient(1.6px 1.6px at 58% 66%,#FFD6EA,transparent 60%),radial-gradient(1.2px 1.2px at 8% 78%,#fff,transparent 60%),
+   radial-gradient(1.8px 1.8px at 72% 88%,#FFE9B8,transparent 60%),radial-gradient(1.2px 1.2px at 46% 8%,#fff,transparent 60%),
+   radial-gradient(1.4px 1.4px at 22% 60%,#E7DBFF,transparent 60%),radial-gradient(1.4px 1.4px at 94% 70%,#fff,transparent 60%);
+  animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.25}100%{opacity:.9}}
+html[data-perf=lite]:after,html[data-perf=lite] body:after{display:none}
+@media (prefers-reduced-motion:reduce){body:after,html:after{animation:none}}
+
+/* 금박지: 구겨진 금박이 빛을 받아 번쩍이는 테두리 */
+:root{--foil:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 9px,rgba(255,250,228,.95) 11px,rgba(255,255,255,0) 14px 26px),conic-gradient(from var(--ang),#7A5019,#F7DA95,#B8873A,#FFF3CE,#C99A4E,#FFE9B0,#8A5E22,#FFF8DC,#B8873A,#F2D38A,#7A5019)}
+@keyframes foilMove{to{background-position:260px 0,0 0}}
+.pastin:before,.pcard:before,.mirror .rim{background:var(--foil)!important;background-size:260px 100%,auto!important;animation:angSpin 7s linear infinite,foilMove 2.6s linear infinite!important}
+.pastin:before,.pcard:before{padding:2px}
+.plock{border:1px solid transparent;background:linear-gradient(160deg,#241630,#130B1B) padding-box,var(--foil) border-box;background-size:auto,260px 100%,auto;animation:angSpin 8s linear infinite}
+.btn:not(.ghost){background:linear-gradient(180deg,#FFEBB6 0%,#F4CB75 46%,#DDA349 100%);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 28px -14px rgba(243,203,114,.7)}
+@media (prefers-reduced-motion:reduce){.pastin:before,.pcard:before,.mirror .rim,.plock{animation:none!important}}
+
+/* 큰 제목: 한 줄씩 부드럽고 빠르게 써지는 느낌 (옆으로 번지는 마스크) */
+.wl{display:block;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 16%),transparent var(--wp));mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 16%),transparent var(--wp));
+  animation:wlWrite .75s cubic-bezier(.3,.7,.2,1) calc(var(--i) * .32s + .08s) both}
+@keyframes wlWrite{from{--wp:0%}to{--wp:118%}}
+.wl.done{-webkit-mask-image:none;mask-image:none;animation:none}
+.past h1,.pcard .who,.past h1 .wl,.pcard .who .wl{background:none}
+.past h1 .wl,.pcard .who .wl{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.past h1,.pcard .who{color:transparent}
+@media (prefers-reduced-motion:reduce){.wl{animation:none;-webkit-mask-image:none;mask-image:none}}
+
+/* 전생 화면: 한 화면에 다 보이게, 거울 위에서 세로로 밀어도 스크롤되게 */
+.past{min-height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom,0px));padding-bottom:28px}
+.past h1{font-size:clamp(23px,7vw,28px);padding-top:0}
+.past .lede{padding-top:8px;font-size:14.5px}
+.mirror{touch-action:pan-y;width:min(66vw,280px,34vh);margin:20px auto 6px}
+.past .phead{padding:6px 16px}
+
+/* ===== 2026-12-12 00:30 소율: 자개는 약하게(어지러움) · 한지 결 + 앤틱 골드 별빛 + 달빛 산수 기운 =====
+   참고: 한지 위에 그린 듯한 질감, 앤틱 골드 별빛, 한국 전통 문양, 몽환적 달빛 */
+body:before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .06' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94  0 0 0 0 .86  0 0 0 0 .72  0 0 0 .5 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.32'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .008' numOctaves='2' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78  0 0 0 0 .62  0 0 0 0 .95  1.1 -.4 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.55'/%3E%3C/svg%3E"),
+  radial-gradient(90% 38% at 85% 0%,rgba(255,226,170,.14),transparent 62%),
+  radial-gradient(90% 40% at 0% 100%,rgba(196,233,242,.08),transparent 64%),
+  radial-gradient(100% 45% at 100% 85%,rgba(217,203,248,.12),transparent 64%),
+  #0E0A16}
+body:after{opacity:.45}
+html:after{opacity:.55;background:
+   radial-gradient(1.6px 1.6px at 12% 18%,#F3D48A,transparent 60%),radial-gradient(1.2px 1.2px at 78% 12%,#FFE9B8,transparent 60%),
+   radial-gradient(1.8px 1.8px at 34% 44%,#F7DDA0,transparent 60%),radial-gradient(1.2px 1.2px at 90% 38%,#E9C77F,transparent 60%),
+   radial-gradient(1.6px 1.6px at 58% 66%,#FFE3A6,transparent 60%),radial-gradient(1.2px 1.2px at 8% 78%,#F3D48A,transparent 60%),
+   radial-gradient(1.8px 1.8px at 72% 88%,#FFE9B8,transparent 60%),radial-gradient(1.2px 1.2px at 46% 8%,#F7DDA0,transparent 60%),
+   radial-gradient(1.4px 1.4px at 22% 60%,#E9C77F,transparent 60%),radial-gradient(1.4px 1.4px at 94% 70%,#FFE3A6,transparent 60%)}
