@@ -599,6 +599,7 @@
     { k:'baby', t:'태몽·아기', e:'👶', q:['태몽 같은 꿈','아기를 안고 있는 꿈','복숭아나 과일을 받은 꿈','큰 구렁이가 품에 안긴 꿈'] },
     { k:'love', t:'연애·결혼', e:'💍', q:['결혼식을 올리는 꿈','좋아하는 사람이 고백한 꿈','연인이 바람피운 꿈','반지를 받은 꿈'] },
     { k:'money', t:'돈·재물', e:'💰', q:['돈을 줍는 꿈','지갑을 잃어버린 꿈','금이나 보석을 받은 꿈','복권에 당첨된 꿈'] },
+    { k:'toilet', t:'볼일·똥', e:'🚽', q:['똥을 밟은 꿈','똥이 몸이나 옷에 묻은 꿈','화장실에서 시원하게 볼일 본 꿈','변기에 똥이 넘친 꿈','똥을 손으로 치운 꿈','화장실이 막혀 볼일을 못 본 꿈'] },
     { k:'water', t:'물·바다·비', e:'🌊', q:['맑은 물에 들어간 꿈','홍수가 난 꿈','바다에 빠진 꿈','비를 흠뻑 맞은 꿈'] },
     { k:'fire', t:'불·하늘', e:'🔥', q:['집에 불이 난 꿈','해나 달이 품에 들어온 꿈','하늘을 나는 꿈','무지개를 본 꿈','별이 떨어지는 꿈'] },
     { k:'chase', t:'쫓김·위험', e:'🏃', q:['누군가에게 쫓기는 꿈','높은 곳에서 떨어지는 꿈','길을 잃은 꿈','지진이나 건물이 무너진 꿈'] },
@@ -614,7 +615,7 @@
   V.chat = function(i){
     i = Math.max(0, Math.min(CAST.length - 1, +i || 0)); CHAT.who = i;
     var c = CAST[i], me = getMe(), r = calc(me), N = callName(me), left = chatLeft();
-    var turns = CHAT.log[c.id] || [], log = turns.map(renderTurn).join('');
+    var turns = CHAT.log[c.id] || [];
     var mine = r ? '<p class="ctx"><span class="dot" aria-hidden="true"></span>' + esc(N) + ' 사주(' + r.pillars.day.name + ' 일주)를 펼쳐 놓고 답해요</p>'
       : '<a class="ctx link" href="#/birth?next=' + encodeURIComponent('chat/' + i) + '"><span class="dot" aria-hidden="true"></span>생년월일을 알려 주시면 내 사주로 답해요 ›</a>';
     return '<div class="scr chat2">' +
@@ -626,8 +627,8 @@
       '<div class="log2" id="log">' + mine +
         '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
         (turns.length ? '' : c.id === 'yahwa' ? dreamPick() : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
-        log + '</div>' +
-      '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><input id="cq" maxlength="200" autocomplete="off" placeholder="' + josa(c.short, '에게', '에게') + ' 궁금한 것 하나"><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
+        turns.map(function(t, ti){ return renderTurn(t, ti); }).join('') + '</div>' +
+      '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><span class="cqw"><textarea id="cq" rows="1" maxlength="' + CQ_MAX + '" autocomplete="off" enterkeyhint="send" placeholder="' + (c.id === 'yahwa' ? '어젯밤 꿈을 장면대로 적어 주세요' : josa(c.short, '에게', '에게') + ' 궁금한 것 하나') + '"></textarea><small class="cqn" aria-live="polite"></small></span><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
   };
   function dreamPick(){
     var cur = DREAM_CATS.filter(function(x){ return x.k === CHAT.dc; })[0] || DREAM_CATS[0];
@@ -637,13 +638,84 @@
       '<div class="sugg dex"><p>' + cur.t + ' 꿈 · 누르면 입력창에 담겨요. 장면을 한 줄 더 적으면 더 또렷해요</p>' + cur.q.map(function(q){
         return '<button type="button" data-dq="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div></div>';
   }
-  function renderTurn(t){
-    var c = CAST[t.who];
-    var ans = t.wait ? '<p class="bub"><span class="typing" aria-label="답을 쓰는 중"><i></i><i></i><i></i></span></p>'
-      : t.a.map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('');
+  var DOTS = '<p class="bub dots"><span class="typing" aria-label="답을 쓰는 중"><i></i><i></i><i></i></span></p>';
+  function renderTurn(t, ti){
+    var c = CAST[t.who], sh = t.wait ? 0 : t.shown == null ? t.a.length : t.shown, done = !t.wait && sh >= t.a.length;
+    var ans = t.wait ? DOTS : t.a.slice(0, sh).map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('') + (done ? '' : DOTS);
     var p = PROD[c.rec];
-    var rec = !t.wait && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span></a>' : '';
-    return '<p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div>';
+    var rec = done && t.dream ? dreamCard(t) : done && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span></a>' : '';
+    return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
+  }
+  /* 2026-12-12 소율: 답은 '…' → 한 문단씩 글씨가 써지며 말풍선이 늘어나고, 다음 말풍선 전에 다시 '…' */
+  var CQ_MAX = 1000;
+  /* 2026-12-12 소율: 꿈은 상황에 따라 길몽·흉몽이 갈린다 → 갈림 표 · 꿈 숫자 2~3개 · 야화의 경고 한 줄(무료),
+     정말 궁금한 부분(맞아떨어지는 때·대처법)은 흐리게 잠그고 구미호 말로 결제까지. 결제는 '고민 하나'(2,900원) 주문에 꿈 글을 담아 같은 리포트로 연다 */
+  var DGB = {
+    m:['돈이 들어오고 막혀 있던 돈이 풀리는 재물몽이에요.', '찝찝하고 불쾌했다면 돈이 새거나 말 때문에 구설이 생길 수 있어요.'],
+    g:['애써 온 일이 인정받고 자리가 한 칸 올라가요.', '꿈에서 놓치거나 떨어졌다면 들뜬 마음에 실수가 생기기 쉬워요.'],
+    t:['새 생명이나 오래 키운 일이 열매를 맺어요.', '손에서 놓쳤다면 서두르다 결실이 늦어질 수 있어요.'],
+    l:['도와줄 사람, 반가운 인연이 가까이 와요.', '다투거나 등을 돌렸다면 가까운 사이에 오해가 생길 수 있어요.'],
+    c:['이사·이직 같은 변화가 좋은 쪽으로 열려요.', '길을 잃고 헤맸다면 변화 앞에서 마음이 흔들리는 때예요.'],
+    w:['꿈에서 이겨 내거나 털어 냈다면 걱정이 풀리는 반대몽이에요.', '끝까지 무섭고 답답했다면 건강·약속·돈 거래를 조심하라는 신호예요.'],
+    x:['마음이 편했다면 요즘 흐름이 순하다는 뜻이에요.', '뒤숭숭했다면 쌓인 피로가 꿈으로 나온 거예요.']
+  };
+  var DLOCK = ['이 꿈이 나에게 하는 한 줄 말과 그렇게 본 이유', '내 사주로 보는 이 꿈의 뿌리', '꿈이 현실로 맞아떨어지는 때와 피할 때', '지금 해 볼 대처법 하나'];
+  function dreamNums2(q, D){
+    var sy = (D.symbols || []).slice(0, 3), want = sy.length >= 3 ? 3 : 2, out = [], used = {};
+    for (var k = 0; out.length < want && k < 6; k++){
+      var w = sy[k] ? sy[k].word : (D.catName || '꿈의 기운'), n = 1 + Math.floor(SHARE.mulberry32(SHARE.seedHash(q + '|dn|' + w + '|' + k))() * 50), g = 0;
+      while (used[n] && g++ < 60) n = n % 50 + 1; used[n] = 1; out.push({ n:n, w:w });
+    }
+    return out;
+  }
+  function dreamCard(t){
+    var D = t.dream, gb = DGB[D.cat] || DGB.x, q = t.q;
+    var good = /(기뻤|기쁘|좋았|시원|개운|행복|웃었|웃으|설레|신났|반가)/.test(q), bad = /(무서|두려|불쾌|찝찝|더럽|더러|답답|울었|슬펐|놀랐|불안|창피|당황|민망)/.test(q);
+    var mood = good && !bad ? '적어 주신 꿈은 기분이 밝았으니 <b>길몽 쪽</b>으로 읽혀요.' : bad && !good ? '적어 주신 꿈은 마음이 무거웠으니 <b>조심하라는 쪽</b>으로 읽혀요. 그래도 미리 알면 피할 수 있어요.' : '꿈속 기분이 어땠는지 떠올려 보세요. 그게 길흉을 가르는 열쇠예요.';
+    var N = dreamNums2(q, D);
+    return '<section class="dcard" aria-label="야화의 꿈 풀이 더 보기">' +
+      '<div class="dgb"><h4>이 꿈은 상황에 따라 갈려요</h4><div class="gb"><div class="g"><small>길몽으로 볼 때</small><p>' + gb[0] + '</p></div><div class="b"><small>흉몽으로 볼 때</small><p>' + gb[1] + '</p></div></div><p class="mood">' + mood + '</p></div>' +
+      (NUMS_ON ? '<div class="dnum"><small>꿈이 건넨 숫자</small><div>' + N.map(function(o){ return '<span><b>' + o.n + '</b><i>' + esc(o.w) + '</i></span>'; }).join('') + '</div></div>' : '') +
+      '<div class="dwarn"><b>야화의 경고</b><p>' + esc(RXC(D)) + '</p></div>' +
+      '<div class="dlock"><ol>' + DLOCK.map(function(x, i){ return '<li><span class="n">' + (i + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
+        '<div class="tempt"><span class="fav sm">' + img('v2-face-yahwa', '') + '</span><p>꼬리 아홉 개 중 여덟 개는 아직 감춰 뒀어요. 이 꿈이 <b>정말로 맞아떨어지는 때</b>, 그리고 그 전에 꼭 해 둬야 할 한 가지… 궁금하지 않아요? 손거울을 조금만 더 기울여 드릴게요.</p></div>' +
+        '<button type="button" class="btn dpay" data-dpay="' + esc(q.slice(0, 74)) + '">야화의 꿈 풀이 전부 열기 · ' + wonS(V2P.one) + '</button><p class="tiny">4장 · 결제하면 바로 열려요 · 보관 코드로 다시 보기</p></div></section>';
+  }
+  function RXC(D){ var m = { m:'돈이 오갈 때일수록 금액과 계약 내용을 두 번 확인하세요. 들뜬 마음에 큰 결정은 하루 묵혀 두세요.', g:'좋은 소식에 들뜨기 쉬워요. 자랑은 한 박자 늦추고, 맡은 일을 끝까지 마무리하세요.', t:'서두르지 말고 키워 온 일을 차분히 마무리하세요. 몸을 무리하게 쓰는 일정은 피하세요.', l:'반가운 사람일수록 약속 시간을 지키고, 말은 한 번 더 고른 뒤에 하세요.', c:'바뀌는 흐름에 휩쓸리지 말고 새로운 것은 하나만 시작하세요.', w:'무리한 약속과 급한 결정은 미루세요. 물가, 계단, 운전은 평소보다 천천히 움직이세요.', x:'충분히 쉬고 따뜻한 음식을 챙기세요. 몸이 먼저 편해야 꿈도 맑아져요.' }; return D.caution || m[D.cat] || m.x; }
+  function bindTurn(){
+    $app.querySelectorAll('[data-dpay]').forEach(function(b){ b.onclick = function(){
+      var qq = '꿈 · ' + b.dataset.dpay; track('view_paywall', { item:'dream' });
+      sheetOpen('one', { title:'야화의 꿈 풀이', lead:'“' + esc(b.dataset.dpay.slice(0, 60)) + (b.dataset.dpay.length > 60 ? '…' : '') + '”<br>', cast:3, q:qq, cat:4 }); }; });
+  }
+  function nearBottom(){ return window.innerHeight + window.scrollY >= document.body.scrollHeight - 160; }
+  function playTurn(t, ti){
+    function box(){ return $app.querySelector('.turn[data-ti="' + ti + '"]'); }
+    function full(){ t.shown = t.a.length; var b = box(); if (b) b.outerHTML = renderTurn(t, ti); bindTurn(); }
+    if (RM){ full(); return; }
+    (function next(){
+      var b = box(); if (!b){ t.shown = t.a.length; return; }
+      if (t.shown >= t.a.length){ var stick = nearBottom(); full(); if (stick) scrollLog(); return; }
+      setTimeout(function(){
+        var b2 = box(); if (!b2){ t.shown = t.a.length; return; }
+        var d = b2.querySelector('.bub.dots'); if (!d) return;
+        var txt = t.a[t.shown], i = 0, step = Math.max(1, Math.round(txt.length / 90));
+        d.classList.remove('dots'); d.classList.add('tw'); d.textContent = '';
+        (function type(){
+          if (!document.body.contains(d)){ t.shown = t.a.length; return; }
+          var stick = nearBottom(); i = Math.min(txt.length, i + step); d.textContent = txt.slice(0, i); if (stick) window.scrollTo(0, document.body.scrollHeight);
+          if (i < txt.length){ setTimeout(type, 24); return; }
+          d.classList.remove('tw'); t.shown++;
+          if (t.shown < t.a.length){ d.insertAdjacentHTML('afterend', DOTS); if (nearBottom()) window.scrollTo(0, document.body.scrollHeight); }
+          next();
+        })();
+      }, t.shown ? 900 : 500);
+    })();
+  }
+  /* 모델이 지시문을 되뇌는 문단('사용자의 질문은 … 보여요', '면책 문구는 쓰지 않아요')은 말풍선에 보이지 않게 거른다 */
+  function cleanAns(arr){
+    var META = /(사용자|유저|질문자)(의|가|는)|질문은 .{0,20}(보여요|보입니다|같아요)|면책|목록은|원국 자료|형식으로|프롬프트|시스템|지시(문|사항)|답변(을|은) (써|작성|구성)/;
+    var out = arr.filter(function(a){ return !META.test(a); });
+    return out.length ? out : arr.slice(-1);
   }
   V.chat.bind = function(i){
     $app.querySelectorAll('[data-who]').forEach(function(b){ b.onclick = function(){ go('#/chat/' + b.dataset.who); }; });
@@ -652,15 +724,23 @@
       CHAT.dc = b.dataset.dc; var y = window.scrollY, box = $app.querySelector('.dpick'); if (box) box.outerHTML = dreamPick(); window.scrollTo(0, y); V.chat.bind(i);
       var on = $app.querySelector('[data-dc="' + CHAT.dc + '"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'center' }); }; });
     $app.querySelectorAll('[data-dq]').forEach(function(b){ b.onclick = function(){
-      var f = document.getElementById('cq'); f.value = b.dataset.dq + '을 꿨어요. '; f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch(e){}
+      var f = document.getElementById('cq'); f.value = b.dataset.dq + '을 꿨어요. '; f.dispatchEvent(new Event('input')); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch(e){}
       track('select_dream_cat', { cat:CHAT.dc }); }; });
-    document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = document.getElementById('cq').value.trim(); if (v) send(v); };
+    var cq = document.getElementById('cq'), cqn = $app.querySelector('.cqn');
+    function grow(){ cq.style.height = 'auto'; cq.style.height = Math.min(cq.scrollHeight, 132) + 'px'; var n = cq.value.length; cqn.textContent = n ? n + ' / ' + CQ_MAX : ''; cqn.classList.toggle('max', n >= CQ_MAX); }
+    cq.oninput = grow; grow();
+    cq.onkeydown = function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches){ e.preventDefault(); document.getElementById('cf').requestSubmit ? document.getElementById('cf').requestSubmit() : document.getElementById('cf').onsubmit(e); } };
+    document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = cq.value.trim(); if (v){ send(v); } };
+    bindTurn();
     function send(q){
       if (needMe('chat/' + i)) return;
       var c = CAST[i], arr = CHAT.log[c.id] = CHAT.log[c.id] || [];
       if (q.length < 4){ toast('조금만 더 자세히 적어 주세요'); return; }
+      if (q.length > CQ_MAX) q = q.slice(0, CQ_MAX);
+      document.getElementById('cq').value = '';
       if (!chatLeft()){ arr.push({ who:i, q:q, a:['오늘 무료 질문은 다 쓰셨어요. 자정에 다시 열려요.', '더 깊이 궁금하다면 아래 풀이를 먼저 무료로 보세요. 리포트를 사면 질문 3번이 같이 들어 있어요.'], rec:true }); route(); scrollLog(); return; }
       var me = getMe(), t = { who:i, q:q, wait:true }; arr.push(t); route(); scrollLog();
+      if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
       var hist = arr.filter(function(x){ return x !== t && !x.wait && x.a; }).slice(-2).map(function(x){ return { q:x.q, a:x.a.join('\n\n') }; });
       fetch('/api/chat', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ q:q, topic:c.topic, who:c.id, name:me.name || '', hist:hist,
         birth:{ y:me.y, m:me.m, d:me.d, cal:me.cal, leap:me.leap, hour:me.hour, minute:me.minute, unknown:me.unknown, gender:me.gender, corr:true } }) })
@@ -668,10 +748,11 @@
         .then(function(j){
           if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
           else if (!j || !j.answer){ t.a = ['지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.']; }
-          else { t.a = String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 4); t.rec = true; chatUse(); }
+          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(); }
         })
         .catch(function(){ t.a = ['연결이 잠깐 끊겼어요. 다시 보내 주세요.']; })
-        .then(function(){ t.wait = false; if (CHAT.who === i && /^#\/chat/.test(location.hash)) { route(); scrollLog(); } });
+        .then(function(){ if (!t.rec) t.dream = null; t.wait = false; t.shown = 0;
+          if (CHAT.who === i && /^#\/chat/.test(location.hash)) { var ti = arr.indexOf(t), b = $app.querySelector('.turn[data-ti="' + ti + '"]'); if (b) b.outerHTML = renderTurn(t, ti); playTurn(t, ti); } else t.shown = t.a.length; });
     }
   };
   function scrollLog(){ setTimeout(function(){ window.scrollTo({ top:document.body.scrollHeight, behavior:'smooth' }); }, 30); }
@@ -685,7 +766,7 @@
           : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
         '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
       '<section class="sec">' + h2('내 리포트') + (own.length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
-          oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>고민 하나 · “' + esc(o.q || '내 고민') + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
+          oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>' + (/^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이 · “' + esc(o.q.slice(4)) : '고민 하나 · “' + esc(o.q || '내 고민')) + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
         : '<div class="soonbox" style="margin:0">아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
       '<section class="sec">' + h2('보관 코드로 찾기') + '<div class="form" style="padding:0"><div><label for="code">보관 코드</label><input id="code" placeholder="예: WJ-7K3Q-M2PA" autocapitalize="characters" maxlength="12"></div><p class="err" id="cerr" role="alert"></p><button class="btn ghost" type="button" data-act="code">리포트 찾기</button></div></section>' + foot() + '</div>';
@@ -1007,13 +1088,14 @@
       return '<span class="' + (x === mx ? 'hi' : x === mn ? 'lo' : '') + '"><i style="height:' + x + '%"></i><small>' + (i + 1) + '</small></span>'; }).join('') + '</div>' +
       (r ? '<p class="tiny">높을수록 내게 필요한 기운이 들어오는 달이에요. 우니조아 자체 명리 점수예요.</p>' : '');
   }
-  function sheetOpen(k){
-    var P = plans(k); if (!P.length){ go('#/rep/' + k); return; }
-    var sel = P[0].id, el = document.createElement('div');
-    track('view_paywall', { item:k });
+  function sheetOpen(k, o){
+    var P = plans(k); o = o || {}; if (!P.length && !o.q){ go('#/rep/' + k); return; }
+    if (o.q) P = (P.length ? P : [{ id:'one', price:V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:'이 꿈 풀이 하나', sub:'4장 · 맞아떨어지는 때 · 대처법' }; });
+    var sel = P[0].id, el = document.createElement('div'), CI = o.cast != null ? o.cast : (FL[k] || FL_DUO).cast;
+    if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
-      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[(FL[k] || FL_DUO).cast]) + '<span>' + esc(CAST[(FL[k] || FL_DUO).cast].name) + '의 리포트</span></p><h2 id="shT">' + PROD[k].title + '</h2>' +
-      '<p class="shlead">' + (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '') + (FL[k] || FL_DUO).toc.length + '장 리포트 · 결제하면 바로 열려요</p>' +
+      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p><h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
+      '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 리포트 · 결제하면 바로 열려요</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
           (p.sep ? '<span class="badge">' + won(p.sep - p.price) + ' 아껴요</span>' : '') +
@@ -1025,19 +1107,15 @@
       '<p class="shvault"><b>로그인 없이 결제해요.</b> 결제가 끝나면 보관 코드를 드려요. 이 코드로 1년 동안 어느 기기에서나 다시 열 수 있어요.</p>' +
       '<p class="tiny" style="text-align:center;margin:10px 0 0">한 번 결제 · 정기결제 없음<br>디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
-    el.style.setProperty('--acc', 'var(--c-' + CAST[(FL[k] || FL_DUO).cast].id + ')');
-    document.body.appendChild(el); document.body.classList.add('noscroll');
-    var go1 = el.querySelector('[data-go]');
-    function close(){ el.remove(); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', esc1); }
-    function esc1(e){ if (e.key === 'Escape') close(); }
-    document.addEventListener('keydown', esc1);
-    el.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = close; });
+    el.style.setProperty('--acc', 'var(--c-' + CAST[CI].id + ')');
+    var go1, close = sheetUX(el);
+    go1 = el.querySelector('[data-go]');
     el.querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){
       sel = b.dataset.p; el.querySelectorAll('[data-p]').forEach(function(x){ x.setAttribute('aria-checked', x === b); });
       go1.textContent = won(P.filter(function(p){ return p.id === sel; })[0].price) + ' 결제하고 전체 보기';
       go1.classList.remove('bump'); void go1.offsetWidth; go1.classList.add('bump');
     }; });
-    go1.onclick = function(){ v2Pay(k, sel, go1, close); };
+    go1.onclick = function(){ v2Pay(k, sel, go1, close, o.q ? { q:o.q, cat:o.cat || 0 } : null); };
     setTimeout(function(){ el.querySelector('[aria-checked=true]').focus(); }, 30);
   }
 
@@ -1048,7 +1126,7 @@
   function owned(k){ var o = ls('v2_owned'); return !!(o && o.indexOf(k) > -1); }
   function oneOrders(){ return (ls('v2_orders') || []).filter(function(o){ return o.items && o.items.indexOf('one') > -1; }); }
   function loadScript(src, test){ return test() ? Promise.resolve() : new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
-  function v2Pay(k, plan, btn, close){
+  function v2Pay(k, plan, btn, close, ex){
     var label = btn.textContent; btn.disabled = true; btn.textContent = '결제창 여는 중…';
     function reset(){ btn.disabled = false; btn.textContent = label; }
     track('begin_checkout', { item:k, plan:plan });
@@ -1057,11 +1135,11 @@
       if (!pc.on){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
       var pp = pc.provider === 'portone';
       return Promise.all([
-        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:askOf(FL.one, fAns('one')), cat:fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '' }) }).then(function(r){ return r.json(); }),
+        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '' }) }).then(function(r){ return r.json(); }),
         pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
       ]).then(function(a){
         var o = a[0];
-        if (o && o.err === 'q'){ reset(); close(); toast('고민 글을 다시 적어 주세요'); go('#/r/one?s=3'); return; }
+        if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
         if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go('#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
         ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, back:location.hash, t:Date.now() });
@@ -1088,8 +1166,8 @@
     if (k === 'one'){ var os = oneOrders(); ord = params && params.o ? os.filter(function(o){ return o.o === params.o; })[0] : os[0]; if (!ord) return '<div class="scr">' + top + '<div class="soonbox">이 고민 풀이를 찾지 못했어요.<br>보관 코드로 다시 불러오거나, 새 고민을 물어보세요.<br><a class="btn" style="margin-top:16px" href="#/my">내 리포트로</a></div></div>'; }
     if (!owned(k)) return '<div class="scr">' + top + '<div class="soonbox">아직 열지 않은 리포트예요.<br><a class="btn" style="margin-top:16px" href="' + PROD[k].href + '">무료 풀이 먼저 보기</a></div></div>';
     if (!r) return '<div class="scr">' + top + '<div class="soonbox">생년월일을 먼저 넣어 주세요.<br><a class="btn" style="margin-top:16px" href="#/birth?next=' + encodeURIComponent('rep/' + k) + '">생년월일 넣기</a></div></div>';
-    var c = CAST[F.cast], RK = ord ? 'one:' + ord.o : k, D = REPC[RK], code = ls('v2_vault');
-    var head = '<section class="rephead' + (params && params.new ? ' opened' : '') + '">' + (params && params.new ? '<span class="party" aria-hidden="true">' + img('v2-joa', '') + [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){ return '<i style="--i:' + i + '"></i>'; }).join('') + '</span>' : '') + '<span class="seal' + (params && params.new ? ' new' : '') + '" aria-hidden="true">福</span><small>' + esc(callName(me)) + '의 리포트 · ' + F.toc.length + '장</small><h1>' + PROD[k].title + '</h1>' + (ord && ord.q ? '<p class="oneq">“' + esc(ord.q) + '”</p>' : '') +
+    var isDream = !!(ord && /^꿈 · /.test(ord.q || '')), c = CAST[isDream ? 3 : F.cast], RK = ord ? 'one:' + ord.o : k, D = REPC[RK], code = ls('v2_vault');
+    var head = '<section class="rephead' + (params && params.new ? ' opened' : '') + '">' + (params && params.new ? '<span class="party" aria-hidden="true">' + img('v2-joa', '') + [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){ return '<i style="--i:' + i + '"></i>'; }).join('') + '</span>' : '') + '<span class="seal' + (params && params.new ? ' new' : '') + '" aria-hidden="true">福</span><small>' + esc(callName(me)) + '의 리포트 · ' + F.toc.length + '장</small><h1>' + (isDream ? '야화의 꿈 풀이' : PROD[k].title) + '</h1>' + (ord && ord.q ? '<p class="oneq">“' + esc(ord.q) + '”</p>' : '') +
       (params && params.new ? '<p class="paidok"><span aria-hidden="true">✓</span>결제가 끝났어요. 리포트가 열렸어요.</p>' : '') +
       (code ? (params && params.new
         ? '<div class="vaultcard"><small>내 보관 코드</small><b>' + code + '</b><p>다른 기기에서 ‘보관함’에 이 코드를 넣으면 1년 동안 다시 열려요. 지금 저장해 두세요.</p><div class="vbtn"><button type="button" class="cpy" data-act="copycode">코드 복사</button><button type="button" class="cpy" data-act="savecode">이미지로 저장</button></div></div>'
@@ -1818,12 +1896,29 @@
     try { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, t.length);
       var ok = document.execCommand('copy'); a.remove(); return !!ok; } catch(e){ return false; }
   }
+  /* 2026-12-12 소율: 아래에서 위로 부드럽게 열리고, 바깥 누르기·✕·Esc·아래로 끌어내리기로 쉽게 닫히는 공통 시트 */
+  function sheetUX(el, onClose){
+    document.body.appendChild(el); document.body.classList.add('noscroll');
+    var sh = el.querySelector('.sheet'), done = false, y0 = null, dy = 0, last = document.activeElement;
+    function close(){
+      if (done) return; done = true; document.removeEventListener('keydown', k1);
+      el.classList.add('closing'); if (sh) sh.style.transform = '';
+      setTimeout(function(){ el.remove(); if (!document.querySelector('.shwrap')) document.body.classList.remove('noscroll'); if (last && last.focus) try { last.focus({ preventScroll:true }); } catch(e){} if (onClose) onClose(); }, RM ? 0 : 300);
+    }
+    function k1(e){ if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', k1);
+    el.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = close; });
+    if (sh){
+      sh.addEventListener('touchstart', function(e){ if (sh.scrollTop > 0 && !e.target.closest('.grab')) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive:true });
+      sh.addEventListener('touchmove', function(e){ if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0){ sh.style.transform = 'translateY(' + dy + 'px)'; el.style.setProperty('--fade', Math.max(0, 1 - dy / 400)); } }, { passive:true });
+      sh.addEventListener('touchend', function(){ if (y0 == null) return; y0 = null; sh.style.transition = ''; el.style.removeProperty('--fade'); if (dy > 90) close(); else sh.style.transform = ''; });
+    }
+    return close;
+  }
   function shareBox(text, url){
     var el = document.createElement('div'); el.className = 'shwrap';
     el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-label="공유하기"><div class="grab"></div><h3 style="margin:6px 0 4px;font-family:var(--serif);font-size:19px;color:var(--head)">링크를 복사해서 보내 주세요</h3><p class="note" style="margin:0 0 10px">아래 글을 길게 눌러 복사할 수 있어요.</p><textarea readonly rows="4" style="width:100%;font-size:16px;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)">' + esc(text + '\n' + url) + '</textarea><button type="button" class="btn" data-x style="width:100%;margin-top:12px">닫기</button></section>';
-    document.body.appendChild(el); document.body.classList.add('noscroll');
-    function close(){ el.remove(); document.body.classList.remove('noscroll'); }
-    el.querySelectorAll('[data-x]').forEach(function(x){ x.onclick = close; });
+    sheetUX(el);
     var ta = el.querySelector('textarea'); setTimeout(function(){ ta.focus(); ta.select(); }, 60);
   }
   function shareNow(){

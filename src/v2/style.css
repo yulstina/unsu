@@ -2090,3 +2090,67 @@ html,body{overflow-x:clip}
 .tjm li.up .bar i{background:var(--gold-grad,var(--gold))}
 .tjm li.up em{color:var(--gold)}
 .tjm li.dn .bar i{background:#C97A8A}
+
+/* ===== 2026-12-12 소율: 채팅 개편 — 한 문단씩 써지는 답, 늘어나는 입력창, 꿈 분류 3열, 꿈 풀이 잠금, 공통 시트 ===== */
+.log2 .turn{display:flex;flex-direction:column;gap:14px}
+.log2 .bub.tw:after{content:'';display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--gold);animation:caret .9s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.log2 .bub.dots{padding:4px 8px}
+/* 입력창: 한 줄로 시작해 다섯 줄까지 늘어난다 */
+.composer2{align-items:flex-end}
+.composer2 .cqw{position:relative;flex:1;min-width:0;display:flex}
+.composer2 textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:none;color:#fff;font:16px/1.5 var(--sans);padding:10px 0;outline:none;overflow-y:auto;transition:height .18s ease}
+.composer2 textarea::placeholder{color:var(--mute)}
+#app.chatmode .composer2 textarea{min-height:48px;border-radius:24px;background:var(--card);border:1px solid var(--line);padding:12px 16px 12px}
+#app.chatmode .composer2 textarea:focus{border-color:rgba(var(--gold-rgb),.55)}
+.composer2 .cqn{position:absolute;right:14px;top:-20px;font-size:11.5px;color:var(--sub);pointer-events:none}
+.composer2 .cqn.max{color:#E8A0A0}
+/* 꿈 분류: 한 줄에 세 개 */
+.dcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dcats button{flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;border-radius:16px;font-size:13px;line-height:1.25;text-align:center;word-break:keep-all}
+.dcats button span{font-size:20px}
+/* 꿈 결과 카드 */
+.dcard{display:flex;flex-direction:column;gap:12px;margin-top:4px;animation:bubIn .5s var(--spring) both}
+.dcard h4{margin:0 0 10px;font-size:15px;color:var(--head)}
+.dgb,.dnum,.dwarn{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.dgb .gb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dgb .gb>div{padding:12px;border-radius:12px}
+.dgb .g{background:rgba(95,179,166,.14);border:1px solid rgba(95,179,166,.35)}
+.dgb .b{background:rgba(201,122,138,.12);border:1px solid rgba(201,122,138,.35)}
+.dgb small{display:block;font-size:12px;font-weight:800;margin-bottom:4px}
+.dgb .g small{color:#8FD6C8}.dgb .b small{color:#E7A6B3}
+.dgb .gb p{margin:0;font-size:14px;line-height:1.55;color:var(--tx);word-break:keep-all}
+.dgb .mood{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--tx2)}
+.dgb .mood b{color:var(--head)}
+.dnum small{font-size:12.5px;color:var(--gold);font-weight:700}
+.dnum>div{display:flex;gap:10px;margin-top:8px}
+.dnum span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px;background:rgba(var(--gold-rgb),.08);border:1px solid rgba(var(--gold-rgb),.3)}
+.dnum b{font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--gold)}
+.dnum i{font-style:normal;font-size:12px;color:var(--sub);text-align:center;word-break:keep-all}
+.dwarn{border-color:rgba(232,160,120,.45);background:linear-gradient(160deg,rgba(232,160,120,.12),rgba(var(--card-rgb),.9))}
+.dwarn b{font-size:13px;color:#F0B48E}
+.dwarn b:before{content:'⚠ '}
+.dwarn p{margin:6px 0 0;font-size:14.5px;line-height:1.65;color:var(--tx)}
+.dlock{position:relative;padding:16px;border-radius:18px;border:1px solid rgba(196,163,240,.45);background:radial-gradient(120% 80% at 50% 0,rgba(155,120,210,.22),transparent 70%),var(--card);overflow:hidden}
+.dlock ol{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.dlock li{display:grid;grid-template-columns:22px 1fr;gap:2px 8px}
+.dlock .n{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:rgba(196,163,240,.22);color:#E5D6FF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dlock li b{font-size:14px;color:var(--head);line-height:1.4;word-break:keep-all}
+.blurl{display:flex;flex-direction:column;gap:5px;margin-top:4px;filter:blur(3px);opacity:.75}
+.blurl i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,rgba(var(--tx-rgb),.35),rgba(var(--tx-rgb),.12))}
+.blurl i+i{width:72%}
+.dlock .tempt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(10,8,20,.45);border:1px solid rgba(196,163,240,.25);margin-bottom:12px}
+.dlock .tempt .fav{flex:none;width:36px;height:36px}
+.dlock .tempt p{margin:0;font-size:14px;line-height:1.65;color:#EDE4FF;word-break:keep-all}
+.dlock .tempt b{color:#F4D9FF}
+.dlock .dpay{width:100%;background:linear-gradient(135deg,#C9A3F0,#F2B8D6);color:#24133A;box-shadow:0 10px 26px -12px rgba(201,163,240,.9)}
+.dlock .tiny{text-align:center;margin:8px 0 0}
+/* 공통 시트: 아래에서 올라오고, 끌어내리면 따라 내려가며 닫힌다 */
+.shwrap .shbg{opacity:var(--fade,1);transition:opacity .25s}
+.shwrap .sheet{transition:transform .3s cubic-bezier(.2,.9,.3,1);touch-action:pan-y}
+.shwrap .sheet .grab{width:44px;height:5px;margin-top:2px;cursor:grab}
+.shwrap.closing .shbg{opacity:0}
+.shwrap.closing .sheet{transform:translateY(105%)!important;transition:transform .28s cubic-bezier(.4,0,1,1)}
+@media (prefers-reduced-motion:reduce){.shwrap .sheet,.shwrap.closing .sheet{transition:none}.log2 .bub.tw:after{display:none}.dcard{animation:none}}
+@media (max-width:360px){.dgb .gb{grid-template-columns:1fr}}
+.log2 .bub.dots{align-self:flex-start;width:auto}
