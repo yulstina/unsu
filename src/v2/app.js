@@ -405,9 +405,10 @@
       if (p >= 1) return open();
       if (down || p > 0) raf = requestAnimationFrame(tick); else raf = 0;
     }
-    function start(e){ if (done) return; if (e && e.preventDefault) e.preventDefault(); down = true; m.classList.add('hold'); buzz(8); if (!raf){ t0 = 0; raf = requestAnimationFrame(tick); } }
+    function start(e){ if (done) return; down = true; m.classList.add('hold'); buzz(8); if (!raf){ t0 = 0; raf = requestAnimationFrame(tick); } }
     function stop(){ down = false; m.classList.remove('hold'); if (!raf && p > 0){ t0 = 0; raf = requestAnimationFrame(tick); } }
-    m.addEventListener('pointerdown', start); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
+    var sx = 0, sy = 0; m.addEventListener('pointermove', function(e){ if (down && (Math.abs(e.clientY - sy) > 10 || Math.abs(e.clientX - sx) > 14)) stop(); });
+    m.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; }); m.addEventListener('pointerdown', start); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
     m.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
   };
@@ -1455,8 +1456,17 @@
     if (!a || a.classList.contains('orb')){ ind.classList.remove('on'); return; }
     var w = Math.min(64, a.offsetWidth - 8); ind.style.width = w + 'px'; ind.style.setProperty('--tx', (a.offsetLeft + (a.offsetWidth - w) / 2) + 'px'); ind.classList.add('on');
   };
+  MO.write = function(){
+    if (RM) return;
+    $app.querySelectorAll('.past h1,.pcard .who,.fhead h1,.rephead h1,.cdraw h1,.mq h1,.duohead h1').forEach(function(h){
+      if (h.dataset.wr) return; h.dataset.wr = 1;
+      for (var c = h.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && c.nodeName !== 'BR') return;
+      var lines = h.innerHTML.split(/<br\s*\/?>/i); h.innerHTML = lines.map(function(l, i){ return '<span class="wl" style="--i:' + i + '">' + l + '</span>'; }).join('');
+      setTimeout(function(){ h.querySelectorAll('.wl').forEach(function(w){ w.classList.add('done'); }); }, 1400 + lines.length * 320);
+    });
+  };
   MO.after = function(){
-    MO.tab();
+    MO.tab(); MO.write();
     if (RM || !window.IntersectionObserver) return;
     if (MO.io) MO.io.disconnect();
     MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
@@ -1543,15 +1553,42 @@
     payIO = new IntersectionObserver(function(es){ es.forEach(function(e){ bar.classList.toggle('on', !e.isIntersecting); }); }, { threshold:0 });
     payIO.observe(b);
   }
+  /* 2026-12-12 소율: 공유가 안 됨(카톡 인앱 브라우저는 navigator.share가 없거나 거절함) → 결과 한 줄 + 링크를 만들고,
+     공유창 → 클립보드 → 복사 칸 순서로 반드시 한 가지는 되게 한다. 링크는 받는 사람이 자기 생일로 해 보는 입구(#/past 등) */
+  function shareText(){
+    var h = location.hash.replace(/^#\/?/, '').split('?')[0], me = getMe(), r = calc(me), t = '내 사주로 본 결과예요. 당신 것도 봐요.';
+    try {
+      if (h === 'past' && r){ var P = pastOf(r); t = '나는 전생에 ' + P.era + '의 ' + P.role + '이었대요. 당신은 누구였을까요?'; }
+      else if (h === 'lucky' && r) t = '오늘의 행운 숫자 세 개, 당신 것도 받아 봐요.';
+      else if (h === 'rank') t = '2027년 내 운 순위를 봤어요. 당신은 몇 위일까요?';
+    } catch(e){}
+    return t;
+  }
+  function copyText(t){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return legacyCopy(t); });
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t){
+    try { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy'); a.remove(); return !!ok; } catch(e){ return false; }
+  }
+  function shareBox(text, url){
+    var el = document.createElement('div'); el.className = 'shwrap';
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-label="공유하기"><div class="grab"></div><h3 style="margin:6px 0 4px;font-family:var(--serif);font-size:19px;color:var(--head)">링크를 복사해서 보내 주세요</h3><p class="note" style="margin:0 0 10px">아래 글을 길게 눌러 복사할 수 있어요.</p><textarea readonly rows="4" style="width:100%;font-size:16px;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)">' + esc(text + '\n' + url) + '</textarea><button type="button" class="btn" data-x style="width:100%;margin-top:12px">닫기</button></section>';
+    document.body.appendChild(el); document.body.classList.add('noscroll');
+    function close(){ el.remove(); document.body.classList.remove('noscroll'); }
+    el.querySelectorAll('[data-x]').forEach(function(x){ x.onclick = close; });
+    var ta = el.querySelector('textarea'); setTimeout(function(){ ta.focus(); ta.select(); }, 60);
+  }
+  function shareNow(){
+    var url = location.origin + '/' + location.hash.replace(/\?.*$/, ''), text = shareText();
+    track('share_result', { page:location.hash });
+    function fallback(){ copyText(text + '\n' + url).then(function(ok){ if (ok) toast('결과와 링크를 복사했어요. 붙여넣어 보내 주세요'); else shareBox(text, url); }); }
+    if (navigator.share){ navigator.share({ title:'우니조아', text:text, url:url }).catch(function(err){ if (!err || err.name !== 'AbortError') fallback(); }); }
+    else fallback();
+  }
   function bindCommon(){
-    $app.querySelectorAll('[data-act=share]').forEach(function(b){ b.onclick = function(e){
-      e.preventDefault();
-      var url = location.origin + location.pathname + location.hash.replace(/\?.*$/, '');
-      var data = { title:'우니조아', text:'내 사주로 본 결과예요. 당신 것도 봐요.', url:url };
-      track('share_result', { page:location.hash });
-      if (navigator.share) navigator.share(data).catch(function(){});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('링크를 복사했어요'); });
-    }; });
+    $app.querySelectorAll('[data-act=share]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); shareNow(); }; });
     $app.querySelectorAll('[data-act=kakao]').forEach(function(b){ b.onclick = function(){ track('kakao_channel'); }; });
     $app.querySelectorAll('[data-act=code]').forEach(function(b){ b.onclick = function(){
       var v = (document.getElementById('code').value || '').toUpperCase().replace(/\s/g, ''), er = document.getElementById('cerr');
