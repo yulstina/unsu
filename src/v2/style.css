@@ -1673,7 +1673,7 @@ body:after{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;o
 #app{background:transparent}
 
 /* 자개 머리카락선: 카드 테두리를 무지갯빛 한 줄로 */
-.dcard,.lockline,.care a,.quick a,.chcard,.plan,.papercard,.peek,.callbox,.rank,.rec,.row,.item{
+.dcard,.lockline,.care a,.quick a,.chcard,.plan,.callbox,.rank,.rec,.row,.item{
   border:1px solid transparent!important;
   background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(115deg,rgba(247,198,218,.38),rgba(196,233,242,.22) 30%,rgba(217,203,248,.12) 55%,rgba(251,229,191,.34) 80%,rgba(189,232,212,.22)) border-box!important}
 .book .cov,.cast .arch{box-shadow:0 0 0 1px rgba(248,240,232,.08),0 20px 36px -24px rgba(0,0,0,.9)}
@@ -1865,3 +1865,27 @@ html[data-perf=lite] body:after,html[data-perf=lite] .gdust{display:none}
 .mirror{display:block;padding:0;border:0;background:none;font:inherit}
 .pcard .seal{top:18px;right:18px;bottom:auto}
 .side a,.side a *{text-decoration:none}
+
+/* 2026-12-12 00시 소율: "누를 때마다 페이드되며 위아래로 따닥거려 어지럽다" → 움직임은 부드러운 페이드 하나만.
+   위아래·좌우 이동, 흐림, 눌림 축소, 스크롤 시차, 떠 있는 머리를 모두 뺀다 */
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes clIn{from{opacity:0}to{opacity:1}}
+@keyframes pIn{to{opacity:1}}
+.scr{animation:none}
+#app.enter>.scr,html[data-dir=back] #app.enter>.scr{animation:in .35s ease-out both}
+::view-transition-old(root),html[data-dir=back]::view-transition-old(root){animation:vtFadeOut .22s ease-out both}
+::view-transition-new(root),html[data-dir=back]::view-transition-new(root){animation:vtFadeIn .32s ease-out both}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+.rv{opacity:0;transform:none;filter:none}
+.rv.in{opacity:1;transition:opacity .5s ease-out}
+.pres .rv2{transform:none;filter:none;animation:pIn .6s ease-out var(--d,0s) forwards}
+:is(.btn,.dbtn,.book,.care a,.quick a,.cast a,.ftabs button,.lockline,.row,.plan,.opt,.chip,.dcats button,.pcta):active{transform:none}
+:is(.btn,.dbtn,.book,.care a,.quick a,.cast a,.ftabs button,.lockline,.row,.plan,.chip,.dcats button,.pcta){transition:opacity .2s,filter .2s,background .2s,border-color .2s}
+:is(.btn,.dbtn,.pastin .go):active{filter:brightness(.92)}
+.fslide .stage>img{translate:none}
+.home3>.top{position:relative}
+body.scrolled .home3>.top{background:none;box-shadow:none}
+@keyframes bubIn{from{opacity:0}to{opacity:1}}
+@keyframes dexIn{from{opacity:0}to{opacity:1}}
+@keyframes rkIn{from{opacity:0}to{opacity:1}}
