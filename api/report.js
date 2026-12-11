@@ -20,7 +20,7 @@ const TOC = {
   one: ['한 줄 답과 그렇게 본 이유', '내 사주로 보는 이 고민의 뿌리', '움직이기 좋은 때와 피할 때', '지금 해 볼 일 하나']
 };
 const TOPIC = { y2027: 'etc', money: 'money', love: 'love', duo: 'love', life: 'work' };
-const ONE_TOPIC = ['money', 'love', 'people', 'etc', 'etc', 'work'];   /* 고민 하나 분야(화면 FL.one 첫 질문 순서) */
+const ONE_TOPIC = ['money', 'love', 'people', 'etc', 'etc', 'work', 'people'];   /* 고민 하나 분야(화면 FL.one 첫 질문 순서) */
 const NAME = { y2027: '2027 신년운세', money: '재물운', love: '인연', duo: '우리 둘 궁합', life: '평생 사주(타고난 운 전체)', one: '고민 하나 상세 풀이' };
 const MAXTOK = { life: 7200, one: 2400 };
 const OID_RE = /^wjv[a-z0-9]{6,40}$/;
