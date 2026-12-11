@@ -325,6 +325,10 @@
       '<section class="sec" aria-labelledby="dh">' + h2('<span id="dh">우니·조아가 챙긴 오늘</span>') + '<div class="daily">' + uni + joa + '</div>' +
         (L ? '<a class="lockline" href="#/r/life?s=1"><span class="t"><small>서월이 이어서 알려 드려요</small><b>이 숫자의 기운이 가장 크게 열리는 해는 ' + mask('0000년') + '이에요</b></span><span class="lk" aria-hidden="true">' + ARR + '</span></a>' : '') + '</section>' +
       '<section class="sec">' + h2('리포트 서가') + '<p class="note" style="margin:-6px 0 12px">모두 무료 풀이부터 보고, 마음에 들 때만 열어요.</p><div class="shelf">' + shelf + '</div>' + dealHTML() + '</section>' +
+      '<section class="sec">' + h2('매일 챙기기') + '<div class="care">' +
+        '<a href="#/charm" class="c1"><i aria-hidden="true">符</i><b>오늘 부적 뽑기</b><small>하루 한 장 · 색·방향·숫자</small></a>' +
+        '<a href="#/rit" class="c2"><i aria-hidden="true">運</i><b>오늘의 개운법</b><small>세 가지만 해 보기</small></a>' +
+        '<a href="#/day" class="c3"><i aria-hidden="true">日</i><b>중요한 날 잡기</b><small>개업·이사·계약·고백</small></a></div></section>' +
       '<section class="sec">' + h2('가볍게 보기') + '<div class="quick">' + QUICK.map(function(q){ return '<a href="' + q[0] + '"><i aria-hidden="true">' + q[1] + '</i><b>' + q[2] + '</b><small>' + q[3] + '</small></a>'; }).join('') + '</div></section>' +
       '<section class="sec" style="padding-left:0;padding-right:0"><div class="pad">' + h2('다섯 수호자 이야기') + '</div><div class="cast">' +
         CAST.map(function(c, i){ return '<a href="#/cat/' + i + '" style="--acc:var(--c-' + c.id + ')">' + arch(c) + '<strong>' + esc(c.name) + '</strong><i class="epi">' + esc(c.epi) + '</i><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
@@ -410,12 +414,12 @@
       '</section><div style="height:30px"></div></div>';
   };
 
-  V.birth = function(next){
-    var me = getMe() || { gender:'F', cal:'solar', unknown:false };
+  V.birth = function(next, fresh){
+    var me = (!fresh && getMe()) || { gender:'F', cal:'solar', unknown:false };
     var y = new Date().getFullYear();
     function opts(a, b, sel, pad){ var s = ''; for (var i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (pad && i < 10 ? '0' + i : i) + '</option>'; return s; }
-    return '<div class="scr">' + back('내 정보', '#/') + '<form class="form" id="bf" novalidate>' +
-      '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>' +
+    return '<div class="scr">' + back(fresh ? '새 사람 사주 넣기' : '내 정보', fresh ? '#/people' : '#/') + '<form class="form" id="bf" novalidate>' +
+      (fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
       '<div><label for="nm">이름 또는 별명 (선택)</label><input id="nm" maxlength="12" autocomplete="nickname" value="' + esc(me.name || '') + '" placeholder="예: 운수"></div>' +
       '<div><span class="sr" id="gl">성별</span><div class="seg" role="group" aria-labelledby="gl"><button type="button" data-g="F" aria-pressed="' + (me.gender !== 'M') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (me.gender === 'M') + '">남성</button></div></div>' +
       '<div><span class="sr" id="cl">양력 음력</span><div class="seg" role="group" aria-labelledby="cl"><button type="button" data-c="solar" aria-pressed="' + (me.cal !== 'lunar') + '">양력</button><button type="button" data-c="lunar" aria-pressed="' + (me.cal === 'lunar') + '">음력</button></div>' +
@@ -502,7 +506,24 @@
   };
 
   /* 물어보기: /api/chat (서버가 원국을 다시 계산, 키 없으면 규칙 답). 하루 1번 무료(이 기기 기준) */
-  var CHAT = { who:0, log:{} };
+  /* 2026-12-11 소율: 꿈해몽 카테고리 더 많이 → 야화 물어보기 첫 화면에 꿈 분류 칩 + 분류별 예시 장면(누르면 입력창에 채워 덧붙여 쓰게) */
+  var DREAM_CATS = [
+    { k:'animal', t:'동물', e:'🐍', q:['뱀이 나오는 꿈','호랑이를 본 꿈','돼지가 집에 들어온 꿈','개한테 물린 꿈','고양이가 따라오는 꿈','물고기를 잡은 꿈'] },
+    { k:'dead', t:'돌아가신 분', e:'🕯️', q:['돌아가신 분이 나온 꿈','돌아가신 분이 웃으며 무언가 준 꿈','돌아가신 분과 함께 밥 먹은 꿈','돌아가신 분이 말없이 서 있던 꿈'] },
+    { k:'people', t:'가족·사람', e:'👪', q:['헤어진 사람이 나온 꿈','엄마가 우는 꿈','모르는 사람과 다툰 꿈','연예인을 만난 꿈','친구가 다친 꿈'] },
+    { k:'body', t:'몸·이빨', e:'🦷', q:['이가 빠지는 꿈','머리카락이 빠지는 꿈','피를 흘리는 꿈','다쳐서 병원에 간 꿈','몸이 움직이지 않는 꿈'] },
+    { k:'baby', t:'태몽·아기', e:'👶', q:['태몽 같은 꿈','아기를 안고 있는 꿈','복숭아나 과일을 받은 꿈','큰 구렁이가 품에 안긴 꿈'] },
+    { k:'love', t:'연애·결혼', e:'💍', q:['결혼식을 올리는 꿈','좋아하는 사람이 고백한 꿈','연인이 바람피운 꿈','반지를 받은 꿈'] },
+    { k:'money', t:'돈·재물', e:'💰', q:['돈을 줍는 꿈','지갑을 잃어버린 꿈','금이나 보석을 받은 꿈','복권에 당첨된 꿈'] },
+    { k:'water', t:'물·바다·비', e:'🌊', q:['맑은 물에 들어간 꿈','홍수가 난 꿈','바다에 빠진 꿈','비를 흠뻑 맞은 꿈'] },
+    { k:'fire', t:'불·하늘', e:'🔥', q:['집에 불이 난 꿈','해나 달이 품에 들어온 꿈','하늘을 나는 꿈','무지개를 본 꿈','별이 떨어지는 꿈'] },
+    { k:'chase', t:'쫓김·위험', e:'🏃', q:['누군가에게 쫓기는 꿈','높은 곳에서 떨어지는 꿈','길을 잃은 꿈','지진이나 건물이 무너진 꿈'] },
+    { k:'death', t:'죽음·장례', e:'⚰️', q:['내가 죽는 꿈','장례식에 간 꿈','관을 본 꿈','누가 죽었다는 소식을 들은 꿈'] },
+    { k:'home', t:'집·장소', e:'🏠', q:['이사 가는 꿈','낯선 집에 들어간 꿈','화장실을 찾아 헤맨 꿈','학교로 돌아간 꿈'] },
+    { k:'work', t:'시험·일', e:'📝', q:['시험에 늦는 꿈','시험을 망친 꿈','회사에서 혼난 꿈','합격 소식을 들은 꿈'] },
+    { k:'thing', t:'물건·음식', e:'🎁', q:['선물을 받은 꿈','신발을 잃어버린 꿈','밥을 배불리 먹은 꿈','거울이 깨지는 꿈','열쇠를 받은 꿈'] }
+  ];
+  var CHAT = { who:0, log:{}, dc:'animal' };
   function chatLeft(){ var c = ls('v2_chat') || {}; return c.day === today() ? Math.max(0, 1 - (c.n || 0)) : 1; }
   function chatUse(){ var c = ls('v2_chat') || {}; if (c.day !== today()) c = { day:today(), n:0 }; c.n++; ls('v2_chat', c); }
   /* 2026-12-09 소율: 물어보기 UIUX 전면 개편. 얼굴 아바타로 상대 고르기 → 상대 소개 카드 → 대화 → 추천 질문 → 입력 */
@@ -513,17 +534,25 @@
     var mine = r ? '<p class="ctx"><span class="dot" aria-hidden="true"></span>' + esc(N) + ' 사주(' + r.pillars.day.name + ' 일주)를 펼쳐 놓고 답해요</p>'
       : '<a class="ctx link" href="#/birth?next=' + encodeURIComponent('chat/' + i) + '"><span class="dot" aria-hidden="true"></span>생년월일을 알려 주시면 내 사주로 답해요 ›</a>';
     return '<div class="scr chat2">' +
-      '<header class="chtop"><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">오늘 무료 <b>' + left + '</b>번</span></header>' +
+      '<header class="chtop"><a class="chback" href="#/" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">오늘 무료 <b>' + left + '</b>번</span></header>' +
       '<div class="who2" role="tablist" aria-label="물어볼 상대">' + CAST.map(function(x, j){
         return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span></button>'; }).join('') + '</div>' +
       '<section class="chcard"><span class="fav big' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><span class="t"><b>' + c.name + '</b><small>' + c.epi + '</small><span class="tags">' +
         c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
       '<div class="log2" id="log">' + mine +
         '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
-        (turns.length ? '' : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
+        (turns.length ? '' : c.id === 'yahwa' ? dreamPick() : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
         log + '</div>' +
       '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><input id="cq" maxlength="200" autocomplete="off" placeholder="' + josa(c.short, '에게', '에게') + ' 궁금한 것 하나"><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
   };
+  function dreamPick(){
+    var cur = DREAM_CATS.filter(function(x){ return x.k === CHAT.dc; })[0] || DREAM_CATS[0];
+    return '<div class="dpick"><p>어떤 꿈이었어요? <small>' + DREAM_CATS.length + '가지 중 골라 보세요</small></p>' +
+      '<div class="dcats" role="tablist" aria-label="꿈 분류">' + DREAM_CATS.map(function(x){
+        return '<button type="button" role="tab" data-dc="' + x.k + '" aria-selected="' + (x === cur) + '"><span aria-hidden="true">' + x.e + '</span>' + x.t + '</button>'; }).join('') + '</div>' +
+      '<div class="sugg dex"><p>' + cur.t + ' 꿈 · 누르면 입력창에 담겨요. 장면을 한 줄 더 적으면 더 또렷해요</p>' + cur.q.map(function(q){
+        return '<button type="button" data-dq="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div></div>';
+  }
   function renderTurn(t){
     var c = CAST[t.who];
     var ans = t.wait ? '<p class="bub"><span class="typing" aria-label="답을 쓰는 중"><i></i><i></i><i></i></span></p>'
@@ -535,6 +564,12 @@
   V.chat.bind = function(i){
     $app.querySelectorAll('[data-who]').forEach(function(b){ b.onclick = function(){ go('#/chat/' + b.dataset.who); }; });
     $app.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ send(b.dataset.q); }; });
+    $app.querySelectorAll('[data-dc]').forEach(function(b){ b.onclick = function(){
+      CHAT.dc = b.dataset.dc; var y = window.scrollY, box = $app.querySelector('.dpick'); if (box) box.outerHTML = dreamPick(); window.scrollTo(0, y); V.chat.bind(i);
+      var on = $app.querySelector('[data-dc="' + CHAT.dc + '"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'center' }); }; });
+    $app.querySelectorAll('[data-dq]').forEach(function(b){ b.onclick = function(){
+      var f = document.getElementById('cq'); f.value = b.dataset.dq + '을 꿨어요. '; f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch(e){}
+      track('select_dream_cat', { cat:CHAT.dc }); }; });
     document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = document.getElementById('cq').value.trim(); if (v) send(v); };
     function send(q){
       if (needMe('chat/' + i)) return;
@@ -558,16 +593,130 @@
   function scrollLog(){ setTimeout(function(){ window.scrollTo({ top:document.body.scrollHeight, behavior:'smooth' }); }, 30); }
 
   V.my = function(){
+    keepMe();
     var me = getMe(), r = calc(me), own = (ls('v2_owned') || []).filter(function(k){ return PROD[k]; }), code = ls('v2_vault');
     return '<div class="scr">' + back('내 리포트', '#/') +
       '<section class="sec" style="padding-top:8px">' + h2('내 정보') +
         (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + (me.unknown ? '시간 모름' : me.hour + '시' + (me.minute ? ' ' + me.minute + '분' : '')) + '</small></span><em>고치기</em></a>'
-          : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') + '</section>' +
+          : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
+        '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
       '<section class="sec">' + h2('결제한 리포트') + (own.length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>고민 하나 · “' + esc(o.q || '내 고민') + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
         : '<div class="soonbox" style="margin:0">아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
       '<section class="sec">' + h2('보관 코드로 찾기') + '<div class="form" style="padding:0"><div><label for="code">보관 코드</label><input id="code" placeholder="예: WJ-7K3Q-M2PA" autocapitalize="characters" maxlength="12"></div><p class="err" id="cerr" role="alert"></p><button class="btn ghost" type="button" data-act="code">리포트 찾기</button></div></section>' + foot() + '</div>';
+  };
+
+  /* ---------------- 2026-12-11 소율: 예전 기능을 새 디자인으로 — 오늘 부적 뽑기 · 개운법 · 중요한 날 잡기 · 사주 저장 목록 ---------------- */
+  var CHARM_NM = ['푸른 숲 부적', '붉은 해 부적', '누런 땅 부적', '흰 쇠 부적', '검은 물 부적'], EL_HAN = ['木', '火', '土', '金', '水'];
+  V.charm = function(){
+    var me = getMe(), r = calc(me); if (!r) return '';
+    var D = letterOf(me, r), L = luck(me, r), on = ls('v2_charm') === today(), d = new Date(), E = EL_TEXT[r.yong];
+    var top = back('오늘 부적', '#/');
+    if (!on) return '<div class="scr charm">' + top +
+      '<section class="cdraw"><p class="kick">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 하루 한 장</p><h1>오늘 나를 지켜 줄<br>부적을 뽑아 보세요</h1>' +
+      '<button type="button" class="env" data-act="draw" aria-label="부적 뽑기"><span class="seal" aria-hidden="true">符</span><span class="fl" aria-hidden="true"></span><i class="sp" aria-hidden="true"></i></button>' +
+      '<p class="tiny">봉투를 누르면 ' + esc(callName(me)) + ' 사주에 맞는 부적이 나와요. 자정에 새로 바뀌어요.</p></section></div>';
+    var S = D ? D.scores : { w:60, l:60, j:60 };
+    function bar(t, v){ return '<div class="cb"><small>' + t + '</small><span><i style="--v:' + v + '%"></i></span><b>' + v + '</b></div>'; }
+    return '<div class="scr charm">' + top +
+      '<section class="cpaper" aria-labelledby="cpT"><span class="cstamp" aria-hidden="true">' + EL_HAN[r.yong] + '</span>' +
+        '<small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · ' + esc(callName(me)) + '</small><h1 id="cpT">' + CHARM_NM[r.yong] + '</h1>' +
+        '<p class="cline">' + (D ? esc(D.head) : '') + '</p>' +
+        '<div class="cbars">' + bar('재물', S.w) + bar('연애', S.l) + bar('일', S.j) + '</div>' +
+        '<dl class="cgrid"><div><dt>행운 색</dt><dd>' + esc(D ? D.tip.color : E.color.split(',')[0]) + '</dd></div><div><dt>방향</dt><dd>' + esc(E.dir) + '</dd></div>' +
+          '<div><dt>지닐 물건</dt><dd>' + esc(D ? D.tip.item : '') + '</dd></div><div><dt>먹으면 좋은 것</dt><dd>' + esc(D ? D.tip.food : '') + '</dd></div></dl>' +
+        (NUMS_ON ? '<div class="cnums"><small>오늘의 숫자</small>' + L.nums.map(function(o){ return '<b>' + o.n + '</b>'; }).join('') + '</div>' : '') +
+        '<p class="cwhy">' + EL_SHORT[r.yong] + ' 기운이 필요한 사주라, 오늘은 이 기운을 채우는 부적이 나왔어요.</p></section>' +
+      '<div class="trio pad" style="margin-top:16px"><a href="#/rit">오늘의 개운법</a><a href="#/lucky">숫자 고른 이유</a><a href="#" data-act="share">공유하기</a></div>' +
+      '<p class="tiny pad" style="margin-top:16px">부적은 사주 오행을 바탕으로 매일 바뀌는 참고용 콘텐츠예요.</p><div style="height:30px"></div></div>';
+  };
+  V.charm.bind = function(){
+    var b = $app.querySelector('[data-act=draw]'); if (!b) return;
+    b.onclick = function(){ if (b.classList.contains('go')) return; b.classList.add('go'); if (navigator.vibrate) navigator.vibrate(12);
+      setTimeout(function(){ ls('v2_charm', today()); track('draw_charm', {}); route(); window.scrollTo(0, 0); }, RM ? 0 : 1100); };
+  };
+
+  function ritState(){ var s = ls('v2_rit') || {}; if (s.d !== today()){ s.d = today(); s.done = []; } s.days = s.days || []; return s; }
+  function ritStreak(s){ var n = 0, d = new Date(); for (var i = 0; i < 90; i++){ var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (s.days.indexOf(k) > -1) n++; else if (i) break; d.setDate(d.getDate() - 1); } return n; }
+  V.rit = function(){
+    var me = getMe(), r = calc(me); if (!r || !window.LENS) return '';
+    var R = LENS.rituals(r, today()), s = ritState(), n = s.done.length, st = ritStreak(s), E = EL_TEXT[R.el];
+    return '<div class="scr rit">' + back('오늘의 개운법', '#/') +
+      '<section class="rhead"><span class="rel" aria-hidden="true">' + EL_HAN[R.el] + '</span><div><small>' + esc(callName(me)) + '의 열쇠 기운</small><h1>' + EL_SHORT[R.el] + ' 채우기</h1>' +
+        '<p>' + esc((R.why || []).join(' · ')) + (R.why && R.why.length ? '에서 골랐어요.' : '') + '</p></div></section>' +
+      '<section class="sec" style="padding-top:8px">' + h2('오늘 해 볼 세 가지') +
+        '<ul class="rlist">' + R.list.map(function(x){ var on = s.done.indexOf(x.k) > -1; return '<li><button type="button" data-rit="' + x.k + '" aria-pressed="' + on + '"><em>' + x.t + '</em><span>' + esc(x.x) + '</span><i aria-hidden="true"></i></button></li>'; }).join('') + '</ul>' +
+        '<p class="rprog">' + (n === 3 ? '오늘 세 가지를 다 했어요. 기운이 단단히 채워졌어요.' : '해 본 것을 눌러 체크해요 · <b>' + n + '/3</b>') + (st > 1 ? ' · <b>' + st + '일째</b> 이어 가는 중' : '') + '</p></section>' +
+      '<section class="sec">' + h2('늘 곁에 두면 좋은 것') +
+        '<div class="trip"><span>색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div></section>' +
+      '<section class="papercard" style="margin-top:22px"><small>기운을 채우는 때가 궁금하다면</small><b>' + EL_SHORT[R.el] + ' 기운이 크게 들어오는 해와 달은<br>평생 사주에서 짚어 드려요.</b><a class="btn ink" href="#/r/life?s=1">서월 따라가기 · 무료</a></section>' +
+      '<div style="height:30px"></div></div>';
+  };
+  V.rit.bind = function(){
+    $app.querySelectorAll('[data-rit]').forEach(function(b){ b.onclick = function(){
+      var s = ritState(), k = b.dataset.rit, i = s.done.indexOf(k), t = today();
+      if (i > -1) s.done.splice(i, 1); else { s.done.push(k); if (navigator.vibrate) navigator.vibrate(10); }
+      s.days = s.days.filter(function(x){ return x !== t; }); if (s.done.length) s.days.push(t); s.days = s.days.slice(-90);
+      ls('v2_rit', s); var y = window.scrollY; route(); window.scrollTo(0, y);
+      if (s.done.length === 3 && i < 0) toast('오늘의 개운법 완료! 내일도 만나요');
+    }; });
+  };
+
+  var DAYV = { p:'open', m:0, sel:null };
+  var WK = ['일', '월', '화', '수', '목', '금', '토'];
+  V.day = function(){
+    var me = getMe(), r = calc(me); if (!r || !window.TAEKIL) return '';
+    var Y = TAEKIL.scanYear(me, r, DAYV.p, new Date()), M = Y.months[DAYV.m] || Y.months[0], P = TAEKIL.PURPOSES[DAYV.p];
+    var first = new Date(M.y, M.m - 1, 1).getDay(), cells = '';
+    for (var i = 0; i < first; i++) cells += '<span class="e"></span>';
+    M.days.forEach(function(o){ var dd = o.date.getDate(), sel = DAYV.sel === o.key;
+      cells += '<button type="button" class="dc ' + o.tier + (o.past ? ' past' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
+    var pick = M.days.filter(function(o){ return o.key === DAYV.sel; })[0] || M.best;
+    var best = Y.best.slice(0, 3);
+    return '<div class="scr taek">' + back('중요한 날 잡기', '#/') +
+      '<section class="sec" style="padding-top:6px"><h1 class="tkh">' + esc(callName(me)) + '에게 좋은 날을<br>사주로 골라 드려요</h1>' +
+        '<div class="tkp" role="tablist" aria-label="무슨 일">' + TAEKIL.ORDER.map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div></section>' +
+      '<section class="sec tkbest">' + h2('1년 중 ' + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
+      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
+        '<div class="tkcal"><div class="wk">' + WK.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="grid">' + cells + '</div></div>' +
+        '<p class="tklg"><span class="g"></span>좋은 날 ' + M.good + '일<span class="b"></span>피할 날 ' + M.bad + '일</p>' +
+        (pick ? '<article class="tkd ' + pick.tier + '"><div class="tt"><b>' + (pick.date.getMonth() + 1) + '월 ' + pick.date.getDate() + '일 (' + WK[pick.date.getDay()] + ') · ' + pick.pillar.name + '일</b><em>' + pick.score + '점</em></div>' +
+          (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, 3).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (pick.warn.length ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
+      '</section><p class="tiny pad">날마다 그날의 간지가 내 일간·일지와 어떻게 만나는지로 매긴 점수예요. 같은 사람·같은 일이면 언제 봐도 같아요.</p><div style="height:30px"></div></div>';
+  };
+  V.day.bind = function(){
+    function re(){ var y = window.scrollY; route(); window.scrollTo(0, y); }
+    $app.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ DAYV.p = b.dataset.tp; DAYV.sel = null; re(); track('select_day_purpose', { p:DAYV.p }); }; });
+    $app.querySelectorAll('[data-mm]').forEach(function(b){ b.onclick = function(){ DAYV.m += +b.dataset.mm; DAYV.sel = null; re(); }; });
+    $app.querySelectorAll('[data-day]').forEach(function(b){ b.onclick = function(){ DAYV.sel = b.dataset.day; re(); var d = $app.querySelector('.tkd'); if (d) d.scrollIntoView({ block:'nearest', behavior:RM ? 'auto' : 'smooth' }); }; });
+    $app.querySelectorAll('[data-jump]').forEach(function(b){ b.onclick = function(){
+      var k = b.dataset.jump, p = k.split('-'), now = new Date(); DAYV.m = Math.max(0, (+p[0] - now.getFullYear()) * 12 + (+p[1] - 1 - now.getMonth())); DAYV.sel = k; re();
+      var d = $app.querySelector('.tkcal'); if (d) d.scrollIntoView({ block:'start', behavior:RM ? 'auto' : 'smooth' }); }; });
+  };
+
+  function pKey(p){ return [p.name || '', p.y, p.m, p.d, p.unknown ? 'u' : p.hour + ':' + p.minute, p.gender, p.cal].join('|'); }
+  function people(){ return (ls('v2_people') || []).filter(function(p){ return p && p.y; }); }
+  function keepMe(){ var me = getMe(); if (!me) return; var L = people(), k = pKey(me); if (!L.some(function(p){ return pKey(p) === k; })){ L.unshift(me); ls('v2_people', L.slice(0, 20)); } }
+  V.people = function(){
+    keepMe(); var me = getMe(), mk = me ? pKey(me) : '', L = people();
+    function line(p){ return (p.gender === 'M' ? '남' : '여') + ' · ' + p.y + '.' + p.m + '.' + p.d + (p.cal === 'lunar' ? ' 음력' : '') + (p.unknown ? ' · 시간 모름' : ' · ' + ('0' + p.hour).slice(-2) + ':' + ('0' + p.minute).slice(-2)); }
+    return '<div class="scr ppl">' + back('저장한 사주', '#/my') +
+      '<section class="sec" style="padding-top:6px"><p class="tiny" style="margin:0 0 14px">가족·친구 사주를 저장해 두고, 누르면 그 사람 사주로 모든 풀이를 볼 수 있어요. 이 기기에만 저장돼요.</p>' +
+        L.map(function(p, i){ var cur = pKey(p) === mk, r = calc(p);
+          return '<div class="prow' + (cur ? ' cur' : '') + '"><button type="button" class="pmain" data-pick="' + i + '"><span class="pch" aria-hidden="true">' + (r ? r.pillars.day.sh || '' : '') + '</span><span class="t"><b>' + esc(p.name || '이름 없음') + (cur ? ' <i>지금 보는 사주</i>' : '') + '</b><small>' + line(p) + (r ? ' · ' + r.pillars.day.name + ' 일주' : '') + '</small></span></button>' +
+            (cur ? '' : '<button type="button" class="pdel" data-del="' + i + '" aria-label="' + esc(p.name || '이 사주') + ' 지우기">지우기</button>') + '</div>'; }).join('') +
+        '<button type="button" class="btn" data-act="addp" style="margin-top:16px">+ 새 사람 사주 넣기</button></section>' +
+      '<section class="sec"><a class="row" href="#/r/duo"><span class="t"><b>저장한 사람과 궁합 보기</b><small>적사가 두 사람의 붉은 실을 읽어요</small></span><em>보기</em></a></section><div style="height:30px"></div></div>';
+  };
+  V.people.bind = function(){
+    $app.querySelectorAll('[data-pick]').forEach(function(b){ b.onclick = function(){ var p = people()[+b.dataset.pick]; if (!p) return; ls('v2_me', p); toast((p.name || '이 사람') + ' 사주로 바꿨어요'); go('#/'); }; });
+    $app.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){
+      if (!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent = '한 번 더 누르면 지워요'; setTimeout(function(){ b.classList.remove('arm'); b.textContent = '지우기'; }, 2600); return; }
+      var L = people(); L.splice(+b.dataset.del, 1); ls('v2_people', L); route(); }; });
+    var a = $app.querySelector('[data-act=addp]'); if (a) a.onclick = function(){ keepMe(); go('#/birth?next=people&fresh=1'); };
   };
 
   V.soon = function(id){
@@ -629,6 +778,46 @@
       s3 = '서로에게 모자란 기운을 채워 주는 쪽은 ' + josa(EL_K[weakEl(r)], '과', '와') + ' ' + EL_K[weakEl(x.pr)] + ' 기운이에요. 여기서부터 두 사람이 가까워지는 해를 읽어요.'; }
     else return '';
     return '<section class="peek"><small>1장 미리 읽기 · ' + esc(F.toc[0]) + '</small><p>' + s1 + ' ' + s2 + '</p><p class="blur" aria-hidden="true">' + s3 + '</p><span class="pk">이어지는 내용은 리포트에서 열려요</span></section>';
+  }
+  /* 2026-12-11 소율: 결과를 구체적으로 — 무엇인지(제목)는 보여 주고 내용은 흐리게, '자세히'는 결제 시트로. 값은 모두 엔진 계산 */
+  var JOBS = [
+    { t:'내 이름으로 서는 독립 · 영업 계열', d:'1인 사업 · 영업 · 코치·트레이너 · 프리랜서', w:'사업형' },
+    { t:'말과 손재주로 표현하는 창작 계열', d:'콘텐츠 크리에이터 · 디자이너 · 강사 · 요리·뷰티', w:'프리랜서형' },
+    { t:'돈과 숫자를 굴리는 사업 · 재무 계열', d:'사업 · 유통·무역 · 재무·회계 · 부동산', w:'사업형' },
+    { t:'조직을 이끄는 관리 · 공직 계열', d:'공무원 · 관리자 · 법·행정 · 대기업 기획', w:'직장형' },
+    { t:'배우고 가르치는 전문 · 연구 계열', d:'교육 · 연구 · 상담·의료 · 출판·번역', w:'직장형' }];
+  function jobRank(r){
+    return [0, 1, 2, 3, 4].map(function(g){ var el = (r.dEl + g) % 5; return { g:g, s:r.cnt[el] + (el === r.yong ? 3 : 0) + (el === r.hee ? 1.5 : 0) - g * .01 }; })
+      .sort(function(a, b){ return b.s - a.s; }).slice(0, 3)
+      .map(function(x){ var J = JOBS[x.g]; return [J.t, J.d + ' · ' + J.w]; });
+  }
+  var TTI = ['쥐띠','소띠','호랑이띠','토끼띠','용띠','뱀띠','말띠','양띠','원숭이띠','닭띠','개띠','돼지띠'];
+  var BR_KO = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+  function brIdx(ch){ var i = BR_HAN.indexOf(ch); return i > -1 ? i : BR_KO.indexOf(ch); }
+  function loveRank(r){
+    var b = brIdx(r.pillars.day.bh); if (b < 0) return [];
+    var hap = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2][b], s1 = (b + 4) % 12, s2 = (b + 8) % 12, y0 = r.solar.y;
+    function yrs(t){ var o = []; for (var y = y0 - 9; y <= y0 + 9 && o.length < 2; y++) if (((y - 4) % 12 + 12) % 12 === t) o.push(y + '년생'); return o.join('·'); }
+    return [['마음이 편해지는 짝 · 서로 끌어안는 자리', TTI[hap] + ' · ' + yrs(hap) + ' · ' + EL_K[BR_EL[hap]] + ' 기운'],
+            ['함께 일을 키우는 짝 · 같은 쪽을 보는 자리', TTI[s1] + ' · ' + yrs(s1) + ' · ' + EL_K[BR_EL[s1]] + ' 기운'],
+            ['편하게 웃게 하는 짝 · 기운을 채워 주는 자리', TTI[s2] + ' · ' + yrs(s2) + ' · ' + EL_K[BR_EL[s2]] + ' 기운']];
+  }
+  function monthRank(r, lbl){
+    var sc = months27(r);
+    return sc.map(function(v, i){ return { m:i + 1, v:v }; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 3)
+      .map(function(x, i){ return [lbl[i], '2027년 ' + x.m + '월 · 흐름 ' + x.v + '점']; });
+  }
+  function rankHTML(k, r){
+    if (!r || !(k in { money:1, life:1, love:1, y2027:1 })) return '';
+    var op = owned(k), N = esc(callName(getMe())), sets = [];
+    if (k === 'money' || k === 'life') sets.push([N + '에게 잘 맞는 일 · 순위', '사업이 맞을까, 직장이 맞을까', jobRank(r)]);
+    if (k === 'money') sets.push(['2027년 돈이 들어오는 달 · 순위', '열두 달 흐름 점수로 골랐어요', monthRank(r, ['돈이 가장 크게 도는 달', '새 일을 벌이기 좋은 달', '모아 둔 걸 지키기 좋은 달'])]);
+    if (k === 'y2027') sets.push(['2027년 움직이기 좋은 달 · 순위', '열두 달 흐름 점수로 골랐어요', monthRank(r, ['가장 크게 열리는 달', '시작하기 좋은 달', '사람 운이 붙는 달'])]);
+    if (k === 'love') sets.push([josa(N, '과', '와') + ' 잘 맞는 사람 · 순위', '띠와 나이까지 짚어 드려요', loveRank(r)]);
+    return sets.map(function(S){ if (!S[2].length) return '';
+      return '<section class="rkset"><h3>' + S[0] + '</h3><p class="rsub">' + S[1] + '</p>' + S[2].map(function(x, i){
+        return '<div class="rk r' + (i + 1) + (op ? ' open' : '') + '"><div class="rt"><span class="no">' + (i + 1) + '순위</span><b>' + x[0] + '</b></div>' +
+          '<div class="rd"><span class="v"' + (op ? '' : ' aria-hidden="true"') + '>' + esc(x[1]) + '</span>' + (op ? '' : '<span class="sr">리포트에서 공개</span><button type="button" class="more" data-act="buy">자세히</button>') + '</div></div>'; }).join('') + '</section>'; }).join('');
   }
   function cutHTML(k){
     var F = FL[k] || (k === 'duo' ? FL_DUO : null), t = (F && F.toc) || [];
@@ -1024,7 +1213,7 @@
       return '<div class="scr mflow">' + top + chart(r, s * 2 - 2) +
         '<div class="mstep" aria-hidden="true">' + [1, 2, 3].map(function(i){ return '<i class="' + (i <= s ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
         '<section class="mq">' + who + '<h1>' + Q.q + '</h1>' +
-        '<div class="opts">' + Q.o.map(function(o, i){ return '<button type="button" class="opt' + (cur === i ? ' on' : '') + '" data-k="' + Q.k + '" data-i="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
+        '<div class="opts">' + Q.o.map(function(o, i){ return '<button type="button" class="opt" data-k="' + Q.k + '" data-i="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
         (Q.free ? '<form class="mine" data-act="mine"><label for="mineq">고르기 어렵다면 직접 적어 주세요</label><div class="mrow"><input id="mineq" maxlength="80" placeholder="예: 다음 달에 가게를 내도 될까요" value="' + (A.ask === -1 ? esc(A.txt || '') : '') + '"><button type="submit" class="btn">확인</button></div><p class="err" id="minerr" role="alert"></p></form>' : '') +
         '<p class="tiny" style="margin-top:14px">고를 때마다 내 여덟 글자가 하나씩 켜져요.</p></section></div>';
     }
@@ -1048,8 +1237,8 @@
         '<div class="tsk"><span>' + av(c) + '</span><p><u class="hl">' + R.say + '</u></p></div>' +
         '<details class="why"><summary>왜 이렇게 풀었는지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">근거는 모두 내 생년월일로 계산한 여덟 글자에서 나왔어요. 명리 해석은 흐름을 읽는 참고 자료이고, 결과를 약속하지는 않아요.</p></details>' +
       '</section>' +
-      '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
-        F.half(r, m).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
+      '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' + rankHTML(key, r) +
+        F.half(r, m).filter(function(h){ return !(r && /돈이 들어오는 달|돈이 되는 일|맞는 일 1|가장 좋은 달|그 사람의 띠/.test(h[0])); }).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
         (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">리포트 전체 읽기' + ARR + '</a>' :
         '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML() +
         '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
@@ -1064,7 +1253,7 @@
     var H = '#/r/' + key + '?s=';
     $app.querySelectorAll('.opt[data-k]').forEach(function(b){ b.onclick = function(){
       var A = fAns(key); A[b.dataset.k] = +b.dataset.i; if (b.dataset.k === 'ask') delete A.hit; ls('v2_f_' + key, A);
-      b.classList.add('on'); setTimeout(function(){ go(H + (s + 1)); }, 260);
+      b.classList.add('on'); b.blur(); setTimeout(function(){ go(H + (s + 1)); }, 260);
     }; });
     var mine = $app.querySelector('[data-act=mine]');
     if (mine) mine.onsubmit = function(e){ e.preventDefault();
@@ -1074,8 +1263,7 @@
       var A = fAns(key); A.ask = -1; A.txt = t.slice(0, 80); delete A.hit; ls('v2_f_' + key, A); go(H + (s + 1)); };
     $app.querySelectorAll('.opt[data-hit]').forEach(function(b){ b.onclick = function(){ var A = fAns(key); A.hit = b.dataset.hit === '1'; ls('v2_f_' + key, A); go(H + '6'); }; });
     if (s === 4){ clearTimeout(V.flow.t); V.flow.t = setTimeout(function(){ if (location.hash.indexOf(key + '?s=4') > -1) location.replace(H + '5'); }, 4200); }
-    var buy = $app.querySelector('[data-act=buy]');
-    if (buy) buy.onclick = function(e){ e.preventDefault(); sheetOpen(key); };
+    $app.querySelectorAll('[data-act=buy]').forEach(function(buy){ buy.onclick = function(e){ e.preventDefault(); sheetOpen(key); }; });
   };
 
   /* ---------------- 우리 둘 궁합 (#/r/duo?s=0..2) — 2026-12-09 '만드는 중' 화면 대신 실제 흐름 ----------------
@@ -1167,12 +1355,16 @@
     var html = '', bind = null;
     if (name === '') { html = V.home(); bind = V.home.bind; }
     else if (name === 'cat') html = V.cat(arg);
-    else if (name === 'birth') { html = V.birth(params.next); bind = function(){ V.birth.bind(params.next); }; }
+    else if (name === 'birth') { html = V.birth(params.next, params.fresh); bind = function(){ V.birth.bind(params.next); }; }
     else if (name === 'lucky') { if (needMe('lucky')) return; html = V.lucky(); }
     else if (name === 'rank') { if (needMe('rank')) return; html = V.rank(); }
     else if (name === 'sal') { if (needMe('sal/' + (arg || 'dohwa'))) return; html = V.sal(arg); }
     else if (name === 'chat') { html = V.chat(arg); bind = function(){ V.chat.bind(CHAT.who); }; }
     else if (name === 'my') html = V.my();
+    else if (name === 'charm') { if (needMe('charm')) return; html = V.charm(); bind = V.charm.bind; }
+    else if (name === 'rit') { if (needMe('rit')) return; html = V.rit(); bind = V.rit.bind; }
+    else if (name === 'day') { if (needMe('day')) return; html = V.day(); bind = V.day.bind; }
+    else if (name === 'people') { html = V.people(); bind = V.people.bind; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
     else if (name === 'r' && arg === 'duo') { if (needMe('r/duo')) return; html = V.duo(params.s); bind = function(){ V.duo.bind(params.s); }; }
     else if (name === 'r' && FL[arg]) { if (needMe('r/' + arg)) return; html = V.flow(arg, params.s); bind = function(){ V.flow.bind(arg, params.s); }; }
@@ -1180,7 +1372,7 @@
     else { html = V.home(); bind = V.home.bind; }
     var prev = route.last; route.last = location.hash;
     $app.innerHTML = html;
-    $app.classList.toggle('notab', name === 'birth');
+    $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
@@ -1197,7 +1389,7 @@
   function payBar(){
     var old = document.getElementById('paybar'); if (old) old.remove();
     document.body.classList.remove('has-paybar'); if (payIO){ payIO.disconnect(); payIO = null; }
-    var b = $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
+    var b = $app.querySelector('a[data-act=buy]') || $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
     var m = /([\d,]+원)/.exec(b.textContent), bar = document.createElement('div');
     bar.id = 'paybar'; bar.className = 'paybar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '리포트 열기');
     bar.innerHTML = '<span class="t"><small>여기까지 무료 · 나머지 전부</small><b>' + (m ? m[1] : '') + '</b></span><button type="button" class="btn">전체 열기' + ARR + '</button>';
