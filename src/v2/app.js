@@ -10,7 +10,7 @@
 
   /* ---------------- 데이터 ---------------- */
   var CAST = [
-    { id:'reader', epi:'여덟 글자를 읽는 무녀', legend:'흰 면포를 두르고, 작은 방울을 울려 서고를 연 뒤 여덟 글자를 읽는 무녀예요. 태어난 날의 글자를 펼치면 그 사람이 걸어갈 길이 보인다고 해요.',  name:'서월', short:'서월', ch:'命', img:'v2-reader', pos:'50% 22%', tab:'평생사주·고민 하나', area:'평생 사주 · 고민 하나', topic:'etc',
+    { id:'reader', epi:'금빛 별가루로 여덟 글자를 비추는 신녀', legend:'달이 가장 밝은 밤, 천계에서 내려와 금빛 별가루를 그릇에 담아 비추는 신녀예요. 별가루 위로 태어난 날의 여덟 글자가 떠오르면, 그 사람이 걸어갈 길을 읽어 줘요.',  name:'천계신녀', short:'천계신녀', ch:'命', img:'v2-reader', pos:'50% 22%', tab:'평생사주·고민 하나', area:'평생 사주 · 고민 하나', topic:'etc',
       say:'고민 하나만 말씀해 주세요. 되는지, 그리고 언제인지까지 읽어 드릴게요.',
       hello:'{n}, 반가워요. 사주는 미리 펼쳐 두었어요. 궁금한 것 하나만 물어보세요.',
       chips:['올해 이직해도 될까요','저는 어떤 사람이에요','지금 힘든 게 언제 끝나요'],
@@ -149,7 +149,7 @@
   function bindVideos(){ $app.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; if (vidIO) vidIO.observe(v); v.addEventListener('error', function(){ v.removeAttribute('autoplay'); }, true); }); }
   /* 영상이 없는 캐릭터: 가이드(모션 일러스트)대로 캐릭터마다 다른 움직임을 그림 위에 얹는다(transform·opacity만) */
   /* 2026-12-11 달빛 서고: 캐릭터마다 서사에서 나온 시그니처 모션을 그림 위에 얹는다(transform·opacity·stroke만, 동작 줄이기면 CSS가 끔)
-     서월 = 방울이 울리고 여덟 글자 천체도가 돈다 · 적사 = 붉은 실이 그려지며 매듭이 지어진다 · 느루 = 엽전이 금빛 물결을 따라 흐르다 고인다
+     천계신녀 = 금빛 별가루와 여덟 글자 천체도가 돈다 · 적사 = 붉은 실이 그려지며 매듭이 지어진다 · 느루 = 엽전이 금빛 물결을 따라 흐르다 고인다
      야화 = 아홉 꼬리 빛이 일렁이고 손거울이 반짝인다 · 우니·조아 = 별빛이 돌고 복주머니에서 금가루가 오른다 */
   function fx(id){
     function n(k, cls){ var o = ''; for (var i = 0; i < k; i++) o += '<i class="' + cls + '" style="--i:' + i + '"></i>'; return o; }
@@ -313,7 +313,7 @@
          : '<b class="dl">오늘의 숫자 세 개</b><a class="dbtn" href="#/birth?next=lucky">무료로 받기</a>') + '</span></article>';
     var shelf = HOME_REPORTS.filter(function(k){ return !SOON[k]; }).map(function(k){
       var p = PROD[k], c = CAST[(FL[k] || FL_DUO).cast];
-      return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
+      return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '', k === 'y2027' ? 'object-position:50% 92%;transform:scaleX(-1) scale(1.25)' : '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
     }).join('');
     var QUICK = [['#/rank', '順', '2027 운 순위', '재물·연애·건강'], ['#/sal/dohwa', '煞', '내 사주의 살', '도화·역마·귀인'], ['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료'], ['#/r/one', '問', '고민 하나', wonS(V2P.one)]];
     return '<div class="scr home3">' +
@@ -322,9 +322,9 @@
         '<div class="ftabs" role="tablist" aria-label="따라갈 캐릭터">' + FOLLOW.map(function(f, i){ var c = CAST[f.c]; return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-ft="' + i + '" style="--acc:var(--c-' + c.id + ')">' + av(c) + '<span>' + esc(c.short) + '</span></button>'; }).join('') + '</div>' +
         '<div class="follow" id="follow">' + FOLLOW.map(function(f, i){ return followSlide(f, me, r, i); }).join('') + '</div>' +
         '<div class="fdots" aria-hidden="true">' + FOLLOW.map(function(f, i){ return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div></section>' +
-      (me ? '<section class="sec" style="padding-left:0;padding-right:0"><a class="pastin" href="#/past">' + dust(12, 5) + '<span class="ring" aria-hidden="true"></span><span class="ring2" aria-hidden="true"></span><small>✦ 새로 열림 · 무료</small><b>천 년 전, 나는 누구였을까</b><p>서월의 거울로 내 여덟 글자에 남은 전생을 비춰 봐요.</p><span class="go">전생의 거울 보기' + ARR + '</span></a></section>' : '') +
+      (me ? '<section class="sec" style="padding-left:0;padding-right:0"><a class="pastin" href="#/past">' + dust(12, 5) + '<span class="ring" aria-hidden="true"></span><span class="ring2" aria-hidden="true"></span><small>✦ 새로 열림 · 무료</small><b>천 년 전, 나는 누구였을까</b><p>천계신녀의 거울로 내 여덟 글자에 남은 전생을 비춰 봐요.</p><span class="go">전생의 거울 보기' + ARR + '</span></a></section>' : '') +
       '<section class="sec" aria-labelledby="dh">' + h2('<span id="dh">우니·조아가 챙긴 오늘</span>') + '<div class="daily">' + uni + joa + '</div>' +
-        (L ? '<a class="lockline" href="#/r/life?s=1"><span class="t"><small>서월이 이어서 알려 드려요</small><b>이 숫자의 기운이 가장 크게 열리는 해는 ' + mask('0000년') + '이에요</b></span><span class="lk" aria-hidden="true">' + ARR + '</span></a>' : '') + '</section>' +
+        (L ? '<a class="lockline" href="#/r/life?s=1"><span class="t"><small>천계신녀가 이어서 알려 드려요</small><b>이 숫자의 기운이 가장 크게 열리는 해는 ' + mask('0000년') + '이에요</b></span><span class="lk" aria-hidden="true">' + ARR + '</span></a>' : '') + '</section>' +
       '<section class="sec">' + h2('리포트 서가') + '<p class="note" style="margin:-6px 0 12px">모두 무료 풀이부터 보고, 마음에 들 때만 열어요.</p><div class="shelf">' + shelf + '</div>' + dealHTML() + '</section>' +
       '<section class="sec">' + h2('매일 챙기기') + '<div class="care">' +
         '<a href="#/charm" class="c1"><i aria-hidden="true">符</i><b>오늘 부적 뽑기</b><small>하루 한 장 · 색·방향·숫자</small></a>' +
@@ -363,11 +363,11 @@
   function dust(n, seed){ var h = ''; for (var i = 0; i < n; i++){ var a = (i * 37 + (seed || 7)) % 100; h += '<i style="--x:' + a + '%;--d:' + (i * .45 % 5).toFixed(2) + 's;--t:' + (4 + i % 4) + 's;--s:' + (2 + i % 3) + 'px;--w:' + ((i % 2 ? -1 : 1) * (6 + i % 18)) + 'px"></i>'; } return '<span class="gdust" aria-hidden="true">' + h + '</span>'; }
   V.past = function(s){
     var me = getMe(), r = calc(me); if (!r) return V.soon('past');
-    var head = '<div class="phead"><a href="#/" aria-label="홈으로">‹</a><span>서월의 거울 · 전생 체험</span></div>';
+    var head = '<div class="phead"><a href="#/" aria-label="홈으로">‹</a><span>천계신녀의 거울 · 전생 체험</span></div>';
     if (+s !== 1){
       var zod = '子丑寅卯辰巳午未申酉戌亥'.split('').map(function(c, i){ return '<i style="--i:' + i + '">' + c + '</i>'; }).join('');
       return '<div class="scr past">' + dust(26, 3) + head +
-        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>서월이 거울에 비춰 드릴게요.</p>' +
+        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>천계신녀가 거울에 비춰 드릴게요.</p>' +
         '<button type="button" class="mirror" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="rim"></span><span class="zod" aria-hidden="true">' + zod + '</span><span class="glass"><span class="swirl"></span></span>' +
         '<span class="face" aria-hidden="true"><b>前生</b>길게 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" style="--len:308"/></svg></button>' +
         '<p class="hint">거울을 꾹 누르고 있어 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
@@ -379,7 +379,7 @@
       '<div class="pgrid rv2" style="--d:.5s"><div><small>지난 생의 재능</small><b>' + esc(P.tal) + '</b></div><div><small>은혜를 입은 인연</small><b>' + esc(P.tie) + '</b></div>' +
         '<div><small>이번 생에 가져온 것</small><b>' + esc(P.item) + '</b></div><div><small>다 못 채운 기운</small><b>' + esc(P.weak) + ' 기운</b></div></div>' +
       (P.job ? '<section class="plink rv2" style="--d:.8s"><small>그래서 지금도</small><b>' + esc(P.job) + '이 잘 맞아요</b><p>' + esc(P.role) + '로 쌓은 감각이 이번 생에도 남아 있어요. 처음 해 보는 일인데 낯설지 않았다면, 그때 익힌 손이 기억하는 거예요.</p></section>' : '') +
-      '<section class="plock rv2" style="--d:1.1s"><small>서월이 이어서 읽어 드려요</small><b>이번 생에 남은 숙제 하나</b><p class="bl" aria-hidden="true">지난 생에 끝내 말하지 못한 한마디가 있어요. 그 말을 꺼내는 해가 오면 막혀 있던 일이 한꺼번에 풀려요.</p>' +
+      '<section class="plock rv2" style="--d:1.1s"><small>천계신녀가 이어서 읽어 드려요</small><b>이번 생에 남은 숙제 하나</b><p class="bl" aria-hidden="true">지난 생에 끝내 말하지 못한 한마디가 있어요. 그 말을 꺼내는 해가 오면 막혀 있던 일이 한꺼번에 풀려요.</p>' +
         '<a class="btn" href="#/r/life" data-act="buy" data-past="1">평생 사주에서 숙제 열기 · ' + life.price + ARR + '</a></section>' +
       '<div class="pact rv2" style="--d:1.3s"><button type="button" class="btn ghost" data-act="share">전생 공유하기</button><a class="btn ghost" href="#/past">거울 다시 보기</a></div></div>' + foot() + '</div>';
   };
@@ -727,7 +727,7 @@
         '<p class="rprog">' + (n === 3 ? '오늘 세 가지를 다 했어요. 기운이 단단히 채워졌어요.' : '해 본 것을 눌러 체크해요 · <b>' + n + '/3</b>') + (st > 1 ? ' · <b>' + st + '일째</b> 이어 가는 중' : '') + '</p></section>' +
       '<section class="sec">' + h2('늘 곁에 두면 좋은 것') +
         '<div class="trip"><span>색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div></section>' +
-      '<section class="papercard" style="margin-top:22px"><small>기운을 채우는 때가 궁금하다면</small><b>' + EL_SHORT[R.el] + ' 기운이 크게 들어오는 해와 달은<br>평생 사주에서 짚어 드려요.</b><a class="btn ink" href="#/r/life?s=1">서월 따라가기 · 무료</a></section>' +
+      '<section class="papercard" style="margin-top:22px"><small>기운을 채우는 때가 궁금하다면</small><b>' + EL_SHORT[R.el] + ' 기운이 크게 들어오는 해와 달은<br>평생 사주에서 짚어 드려요.</b><a class="btn ink" href="#/r/life?s=1">천계신녀 따라가기 · 무료</a></section>' +
       '<div style="height:30px"></div></div>';
   };
   V.rit.bind = function(){
@@ -1197,7 +1197,7 @@
       Q:[
         { q:'요즘 나에 대해 가장 궁금한 건 뭐예요?', k:'cur', o:['나는 어떤 사람인지', '나한테 맞는 일', '앞으로 10년의 흐름', '왜 늘 비슷한 일이 반복되는지'] },
         { q:'사람들 속에서 나는 어떤 편이에요?', k:'me', o:['앞에 나서는 편', '조용히 지켜보는 편', '분위기를 맞추는 편', '혼자가 편한 편'] },
-        { q:'서월에게 딱 하나만 묻는다면요?', k:'ask', o:['나는 어떤 사람이에요', '나한테 맞는 길은 뭐예요', '내 인생의 큰 전환점은 언제예요', '왜 늘 비슷한 선택을 할까요'] }],
+        { q:'천계신녀에게 딱 하나만 묻는다면요?', k:'ask', o:['나는 어떤 사람이에요', '나한테 맞는 길은 뭐예요', '내 인생의 큰 전환점은 언제예요', '왜 늘 비슷한 선택을 할까요'] }],
       call:function(n, r){ var I = ILGAN[r.pillars.day.stem];
         return [n + ', 태어난 날의 별자리를 펼쳐 두었어요.', '나를 뜻하는 글자는 <b>' + I.t + '</b>, ' + I.img + '예요.', '인생이 가장 크게 열리는 대운은 ' + mask('○○세') + '부터예요. 거기까지 같이 볼게요.']; },
       focus:function(r){ return r.yong; },
@@ -1237,7 +1237,7 @@
       Q:[
         { q:'어떤 고민이에요?', k:'cat', o:ONE_CAT },
         { q:'언제쯤 답이 필요해요?', k:'when', o:['이번 달 안에', '2027년 안에', '1~2년 안에', '길게 보고 있어요'] },
-        { q:'서월에게 딱 하나만 묻는다면요?', k:'ask', free:1, get o(){ return ONE_Q[fAns('one').cat || 0]; } }],
+        { q:'천계신녀에게 딱 하나만 묻는다면요?', k:'ask', free:1, get o(){ return ONE_Q[fAns('one').cat || 0]; } }],
       call:function(n, r){ return CALL.reader(n, r); },
       focus:function(r){ var A = fAns('one'), d = r.dEl; return [(d + 2) % 5, r.input.gender === 'M' ? (d + 2) % 5 : (d + 3) % 5, d, r.yong, r.yong, (d + 4) % 5][A.cat || 0]; },
       read:function(r, b){ return ['고민과 닿은 기운 찾기 · ' + EL_K[b.f] + ' ' + b.fc + '글자', '지금 대운 확인 · ' + (r.curDaeun ? r.curDaeun.name + ' (' + r.curDaeun.age + '세부터)' : '첫 대운 전'), '2027 정미년과 맞대 보기']; },
@@ -1304,7 +1304,7 @@
       return '<div class="scr mflow">' + top + chart(r, 8) + '<section class="mq">' + who +
         '<h1>풀이 전에 하나만 여쭤 볼게요.</h1><p class="big">' + P[0] + '</p>' +
         '<p class="tiny" style="margin:10px 0 18px">' + P[1] + ' 엔진이 계산했어요.</p>' +
-        '<div class="opts two"><button type="button" class="opt" data-hit="1">기억나요</button><button type="button" class="opt" data-hit="0">잘 모르겠어요</button></div></section></div>';
+        '<div class="opts two"><button type="button" class="opt" data-hit="0">잘 모르겠어요</button><button type="button" class="opt" data-hit="1">기억나요</button></div></section></div>';
     }
     var R = F.verdict(r, m, A.ask);
     return '<div class="scr mflow">' + top + chart(r, 8) +
@@ -1460,7 +1460,7 @@
     if (RM || !window.IntersectionObserver) return;
     if (MO.io) MO.io.disconnect();
     MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
-    var groups = '.daily,.shelf,.care,.quick,.cast,.pgrid,.plans,.toc ol,.rank,.elbars';
+    var groups = '.daily,.care,.quick,.cast,.pgrid,.plans,.toc ol,.rank,.elbars';
     $app.querySelectorAll(groups).forEach(function(g){ Array.prototype.forEach.call(g.children, function(c, i){ c.classList.add('rv'); c.style.setProperty('--rd', (i % 6) * .07 + 's'); MO.io.observe(c); }); });
     $app.querySelectorAll('.scr>section:not(.followsec),.sec>.h2row,.sec>p,.sec>.lockline,.sec>.row,.sec>.pastin,.chap,.peek,.mhalf>*').forEach(function(c){
       if (c.classList.contains('rv') || c.closest('.rv') || c.querySelector(groups)) return; c.classList.add('rv'); MO.io.observe(c); });

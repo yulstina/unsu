@@ -1889,3 +1889,39 @@ body.scrolled .home3>.top{background:none;box-shadow:none}
 @keyframes bubIn{from{opacity:0}to{opacity:1}}
 @keyframes dexIn{from{opacity:0}to{opacity:1}}
 @keyframes rkIn{from{opacity:0}to{opacity:1}}
+
+/* ===== 2026-12-12 00:12 소율 피드백 ===== */
+/* 1) 오늘의 부름: 그림과 글 상자를 하나의 아치 카드로 (두 상자가 겹쳐 보이던 것) */
+.fslide{position:relative;border-radius:200px 200px 22px 22px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,var(--card),#160F1F);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.fslide:before{content:'';position:absolute;inset:0;z-index:6;border-radius:inherit;padding:1.5px;background:var(--nacre-c);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:angSpin 9s linear infinite}
+.fslide .stage{border:0!important;border-radius:0!important;background:transparent}
+.fslide .stage:before{display:none}
+.fslide .stage:after{background:linear-gradient(180deg,rgba(28,20,38,0) 48%,rgba(28,20,38,.85) 82%,var(--card) 100%)}
+.callcard{margin:0;border:0!important;border-radius:0;background:transparent!important;padding:6px 18px 18px}
+@media (prefers-reduced-motion:reduce){.fslide:before{animation:none}}
+
+/* 2) 리포트 서가: 옆으로 끌리지 않게 두 칸 격자로 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;overflow:visible;margin:0;padding:0;scroll-snap-type:none}
+.book{flex:none;min-width:0}
+.book .cov{aspect-ratio:3/4;height:auto}
+
+/* 3) 배경 전체에 자개 결: 무지갯빛 번짐 + 결 무늬가 보이게 */
+body:before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .018' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .98  0 0 0 0 .72  0 0 0 0 .88  .75 -.25 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .02' numOctaves='3' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .62  0 0 0 0 .90  0 0 0 0 .96  .7 -.25 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+  radial-gradient(110% 55% at 100% 0%,rgba(247,198,218,.22),transparent 60%),
+  radial-gradient(90% 50% at 0% 35%,rgba(196,233,242,.16),transparent 62%),
+  radial-gradient(100% 55% at 85% 75%,rgba(217,203,248,.20),transparent 62%),
+  radial-gradient(90% 45% at 5% 100%,rgba(251,229,191,.14),transparent 62%),
+  #120B1A}
+body:after{opacity:.8}
+/* 4) 안 보이던 글씨 */
+:root{--mute:#A89BAF;--sub:#CABDCB}
+.mirror .zod i{color:#FFE6A8;text-shadow:0 0 6px rgba(0,0,0,.8)}
+.mirror .zod{inset:3%}
+.past .hint{color:var(--gold3)}
+.fx-reader .bell{display:none}
+body{background:transparent!important}
+.past{background:radial-gradient(90% 50% at 50% 30%,rgba(243,203,114,.16),transparent 65%),radial-gradient(70% 40% at 50% 100%,rgba(217,203,248,.10),transparent 70%)}
