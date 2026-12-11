@@ -1999,3 +1999,66 @@ html:after{opacity:.55;background:
    radial-gradient(1.6px 1.6px at 58% 66%,#FFE3A6,transparent 60%),radial-gradient(1.2px 1.2px at 8% 78%,#F3D48A,transparent 60%),
    radial-gradient(1.8px 1.8px at 72% 88%,#FFE9B8,transparent 60%),radial-gradient(1.2px 1.2px at 46% 8%,#F7DDA0,transparent 60%),
    radial-gradient(1.4px 1.4px at 22% 60%,#E9C77F,transparent 60%),radial-gradient(1.4px 1.4px at 94% 70%,#FFE3A6,transparent 60%)}
+
+/* ===== 2026-12-12 00:42 소율: 거울 진행 선 찌그러짐·결과 전환 오류 =====
+   진행 선 = 테두리와 같은 원(회전은 SVG 속성으로, iOS 기준점 어긋남 방지), 누를 때 크기 변화 없음,
+   결과로 갈 때는 거울 안쪽만 밝아지고 화면은 페이드 */
+.mirror svg.prog{inset:0;left:0;top:0;width:100%;height:100%;transform:none;overflow:visible}
+.mirror svg.prog circle{stroke-width:2.4;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100);filter:none;opacity:calc(var(--p,0) * 4)}
+.mirror.hold,.mirror{transform:none!important}
+.mirror.reveal .glass{animation:glassOn .7s ease-out forwards}
+@keyframes glassOn{to{background:radial-gradient(circle at 50% 45%,#FFF6D8,#F3CB72 45%,#8A5A1E 100%);box-shadow:inset 0 0 30px rgba(255,246,216,.6),0 0 0 2px rgba(255,230,168,.6)}}
+.mirror.reveal .face{transition:opacity .4s;opacity:0}
+.past.out{transition:opacity .4s ease;opacity:0}
+.pveil{display:none!important}
+html,body{overflow-x:clip}
+
+/* ===== 2026-12-12 00:42 행운 숫자 별 폭죽 ===== */
+.fw{position:fixed;z-index:95;margin:-6px 0 0 -6px;pointer-events:none;background:var(--c);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px var(--c));
+  animation:fwOut var(--t,.9s) cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fwOut{0%{opacity:1;transform:translate(0,0) scale(.3) rotate(0)}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 26px)) scale(1) rotate(var(--r))}}
+.fwnum{opacity:0;transition:opacity .45s ease}
+.fwnum.lit{opacity:1;animation:numGlow 1.2s ease-out}
+@keyframes numGlow{0%{box-shadow:0 0 0 0 rgba(255,230,168,.9),0 0 40px 10px rgba(243,203,114,.7)}100%{box-shadow:0 0 0 0 rgba(255,230,168,0),0 0 0 0 rgba(243,203,114,0)}}
+.cnums b.fwnum.lit{animation:none;text-shadow:0 0 14px rgba(255,230,168,.8)}
+@media (prefers-reduced-motion:reduce){.fwnum{opacity:1}.fw{display:none}}
+
+/* ===== 2026-12-12 00:42 캐릭터 말 글씨 쓰기 효과 ===== */
+.lines.tw .cl{opacity:1!important;animation:none!important}
+.lines.tw .ch{opacity:0}
+.callbox .lines.tw .ch,.fslide.act .lines.tw .ch{animation:chIn .34s ease-out forwards;animation-delay:calc(var(--k) * 28ms + .2s)}
+.callbox .lines.tw .ch.mask,.fslide.act .lines.tw .ch.mask{animation:chIn .6s ease-out calc(var(--k) * 28ms + .2s) forwards,maskShine 2.4s linear infinite}
+@keyframes chIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.lines.tw .ch{opacity:1;animation:none}}
+
+/* ===== 2026-12-12 00:54 소율: 하단 메뉴 = 자개 아이콘, 선택 표시는 상자 대신 빛 ===== */
+.nacdefs{position:absolute;width:0;height:0;overflow:hidden}
+#tab .tind{display:none!important}
+#tab a:not(.orb){padding:6px 0 8px;gap:5px;color:rgba(var(--tx-rgb),.55);font-weight:600;letter-spacing:-.02em;background:none!important}
+#tab a:not(.orb) svg{width:24px;height:24px;opacity:.62;transform:none!important;fill:none!important;transition:opacity .25s,filter .25s}
+#tab a:not(.orb)[aria-current=page]{color:#F6EEDF;font-weight:700}
+#tab a:not(.orb)[aria-current=page] svg{opacity:1;filter:drop-shadow(0 0 6px rgba(220,208,248,.55)) drop-shadow(0 0 2px rgba(246,211,228,.5))}
+#tab a:not(.orb)[aria-current=page] svg path,#tab a:not(.orb)[aria-current=page] svg circle{fill:url(#nacreI);fill-opacity:.28}
+#tab a:not(.orb)[aria-current=page]:after{content:''!important;display:block!important;position:absolute;left:50%;bottom:2px;width:16px;height:2px;margin-left:-8px;border-radius:2px;
+  background:linear-gradient(90deg,#F6D3E4,#CFE9F2,#DCD0F8,#F6E4BD);box-shadow:0 0 6px rgba(220,208,248,.7);top:auto;right:auto}
+#tab a:not(.orb)[aria-current=page]:before{display:none!important}
+
+/* 물어보기 '사주를 펼쳐 놓고 답해요' 민트 점: 켜져 있는 표시처럼 천천히 숨쉬듯 깜박임 */
+.ctx .dot{animation:liveDot 2.8s ease-in-out infinite}
+@keyframes liveDot{0%,100%{opacity:1;box-shadow:0 0 8px #8FD9B0,0 0 0 0 rgba(143,217,176,.45)}50%{opacity:.35;box-shadow:0 0 2px #8FD9B0,0 0 0 5px rgba(143,217,176,0)}}
+@media (prefers-reduced-motion:reduce){.ctx .dot{animation:none}}
+
+/* ===== 2026-12-12 00:54 가독성 점검 ===== */
+/* 한지 카드 위 버튼: 금 바탕에 금 글씨로 안 보이던 것 → 먹색 바탕 + 금 글씨 */
+.btn.ink,.btn.ink:not(.ghost){background:linear-gradient(180deg,#2A1D38,#1A1226)!important;color:#F6E4BD!important;border:1px solid rgba(var(--gold-rgb),.35)!important;text-shadow:none!important;box-shadow:0 10px 24px -14px rgba(0,0,0,.7)!important}
+.dc.past{opacity:.5}
+.tkm button:disabled{opacity:.45}
+.soontag{color:#CFC3D6!important;background:rgba(255,255,255,.1)}
+.papercard small{color:#6E5F4E}
+.btn.shr{margin-top:16px;width:100%}
+/* 재회 궁합 · 커리어 질문 */
+.mq.xq{padding:22px 20px 0}
+.xq .xh{margin:0 0 12px;font-family:var(--serif);font-size:18px;line-height:1.45;color:var(--head);font-weight:700}
+.xq .opts{gap:8px}
+[data-xgo]:disabled{opacity:.45;filter:saturate(.6);cursor:default}
