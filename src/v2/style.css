@@ -1623,3 +1623,17 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 104px + env(safe-area-inse
 .lwrap.out .letter .scl.done{animation:rollup .45s ease-in forwards}
 .lwrap .letter.scroll{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 .letter .rod{width:100%}.letter .scl{width:92%}
+
+/* 2026-12-11 생일 입력: 년·월·일·시·분 표시, 체크박스 정렬, 시간 모름이면 시간칸 흐리게 */
+.form select{-webkit-appearance:none;appearance:none;min-height:52px;padding:0 34px 0 14px;font-size:16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E5C694' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center no-repeat;border:1px solid var(--line);border-radius:14px;color:var(--tx)}
+.form .two.dates select:first-child{flex:1.35}
+.form select:disabled{opacity:.35}
+.fgrp{display:flex;flex-direction:column;gap:8px}
+.flab{font-size:14px;color:var(--tx2);font-weight:600}
+#btw.off .two,.fgrp.off .two{opacity:.4}
+.check{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px;color:var(--tx);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check .box{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(229,198,148,.55);background:var(--card);transition:all .2s}
+.check input:checked+.box{background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23211D1B' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--gold)}
+.check input:focus-visible+.box{outline:2px solid var(--gold);outline-offset:2px}
+.form label.check{display:inline-flex;margin-bottom:0;font-size:15px;color:var(--tx)}

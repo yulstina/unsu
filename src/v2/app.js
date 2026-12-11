@@ -418,16 +418,16 @@
   V.birth = function(next, fresh){
     var me = (!fresh && getMe()) || { gender:'F', cal:'solar', unknown:false };
     var y = new Date().getFullYear();
-    function opts(a, b, sel, pad){ var s = ''; for (var i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (pad && i < 10 ? '0' + i : i) + '</option>'; return s; }
+    function opts(a, b, sel, pad, u){ var s = ''; for (var i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (pad && i < 10 ? '0' + i : i) + (u || '') + '</option>'; return s; }
     return '<div class="scr">' + back(fresh ? '새 사람 사주 넣기' : '내 정보', fresh ? '#/people' : '#/') + '<form class="form" id="bf" novalidate>' +
       (fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
       '<div><label for="nm">이름 또는 별명 (선택)</label><input id="nm" maxlength="12" autocomplete="nickname" value="' + esc(me.name || '') + '" placeholder="예: 운수"></div>' +
       '<div><span class="sr" id="gl">성별</span><div class="seg" role="group" aria-labelledby="gl"><button type="button" data-g="F" aria-pressed="' + (me.gender !== 'M') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (me.gender === 'M') + '">남성</button></div></div>' +
       '<div><span class="sr" id="cl">양력 음력</span><div class="seg" role="group" aria-labelledby="cl"><button type="button" data-c="solar" aria-pressed="' + (me.cal !== 'lunar') + '">양력</button><button type="button" data-c="lunar" aria-pressed="' + (me.cal === 'lunar') + '">음력</button></div>' +
-        '<label class="check" id="leapw" style="' + (me.cal === 'lunar' ? '' : 'display:none') + '"><input type="checkbox" id="leap"' + (me.leap ? ' checked' : '') + '> 윤달이에요</label></div>' +
-      '<div><label for="by">태어난 날</label><div class="two"><select id="by" aria-label="년">' + opts(1930, y, me.y || 1990) + '</select><select id="bm" aria-label="월">' + opts(1, 12, me.m || 1, 1) + '</select><select id="bd" aria-label="일">' + opts(1, 31, me.d || 1, 1) + '</select></div></div>' +
-      '<div><label for="bh">태어난 시간</label><div class="two"><select id="bh" aria-label="시"' + (me.unknown ? ' disabled' : '') + '>' + opts(0, 23, me.hour == null ? 9 : me.hour, 1) + '</select><select id="bi" aria-label="분"' + (me.unknown ? ' disabled' : '') + '>' + opts(0, 59, me.minute || 0, 1) + '</select></div>' +
-        '<label class="check"><input type="checkbox" id="unk"' + (me.unknown ? ' checked' : '') + '> 시간을 몰라요</label></div>' +
+        '<label class="check" id="leapw" style="' + (me.cal === 'lunar' ? '' : 'display:none') + '"><input type="checkbox" id="leap"' + (me.leap ? ' checked' : '') + '><span class="box" aria-hidden="true"></span><span>윤달이에요</span></label></div>' +
+      '<div><label for="by">태어난 날</label><div class="two dates"><select id="by" aria-label="년">' + opts(1930, y, me.y || 1990, 0, '년') + '</select><select id="bm" aria-label="월">' + opts(1, 12, me.m || 1, 1, '월') + '</select><select id="bd" aria-label="일">' + opts(1, 31, me.d || 1, 1, '일') + '</select></div></div>' +
+      '<div id="btw"' + (me.unknown ? ' class="off"' : '') + '><label for="bh">태어난 시간</label><div class="two"><select id="bh" aria-label="시"' + (me.unknown ? ' disabled' : '') + '>' + opts(0, 23, me.hour == null ? 9 : me.hour, 1, '시') + '</select><select id="bi" aria-label="분"' + (me.unknown ? ' disabled' : '') + '>' + opts(0, 59, me.minute || 0, 1, '분') + '</select></div>' +
+        '<label class="check"><input type="checkbox" id="unk"' + (me.unknown ? ' checked' : '') + '><span class="box" aria-hidden="true"></span><span>시간을 몰라요</span></label></div>' +
       '<p class="err" id="er" role="alert"></p>' +
       '<button class="btn" type="submit">' + (next === 'lucky' ? '내 행운 숫자 받기' : '저장하고 계속하기') + '</button>' +
       '<p class="tiny">생년월일은 이 기기에만 저장돼요. 결제한 리포트는 보관 코드로 다른 기기에서도 열 수 있어요.</p></form></div>';
@@ -437,7 +437,7 @@
     f.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-g]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }; });
     f.querySelectorAll('[data-c]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-c]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); document.getElementById('leapw').style.display = b.dataset.c === 'lunar' ? '' : 'none'; }; });
     var unk = document.getElementById('unk');
-    unk.onchange = function(){ document.getElementById('bh').disabled = document.getElementById('bi').disabled = unk.checked; };
+    unk.onchange = function(){ document.getElementById('bh').disabled = document.getElementById('bi').disabled = unk.checked; document.getElementById('btw').classList.toggle('off', unk.checked); };
     f.onsubmit = function(e){
       e.preventDefault();
       var me = { name:document.getElementById('nm').value.trim().slice(0, 12),
@@ -1294,16 +1294,16 @@
     var top = back('우리 둘 궁합', '#/cat/1');
     if (s === 0){
       var p = P || { gender:me.gender === 'M' ? 'F' : 'M', cal:'solar', unknown:true, y:1990, m:1, d:1 }, y = new Date().getFullYear();
-      function opts(a, b, sel){ var o = ''; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (i < 10 ? '0' + i : i) + '</option>'; return o; }
+      function opts(a, b, sel, u){ var o = ''; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (u === '년' || i >= 10 ? i : '0' + i) + (u || '') + '</option>'; return o; }
       return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img('v2-dory', c.name, 'object-position:' + c.pos) + fx('dory') + '<span class="cap"><small>궁합 풀이 · 무료로 먼저</small><b>우리 둘 궁합</b></span></section>' +
         '<section class="callbox">' + av(c) + '<div class="lines"><p class="cl" style="animation-delay:.2s">' + esc(N) + ', 두 사람 사이에 걸린 붉은 실을 볼게요.</p><p class="cl" style="animation-delay:.9s">그 사람 생일만 알려 주시면 점수와 근거까지 바로 보여 드려요.</p></div></section>' +
         '<form class="form duoform" id="df" novalidate><h2>그 사람 생일</h2>' +
         '<div><label for="dn">이름 또는 별명 (선택)</label><input id="dn" maxlength="12" value="' + esc(p.name || '') + '" placeholder="예: 그 사람"></div>' +
         '<div class="seg" role="group" aria-label="그 사람 성별"><button type="button" data-g="F" aria-pressed="' + (p.gender === 'F') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (p.gender === 'M') + '">남성</button></div>' +
         '<div class="seg" role="group" aria-label="양력 음력"><button type="button" data-c="solar" aria-pressed="' + (p.cal !== 'lunar') + '">양력</button><button type="button" data-c="lunar" aria-pressed="' + (p.cal === 'lunar') + '">음력</button></div>' +
-        '<div class="two"><select id="dy" aria-label="년">' + opts(1930, y, p.y) + '</select><select id="dm" aria-label="월">' + opts(1, 12, p.m) + '</select><select id="dd" aria-label="일">' + opts(1, 31, p.d) + '</select></div>' +
-        '<div class="two"><select id="dh" aria-label="태어난 시"' + (p.unknown ? ' disabled' : '') + '>' + opts(0, 23, p.hour == null ? 9 : p.hour) + '</select></div>' +
-        '<label class="check"><input type="checkbox" id="du"' + (p.unknown ? ' checked' : '') + '> 태어난 시간은 몰라요</label>' +
+        '<div class="fgrp"><span class="flab">태어난 날</span><div class="two dates"><select id="dy" aria-label="년">' + opts(1930, y, p.y, '년') + '</select><select id="dm" aria-label="월">' + opts(1, 12, p.m, '월') + '</select><select id="dd" aria-label="일">' + opts(1, 31, p.d, '일') + '</select></div></div>' +
+        '<div class="fgrp' + (p.unknown ? ' off' : '') + '" id="dtw"><span class="flab">태어난 시간</span><div class="two"><select id="dh" aria-label="시"' + (p.unknown ? ' disabled' : '') + '>' + opts(0, 23, p.hour == null ? 9 : p.hour, '시') + '</select><select id="di" aria-label="분"' + (p.unknown ? ' disabled' : '') + '>' + opts(0, 59, p.minute || 0, '분') + '</select></div>' +
+        '<label class="check"><input type="checkbox" id="du"' + (p.unknown ? ' checked' : '') + '><span class="box" aria-hidden="true"></span><span>태어난 시간은 몰라요</span></label></div>' +
         '<p class="err" id="der" role="alert"></p><button class="btn" type="submit">궁합 풀이 보기' + ARR + '</button>' +
         '<p class="tiny">그 사람 생일은 이 기기에만 저장돼요. 궁합 점수와 근거까지 무료예요.</p></form></div>';
     }
@@ -1334,11 +1334,11 @@
     if (f){
       f.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-g]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }; });
       f.querySelectorAll('[data-c]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-c]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }; });
-      var u = document.getElementById('du'); u.onchange = function(){ document.getElementById('dh').disabled = u.checked; };
+      var u = document.getElementById('du'); u.onchange = function(){ document.getElementById('dh').disabled = document.getElementById('di').disabled = u.checked; document.getElementById('dtw').classList.toggle('off', u.checked); };
       f.onsubmit = function(e){
         e.preventDefault();
         var p = { name:document.getElementById('dn').value.trim().slice(0, 12), gender:f.querySelector('[data-g][aria-pressed=true]').dataset.g, cal:f.querySelector('[data-c][aria-pressed=true]').dataset.c,
-          y:+document.getElementById('dy').value, m:+document.getElementById('dm').value, d:+document.getElementById('dd').value, unknown:u.checked, hour:u.checked ? null : +document.getElementById('dh').value };
+          y:+document.getElementById('dy').value, m:+document.getElementById('dm').value, d:+document.getElementById('dd').value, unknown:u.checked, hour:u.checked ? null : +document.getElementById('dh').value, minute:u.checked ? null : +document.getElementById('di').value };
         if (!duoCalc(p)){ document.getElementById('der').textContent = '날짜를 다시 확인해 주세요.'; return; }
         ls('v2_duo', p); go('#/r/duo?s=1');
       };
