@@ -1999,3 +1999,35 @@ html:after{opacity:.55;background:
    radial-gradient(1.6px 1.6px at 58% 66%,#FFE3A6,transparent 60%),radial-gradient(1.2px 1.2px at 8% 78%,#F3D48A,transparent 60%),
    radial-gradient(1.8px 1.8px at 72% 88%,#FFE9B8,transparent 60%),radial-gradient(1.2px 1.2px at 46% 8%,#F7DDA0,transparent 60%),
    radial-gradient(1.4px 1.4px at 22% 60%,#E9C77F,transparent 60%),radial-gradient(1.4px 1.4px at 94% 70%,#FFE3A6,transparent 60%)}
+
+/* ===== 2026-12-12 00:42 소율: 거울 진행 선 찌그러짐·결과 전환 오류 =====
+   진행 선 = 테두리와 같은 원(회전은 SVG 속성으로, iOS 기준점 어긋남 방지), 누를 때 크기 변화 없음,
+   결과로 갈 때는 거울 안쪽만 밝아지고 화면은 페이드 */
+.mirror svg.prog{inset:0;left:0;top:0;width:100%;height:100%;transform:none;overflow:visible}
+.mirror svg.prog circle{stroke-width:2.4;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100);filter:none;opacity:calc(var(--p,0) * 4)}
+.mirror.hold,.mirror{transform:none!important}
+.mirror.reveal .glass{animation:glassOn .7s ease-out forwards}
+@keyframes glassOn{to{background:radial-gradient(circle at 50% 45%,#FFF6D8,#F3CB72 45%,#8A5A1E 100%);box-shadow:inset 0 0 30px rgba(255,246,216,.6),0 0 0 2px rgba(255,230,168,.6)}}
+.mirror.reveal .face{transition:opacity .4s;opacity:0}
+.past.out{transition:opacity .4s ease;opacity:0}
+.pveil{display:none!important}
+html,body{overflow-x:clip}
+
+/* ===== 2026-12-12 00:42 행운 숫자 별 폭죽 ===== */
+.fw{position:fixed;z-index:95;margin:-6px 0 0 -6px;pointer-events:none;background:var(--c);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px var(--c));
+  animation:fwOut var(--t,.9s) cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fwOut{0%{opacity:1;transform:translate(0,0) scale(.3) rotate(0)}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 26px)) scale(1) rotate(var(--r))}}
+.fwnum{opacity:0;transition:opacity .45s ease}
+.fwnum.lit{opacity:1;animation:numGlow 1.2s ease-out}
+@keyframes numGlow{0%{box-shadow:0 0 0 0 rgba(255,230,168,.9),0 0 40px 10px rgba(243,203,114,.7)}100%{box-shadow:0 0 0 0 rgba(255,230,168,0),0 0 0 0 rgba(243,203,114,0)}}
+.cnums b.fwnum.lit{animation:none;text-shadow:0 0 14px rgba(255,230,168,.8)}
+@media (prefers-reduced-motion:reduce){.fwnum{opacity:1}.fw{display:none}}
+
+/* ===== 2026-12-12 00:42 캐릭터 말 글씨 쓰기 효과 ===== */
+.lines.tw .cl{opacity:1!important;animation:none!important}
+.lines.tw .ch{opacity:0}
+.callbox .lines.tw .ch,.fslide.act .lines.tw .ch{animation:chIn .34s ease-out forwards;animation-delay:calc(var(--k) * 28ms + .2s)}
+.callbox .lines.tw .ch.mask,.fslide.act .lines.tw .ch.mask{animation:chIn .6s ease-out calc(var(--k) * 28ms + .2s) forwards,maskShine 2.4s linear infinite}
+@keyframes chIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.lines.tw .ch{opacity:1;animation:none}}
