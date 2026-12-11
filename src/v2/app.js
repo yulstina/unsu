@@ -322,7 +322,12 @@
       var p = PROD[k], c = CAST[(FL[k] || FL_DUO).cast];
       return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '', k === 'y2027' ? 'object-position:50% 92%;transform:scaleX(-1) scale(1.25)' : '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
     }).join('');
-    var QUICK = [['#/rank', '順', '2027 운 순위', '재물·연애·건강'], ['#/sal/dohwa', '煞', '내 사주의 살', '도화·역마·귀인'], ['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료'], ['#/r/one', '問', '고민 하나', wonS(V2P.one)], ['#/tj', '卦', '2027 토정비결', '내 괘 · 12달 한 줄'], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업']];
+    /* 2026-12-12 소율: '가볍게 보기'가 가볍지 않다 → 정말 가벼운 것(뽑기·별자리·순위·살)과 바로 묻는 것(꿈·고민·토정·커리어·재회·자녀)을 나눈다. 카드는 금테 + 캐릭터 얼굴로 누르고 싶게 */
+    /* 12-12 07:38 소율: 카드 옆 캐릭터 얼굴은 빼고, 보기 버튼은 테두리만. 별자리는 따로 섹션 */
+    var LIGHT = [['#/rank', '順', '2027 운 순위', '친구랑 비교', 2], ['#/sal/dohwa', '煞', '내 사주의 살', '도화 · 역마', 1], ['#/lucky', '數', '행운 숫자', '매일 세 개', 4]];
+    var ASK = [['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료', 3], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', '緣', '재회 궁합', '다시 이어질까', 1], ['#/r/child', '子', '자녀운', '아이는 언제 올까', 0], ['#/tj', '卦', '2027 토정비결', '내 괘 · 12달 한 줄', 2], ['#/r/one', '問', '고민 하나', '시기까지 · ' + wonS(V2P.one), 0]];
+    function gtile(q){ var c = CAST[q[4]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[1] + '</span><i aria-hidden="true">' + q[1] + '</i><b>' + q[2] + '</b><small>' + q[3] + '</small><em>보기' + ARR + '</em></a>'; }
+    var zMe = r ? zOf(r.solar.m, r.solar.d) : null, zH = zMe || ZOD[3], zHi = ZOD.indexOf(zH);
     return '<div class="scr home3">' +
       '<header class="top"><span class="logo">우니조아</span><nav class="hnav"><a href="#/my" aria-label="내 리포트·보관함"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v3H3zM10 11h4"/></svg></a><a href="#/birth?next=" class="mebtn">' + (me ? esc((me.name || '내 정보').slice(0, 6)) : '시작하기') + '</a></nav></header>' +
       '<section class="followsec" aria-labelledby="fh"><div class="fhead"><h1 id="fh">오늘의 부름</h1><p>' + hi + '</p></div>' +
@@ -337,7 +342,15 @@
         '<a href="#/charm" class="c1"><i aria-hidden="true">符</i><b>오늘 부적 뽑기</b><small>하루 한 장 · 색·방향·숫자</small></a>' +
         '<a href="#/rit" class="c2"><i aria-hidden="true">運</i><b>오늘의 개운법</b><small>세 가지만 해 보기</small></a>' +
         '<a href="#/day" class="c3"><i aria-hidden="true">日</i><b>중요한 날 잡기</b><small>개업·이사·계약·고백</small></a></div></section>' +
-      '<section class="sec">' + h2('가볍게 보기') + '<div class="quick">' + QUICK.map(function(q){ return '<a href="' + q[0] + '"><i aria-hidden="true">' + q[1] + '</i><b>' + q[2] + '</b><small>' + q[3] + '</small></a>'; }).join('') + '</div></section>' +
+      '<section class="sec">' + h2('가볍게 즐기기') +
+        '<a class="drawin" href="#/draw"><span class="fans3" aria-hidden="true">' + [0, 1, 2].map(function(i){ return '<span class="mf" style="--t:' + [-18, 0, 18][i] + 'deg;--dl:' + (i * .6) + 's">' + fanSVG(i, 'h') + '</span>'; }).join('') + '</span>' +
+          '<span class="t"><small>하루 한 번 · 무료</small><b>오늘의 부채 뽑기</b><span>부채 하나를 고르면 오늘의 한마디가 나와요</span><em class="ol">뽑으러 가기' + ARR + '</em></span></a>' +
+        '<div class="quick gq g3">' + LIGHT.map(gtile).join('') + '</div></section>' +
+      '<section class="sec">' + h2('오늘의 별자리') +
+        '<a class="zin" href="#/star' + (zMe ? '' : '?z=' + zHi) + '"><span class="zcn" aria-hidden="true">' + conSVG(zH, 'cmini') + '</span>' +
+          '<span class="t"><small>' + mrAv() + '은하수 까치 미리내</small><b>' + (zMe ? '내 별자리 · ' + zMe.n : '별자리 운세') + '</b><span>별 ' + ZCON[zHi].s.length + '개를 이어서 오늘의 운을 펼쳐요</span><em class="ol">별 잇기' + ARR + '</em></span></a>' +
+        '<div class="zrow">' + ZOD.map(function(x, i){ return '<a href="#/star?z=' + i + '"' + (x === zMe ? ' class="me"' : '') + '><span aria-hidden="true">' + x.g + '</span>' + x.n.replace('자리', '') + '</a>'; }).join('') + '</div></section>' +
+      '<section class="sec">' + h2('바로 물어보기') + '<div class="quick gq">' + ASK.map(gtile).join('') + '</div></section>' +
       '<section class="sec" style="padding-left:0;padding-right:0"><div class="pad">' + h2('다섯 수호자 이야기') + '</div><div class="cast">' +
         CAST.map(function(c, i){ return '<a href="#/cat/' + i + '" style="--acc:var(--c-' + c.id + ')">' + arch(c) + '<strong>' + esc(c.name) + '</strong><i class="epi">' + esc(c.epi) + '</i><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
       (KCH ? '<section class="sec"><a class="row dash" href="' + KCH + '" target="_blank" rel="noopener" data-act="kakao"><span class="t"><b>우니조아 소식을 카톡으로</b><small>새 풀이와 절기 소식을 보내 드려요</small></span><em>채널 추가</em></a></section>' : '') +
@@ -1661,6 +1674,171 @@
     why.push('지금 대운은 ' + r.curDaeun.name + '(' + r.curDaeun.age + '세부터)이에요. 해마다 들어오는 글자가 위 자리들을 건드리는 해를 골랐어요.');
     return { v:v, why:why, say:say, best:best, jobs:jobRank(r) };
   }
+  /* ---------------- 2026-12-12 소율: 가볍게 즐기기 — 오늘의 뽑기(#/draw) · 별자리(#/star) ----------------
+     무료. 리포트가 파는 '가장 크게 열리는 때'는 쓰지 않고, 오늘·올해·지금 대운처럼 '지금' 정보만 가볍게 */
+  var ZOD = [
+    { n:'염소자리', g:'♑\uFE0E', el:'earth', s:[12,22], e:[1,19] }, { n:'물병자리', g:'♒\uFE0E', el:'air', s:[1,20], e:[2,18] }, { n:'물고기자리', g:'♓\uFE0E', el:'water', s:[2,19], e:[3,20] },
+    { n:'양자리', g:'♈\uFE0E', el:'fire', s:[3,21], e:[4,19] }, { n:'황소자리', g:'♉\uFE0E', el:'earth', s:[4,20], e:[5,20] }, { n:'쌍둥이자리', g:'♊\uFE0E', el:'air', s:[5,21], e:[6,21] },
+    { n:'게자리', g:'♋\uFE0E', el:'water', s:[6,22], e:[7,22] }, { n:'사자자리', g:'♌\uFE0E', el:'fire', s:[7,23], e:[8,22] }, { n:'처녀자리', g:'♍\uFE0E', el:'earth', s:[8,23], e:[9,22] },
+    { n:'천칭자리', g:'♎\uFE0E', el:'air', s:[9,23], e:[10,23] }, { n:'전갈자리', g:'♏\uFE0E', el:'water', s:[10,24], e:[11,22] }, { n:'사수자리', g:'♐\uFE0E', el:'fire', s:[11,23], e:[12,21] }];
+  var ZEL5 = { fire:1, earth:2, air:0, water:4 }, ZELK = { fire:'불', earth:'흙', air:'바람', water:'물' };
+  var ZMATE = { fire:'air', air:'fire', earth:'water', water:'earth' };
+  var ZLINE = ['오늘은 평소보다 감이 좋은 날이에요.', '사소한 선택 하나가 하루 흐름을 바꿔요.', '무심코 지나친 것에 힌트가 숨어 있어요.', '계획보다 마음이 먼저 아는 날이에요.', '작은 우연이 반가운 소식으로 이어져요.', '말 한마디가 오늘의 행운을 불러요.', '천천히 가도 늦지 않은 날이에요.', '오래 미룬 일에 손대기 좋은 날이에요.'];
+  var ZACT = [['창문 열고 환기하기', '10분 걷기', '새 계획 한 줄 적기', '먼저 인사 건네기'], ['햇볕 10분 쬐기', '고마운 사람에게 한 줄 보내기', '좋아하는 옷 입기', '사진 한 장 남기기'],
+    ['책상 한 칸 정리하기', '오늘 쓴 돈 적어 보기', '따뜻한 차 마시기', '미뤄 둔 일 하나 끝내기'], ['할 일 세 줄로 줄이기', '필요 없는 것 하나 버리기', '5분 조용히 앉아 있기', '신발 정리하기'],
+    ['물 한 잔 천천히 마시기', '생각을 종이에 적기', '30분 일찍 잠들기', '좋아하는 노래 듣기']];
+  function zOf(m, d){ for (var i = 0; i < ZOD.length; i++){ var z = ZOD[i]; if ((m === z.s[0] && d >= z.s[1]) || (m === z.e[0] && d <= z.e[1])) return z; } return ZOD[0]; }
+  function zToday(z){
+    var rnd = SHARE.mulberry32(SHARE.seedHash(z.n + '|' + today() + '|zod')), sc = 55 + Math.floor(rnd() * 41), el5 = ZEL5[z.el];
+    var mates = ZOD.filter(function(x){ return x.el === ZMATE[z.el] || (x.el === z.el && x !== z); }), mate = mates[Math.floor(rnd() * mates.length)];
+    return { sc:sc, line:ZLINE[Math.floor(rnd() * ZLINE.length)], act:ZACT[el5][Math.floor(rnd() * 4)], mate:mate, color:EL_TEXT[el5].color, star:'★★★★★'.slice(0, 2 + Math.round((sc - 55) / 14)) };
+  }
+  /* 별자리 선: 12개 별자리를 100×100 칸에 단순하게 옮긴 별 위치(s)와 잇는 선(l). ZOD 순서와 같다 */
+  var ZCON = [
+    { s:[[16,34],[36,40],[62,30],[86,42],[68,72],[40,66]], l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]] },
+    { s:[[14,30],[30,24],[46,36],[58,28],[70,46],[60,62],[48,74],[70,84]], l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
+    { s:[[14,22],[26,34],[38,50],[50,72],[60,54],[72,42],[86,36],[80,24]], l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,5]] },
+    { s:[[16,44],[46,34],[68,42],[80,60]], l:[[0,1],[1,2],[2,3]] },
+    { s:[[22,22],[42,46],[54,54],[64,46],[84,24],[50,64],[36,80]], l:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6]] },
+    { s:[[26,16],[30,44],[30,78],[58,14],[60,44],[64,80],[44,30]], l:[[0,1],[1,2],[3,4],[4,5],[0,6],[6,3],[1,4]] },
+    { s:[[50,50],[50,18],[28,78],[74,80],[50,34]], l:[[1,4],[4,0],[0,2],[0,3]] },
+    { s:[[30,36],[22,24],[30,12],[46,16],[38,42],[44,58],[76,50],[84,68],[48,68]], l:[[0,1],[1,2],[2,3],[0,4],[4,5],[5,8],[8,7],[7,6],[6,4]] },
+    { s:[[14,28],[30,38],[48,44],[62,38],[78,26],[50,64],[38,86],[70,80]], l:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[5,7]] },
+    { s:[[50,16],[26,44],[74,44],[32,78],[70,74]], l:[[0,1],[0,2],[1,2],[1,3],[2,4]] },
+    { s:[[16,20],[22,34],[30,40],[38,46],[46,56],[50,68],[58,78],[70,82],[80,74],[84,62],[10,40]], l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[1,10]] },
+    { s:[[28,42],[44,34],[56,46],[46,62],[28,60],[64,26],[70,56],[84,44]], l:[[0,1],[1,2],[2,3],[3,4],[4,0],[1,5],[2,6],[6,7],[7,5]] }];
+  /* 별을 하나씩 켜고 선을 긋는 그림. CSS가 --i 순서대로 별을 켜고, 선은 pathLength=1로 그려 나간다 */
+  function conSVG(z, cls){
+    var C = ZCON[ZOD.indexOf(z)] || ZCON[3];
+    return '<svg class="con ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<g class="cl">' + C.l.map(function(l, i){ var a = C.s[l[0]], b = C.s[l[1]]; return '<path d="M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1] + '" pathLength="1" style="--i:' + i + '"/>'; }).join('') + '</g>' +
+      '<g class="cs">' + C.s.map(function(p, i){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 1.9 : 2.6) + '" style="--i:' + i + '"/>'; }).join('') + '</g></svg>';
+  }
+  function conDur(z){ var C = ZCON[ZOD.indexOf(z)] || ZCON[3]; return Math.max(.35 + C.s.length * .12, .5 + C.l.length * .16) + .5; }
+  /* 별자리 안내 캐릭터 '미리내'(은하수 까치, 이름은 제안). GPT 그림이 오기 전까지는 금빛 엠블럼으로 둔다 → 그림이 오면 MR_IMG = true */
+  var MR_IMG = false;
+  function mrAv(big){ return '<span class="av mrav' + (big ? ' big' : '') + '">' + (MR_IMG ? img('v2-face-mirinae', '') : '<b aria-hidden="true">鵲</b>') + '</span>'; }
+  V.star = function(zi, wait){
+    var me = getMe(), r = calc(me), mine = r ? zOf(r.solar.m, r.solar.d) : null, z = zi != null && ZOD[+zi] ? ZOD[+zi] : mine || ZOD[3], T = zToday(z), dl = conDur(z);
+    SHARE_LAST = { h:'star', t:'오늘의 ' + z.n + ' 운세 ' + T.sc + '점. “' + T.line + '” 당신 별자리도 봐요.' };
+    return '<div class="scr starv' + (wait ? ' wait' : '') + '" style="--acc:#B9C8FF;--dl:' + dl.toFixed(2) + 's">' + back('오늘의 별자리', '#/') +
+      '<section class="zsky2"><div class="zcv">' + conSVG(z, 'big') + '</div><span class="zg" aria-hidden="true">' + z.g + '</span>' +
+        '<small>' + (z === mine ? '내 별자리 · ' : '') + ZELK[z.el] + '의 별자리 · ' + z.s[0] + '.' + z.s[1] + '~' + z.e[0] + '.' + z.e[1] + '</small><h1>' + z.n + '</h1>' +
+        (window.ZODIAC_TRAITS && ZODIAC_TRAITS[z.n] ? '<p class="ztags">' + ZODIAC_TRAITS[z.n].map(function(t){ return '<i>#' + t + '</i>'; }).join('') + '</p>' : '') + '</section>' +
+      '<section class="sec zres"><div class="zcard"><div class="zsc"><b>' + T.sc + '</b><small>오늘 점수</small><em aria-label="별 ' + T.star.length + '개">' + T.star + '</em></div>' +
+        '<div class="tsk">' + mrAv() + '<p>' + T.line + '</p></div>' +
+        '<dl class="zdl"><div><dt>오늘의 작은 행동</dt><dd>' + T.act + '</dd></div><div><dt>잘 맞는 별자리</dt><dd>' + T.mate.g + ' ' + T.mate.n + '</dd></div><div><dt>행운의 색</dt><dd>' + T.color + '</dd></div></dl>' +
+        (window.ZODIAC_BLURB && ZODIAC_BLURB[z.n] ? '<p class="zbl">' + ZODIAC_BLURB[z.n] + '</p>' : '') +
+        '<button type="button" class="btn ghost shr" data-act="share">오늘 별자리 공유하기</button></div></section>' +
+      '<section class="sec zres">' + h2('다른 별자리도 보기') + '<div class="zgrid">' + ZOD.map(function(x, i){ return '<a href="#/star?z=' + i + '"' + (x === z ? ' aria-current="true"' : '') + '><span aria-hidden="true">' + x.g + '</span><b>' + x.n + '</b>' + (x === mine ? '<small>내 별자리</small>' : '') + '</a>'; }).join('') + '</div>' +
+        '<p class="tiny" style="margin-top:12px">재미로 즐기는 오늘의 별자리 이야기예요. 매일 자정에 바뀌어요.</p></section>' +
+      '<section class="sec"><a class="row" href="#/draw"><span class="t"><b>오늘의 부채 뽑기도 해 볼래요?</b><small>부채 하나 · 오늘의 한마디</small></span><em>뽑기</em></a></section><div style="height:30px"></div></div>';
+  };
+  V.star.bind = function(wait, zi){
+    var v = $app.querySelector('.starv'); if (!v) return;
+    var z = zi != null && ZOD[+zi] ? ZOD[+zi] : (function(){ var r = calc(getMe()); return r ? zOf(r.solar.m, r.solar.d) : ZOD[3]; })();
+    var go = function(){ v.classList.remove('wait'); if (!RM) setTimeout(function(){ if (document.body.contains(v)) starRain(46); }, conDur(z) * 1000); };
+    if (wait) showStarLD(z, go); else go();
+  };
+  /* 별자리 로딩: 밤하늘 + 미리내 + 별을 찾는 세 줄 (2.6초) */
+  function showStarLD(z, cb){
+    if (RM || document.querySelector('.ld')){ cb(); return; }
+    var el = document.createElement('div'); el.className = 'ld zld'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    var dots = ''; for (var i = 0; i < 36; i++) dots += '<i style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 100) + '%;--d:' + ((i % 7) * .3).toFixed(1) + 's"></i>';
+    el.innerHTML = '<div class="zdots" aria-hidden="true">' + dots + '</div><div class="zorb">' + mrAv(1) + '<span class="o1"></span><span class="o2"><i></i></span></div>' +
+      '<div class="ldtx"><small>미리내</small>' + ['은하수에서 ' + z.n + '를 찾는 중이에요', '흩어진 별을 하나씩 짚고 있어요', '오늘의 별빛을 잇는 중이에요'].map(function(t, i){ return '<p style="--i:' + i + ';animation-delay:' + (.2 + i * .7) + 's">' + esc(t) + '</p>'; }).join('') + '<span class="ldbar"><i></i></span></div>';
+    document.body.appendChild(el);
+    setTimeout(function(){ cb(); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }, 2600);
+  }
+  /* 결과가 열릴 때 별이 위에서 쏟아진다 */
+  function starRain(n){
+    if (RM || document.documentElement.getAttribute('data-perf') === 'lite') return;
+    var C = ['#FFE6A8', '#F3CB72', '#FFF6D8', '#C9D6FF', '#D9CBF8'];
+    for (var i = 0; i < n; i++){ var e = document.createElement('i'), sz = 6 + Math.random() * 12;
+      e.className = 'zfall'; e.style.left = (Math.random() * 100).toFixed(1) + 'vw'; e.style.width = e.style.height = sz.toFixed(1) + 'px';
+      e.style.setProperty('--x', ((Math.random() - .5) * 80).toFixed(0) + 'px'); e.style.setProperty('--r', ((Math.random() - .5) * 540).toFixed(0) + 'deg');
+      e.style.setProperty('--c', C[i % C.length]); e.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's'; e.style.animationDelay = (Math.random() * .9).toFixed(2) + 's';
+      document.body.appendChild(e); setTimeout(function(el){ return function(){ el.remove(); }; }(e), 4000); }
+  }
+  /* ---------------- 오늘의 부채 뽑기 (12-12 07:38 소율) ----------------
+     부채 셋 중 하나를 고르면 펼쳐지고, 포춘쿠키처럼 오늘의 한마디가 나온다. 하루 한 번(v2_draw {d, f}).
+     부채 대에는 福, 고리에는 한복 노리개(매듭·술·댕기). GPT 그림이 오면 같은 자리에 그림으로 바꾼다 */
+  var FANS = [{ n:'홍매', a:'#FBE0E5', b:'#E59AAA', c:'#B5465F', t:'#C8324F', t2:'#F08AA0' }, { n:'비취', a:'#DDF3EE', b:'#8FD0C4', c:'#3E8D82', t:'#2C8577', t2:'#7FD6C6' }, { n:'자개', a:'#EFE6FD', b:'#B7A3EA', c:'#6E58B8', t:'#7A4FC8', t2:'#C1A4F5' }];
+  var FG = (function(){ var P = [100, 170], R = 148, r0 = 58, w = 5.6 * Math.PI / 180;
+    function pt(rr, a){ return (P[0] + rr * Math.sin(a)).toFixed(1) + ' ' + (P[1] - rr * Math.cos(a)).toFixed(1); }
+    function ring(a1, a2){ return 'M' + pt(a1, -w) + 'L' + pt(a2, -w) + 'A' + a2 + ' ' + a2 + ' 0 0 1 ' + pt(a2, w) + 'L' + pt(a1, w) + 'A' + a1 + ' ' + a1 + ' 0 0 0 ' + pt(a1, -w) + 'Z'; }
+    return { paper:ring(r0, R), band:ring(R - 8, R), band2:ring(r0, r0 + 5), rib:'M' + pt(8, -w) + 'L' + pt(R - 1, -w), rib2:'M' + pt(8, 0) + 'L' + pt(r0 + 2, 0) }; })();
+  function fanSVG(i, pre){
+    var F = FANS[i], id = pre + i, pn = '';
+    for (var k = 0; k <= 12; k++){
+      pn += '<g class="pn" style="--k:' + k + '">' +
+        (k === 0 ? '<path class="gd" d="M96.5 174 L93 24 Q100 17 107 24 L103.5 174 Z"/>' : '') +
+        '<path d="' + FG.paper + '" fill="url(#fp' + id + ')"/>' + (k % 2 ? '<path d="' + FG.paper + '" fill="#000" opacity=".1"/>' : '<path d="' + FG.paper + '" fill="#fff" opacity=".12"/>') +
+        '<path d="' + FG.band + '" fill="url(#fg' + id + ')"/><path d="' + FG.band2 + '" fill="url(#fg' + id + ')" opacity=".8"/>' +
+        '<path class="rb" d="' + FG.rib + '"/><path class="rb" d="' + FG.rib2 + '"/>' +
+        (k === 12 ? '<path class="gd" d="M96.5 174 L93 24 Q100 17 107 24 L103.5 174 Z"/><path d="M100 30 L100 160" stroke="url(#fg' + id + ')" stroke-width=".8" opacity=".7"/>' +
+          '<circle cx="100" cy="112" r="9" fill="#2A1710" stroke="url(#fg' + id + ')" stroke-width="1.2"/><text x="100" y="116.5" text-anchor="middle" class="bok" fill="url(#fg' + id + ')">福</text>' : '') + '</g>';
+    }
+    return '<svg class="fan" viewBox="' + (pre === 'r' ? '-46 12 292 250' : '62 12 76 250') + '" aria-hidden="true"><defs>' +
+      '<linearGradient id="fp' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + F.a + '"/><stop offset=".65" stop-color="' + F.b + '"/><stop offset="1" stop-color="' + F.c + '"/></linearGradient>' +
+      '<linearGradient id="fg' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C7"/><stop offset=".5" stop-color="#F3CB72"/><stop offset="1" stop-color="#B8893A"/></linearGradient></defs>' +
+      '<g class="sw"><g class="tas"><path d="M100 172 C99 180 101 186 100 192" fill="none" stroke="' + F.t + '" stroke-width="1.8"/>' +
+        '<path d="M99 205 Q88 224 80 248 L87 250 Q94 228 100 208Z" fill="' + F.t2 + '" opacity=".95"/><path d="M101 205 Q112 224 120 248 L113 250 Q106 228 100 208Z" fill="' + F.t + '"/>' +
+        '<path d="M100 190 L108 198 L100 206 L92 198Z" fill="' + F.t + '" stroke="url(#fg' + id + ')" stroke-width="1"/><path d="M100 194 L104 198 L100 202 L96 198Z" fill="url(#fg' + id + ')"/>' +
+        '<rect x="95.5" y="206" width="9" height="5" rx="1.5" fill="url(#fg' + id + ')"/>' +
+        '<path d="M96.5 211 L94 246 M98.5 211 L97.5 249 M100 211 L100 250 M101.5 211 L102.5 249 M103.5 211 L106 246" stroke="' + F.t + '" stroke-width="1.7" stroke-linecap="round"/></g>' +
+      '<g class="fb">' + pn + '</g>' +
+      '<g class="art"><circle cx="100" cy="64" r="15" fill="url(#fg' + id + ')" opacity=".92"/><path d="M58 92 q10 -8 20 0 q10 -8 20 0 M110 84 q9 -7 18 0 q9 -7 18 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>' +
+        '<g fill="#FFF6D8"><circle cx="54" cy="66" r="1.4"/><circle cx="142" cy="60" r="1.6"/><circle cx="128" cy="42" r="1.1"/><circle cx="70" cy="44" r="1.2"/><circle cx="160" cy="96" r="1.1"/><circle cx="40" cy="100" r="1.2"/></g></g>' +
+      '<circle cx="100" cy="170" r="4.2" fill="url(#fg' + id + ')" stroke="#5a3a1a" stroke-width=".8"/></g></svg>';
+  }
+  var GRP_T = ['친구 운', '표현 운', '재물 운', '책임 운', '도움 운'];
+  var ILJIN = ['내 편이 늘어나는 날이에요. 혼자 끙끙대지 말고 같이 해요.', '말과 손재주가 빛나는 날이에요. 생각난 걸 꺼내 보세요.', '작은 돈이 들고 나는 날이에요. 지갑 속 영수증부터 챙겨요.', '맡은 일이 무거워지는 날이에요. 약속 시간만 지켜도 반은 성공.', '누군가 도와주는 날이에요. 부탁 하나 해 봐도 좋아요.'];
+  var DAEUN_T = ['나와 닮은 사람들과 어깨를 나란히 하는 10년', '재주를 꺼내 보여 주는 10년', '돈과 결과를 손에 쥐어 보는 10년', '자리와 책임이 커지는 10년', '배우고 채워 넣는 10년'];
+  /* 오늘의 한마디: 오늘 일진이 내게 어떤 기운인지(5갈래)에 따라 6줄 중에서, 고른 부채마다 다르게 */
+  var FORTUNE = [
+    ['혼자 들던 짐, 오늘은 반으로 나눠도 돼요.', '먼저 건넨 안부가 좋은 소식으로 돌아와요.', '오늘 만나는 사람 중에 오래 갈 인연이 있어요.', '비교 대신 응원을 고르면 운이 따라와요.', '같이 먹는 밥 한 끼가 오늘의 행운이에요.', '내 편은 생각보다 가까이 있어요.'],
+    ['망설이던 말, 오늘은 꺼내도 좋아요.', '손으로 만드는 일에 복이 붙는 날이에요.', '떠오른 생각은 바로 적어 두세요. 보물이 돼요.', '웃음 한 번이 닫힌 문을 열어 줘요.', '솔직한 한마디가 오해를 풀어 줘요.', '오늘의 작은 시도가 내일의 자랑이 돼요.'],
+    ['작은 돈을 아끼면 큰 복이 들어와요.', '지갑을 정리하면 새는 돈이 보여요.', '오늘 들은 정보 하나가 쓸모 있어요.', '미뤄 둔 정산을 끝내면 마음도 가벼워져요.', '필요한 것만 사면 남는 게 복이에요.', '뜻밖의 작은 이득이 찾아오는 날이에요.'],
+    ['약속 시간 하나만 지켜도 오늘은 성공이에요.', '맡은 일을 끝까지 하면 누군가 꼭 알아봐요.', '오늘은 서두르지 않는 쪽이 이겨요.', '정리된 책상이 정리된 하루를 불러요.', '무거운 일은 오전에, 가벼운 일은 오후에 해요.', '참은 한마디가 내일의 평화를 지켜요.'],
+    ['부탁 하나 해 보세요. 생각보다 쉽게 풀려요.', '배운 것을 써먹을 기회가 와요.', '오늘 읽은 한 줄이 마음을 붙잡아 줘요.', '어른의 조언에 귀 기울이면 길이 보여요.', '쉬어 가는 것도 오늘의 할 일이에요.', '누군가 당신을 위해 문을 열어 두었어요.']];
+  function grpOf(r, stem){ return ((STEM_EL[stem] - r.dEl) % 5 + 5) % 5; }
+  function drawData(me, r, f){
+    var d = new Date(), t = MS.calc({ y:d.getFullYear(), m:d.getMonth() + 1, d:d.getDate(), cal:'solar', hour:12, minute:0, gender:'F' }), tp = t.pillars.day;
+    var g1 = grpOf(r, tp.stem), D = r.curDaeun, gD = D ? grpOf(r, D.stem) : null, gS = grpOf(r, r.seun.stem);
+    var seed = SHARE.seedHash(r.pillars.day.hanja + r.pillars.month.hanja + '|' + today() + '|fan'), msg = FORTUNE[g1][(seed + (f || 0) * 2) % 6];
+    return { msg:msg, g1:g1, rows:[
+      { t:'오늘의 일진', big:tp.hanja, sub:tp.name + '일 · ' + GRP_T[g1], txt:ILJIN[g1] },
+      { t:'지금 대운 · 올해', big:D ? D.hanja : r.seun.hanja, sub:D ? D.age + '세부터 ' + D.name + ' 대운' : '대운 전 · 올해 ' + r.seun.name + '년', txt:(D ? '지금은 ' + DAEUN_T[gD] + '이에요. ' : '') + '올해 ' + r.seun.year + '년은 ' + GRP_T[gS] + '이 드는 해예요.' },
+      { t:'오늘의 행운 색', big:'色', sub:EL_TEXT[r.yong].color, txt:'옷이나 소품 하나만 이 색으로 골라 보세요.' }] };
+  }
+  V.draw = function(){
+    var me = getMe(), r = calc(me); if (!r) return '';
+    var S = ls('v2_draw') || {}, f = S.d === today() && S.f != null ? +S.f : null;
+    var more = '<section class="sec">' + h2('이어서 가볍게') + '<a class="row" href="#/star"><span class="t"><b>오늘의 별자리</b><small>별을 이어서 보는 오늘의 운</small></span><em>보기</em></a><a class="row" href="#/charm"><span class="t"><b>오늘 부적 뽑기</b><small>색 · 방향 · 숫자</small></span><em>뽑기</em></a></section><div style="height:30px"></div>';
+    if (f == null) return '<div class="scr drawv">' + back('오늘의 부채 뽑기', '#/') +
+      '<section class="fanhd"><small>하루 한 번 · 무료</small><h1>마음 가는 부채를 골라요</h1><p>펼치면 오늘의 한마디가 나와요.<br>매일 자정에 새 부채로 바뀌어요.</p></section>' +
+      '<section class="fanstage" id="fanstage">' + FANS.map(function(F, i){ return '<button type="button" class="fanb" data-fan="' + i + '" aria-label="' + F.n + ' 부채 고르기" style="--t:' + [-12, 0, 12][i] + 'deg;--dl:' + (i * .8) + 's"><span class="fwr">' + fanSVG(i, 'd') + '</span><span class="fl">' + F.n + '</span></button>'; }).join('') + '</section>' + more + '</div>';
+    var C = drawData(me, r, f), F = FANS[f];
+    SHARE_LAST = { h:'draw', t:'오늘의 부채 뽑기: “' + C.msg + '” 당신도 부채 하나 골라 봐요.' };
+    return '<div class="scr drawv">' + back('오늘의 부채 뽑기', '#/') +
+      '<section class="fanres"><div class="fanone">' + fanSVG(f, 'r') + '</div>' +
+        '<div class="slip" id="slip"><small>' + F.n + ' 부채 · 오늘의 한마디</small><p>' + esc(C.msg) + '</p><i class="fseal" aria-hidden="true">福</i></div></section>' +
+      '<section class="sec"><dl class="fdl">' + C.rows.map(function(x){ return '<div><dt>' + x.t + '</dt><dd><b>' + x.big + '</b><span><em>' + esc(x.sub) + '</em>' + esc(x.txt) + '</span></dd></div>'; }).join('') + '</dl>' +
+        '<button type="button" class="btn ghost shr" data-act="share" style="margin-top:16px">오늘의 한마디 공유하기</button><p class="tiny" style="text-align:center;margin-top:10px">내일 자정에 새 부채가 와요.</p></section>' + more + '</div>';
+  };
+  V.draw.bind = function(){
+    var st = $app.querySelector('#fanstage');
+    if (st) { st.querySelectorAll('[data-fan]').forEach(function(b){ b.onclick = function(){
+      if (st.classList.contains('picked')) return; var i = +b.dataset.fan;
+      st.classList.add('picked'); b.classList.add('me'); buzz(20); track('draw_fan', { i:i });
+      ls('v2_draw', { d:today(), f:i });
+      setTimeout(function(){ var y = window.scrollY; route(); window.scrollTo(0, y); }, RM ? 0 : 750); }; }); return; }
+    var fan = $app.querySelector('.fanone .fan'), slip = $app.querySelector('#slip'); if (!fan) return;
+    if (RM){ fan.classList.add('open'); slip.classList.add('on'); return; }
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ fan.classList.add('open'); }); });
+    setTimeout(function(){ slip.classList.add('on'); var b = slip.getBoundingClientRect(); starBurst(b.left + b.width / 2, b.top + 20, 18, 110); buzz(25); }, 1050);
+  };
   /* 2026-12-12 소율: 결과가 나올 땐 반드시 '열심히 읽는' 로딩. 테마마다 캐릭터 그림을 화면 가득, 멘트도 다르게 */
   var LDT = {
     career:[2, ['네 여덟 글자에서 직장 자리부터 찾는 중이야', '재주 자리, 돈 자리… 하나씩 짚고 있어', '앞으로 5년, 움직일 해를 고르는 중']],
@@ -1905,6 +2083,8 @@
     else if (name === 'rit') { if (needMe('rit')) return; html = V.rit(); bind = V.rit.bind; }
     else if (name === 'day') { if (needMe('day')) return; html = V.day(); bind = V.day.bind; }
     else if (name === 'tj') { if (needMe('tj')) return; html = V.tj(); }
+    else if (name === 'star') { var zw = route.last !== location.hash && !RM; html = V.star(params.z, zw); bind = function(){ V.star.bind(zw, params.z); }; }
+    else if (name === 'draw') { if (needMe('draw')) return; html = V.draw(); bind = V.draw.bind; }
     else if (name === 'people') { html = V.people(); bind = V.people.bind; }
     else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s); }; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
