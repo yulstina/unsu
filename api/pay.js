@@ -91,7 +91,7 @@ async function v2order(req, res){
   let q = '', cat = 0;
   if (key === 'one'){
     q = String(b.q || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-    cat = Math.max(0, Math.min(5, parseInt(b.cat, 10) || 0));
+    cat = Math.max(0, Math.min(6, parseInt(b.cat, 10) || 0));
     if (q.length < 4 || TXT.junk(q)) return S.send(res, 400, { ok: false, err: 'q' });
   }
   let code = String(b.vault || '').toUpperCase();

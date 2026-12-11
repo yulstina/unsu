@@ -2187,3 +2187,27 @@ html,body{overflow-x:clip}
 /* 채팅 화면 맨 아래 빈 공간(예전 떠 있는 입력창용 여백 184px) 제거 — 입력창 높이만큼만 남긴다 */
 #app.chatmode .log2{padding-bottom:12px}
 #app.chatmode .chat2{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* 2026-12-12 소율: 결과 전 로딩 — 캐릭터 그림을 화면 가득, 천천히 다가오며 멘트가 한 줄씩 */
+.ld{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:#0B0712;animation:in .35s ease-out both}
+.ld.out{opacity:0;transition:opacity .45s ease-out}
+.ld .ldimg{position:absolute;inset:0;overflow:hidden}
+.ld .ldimg img{width:100%;height:100%;object-fit:cover;transform-origin:50% 35%;animation:ldZoom 3.6s cubic-bezier(.3,0,.2,1) both}
+.ld .ldimg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,7,18,.15) 0%,rgba(11,7,18,.1) 40%,rgba(11,7,18,.92) 78%,#0B0712)}
+.ld .ldtx{position:relative;width:100%;max-width:480px;padding:0 28px calc(56px + env(safe-area-inset-bottom,0px));text-align:center}
+.ld small{display:block;margin-bottom:14px;font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--acc)}
+.ld p{margin:0 0 8px;font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--head);opacity:0;animation:ldLine .6s ease-out calc(.3s + var(--i) * .9s) forwards}
+.ld .ldbar{display:block;height:2px;margin:18px auto 0;width:60%;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.ld .ldbar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:0 50%;animation:ldBar 3s linear both}
+@keyframes ldZoom{from{transform:scale(1.02);opacity:.4}to{transform:scale(1.1);opacity:1}}
+@keyframes ldLine{to{opacity:1}}
+@keyframes ldBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rknote{margin:8px 2px 0;font-size:13px;color:var(--sub);line-height:1.5}
+/* 홈 전생 배너: NEW 라벨 + 자개 태양 */
+.pastin small .newb{display:inline-block;padding:2px 8px;border-radius:999px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.1em;color:#1A1220;background:linear-gradient(120deg,#FFE6A8,#F7C6DA,#C4E9F2,#D9CBF8,#FFE6A8);background-size:300% 100%;animation:nacreMove 4s linear infinite}
+.pastin .ring2{background:conic-gradient(from var(--ga),#FFF6D8,#F7C6DA,#C4E9F2,#D9CBF8,#FBE5BF,#F3CB72,#FFF6D8)!important;box-shadow:0 0 40px 10px rgba(243,203,114,.3),inset 0 0 18px rgba(255,255,255,.55)!important;animation:gaSpin 9s linear infinite,pulseG 4s ease-in-out infinite!important}
+.pastin .ring2 i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(255,255,255,0) 45%),radial-gradient(circle at 70% 75%,rgba(138,94,34,.35),transparent 60%);mix-blend-mode:soft-light}
+.pastin .ring{animation:angSpin 40s linear infinite}
+@keyframes nacreMove{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.pastin small .newb,.pastin .ring2{animation:none!important}.ld p{opacity:1;animation:none}.ld .ldimg img{animation:none}}
+.pastin .ring2 i{mix-blend-mode:normal;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 50%,rgba(255,240,205,.55),rgba(255,240,205,0) 58%),radial-gradient(circle,transparent 58%,rgba(110,70,25,.55) 100%)}
+.rk a.more{text-decoration:none}
