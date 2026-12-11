@@ -1981,3 +1981,21 @@ html[data-perf=lite]:after,html[data-perf=lite] body:after{display:none}
 .past .lede{padding-top:8px;font-size:14.5px}
 .mirror{touch-action:pan-y;width:min(66vw,280px,34vh);margin:20px auto 6px}
 .past .phead{padding:6px 16px}
+
+/* ===== 2026-12-12 00:30 소율: 자개는 약하게(어지러움) · 한지 결 + 앤틱 골드 별빛 + 달빛 산수 기운 =====
+   참고: 한지 위에 그린 듯한 질감, 앤틱 골드 별빛, 한국 전통 문양, 몽환적 달빛 */
+body:before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .06' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94  0 0 0 0 .86  0 0 0 0 .72  0 0 0 .5 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.32'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .008' numOctaves='2' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78  0 0 0 0 .62  0 0 0 0 .95  1.1 -.4 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.55'/%3E%3C/svg%3E"),
+  radial-gradient(90% 38% at 85% 0%,rgba(255,226,170,.14),transparent 62%),
+  radial-gradient(90% 40% at 0% 100%,rgba(196,233,242,.08),transparent 64%),
+  radial-gradient(100% 45% at 100% 85%,rgba(217,203,248,.12),transparent 64%),
+  #0E0A16}
+body:after{opacity:.45}
+html:after{opacity:.55;background:
+   radial-gradient(1.6px 1.6px at 12% 18%,#F3D48A,transparent 60%),radial-gradient(1.2px 1.2px at 78% 12%,#FFE9B8,transparent 60%),
+   radial-gradient(1.8px 1.8px at 34% 44%,#F7DDA0,transparent 60%),radial-gradient(1.2px 1.2px at 90% 38%,#E9C77F,transparent 60%),
+   radial-gradient(1.6px 1.6px at 58% 66%,#FFE3A6,transparent 60%),radial-gradient(1.2px 1.2px at 8% 78%,#F3D48A,transparent 60%),
+   radial-gradient(1.8px 1.8px at 72% 88%,#FFE9B8,transparent 60%),radial-gradient(1.2px 1.2px at 46% 8%,#F7DDA0,transparent 60%),
+   radial-gradient(1.4px 1.4px at 22% 60%,#E9C77F,transparent 60%),radial-gradient(1.4px 1.4px at 94% 70%,#FFE3A6,transparent 60%)}
