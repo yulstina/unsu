@@ -147,7 +147,7 @@ ${d.html()}
     };
     const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
     const tab = ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '리포트') +
-      '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><i class="au"></i><i class="sw"></i><i class="sh"></i></span><span>물어보기</span></a>' +
+      '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
       ti('#/lucky', 'luck', '오늘 행운') + ti('#/my', 'my', '내 리포트');
     fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
     fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>

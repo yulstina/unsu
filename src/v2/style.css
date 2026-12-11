@@ -1567,3 +1567,59 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 104px + env(safe-area-inse
 .chtop{display:flex;align-items:center;gap:8px}
 .chtop h1{flex:1}
 .chback{flex:none;width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;color:var(--tx);border-radius:50%}
+
+/* ===== 2026-12-11 23시 소율 피드백 ===== */
+/* 1) 점괘 구슬: iOS 사파리에서 blur·blend 자식이 둥근 모서리 밖으로 새어 네모가 보이던 문제 → 안쪽 .gl 에서만 자르고, 테두리 빛은 .ball 에 */
+#tab .orb .ball{overflow:visible;isolation:auto;background:none!important}
+#tab .orb .ball:before,#tab .orb .ball:after{content:none;display:none}
+#tab .orb .gl{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(circle,#000 99%,transparent 100%);clip-path:circle(50% at 50% 50%);transform:translateZ(0);
+  background:radial-gradient(circle at 50% 55%,#2A1D5C 0%,#140F33 70%,#0B0A1E 100%)}
+#tab .orb .gl i{position:absolute;display:block;border-radius:50%}
+#tab .orb .gl .au{inset:-35%;opacity:.85;filter:blur(9px);background:conic-gradient(from 0deg,#6B4BFF,#48D6C4,#FF7AB6,#F6DFA4,#7C5CFF,#48D6C4,#6B4BFF);animation:spin 7s linear infinite}
+#tab .orb .gl .bA{left:-10%;top:30%;width:70%;height:60%;border-radius:46% 54% 60% 40%/50% 42% 58% 50%;background:radial-gradient(circle,rgba(72,214,196,.9),transparent 70%);filter:blur(5px);animation:blobA 5.5s ease-in-out infinite alternate}
+#tab .orb .gl .bB{left:35%;top:-5%;width:70%;height:65%;border-radius:54% 46% 40% 60%/42% 50% 50% 58%;background:radial-gradient(circle,rgba(255,122,182,.85),transparent 70%);filter:blur(5px);animation:blobB 6.5s ease-in-out infinite alternate}
+#tab .orb .gl .sw{inset:18%;background:radial-gradient(circle at 40% 40%,rgba(255,255,255,.85),rgba(190,170,255,.35) 30%,transparent 62%);animation:swirl 4s ease-in-out infinite alternate}
+#tab .orb .gl .sh{left:18%;top:12%;width:34%;height:22%;background:radial-gradient(ellipse,rgba(255,255,255,.9),transparent 70%);transform:rotate(-25deg)}
+@media (prefers-reduced-motion:reduce){#tab .orb .gl i{animation:none!important}}
+
+/* 2) 버튼은 버튼답게: 글자와 화살표 띄우기, 입체감·눌림 */
+.trio a{gap:8px;background:linear-gradient(180deg,rgba(229,198,148,.16),rgba(229,198,148,.06));border:1px solid rgba(229,198,148,.45);color:var(--head);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -10px rgba(0,0,0,.8);font-size:14.5px}
+.trio a:after{content:'›';margin-left:0;font-size:20px;line-height:1;color:var(--gold)}
+.trio a:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.row em{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid rgba(229,198,148,.45);background:linear-gradient(180deg,rgba(229,198,148,.2),rgba(229,198,148,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.row em:after{margin-left:0}
+
+/* 3) 물어보기 상단 캐릭터 소개 = 대화 말풍선과 다른 배너 */
+.chcard{position:relative;overflow:hidden;min-height:118px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc,#E5C694) 34%,#121622) 0%,#151A28 72%);border:1px solid color-mix(in srgb,var(--acc,#E5C694) 55%,transparent);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--acc,#E5C694) 80%,transparent)}
+.chcard>img{position:absolute;right:0;top:0;width:58%;height:100%;object-fit:cover;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none}
+.chcard>.fav,.chcard>.t{position:relative;z-index:1}
+.chcard .tags i{background:rgba(0,0,0,.35);color:var(--tx);border:1px solid rgba(255,255,255,.12)}
+
+/* 4) 우니의 편지 = 두루마리, 위에서 아래로 실제로 풀리듯 */
+.letter.scroll{max-width:380px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.letter .rod{position:relative;z-index:2;display:block;width:108%;height:22px;border-radius:11px;background:linear-gradient(180deg,#8A5A35,#5A3519 55%,#3E2310);box-shadow:inset 0 2px 2px rgba(255,255,255,.25),0 4px 8px rgba(0,0,0,.5)}
+.letter .rod i{position:absolute;top:-3px;width:16px;height:28px;border-radius:5px;background:linear-gradient(180deg,#E5C694,#A47E3F);left:-10px}
+.letter .rod i:after{content:'';position:absolute;top:0;left:calc(100% + (108% * 0));width:16px;height:28px}
+.letter .rod:after{content:'';position:absolute;top:-3px;right:-10px;width:16px;height:28px;border-radius:5px;background:linear-gradient(180deg,#E5C694,#A47E3F)}
+.letter .scl{position:relative;width:100%;overflow:hidden;max-height:0;margin:-6px 0;animation:unroll 1.3s cubic-bezier(.3,.7,.25,1) .45s forwards}
+.letter .scl .paper{border-radius:0;animation:none;padding:30px 24px 22px;box-shadow:none;max-height:70vh;overflow:auto;
+  background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 94%,rgba(120,90,50,.18)),repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 2px,transparent 2px 5px),var(--paper)}
+.letter .rod.bot{animation:rodSpin 1.3s linear .45s 1}
+.letter .tie{position:absolute;top:8px;left:50%;width:14px;height:44px;margin-left:-7px;background:linear-gradient(180deg,#B83A33,#8E2621);border-radius:2px;z-index:3;transform-origin:top;animation:tieDrop .5s ease-in forwards}
+.letter.scroll{animation:scrollIn .45s var(--ease,ease) both}
+@keyframes scrollIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes unroll{0%{max-height:0}100%{max-height:75vh}}
+@keyframes rodSpin{0%,100%{transform:rotateX(0)}25%{transform:rotateX(90deg)}50%{transform:rotateX(180deg)}75%{transform:rotateX(270deg)}}
+@keyframes tieDrop{0%{transform:none;opacity:1}100%{transform:translateY(30px) rotate(25deg);opacity:0}}
+.lwrap.out .letter .scl{animation:rollup .45s ease-in forwards;max-height:75vh}
+.lwrap.out .letter{transition:opacity .2s .35s;opacity:0}
+@keyframes rollup{from{max-height:75vh}to{max-height:0}}
+.letter.scroll .flap{display:none}
+@media (prefers-reduced-motion:reduce){.letter .scl{animation:none;max-height:75vh}.letter .rod.bot,.letter.scroll,.letter .tie{animation:none}.letter .tie{display:none}}
+.letter.scroll .paper{max-height:none;overflow:visible}
+.letter .scl.done{animation:none;max-height:75vh;overflow-y:auto;overscroll-behavior:contain}
+.letter.scroll h2{color:#2A211B}
+.letter.scroll small{color:#7A6A55}
+.lwrap.out .letter .scl.done{animation:rollup .45s ease-in forwards}
+.lwrap .letter.scroll{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.letter .rod{width:100%}.letter .scl{width:92%}
