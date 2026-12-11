@@ -24,7 +24,7 @@
       say:'돌려 말 안 할게. 돈이 어디서 새고 언제 들어오는지, 딱 짚어 줄게.',
       hello:'돈이랑 일 얘기면 나한테 해. 돌려 말 안 하고 딱 짚어 줄게.',
       chips:['돈이 왜 안 모일까요','부업 해도 될까요','이직은 언제가 좋아요'],
-      items:['money','y2027','career'], rec:'money' },
+      items:['money','y2027','career','tojeong'], rec:'money' },
     { id:'yahwa', epi:'아홉 꼬리로 꿈을 비추는 구미호', legend:'금실이 놓인 얇은 보라 겉옷 뒤로 아홉 꼬리가 펼쳐져요. 꼬리 끝에 남은 꿈을 손거울에 비춰, 꿈이 하려던 말을 읽어요.',  name:'야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'55% 30%', tab:'꿈·타로', area:'꿈해몽 · 타로', topic:'mind',
       say:'어젯밤 꿈, 그냥 넘기기엔 아까워요. 무엇을 알려 주려 했는지 들려 드릴게요.',
       hello:'어젯밤 무슨 꿈을 꾸셨어요? 흐릿해도 괜찮아요. 기억나는 장면 하나면 돼요.',
@@ -77,6 +77,7 @@
     dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'하루 1번 무료', img:'v2-yahwa', href:'#/chat/3' },
     lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 3개와 고른 이유', price:'무료', img:'v2-joa', href:'#/lucky' },
     reunion:{ title:'재회 궁합 · 다시 이어질 수 있을까', free:'다시 당겨지는 해 · 피할 해', price:'무료', img:'v2-dory', href:'#/r/reunion' },
+    tojeong:{ title:'2027 토정비결', free:'내 괘 · 상·하반기 · 12달 한 줄', price:'무료', img:'v2-neuru', href:'#/tj' },
     career:{ title:'사주로 보는 커리어', free:'이직 · 합격 · 창업 시기, 맞는 일 순위', price:'무료', img:'v2-neuru', href:'#/r/career' },
     rank:{ title:'2027 내 운 순위', free:'재물 · 연애 · 건강, 친구랑 비교', price:'무료', href:'#/rank' },
     sal:{ title:'내 사주에 이 살이 있을까', free:'도화살 · 홍염살 · 역마살 · 천을귀인', price:'무료', href:'#/sal/dohwa' },
@@ -319,7 +320,7 @@
       var p = PROD[k], c = CAST[(FL[k] || FL_DUO).cast];
       return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '', k === 'y2027' ? 'object-position:50% 92%;transform:scaleX(-1) scale(1.25)' : '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
     }).join('');
-    var QUICK = [['#/rank', '順', '2027 운 순위', '재물·연애·건강'], ['#/sal/dohwa', '煞', '내 사주의 살', '도화·역마·귀인'], ['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료'], ['#/r/one', '問', '고민 하나', wonS(V2P.one)]];
+    var QUICK = [['#/rank', '順', '2027 운 순위', '재물·연애·건강'], ['#/sal/dohwa', '煞', '내 사주의 살', '도화·역마·귀인'], ['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료'], ['#/r/one', '問', '고민 하나', wonS(V2P.one)], ['#/tj', '卦', '2027 토정비결', '내 괘 · 12달 한 줄'], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업']];
     return '<div class="scr home3">' +
       '<header class="top"><span class="logo">우니조아</span><nav class="hnav"><a href="#/my" aria-label="내 리포트·보관함"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v3H3zM10 11h4"/></svg></a><a href="#/birth?next=" class="mebtn">' + (me ? esc((me.name || '내 정보').slice(0, 6)) : '시작하기') + '</a></nav></header>' +
       '<section class="followsec" aria-labelledby="fh"><div class="fhead"><h1 id="fh">오늘의 부름</h1><p>' + hi + '</p></div>' +
@@ -747,6 +748,85 @@
     }; });
   };
 
+  /* ===== 2026-12-12 소율: 토정비결 (신년 사주와 다름) =====
+     신년 사주 = 내 여덟 글자와 2027 정미년 기운이 어떻게 만나는지.
+     토정비결 = 음력 생년월일로 144괘 중 하나를 짓고, 그 괘 글로 한 해와 12달을 읽는 전통 풀이.
+     계산은 예전 앱(src/app.js tjCalc) 그대로 옮김. 무료, 새 가격 없음. */
+  var TJ_YEAR = 2027, TJ_SNUM = [9,8,7,6,5,9,8,7,6,5], TJ_BNUM = [9,8,7,6,5,4,9,8,7,6,5,4];
+  var TJ_SANG = [null,
+    { g:'건(乾) · 하늘', head:'높은 곳에서 해가 비치는 해', s:2, d:'하늘이 활짝 열린 괘예요. 미뤄 둔 큰일을 시작하기 좋고, 윗사람의 눈에 띄어 자리가 올라가기 쉬워요. 다만 해가 높을수록 그림자도 길어지니, 잘될 때 말과 자세를 낮추면 복이 오래가요.' },
+    { g:'태(兌) · 연못', head:'고인 물에 꽃이 비치는 해', s:1, d:'사람이 모이고 웃음이 많은 괘예요. 말 한마디로 기회가 오고, 모임과 인연에서 좋은 소식이 들려요. 즐거움이 지나치면 지출이 늘어나니 재미와 절약의 선을 정해 두세요.' },
+    { g:'리(離) · 불', head:'어둠 속에 등불을 켜는 해', s:2, d:'숨어 있던 재능이 밝게 드러나는 괘예요. 이름이 알려지고, 문서와 계약에서 좋은 결과가 나와요. 불은 빨리 타오르는 만큼 금방 식기도 하니, 시작한 일은 끝까지 지켜보세요.' },
+    { g:'진(震) · 우레', head:'천둥 뒤에 새싹이 돋는 해', s:0, d:'놀랄 만한 변화가 찾아오는 괘예요. 처음에는 흔들려도 그 변화가 새 길을 열어 줘요. 겁먹고 피하기보다 한 걸음 먼저 움직이는 쪽이 이기는 해예요.' },
+    { g:'손(巽) · 바람', head:'순한 바람이 돛을 미는 해', s:1, d:'부드럽게 스며드는 괘예요. 억지로 밀기보다 흐름을 타면 일이 술술 풀려요. 멀리서 오는 소식, 이동과 거래에 운이 있어요. 마음이 자주 바뀌지 않게 중심만 잡으세요.' },
+    { g:'감(坎) · 물', head:'깊은 물을 건너 언덕에 오르는 해', s:-1, d:'건너야 할 물이 보이는 괘예요. 한두 번 막히는 일이 있어도 서두르지 않으면 반드시 건너요. 돈과 보증, 큰 약속은 한 번 더 확인하고, 건강과 잠을 먼저 챙기세요.' },
+    { g:'간(艮) · 산', head:'산에 올라 쉬며 멀리 보는 해', s:0, d:'멈추고 다지는 괘예요. 새로 벌이기보다 가진 것을 지키고 실력을 쌓을 때 운이 커져요. 지금 쌓은 것이 다음 해의 발판이 되니 조급해하지 마세요.' },
+    { g:'곤(坤) · 땅', head:'너른 땅에 씨앗을 심는 해', s:1, d:'받아들이고 길러 내는 괘예요. 혼자보다 함께할 때, 앞에 나서기보다 뒤에서 받쳐 줄 때 더 큰 몫이 돌아와요. 집과 가족, 부동산과 관련된 일에 좋은 기운이 있어요.' }
+  ];
+  var TJ_JUNG = [null,
+    { t:'봄에 씨를 뿌려 여름에 싹이 트는 형국', d:'상반기는 준비한 일을 꺼내 놓기 좋은 때예요. 새로 만나는 사람이 일을 도와주고, 수입도 조금씩 늘어나요.' },
+    { t:'물가에 앉아 고기를 기다리는 형국', d:'상반기는 기다림이 필요한 때예요. 결과가 늦게 와도 방향은 맞으니 꾸준함을 지키세요. 돈은 들어오는 것보다 새는 것을 막는 게 먼저예요.' },
+    { t:'귀한 손님이 문을 두드리는 형국', d:'상반기에 반가운 사람이 찾아와요. 소개, 추천, 제안이 들어오면 가볍게 넘기지 말고 들어 보세요. 그 인연이 한 해를 바꿀 수 있어요.' },
+    { t:'두 갈래 길 앞에 선 형국', d:'상반기에 선택할 일이 생겨요. 욕심을 덜어 낸 쪽이 결국 맞는 길이에요. 계약과 서류는 날짜와 금액을 꼼꼼히 보세요.' },
+    { t:'비 온 뒤 땅이 굳는 형국', d:'상반기 초반에는 흔들림이 있지만 그 덕에 관계와 자리가 단단해져요. 다투더라도 오래 끌지 말고 먼저 손을 내미세요.' },
+    { t:'곳간에 곡식이 차오르는 형국', d:'상반기에 노력의 대가가 들어와요. 보너스, 부수입, 오래 기다린 돈이 들어올 수 있어요. 들어온 몫의 일부는 꼭 따로 모아 두세요.' }
+  ];
+  var TJ_HA = [null,
+    { t:'가을 들판에 열매가 익는 형국', d:'하반기는 거두는 때예요. 상반기에 시작한 일이 결실을 맺고, 연말에는 웃으며 한 해를 돌아보게 돼요.' },
+    { t:'달이 차면 기우는 형국', d:'하반기는 지키는 때예요. 잘된 일일수록 욕심을 줄이고, 몸과 마음을 쉬게 하면 다음 해의 운까지 이어져요.' },
+    { t:'눈 속에서 매화가 피는 형국', d:'하반기 늦게 좋은 소식이 와요. 가을까지 답답해도 겨울 무렵 길이 열리니 끝까지 포기하지 마세요.' }
+  ];
+  var TJ_MON = {
+    '비겁':['사람이 모이는 달이에요. 함께하면 힘이 되지만 돈 거래는 선을 그어요.', '경쟁이 생기는 달이에요. 내 몫을 분명히 말하면 손해가 없어요.'],
+    '식상':['아이디어가 술술 나오는 달이에요. 말과 글로 나를 드러내 보세요.', '즐거운 일이 많은 달이에요. 다만 말실수와 충동구매는 조심해요.'],
+    '재성':['돈이 움직이는 달이에요. 작은 투자보다 수입을 늘리는 쪽에 힘을 쓰세요.', '실속을 챙기는 달이에요. 미뤄 둔 정산과 계약을 마무리하기 좋아요.'],
+    '관성':['책임이 커지는 달이에요. 맡은 일을 해내면 인정이 따라와요.', '규칙과 약속이 중요한 달이에요. 서두르지 말고 순서를 지키세요.'],
+    '인성':['도움을 받는 달이에요. 어른이나 선배의 조언에 답이 있어요.', '배우기 좋은 달이에요. 공부, 자격증, 책 한 권이 다음을 열어 줘요.']
+  };
+  function tjDayNum(y, m, d){ var j = MS.jd(y, m, d, 0) + 0.5, d60 = ((Math.floor(j) + 49) % 60 + 60) % 60; return TJ_SNUM[d60 % 10] + TJ_BNUM[d60 % 12]; }
+  function tjCalc(r){
+    var L = r.lunar || { y:r.solar.y, m:r.solar.m, d:r.solar.d };
+    var age = TJ_YEAR - L.y + 1, ys = (TJ_YEAR - 4) % 10, yb = (TJ_YEAR - 4) % 12;
+    var tae = TJ_SNUM[ys] + TJ_BNUM[yb];
+    var m = L.m, mStem = ((ys % 5) * 2 + 2 + m - 1) % 10, mBr = (m + 1) % 12;
+    var wolgeon = TJ_SNUM[mStem] + TJ_BNUM[mBr];
+    var s1 = MS.lunarToSolar(TJ_YEAR, m, 1, false), s2 = m < 12 ? MS.lunarToSolar(TJ_YEAR, m + 1, 1, false) : MS.lunarToSolar(TJ_YEAR + 1, 1, 1, false);
+    var days = (s1 && s2) ? Math.round((Date.UTC(s2.y, s2.m - 1, s2.d) - Date.UTC(s1.y, s1.m - 1, s1.d)) / 864e5) : 30;
+    var bd = Math.min(L.d, days), sb = MS.lunarToSolar(TJ_YEAR, m, bd, false) || { y:TJ_YEAR, m:m, d:bd };
+    var sang = (age + tae) % 8 || 8, jung = (wolgeon + days) % 6 || 6, ha = (L.d + tjDayNum(sb.y, sb.m, sb.d)) % 3 || 3;
+    var dS = r.pillars.day.stem, months = [];
+    for (var i = 1; i <= 12; i++){
+      var st = ((ys % 5) * 2 + 2 + i - 1) % 10, g = TEN_TO_GROUP[MS.tenGod(dS, st)];
+      var sc = Math.max(40, Math.min(96, 70 + TJ_SANG[sang].s * 6 + ({ '인성':6, '재성':5, '식상':3, '관성':0, '비겁':-3 })[g] + (((sang * 7 + jung * 5 + ha * 3 + i * 11) % 13) - 6) * 2));
+      months.push({ m:i, g:g, sc:sc, line:TJ_MON[g][(sang + jung + ha + i) % 2] });
+    }
+    return { no:'' + sang + jung + ha, sang:sang, jung:jung, ha:ha, age:age, months:months };
+  }
+  V.tj = function(){
+    var me = getMe(), r = calc(me); if (!r) return '';
+    var T = tjCalc(r), S = TJ_SANG[T.sang], J = TJ_JUNG[T.jung], H = TJ_HA[T.ha], E = EL_TEXT[r.yong], L = r.lunar || r.solar;
+    var ord = T.months.slice().sort(function(a, b){ return b.sc - a.sc; }), good = ord.slice(0, 3).map(function(o){ return o.m; }).sort(function(a, b){ return a - b; }), bad = ord.slice(-2).map(function(o){ return o.m; }).sort(function(a, b){ return a - b; });
+    var nb = bare(callName(me), '자');
+    SHARE_LAST = { h:'tj', t:'내 2027 토정비결은 ' + T.no + '괘, “' + S.head + '”래요. 당신 괘는 뭘까요?' };
+    return '<div class="scr tj">' + back('2027 토정비결', '#/cat/2') +
+      '<section class="tjhead"><small>음력 ' + L.y + '년 ' + L.m + '월 ' + L.d + '일 · 2027년 ' + T.age + '세</small>' +
+        '<div class="tjno" aria-label="' + T.no + '괘"><b>' + T.no + '</b><span>괘</span></div>' +
+        '<h1>' + esc(S.head) + '</h1><p class="tjg">' + esc(S.g) + '</p></section>' +
+      '<section class="callbox tjsay" style="--acc:var(--c-neuru)">' + av(CAST[2]) + '<div class="lines"><p>' + esc(nb) + ', 토정비결은 신년 사주랑 달라. 신년 사주는 네 여덟 글자랑 2027년 기운이 부딪히는 걸 보는 거고, 이건 음력 생일로 괘 하나를 지어서 그 괘 글로 한 해를 읽는 거야.</p></div></section>' +
+      '<section class="sec">' + h2('한 해의 흐름') + '<p class="tjp">' + esc(S.d) + '</p></section>' +
+      '<section class="sec">' + h2('상반기 · 하반기') +
+        '<div class="tjhalf"><div><small>1~6월</small><b>' + esc(J.t) + '</b><p>' + esc(J.d) + '</p></div><div><small>7~12월</small><b>' + esc(H.t) + '</b><p>' + esc(H.d) + '</p></div></div></section>' +
+      '<section class="sec">' + h2('달마다 한 줄') +
+        '<p class="tjkey">좋은 달 <b>' + good.join('·') + '월</b> · 조심할 달 <b>' + bad.join('·') + '월</b></p>' +
+        '<ol class="tjm">' + T.months.map(function(o){ var k = good.indexOf(o.m) > -1 ? ' up' : bad.indexOf(o.m) > -1 ? ' dn' : ''; return '<li class="' + k + '"><em>' + o.m + '월</em><span class="bar" aria-hidden="true"><i style="width:' + o.sc + '%"></i></span><p>' + esc(o.line) + '</p></li>'; }).join('') + '</ol></section>' +
+      '<section class="sec">' + h2('한 해 처방') +
+        '<div class="trip"><span>지니면 좋은 색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div>' +
+        '<button type="button" class="btn ghost shr" data-act="share">내 토정비결 공유하기</button></section>' +
+      '<section class="papercard" style="margin-top:22px"><small>내 여덟 글자로 본 2027년이 궁금하다면</small><b>토정비결은 괘로, 신년 사주는 내 사주로 봐요.<br>둘을 같이 보면 더 또렷해요.</b><a class="btn ink" href="#/r/y2027?s=1">느루 따라가기 · 신년 사주 무료</a></section>' +
+      '<p class="note pad" style="margin-top:18px">토정비결은 음력 생년월일과 그해 간지로 괘를 짓는 전통 풀이예요. 풀이 글은 우니조아가 새로 썼고, 재미로 보는 참고용이에요.</p>' +
+      '<div style="height:30px"></div></div>';
+  };
+
   var DAYV = { p:'open', m:0, sel:null };
   var WK = ['일', '월', '화', '수', '목', '금', '토'];
   V.day = function(){
@@ -755,7 +835,7 @@
     var first = new Date(M.y, M.m - 1, 1).getDay(), cells = '';
     for (var i = 0; i < first; i++) cells += '<span class="e"></span>';
     M.days.forEach(function(o){ var dd = o.date.getDate(), sel = DAYV.sel === o.key;
-      cells += '<button type="button" class="dc ' + o.tier + (o.past ? ' past' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
+      cells += '<button type="button" class="dc' + (o.tier ? ' ' + o.tier : '') + (o.past ? ' gone' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
     var pick = M.days.filter(function(o){ return o.key === DAYV.sel; })[0] || M.best;
     var best = Y.best.slice(0, 3);
     return '<div class="scr taek">' + back('중요한 날 잡기', '#/') +
@@ -1171,7 +1251,10 @@
       Q:[
         { q:'지금 마음은 어디쯤에 있어요?', k:'st', o:['혼자인 지 꽤 됐어요', '마음 가는 사람이 있어요', '연애 중이에요', '헤어진 지 얼마 안 됐어요'] },
         { q:'인연에서 가장 바라는 건 뭐예요?', k:'want', o:['편안하게 기댈 사람', '설레는 연애', '결혼까지 갈 사람', '다시 그 사람'] },
-        { q:'도령에게 딱 하나만 묻는다면요?', k:'ask', o:['내 인연은 언제 와요', '지금 그 사람, 내 인연이 맞아요', '헤어진 사람, 다시 이어질까요', '왜 연애가 늘 비슷하게 끝나요'] }],
+        { q:'적사도령에게 딱 하나만 묻는다면요?', k:'ask', o:['내 인연은 언제 와요', '지금 그 사람, 내 인연이 맞아요', '헤어진 사람, 다시 이어질까요', '왜 연애가 늘 비슷하게 끝나요',
+            '결혼은 언제 하게 될까요', '지금 그 사람과 결혼까지 갈까요', '결혼하면 어떤 사람과 살게 될까요', '결혼 전에 조심할 건 뭐예요'],
+          /* 2026-12-12 소율: 앞에서 '결혼'을 고르면 마지막 질문도 결혼 쪽으로 */
+          pick:function(A){ return A.want === 2 ? [4, 5, 6, 7] : A.want === 3 ? [2, 1, 0, 3] : A.st === 3 ? [2, 0, 3, 1] : A.st === 2 ? [5, 1, 4, 3] : [0, 1, 4, 3]; } }],
       call:function(n, r){ return CALL.dory(n, r); },
       focus:function(r){ var d = r.dEl; return r.input.gender === 'M' ? (d + 2) % 5 : (d + 3) % 5; },
       read:function(r, b){ var d = salCheck('dohwa', r); return ['인연 자리 찾기 · ' + EL_K[b.f] + ' 기운 ' + b.fc + '글자', '배우자 자리(일지) 보기 · ' + r.pillars.day.bh, '도화살 확인 · ' + (d.has.length ? '있음' : '없음')]; },
@@ -1189,6 +1272,24 @@
           say = v[1] === 'ok' ? '마음이 먼저 알아본 사람이라면, 그 실은 쉽게 풀리지 않소.' : m.fc === 0 ? '마음보다 조건이 먼저 움직인 건 아닌지 살펴보시오. 그 사람 생일을 알면 더 또렷해지오.' : '실이 여러 갈래라 헷갈리는 것이오. 그 사람 생일을 알면 더 또렷해지오.'; }
         else if (ask === 2){ v = dc === '합' ? ['다시 이어질 틈이 와요', 'ok'] : dc === '충' ? ['이번엔 놓아야 해요', 'no'] : ['먼저 연락은 아니에요', 'mid'];
           say = dc === '합' ? '끊긴 줄 알았던 실이 2027년에 한 번 당겨지오. 그때를 놓치지 마시오.' : dc === '충' ? '놓아야 새 실이 들어오오. 붙잡을수록 엉키는 해요.' : '먼저 당기면 실이 끊어질 수 있소. 기다리는 쪽이 이기는 인연이오.'; }
+        else if (ask >= 4){
+          var y0 = xqY0(), b = brIdx(r.pillars.day.bh), wy = [];
+          for (var y = y0; y <= y0 + 8 && wy.length < 2; y++){ var g = yearGZ(y), rl = yrRel(b, g.br); if (rl !== '충' && (rl === '합' || rl === '삼합' || touches(g, m.f))) wy.push(y); }
+          var near = wy.length && wy[0] <= y0 + 2;
+          if (ask === 4){ v = near ? ['3년 안에 열리오', 'ok'] : wy.length ? ['조금 더 뒤에 열리오', 'mid'] : ['서두르지 마시오', 'mid'];
+            why.push('결혼 기운은 인연 자리(' + EL_K[m.f] + ')가 들어오거나 배우자 자리(' + r.pillars.day.bh + ')와 합이 드는 해에 열려요. 앞으로 9년 중 그런 해가 ' + wy.length + '번 있어요.');
+            say = near ? '문이 가까이 와 있소. 그 해에 만나는 사람을 가볍게 넘기지 마시오.' : '아직 문 앞은 아니오. 그 사이 나를 먼저 단단히 하시오.'; }
+          else if (ask === 5){ v = m.fc >= 1 && dc !== '충' ? ['갈 수 있는 실이오', 'ok'] : dc === '충' ? ['서두르면 엉키오', 'no'] : ['더 지켜보시오', 'mid'];
+            why.push(dc === '충' ? '2027년이 배우자 자리와 부딪혀, 결혼 같은 큰 약속은 흔들리기 쉬운 해예요.' : m.fc >= 1 ? '인연 자리가 ' + m.fc + '글자 있어, 한 사람과 오래 가는 힘이 있어요.' : '인연 자리가 비어 있어, 마음보다 조건으로 결정하기 쉬워요.');
+            say = v[1] === 'ok' ? '서로 같은 쪽을 보고 있다면 이 실은 쉽게 풀리지 않소.' : v[1] === 'no' ? '날을 잡더라도 한 해 미루는 쪽이 낫소.' : '그 사람 생일을 알면 더 또렷이 보이오. 궁합부터 보시오.'; }
+          else if (ask === 6){ var T = ['곧고 앞장서는 사람', '밝고 표현이 많은 사람', '듬직하고 믿음직한 사람', '분명하고 원칙 있는 사람', '깊고 생각이 많은 사람'][m.f];
+            v = [T, 'ok']; why.push('배우자를 보는 인연 자리가 ' + EL_K[m.f] + ' 기운이에요. ' + EL_K[m.f] + ' 기운이 강한 사람과 살게 되기 쉬워요.');
+            say = '처음엔 끌리지 않아도, 곁에 오래 두면 편한 사람이 그대 짝이오.'; }
+          else { var q7 = m.bc >= 3 ? 0 : m.sc >= 2 ? 1 : dh ? 2 : 3;
+            v = [['내 고집을 조심하시오', '말을 조심하시오', '곁눈질을 조심하시오', '혼자 결정하지 마시오'][q7], 'mid'];
+            why.push(['나와 같은 기운(비겁)이 ' + m.bc + '글자예요. 내 뜻대로 하려다 부딪히기 쉬워요.', '표현하는 기운(식상)이 ' + m.sc + '글자예요. 서운한 말이 큰 다툼이 되기 쉬워요.', '도화가 있어 사람이 끊이지 않아요. 결혼 앞에서는 선을 분명히 해야 해요.', '인연 자리가 조용해 속마음을 잘 안 꺼내요. 혼자 정하면 오해가 쌓여요.'][q7]);
+            say = ['져 주는 것이 이기는 것이오.', '하루 묵혔다 말하시오. 그것이면 충분하오.', '마음이 정해졌다면 문을 닫으시오.', '작은 일도 함께 정하시오. 그것이 혼인의 시작이오.'][q7]; }
+        }
         else { var p = m.bc >= 3 ? 0 : m.sc >= 2 ? 1 : dh ? 2 : 3;
           v = [['내가 먼저 지쳐요', '말이 앞서요', '사람이 너무 많아요', '고르는 눈이 높아요'][p], 'mid'];
           why.push(['나와 같은 기운(비겁)이 ' + m.bc + '글자예요. 내 고집이 세서 맞춰 주다 먼저 지쳐요.', '표현하는 기운(식상)이 ' + m.sc + '글자예요. 서운한 말이 관계를 먼저 끝내요.', '도화가 있어 사람이 끊이지 않아요. 그래서 한 사람에게 오래 머물기 어려워요.', '인연 자리가 ' + m.fc + '글자로 조용해요. 쉽게 마음을 안 여는 만큼 오래 비어 있기 쉬워요.'][p]);
@@ -1297,7 +1398,7 @@
       return '<div class="scr mflow">' + top + chart(r, s * 2 - 2) +
         '<div class="mstep" aria-hidden="true">' + [1, 2, 3].map(function(i){ return '<i class="' + (i <= s ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
         '<section class="mq">' + who + '<h1>' + Q.q + '</h1>' +
-        '<div class="opts">' + Q.o.map(function(o, i){ return '<button type="button" class="opt" data-k="' + Q.k + '" data-i="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
+        '<div class="opts">' + (Q.pick ? Q.pick(A) : Q.o.map(function(o, i){ return i; })).map(function(i){ return '<button type="button" class="opt" data-k="' + Q.k + '" data-i="' + i + '">' + Q.o[i] + '</button>'; }).join('') + '</div>' +
         (Q.free ? '<form class="mine" data-act="mine"><label for="mineq">고르기 어렵다면 직접 적어 주세요</label><div class="mrow"><input id="mineq" maxlength="80" placeholder="예: 다음 달에 가게를 내도 될까요" value="' + (A.ask === -1 ? esc(A.txt || '') : '') + '"><button type="submit" class="btn">확인</button></div><p class="err" id="minerr" role="alert"></p></form>' : '') +
         '<p class="tiny" style="margin-top:14px">고를 때마다 내 여덟 글자가 하나씩 켜져요.</p></section></div>';
     }
@@ -1499,7 +1600,7 @@
       '<section class="duohead"><div class="pp"><b class="g on e' + D.sEl + '">' + D.sh + '</b><b class="g on e' + D.bEl + '">' + D.bh + '</b><small>' + na + '</small></div>' +
         '<div class="dring" style="--p:' + R.s + '"><b>' + R.s + '</b><small>점</small></div>' +
         '<div class="pp"><b class="g on e' + E.sEl + '">' + E.sh + '</b><b class="g on e' + E.bEl + '">' + E.bh + '</b><small>' + nb + '</small></div></section>' +
-      '<section class="mres"><div class="stamp ' + R.v[1] + '" aria-label="풀이 결과"><small>도령의 풀이</small><b>' + R.v[0] + '</b></div>' +
+      '<section class="mres"><div class="stamp ' + R.v[1] + '" aria-label="풀이 결과"><small>적사도령의 풀이</small><b>' + R.v[0] + '</b></div>' +
         '<details class="why" open><summary>왜 이 점수인지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">60점에서 시작해 두 사람 일주와 오행이 맞물리는 만큼 더하고 빼요.</p></details><button type="button" class="btn ghost shr" data-act="share">우리 궁합 공유하기</button></section>' +
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         [['서로를 채워 주는 기운', EL_K[weakEl(r)] + ' · ' + EL_K[weakEl(pr)], 1], ['두 사람이 가까워지는 해', '0000년'], ['자주 부딪히는 달', '○○월'], ['다툼이 생기는 말버릇', '○○○○○'], ['오래 가려면 지킬 것 하나', '○○○○ ○○']].map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
@@ -1646,6 +1747,7 @@
     else if (name === 'charm') { if (needMe('charm')) return; html = V.charm(); bind = V.charm.bind; }
     else if (name === 'rit') { if (needMe('rit')) return; html = V.rit(); bind = V.rit.bind; }
     else if (name === 'day') { if (needMe('day')) return; html = V.day(); bind = V.day.bind; }
+    else if (name === 'tj') { if (needMe('tj')) return; html = V.tj(); }
     else if (name === 'people') { html = V.people(); bind = V.people.bind; }
     else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s); }; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
