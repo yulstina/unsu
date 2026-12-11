@@ -1406,3 +1406,50 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 88px + env(safe-area-inset
 @keyframes dexIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (max-width:360px){.dpick{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.dpick .dex button{animation:none}}
+
+/* 2026-12-11 따라가기 질문: 터치 기기에서 앞 화면 탭이 다음 보기에 '눌린 것처럼' 남지 않게 */
+.opt:hover{border-color:var(--line)}
+@media (hover:hover){.opt:hover{border-color:rgba(229,198,148,.45)}}
+.mq .opt{-webkit-tap-highlight-color:transparent}
+
+/* 2026-12-11 결과 순위 카드: 제목은 보이고 내용은 흐리게 → 자세히 = 결제 시트 */
+.rkset{margin:4px 0 22px}
+.rkset h3{margin:0;font-size:18px;font-weight:800;color:var(--head);letter-spacing:-.01em}
+.rkset .rsub{margin:4px 0 12px;font-size:13.5px;color:var(--tx2)}
+.rk{--rc:var(--gold);position:relative;margin-top:10px;border:1px solid color-mix(in srgb,var(--rc) 35%,transparent);border-radius:var(--r-card,16px);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 10%,var(--card)),var(--card));overflow:hidden;animation:rkIn .5s var(--ease,ease) both}
+.rk.r1{box-shadow:0 10px 30px -14px color-mix(in srgb,var(--rc) 70%,transparent)}
+.rk.r2{--rc:var(--c-neuru,#5FB3A6);animation-delay:.08s}
+.rk.r3{--rc:var(--c-yahwa,#A88BD8);animation-delay:.16s}
+.rk .rt{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.rk .no{flex:none;padding:4px 10px;border-radius:999px;background:var(--rc);color:#1A1712;font-size:13px;font-weight:800}
+.rk.r2 .no,.rk.r3 .no{background:color-mix(in srgb,var(--rc) 28%,transparent);color:var(--rc)}
+.rk .rt b{font-size:15.5px;font-weight:700;color:var(--tx);line-height:1.4}
+.rk .rd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 14px;min-height:64px}
+.rk .rd .v{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--tx);filter:blur(6px);user-select:none;-webkit-user-select:none;pointer-events:none}
+.rk.open .rd .v{filter:none;user-select:auto;pointer-events:auto}
+.rk .more{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--rc);color:#1A1712;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px -8px var(--rc);transition:transform .15s}
+.rk .more:active{transform:scale(.95)}
+.rk .more:after{content:' 🔒';font-size:12px}
+@keyframes rkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 2026-12-11 소율: 가운데 '물어보기' = 점괘 구슬, 오로라가 계속 몽글몽글 */
+#tab .orb{margin-top:-18px;justify-content:flex-start;padding-top:0;gap:4px}
+#tab .orb .ball{position:relative;top:auto;left:auto;margin:0;width:52px;height:52px;border-radius:50%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 50% 55%,#2A1D5C 0%,#140F33 70%,#0B0A1E 100%)!important;
+  box-shadow:0 0 0 3px #121622,0 0 0 4.5px rgba(229,198,148,.7),0 8px 26px -6px rgba(140,100,255,.85),0 0 22px rgba(110,200,255,.3);animation:orbPulse 3.6s ease-in-out infinite}
+#tab .orb .ball i{display:block}
+#tab .orb .ball .au{inset:-35%;opacity:.85;filter:blur(9px);background:conic-gradient(from 0deg,#6B4BFF,#48D6C4,#FF7AB6,#F6DFA4,#7C5CFF,#48D6C4,#6B4BFF);animation:spin 7s linear infinite}
+#tab .orb .ball:before,#tab .orb .ball:after{content:'';position:absolute;z-index:1;border-radius:46% 54% 60% 40%/50% 42% 58% 50%;mix-blend-mode:screen;filter:blur(6px)}
+#tab .orb .ball:before{inset:auto;left:-10%;top:30%;width:70%;height:60%;background:radial-gradient(circle,rgba(72,214,196,.9),transparent 70%);animation:blobA 5.5s ease-in-out infinite alternate}
+#tab .orb .ball:after{left:35%;top:-5%;width:70%;height:65%;background:radial-gradient(circle,rgba(255,122,182,.85),transparent 70%);animation:blobB 6.5s ease-in-out infinite alternate}
+#tab .orb .ball .sw{z-index:2;inset:18%;animation:swirl 4s ease-in-out infinite alternate}
+#tab .orb .ball .sh{z-index:3}
+#tab a.orb{color:var(--tx2)}
+#tab a.orb[aria-current=page]{color:var(--gold)}
+#tab .orb:active .ball{transform:scale(.93)}
+@keyframes blobA{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(30%,-25%) rotate(80deg) scale(1.2)}100%{transform:translate(55%,10%) rotate(160deg) scale(.9)}}
+@keyframes blobB{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(-35%,30%) rotate(-90deg) scale(1.15)}100%{transform:translate(-15%,55%) rotate(-170deg) scale(.95)}}
+@keyframes orbPulse{50%{box-shadow:0 0 0 3px #121622,0 0 0 4.5px rgba(229,198,148,.95),0 10px 34px -4px rgba(160,120,255,1),0 0 34px rgba(110,220,255,.45)}}
+@media (prefers-reduced-motion:reduce){#tab .orb .ball,#tab .orb .ball:before,#tab .orb .ball:after,#tab .orb .ball .au,#tab .orb .ball .sw,.rk{animation:none}}
+.paybar{bottom:calc(var(--tab) + 26px + env(safe-area-inset-bottom,0px))}
+body.has-paybar #app{padding-bottom:calc(var(--tab) + 104px + env(safe-area-inset-bottom,0px))}

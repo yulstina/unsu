@@ -661,6 +661,46 @@
     else return '';
     return '<section class="peek"><small>1장 미리 읽기 · ' + esc(F.toc[0]) + '</small><p>' + s1 + ' ' + s2 + '</p><p class="blur" aria-hidden="true">' + s3 + '</p><span class="pk">이어지는 내용은 리포트에서 열려요</span></section>';
   }
+  /* 2026-12-11 소율: 결과를 구체적으로 — 무엇인지(제목)는 보여 주고 내용은 흐리게, '자세히'는 결제 시트로. 값은 모두 엔진 계산 */
+  var JOBS = [
+    { t:'내 이름으로 서는 독립 · 영업 계열', d:'1인 사업 · 영업 · 코치·트레이너 · 프리랜서', w:'사업형' },
+    { t:'말과 손재주로 표현하는 창작 계열', d:'콘텐츠 크리에이터 · 디자이너 · 강사 · 요리·뷰티', w:'프리랜서형' },
+    { t:'돈과 숫자를 굴리는 사업 · 재무 계열', d:'사업 · 유통·무역 · 재무·회계 · 부동산', w:'사업형' },
+    { t:'조직을 이끄는 관리 · 공직 계열', d:'공무원 · 관리자 · 법·행정 · 대기업 기획', w:'직장형' },
+    { t:'배우고 가르치는 전문 · 연구 계열', d:'교육 · 연구 · 상담·의료 · 출판·번역', w:'직장형' }];
+  function jobRank(r){
+    return [0, 1, 2, 3, 4].map(function(g){ var el = (r.dEl + g) % 5; return { g:g, s:r.cnt[el] + (el === r.yong ? 3 : 0) + (el === r.hee ? 1.5 : 0) - g * .01 }; })
+      .sort(function(a, b){ return b.s - a.s; }).slice(0, 3)
+      .map(function(x){ var J = JOBS[x.g]; return [J.t, J.d + ' · ' + J.w]; });
+  }
+  var TTI = ['쥐띠','소띠','호랑이띠','토끼띠','용띠','뱀띠','말띠','양띠','원숭이띠','닭띠','개띠','돼지띠'];
+  var BR_KO = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+  function brIdx(ch){ var i = BR_HAN.indexOf(ch); return i > -1 ? i : BR_KO.indexOf(ch); }
+  function loveRank(r){
+    var b = brIdx(r.pillars.day.bh); if (b < 0) return [];
+    var hap = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2][b], s1 = (b + 4) % 12, s2 = (b + 8) % 12, y0 = r.solar.y;
+    function yrs(t){ var o = []; for (var y = y0 - 9; y <= y0 + 9 && o.length < 2; y++) if (((y - 4) % 12 + 12) % 12 === t) o.push(y + '년생'); return o.join('·'); }
+    return [['마음이 편해지는 짝 · 서로 끌어안는 자리', TTI[hap] + ' · ' + yrs(hap) + ' · ' + EL_K[BR_EL[hap]] + ' 기운'],
+            ['함께 일을 키우는 짝 · 같은 쪽을 보는 자리', TTI[s1] + ' · ' + yrs(s1) + ' · ' + EL_K[BR_EL[s1]] + ' 기운'],
+            ['편하게 웃게 하는 짝 · 기운을 채워 주는 자리', TTI[s2] + ' · ' + yrs(s2) + ' · ' + EL_K[BR_EL[s2]] + ' 기운']];
+  }
+  function monthRank(r, lbl){
+    var sc = months27(r);
+    return sc.map(function(v, i){ return { m:i + 1, v:v }; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 3)
+      .map(function(x, i){ return [lbl[i], '2027년 ' + x.m + '월 · 흐름 ' + x.v + '점']; });
+  }
+  function rankHTML(k, r){
+    if (!r || !(k in { money:1, life:1, love:1, y2027:1 })) return '';
+    var op = owned(k), N = esc(callName(getMe())), sets = [];
+    if (k === 'money' || k === 'life') sets.push([N + '에게 잘 맞는 일 · 순위', '사업이 맞을까, 직장이 맞을까', jobRank(r)]);
+    if (k === 'money') sets.push(['2027년 돈이 들어오는 달 · 순위', '열두 달 흐름 점수로 골랐어요', monthRank(r, ['돈이 가장 크게 도는 달', '새 일을 벌이기 좋은 달', '모아 둔 걸 지키기 좋은 달'])]);
+    if (k === 'y2027') sets.push(['2027년 움직이기 좋은 달 · 순위', '열두 달 흐름 점수로 골랐어요', monthRank(r, ['가장 크게 열리는 달', '시작하기 좋은 달', '사람 운이 붙는 달'])]);
+    if (k === 'love') sets.push([josa(N, '과', '와') + ' 잘 맞는 사람 · 순위', '띠와 나이까지 짚어 드려요', loveRank(r)]);
+    return sets.map(function(S){ if (!S[2].length) return '';
+      return '<section class="rkset"><h3>' + S[0] + '</h3><p class="rsub">' + S[1] + '</p>' + S[2].map(function(x, i){
+        return '<div class="rk r' + (i + 1) + (op ? ' open' : '') + '"><div class="rt"><span class="no">' + (i + 1) + '순위</span><b>' + x[0] + '</b></div>' +
+          '<div class="rd"><span class="v"' + (op ? '' : ' aria-hidden="true"') + '>' + esc(x[1]) + '</span>' + (op ? '' : '<span class="sr">리포트에서 공개</span><button type="button" class="more" data-act="buy">자세히</button>') + '</div></div>'; }).join('') + '</section>'; }).join('');
+  }
   function cutHTML(k){
     var F = FL[k] || (k === 'duo' ? FL_DUO : null), t = (F && F.toc) || [];
     return '<section class="toc"><h2>리포트에 들어 있는 것 · ' + t.length + '장</h2><ol>' + t.map(function(q, i){ return '<li><span class="no">' + (i + 1) + '</span><b>' + q + '</b><i aria-hidden="true">🔒</i></li>'; }).join('') + '</ol>' +
@@ -1055,7 +1095,7 @@
       return '<div class="scr mflow">' + top + chart(r, s * 2 - 2) +
         '<div class="mstep" aria-hidden="true">' + [1, 2, 3].map(function(i){ return '<i class="' + (i <= s ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
         '<section class="mq">' + who + '<h1>' + Q.q + '</h1>' +
-        '<div class="opts">' + Q.o.map(function(o, i){ return '<button type="button" class="opt' + (cur === i ? ' on' : '') + '" data-k="' + Q.k + '" data-i="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
+        '<div class="opts">' + Q.o.map(function(o, i){ return '<button type="button" class="opt" data-k="' + Q.k + '" data-i="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
         (Q.free ? '<form class="mine" data-act="mine"><label for="mineq">고르기 어렵다면 직접 적어 주세요</label><div class="mrow"><input id="mineq" maxlength="80" placeholder="예: 다음 달에 가게를 내도 될까요" value="' + (A.ask === -1 ? esc(A.txt || '') : '') + '"><button type="submit" class="btn">확인</button></div><p class="err" id="minerr" role="alert"></p></form>' : '') +
         '<p class="tiny" style="margin-top:14px">고를 때마다 내 여덟 글자가 하나씩 켜져요.</p></section></div>';
     }
@@ -1079,8 +1119,8 @@
         '<div class="tsk"><span>' + av(c) + '</span><p><u class="hl">' + R.say + '</u></p></div>' +
         '<details class="why"><summary>왜 이렇게 풀었는지 · 근거 ' + R.why.length + '가지</summary><ol>' + R.why.map(function(w){ return '<li>' + hl(w) + '</li>'; }).join('') + '</ol><p class="tiny">근거는 모두 내 생년월일로 계산한 여덟 글자에서 나왔어요. 명리 해석은 흐름을 읽는 참고 자료이고, 결과를 약속하지는 않아요.</p></details>' +
       '</section>' +
-      '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
-        F.half(r, m).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
+      '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' + rankHTML(key, r) +
+        F.half(r, m).filter(function(h){ return !(r && /돈이 들어오는 달|돈이 되는 일|맞는 일 1|가장 좋은 달|그 사람의 띠/.test(h[0])); }).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
         (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">리포트 전체 읽기' + ARR + '</a>' :
         '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML() +
         '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
@@ -1095,7 +1135,7 @@
     var H = '#/r/' + key + '?s=';
     $app.querySelectorAll('.opt[data-k]').forEach(function(b){ b.onclick = function(){
       var A = fAns(key); A[b.dataset.k] = +b.dataset.i; if (b.dataset.k === 'ask') delete A.hit; ls('v2_f_' + key, A);
-      b.classList.add('on'); setTimeout(function(){ go(H + (s + 1)); }, 260);
+      b.classList.add('on'); b.blur(); setTimeout(function(){ go(H + (s + 1)); }, 260);
     }; });
     var mine = $app.querySelector('[data-act=mine]');
     if (mine) mine.onsubmit = function(e){ e.preventDefault();
@@ -1105,8 +1145,7 @@
       var A = fAns(key); A.ask = -1; A.txt = t.slice(0, 80); delete A.hit; ls('v2_f_' + key, A); go(H + (s + 1)); };
     $app.querySelectorAll('.opt[data-hit]').forEach(function(b){ b.onclick = function(){ var A = fAns(key); A.hit = b.dataset.hit === '1'; ls('v2_f_' + key, A); go(H + '6'); }; });
     if (s === 4){ clearTimeout(V.flow.t); V.flow.t = setTimeout(function(){ if (location.hash.indexOf(key + '?s=4') > -1) location.replace(H + '5'); }, 4200); }
-    var buy = $app.querySelector('[data-act=buy]');
-    if (buy) buy.onclick = function(e){ e.preventDefault(); sheetOpen(key); };
+    $app.querySelectorAll('[data-act=buy]').forEach(function(buy){ buy.onclick = function(e){ e.preventDefault(); sheetOpen(key); }; });
   };
 
   /* ---------------- 우리 둘 궁합 (#/r/duo?s=0..2) — 2026-12-09 '만드는 중' 화면 대신 실제 흐름 ----------------
@@ -1228,7 +1267,7 @@
   function payBar(){
     var old = document.getElementById('paybar'); if (old) old.remove();
     document.body.classList.remove('has-paybar'); if (payIO){ payIO.disconnect(); payIO = null; }
-    var b = $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
+    var b = $app.querySelector('a[data-act=buy]') || $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
     var m = /([\d,]+원)/.exec(b.textContent), bar = document.createElement('div');
     bar.id = 'paybar'; bar.className = 'paybar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '리포트 열기');
     bar.innerHTML = '<span class="t"><small>여기까지 무료 · 나머지 전부</small><b>' + (m ? m[1] : '') + '</b></span><button type="button" class="btn">전체 열기' + ARR + '</button>';
