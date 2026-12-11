@@ -2211,3 +2211,67 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.pastin small .newb,.pastin .ring2{animation:none!important}.ld p{opacity:1;animation:none}.ld .ldimg img{animation:none}}
 .pastin .ring2 i{mix-blend-mode:normal;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 50%,rgba(255,240,205,.55),rgba(255,240,205,0) 58%),radial-gradient(circle,transparent 58%,rgba(110,70,25,.55) 100%)}
 .rk a.more{text-decoration:none}
+/* 2026-12-12 소율: 홈 카드 — 금테두리 + 캐릭터 얼굴 + '보기' 알약으로 누르고 싶게 */
+.quick.gq a.gt{min-height:132px;padding:16px 14px 14px;overflow:hidden;isolation:isolate;border:0;
+  background:radial-gradient(120% 90% at 100% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 60%),linear-gradient(160deg,#241a32,#160f20)}
+.quick.gq a.gt:before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:linear-gradient(135deg,#FFE6A8,#B8873A 30%,#FFF3CF 50%,#C99A4A 70%,#FFE6A8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.quick.gq a.gt:after{content:none}
+.quick.gq .gt i{font-size:28px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.quick.gq .gt b{font-size:15.5px;position:relative;z-index:1}
+.quick.gq .gt small{position:relative;z-index:1;max-width:70%}
+.quick.gq .gt .gf{position:absolute;right:-8px;bottom:-8px;width:64px;height:64px;border-radius:50%;overflow:hidden;opacity:.9;box-shadow:0 0 0 2px rgba(243,203,114,.55),0 8px 18px -6px rgba(0,0,0,.7);z-index:0}
+.quick.gq .gt .gf img{width:100%;height:100%;object-fit:cover}
+.quick.gq .gt em{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-style:normal;font-size:12.5px;font-weight:800;color:#1A1220;background:var(--gold-grad);position:relative;z-index:1}
+.quick.gq .gt em svg{width:12px;height:12px}
+.quick.gq .gt:active{filter:brightness(1.1)}
+/* 오늘의 뽑기 배너 */
+.drawin{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:18px 16px;border-radius:20px;overflow:hidden;isolation:isolate;text-decoration:none;color:var(--head);
+  background:radial-gradient(90% 120% at 0 0,rgba(196,163,240,.28),transparent 60%),radial-gradient(80% 120% at 100% 100%,rgba(247,198,218,.25),transparent 60%),#1d1428}
+.drawin:before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--ga),#FFE6A8,#F7C6DA,#C4E9F2,#D9CBF8,#F3CB72,#FFE6A8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:gaSpin 6s linear infinite}
+.drawin .dcs{flex:none;position:relative;width:78px;height:70px}
+.drawin .dcs i{position:absolute;top:6px;width:40px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--han);font-size:18px;color:#1A1220;background:var(--gold-grad);box-shadow:0 6px 14px -6px rgba(0,0,0,.8),inset 0 0 0 2px rgba(255,255,255,.35)}
+.drawin .dcs i:nth-child(1){left:0;transform:rotate(-10deg)}.drawin .dcs i:nth-child(2){left:19px;top:2px;z-index:1}.drawin .dcs i:nth-child(3){left:38px;transform:rotate(10deg)}
+.drawin .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.drawin small{font-size:12px;font-weight:800;color:#E5D6FF}
+.drawin b{font-family:var(--serif);font-size:20px}
+.drawin .t>span{font-size:13px;color:var(--sub);line-height:1.45}
+.drawin .gf{position:absolute;right:-10px;top:-10px;width:56px;height:56px;border-radius:50%;overflow:hidden;opacity:.55}
+.drawin .gf img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.drawin:before{animation:none}}
+/* 뽑기 화면: 세 장 뒤집기 */
+.dcards{display:grid;grid-template-columns:1fr;gap:12px}
+.dc3{position:relative;min-height:150px;border:0;padding:0;border-radius:18px;background:none;cursor:pointer;perspective:900px;font:inherit;color:inherit;text-align:left}
+.dc3 .bk,.dc3 .fr{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.dc3 .bk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(80% 100% at 50% 0,rgba(255,240,200,.25),transparent 60%),linear-gradient(150deg,#3a2650,#1c1328);box-shadow:inset 0 0 0 1.5px rgba(243,203,114,.7)}
+.dc3 .bk i{font-style:normal;font-family:var(--han);font-size:40px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dc3 .bk small{font-size:12.5px;color:var(--gold3)}
+.dc3 .fr{transform:rotateY(180deg);display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:linear-gradient(160deg,#2a1f38,#171021);box-shadow:inset 0 0 0 1.5px rgba(243,203,114,.55)}
+.dc3.on .bk{transform:rotateY(-180deg)}.dc3.on .fr{transform:rotateY(0)}
+.dc3 .fr small{font-size:12.5px;font-weight:800;color:var(--gold3)}
+.dc3 .fr b{font-family:var(--han);font-size:30px;line-height:1.1;color:var(--gold)}
+.dc3 .fr em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--head)}
+.dc3 .fr>span{font-size:14px;line-height:1.55;color:var(--tx);word-break:keep-all}
+@media (prefers-reduced-motion:reduce){.dc3 .bk,.dc3 .fr{transition:none}}
+/* 별자리 */
+.zhero{text-align:center;padding:10px 20px 6px}
+.zhero .zg{display:block;font-size:72px;line-height:1.1;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.zhero small{font-size:12.5px;color:var(--sub)}
+.zhero h1{margin:6px 0 8px;font-family:var(--serif);font-size:28px;color:var(--head)}
+.ztags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ztags i{font-style:normal;font-size:13px;color:var(--gold3)}
+.zcard{position:relative;padding:18px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1.5px rgba(243,203,114,.45)}
+.zsc{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}.zsc b{font-family:var(--serif);font-size:40px;color:var(--gold)}.zsc small{font-size:13px;color:var(--sub)}.zsc em{margin-left:auto;font-style:normal;color:var(--gold);letter-spacing:2px}
+.zdl{margin:14px 0 0;display:grid;gap:8px}.zdl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.zdl dt{font-size:13px;color:var(--sub)}.zdl dd{margin:0;font-size:14px;font-weight:700;color:var(--head);text-align:right}
+.zbl{margin:12px 0 14px;font-size:14px;line-height:1.7;color:var(--tx2)}
+.zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zgrid a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--head)}
+.zgrid a span{font-size:24px;color:var(--gold)}.zgrid a b{font-size:13px}.zgrid a small{font-size:11px;color:var(--gold3)}
+.zgrid a[aria-current]{border-color:rgba(243,203,114,.7);background:rgba(243,203,114,.08)}
+.dc3{min-height:184px}
+.home3 .care a{border:0;isolation:isolate}
+.home3 .care a:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;background:linear-gradient(135deg,#FFE6A8,#B8873A 30%,#FFF3CF 50%,#C99A4A 70%,#FFE6A8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.home3 .care a{background:radial-gradient(110% 80% at 100% 0,color-mix(in srgb,var(--cc) 32%,transparent),transparent 62%),linear-gradient(160deg,#241a32,#160f20)}
+.home3 .care a:before{display:none}
+.zhero .zg{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--gold);font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2',var(--sans);text-shadow:0 0 24px rgba(243,203,114,.45)}
+.zgrid a span,.zdl dd{font-variant-emoji:text}
