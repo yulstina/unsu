@@ -145,10 +145,12 @@ ${d.html()}
       luck: '<path d="M11 3.5l1.9 4.9 4.9 1.9-4.9 1.9L11 17.1l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M18.5 14.5l.75 2 2 .75-2 .75-.75 2-.75-2-2-.75 2-.75z"/>',
       my: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>'
     };
-    const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
-    const tab = ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '리포트') +
+    /* 2026-12-12 소율: 아이콘은 자개(진주빛 무지개) 선, 고르면 자개로 채움 */
+    const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="url(#nacreI)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
+    const tab = '<svg class="nacdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="nacreI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D3E4"/><stop offset=".3" stop-color="#CFE9F2"/><stop offset=".55" stop-color="#DCD0F8"/><stop offset=".8" stop-color="#F6E4BD"/><stop offset="1" stop-color="#BDE6D6"/></linearGradient></defs></svg>' +
+      ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '사주풀이') +
       '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
-      ti('#/lucky', 'luck', '오늘 행운') + ti('#/my', 'my', '내 리포트');
+      ti('#/lucky', 'luck', '오늘 행운') + ti('#/my', 'my', '보관함');
     const QR = fs.readFileSync(path.join(ROOT, 'src/img/qr-woonijoa.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
     fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
     fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
