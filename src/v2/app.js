@@ -322,6 +322,7 @@
         '<div class="ftabs" role="tablist" aria-label="따라갈 캐릭터">' + FOLLOW.map(function(f, i){ var c = CAST[f.c]; return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-ft="' + i + '" style="--acc:var(--c-' + c.id + ')">' + av(c) + '<span>' + esc(c.short) + '</span></button>'; }).join('') + '</div>' +
         '<div class="follow" id="follow">' + FOLLOW.map(function(f, i){ return followSlide(f, me, r, i); }).join('') + '</div>' +
         '<div class="fdots" aria-hidden="true">' + FOLLOW.map(function(f, i){ return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div></section>' +
+      (me ? '<section class="sec" style="padding-left:0;padding-right:0"><a class="pastin" href="#/past">' + dust(12, 5) + '<span class="ring" aria-hidden="true"></span><span class="ring2" aria-hidden="true"></span><small>✦ 새로 열림 · 무료</small><b>천 년 전, 나는 누구였을까</b><p>서월의 거울로 내 여덟 글자에 남은 전생을 비춰 봐요.</p><span class="go">전생의 거울 보기' + ARR + '</span></a></section>' : '') +
       '<section class="sec" aria-labelledby="dh">' + h2('<span id="dh">우니·조아가 챙긴 오늘</span>') + '<div class="daily">' + uni + joa + '</div>' +
         (L ? '<a class="lockline" href="#/r/life?s=1"><span class="t"><small>서월이 이어서 알려 드려요</small><b>이 숫자의 기운이 가장 크게 열리는 해는 ' + mask('0000년') + '이에요</b></span><span class="lk" aria-hidden="true">' + ARR + '</span></a>' : '') + '</section>' +
       '<section class="sec">' + h2('리포트 서가') + '<p class="note" style="margin:-6px 0 12px">모두 무료 풀이부터 보고, 마음에 들 때만 열어요.</p><div class="shelf">' + shelf + '</div>' + dealHTML() + '</section>' +
@@ -334,6 +335,81 @@
         CAST.map(function(c, i){ return '<a href="#/cat/' + i + '" style="--acc:var(--c-' + c.id + ')">' + arch(c) + '<strong>' + esc(c.name) + '</strong><i class="epi">' + esc(c.epi) + '</i><small>' + esc(c.area) + '</small></a>'; }).join('') + '</div></section>' +
       (KCH ? '<section class="sec"><a class="row dash" href="' + KCH + '" target="_blank" rel="noopener" data-act="kakao"><span class="t"><b>우니조아 소식을 카톡으로</b><small>새 풀이와 절기 소식을 보내 드려요</small></span><em>채널 추가</em></a></section>' : '') +
       foot() + '</div>';
+  };
+  /* ---------------- 2026-12-11 23시 소율: 전생 체험 (무료 · 금빛 연출) ----------------
+     값은 모두 내 여덟 글자에서 나온다: 시대 = 일간·년지, 신분 = 일간 오행 × 일지, 재능 = 가장 많은 기운, 인연 = 일지 육합 띠,
+     가져온 물건 = 용신, 지금과의 고리 = jobRank 1순위. '이번 생 숙제'만 평생 사주(유료)에서 열린다 */
+  var PAST_ERA = ['신라 서라벌', '백제 사비성', '고구려 국내성', '발해 상경', '고려 개경', '고려 벽란도 포구', '조선 한양', '조선 동래 포구'];
+  var PAST_ROLE = [
+    [['약초를 캐던 의원', '醫員'], ['아이들을 가르치던 서당 훈장', '訓長'], ['궁궐 정원을 돌보던 원정', '園丁']],
+    [['궁중 잔치의 악사', '樂師'], ['단청을 그리던 화원', '畫員'], ['등불 축제를 이끌던 연희패 우두머리', '演戲']],
+    [['가마에 불을 지키던 도공', '陶工'], ['큰 객주를 꾸리던 상인', '客主'], ['마을 곳간을 지키던 촌주', '村主']],
+    [['왕의 곁을 지키던 무관', '武官'], ['금박 장신구를 만들던 장인', '金匠'], ['송사를 가리던 관리', '刑吏']],
+    [['비단길을 오가던 역관', '譯官'], ['별을 읽던 관상감 관원', '觀象'], ['먼 바다를 건너던 선장', '船長']]];
+  var PAST_TXT = [
+    '사람을 살리고 키우는 일을 했어요. 누군가 아프거나 길을 잃으면 가장 먼저 당신을 찾아왔어요.',
+    '사람들의 눈과 귀를 즐겁게 했어요. 당신이 들어서면 자리가 환해진다는 말을 늘 들었어요.',
+    '사람과 물건이 모이는 자리를 지켰어요. 믿을 만하다는 이름 하나로 평생을 살았어요.',
+    '흐트러진 것을 바로잡고 끝을 맺는 일을 했어요. 말보다 결과로 증명하던 사람이었어요.',
+    '먼 곳의 말과 소식을 잇는 일을 했어요. 남들이 모르는 것을 먼저 알아채던 사람이었어요.'];
+  var PAST_TAL = ['기르고 가르치는 손', '사람을 끄는 말과 빛', '버티고 모으는 힘', '끝맺는 결단', '읽고 꿰뚫는 눈'];
+  var PAST_ITEM = ['손때 묻은 약초 주머니', '붉은 비단 등불', '흙빛 찻사발', '은빛 노리개', '먹 향 밴 붓 한 자루'];
+  function pastOf(r){
+    var y = r.pillars.year && r.pillars.year.bh ? brIdx(r.pillars.year.bh) : 0, b = brIdx(r.pillars.day.bh), sh = String(r.pillars.day.sh || '').charCodeAt(0) || 0;
+    var role = PAST_ROLE[r.dEl][(b < 0 ? 0 : b) % 3], top = 0; for (var i = 1; i < 5; i++) if (r.cnt[i] > r.cnt[top]) top = i;
+    var hap = b < 0 ? 0 : [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2][b], job = jobRank(r)[0];
+    return { era:PAST_ERA[(sh + Math.max(y, 0)) % 8], role:role[0], han:role[1], txt:PAST_TXT[r.dEl], tal:PAST_TAL[top], tie:TTI[hap], item:PAST_ITEM[r.yong], weak:EL_K[weakEl(r)], job:job ? job[0] : '' };
+  }
+  function dust(n, seed){ var h = ''; for (var i = 0; i < n; i++){ var a = (i * 37 + (seed || 7)) % 100; h += '<i style="--x:' + a + '%;--d:' + (i * .45 % 5).toFixed(2) + 's;--t:' + (4 + i % 4) + 's;--s:' + (2 + i % 3) + 'px;--w:' + ((i % 2 ? -1 : 1) * (6 + i % 18)) + 'px"></i>'; } return '<span class="gdust" aria-hidden="true">' + h + '</span>'; }
+  V.past = function(s){
+    var me = getMe(), r = calc(me); if (!r) return V.soon('past');
+    var head = '<div class="phead"><a href="#/" aria-label="홈으로">‹</a><span>서월의 거울 · 전생 체험</span></div>';
+    if (+s !== 1){
+      var zod = '子丑寅卯辰巳午未申酉戌亥'.split('').map(function(c, i){ return '<i style="--i:' + i + '">' + c + '</i>'; }).join('');
+      return '<div class="scr past">' + dust(26, 3) + head +
+        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>서월이 거울에 비춰 드릴게요.</p>' +
+        '<button type="button" class="mirror" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="rim"></span><span class="zod" aria-hidden="true">' + zod + '</span><span class="glass"><span class="swirl"></span></span>' +
+        '<span class="face" aria-hidden="true"><b>前生</b>길게 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" style="--len:308"/></svg></button>' +
+        '<p class="hint">거울을 꾹 누르고 있어 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
+    }
+    var P = pastOf(r), life = PROD.life;
+    return '<div class="scr past">' + dust(18, 11) + head +
+      '<div class="pres"><div class="rv2" style="--d:.1s"><article class="pcard tilt" id="pcard"><span class="foil" aria-hidden="true"></span><span class="era">' + esc(P.era) + '</span>' +
+        '<b class="who">' + esc(P.role) + '</b><span class="han" aria-hidden="true">' + P.han + '</span><p>' + esc(P.txt) + '</p><span class="seal" aria-hidden="true">前</span></article></div>' +
+      '<div class="pgrid rv2" style="--d:.5s"><div><small>지난 생의 재능</small><b>' + esc(P.tal) + '</b></div><div><small>은혜를 입은 인연</small><b>' + esc(P.tie) + '</b></div>' +
+        '<div><small>이번 생에 가져온 것</small><b>' + esc(P.item) + '</b></div><div><small>다 못 채운 기운</small><b>' + esc(P.weak) + ' 기운</b></div></div>' +
+      (P.job ? '<section class="plink rv2" style="--d:.8s"><small>그래서 지금도</small><b>' + esc(P.job) + '이 잘 맞아요</b><p>' + esc(P.role) + '로 쌓은 감각이 이번 생에도 남아 있어요. 처음 해 보는 일인데 낯설지 않았다면, 그때 익힌 손이 기억하는 거예요.</p></section>' : '') +
+      '<section class="plock rv2" style="--d:1.1s"><small>서월이 이어서 읽어 드려요</small><b>이번 생에 남은 숙제 하나</b><p class="bl" aria-hidden="true">지난 생에 끝내 말하지 못한 한마디가 있어요. 그 말을 꺼내는 해가 오면 막혀 있던 일이 한꺼번에 풀려요.</p>' +
+        '<a class="btn" href="#/r/life" data-act="buy" data-past="1">평생 사주에서 숙제 열기 · ' + life.price + ARR + '</a></section>' +
+      '<div class="pact rv2" style="--d:1.3s"><button type="button" class="btn ghost" data-act="share">전생 공유하기</button><a class="btn ghost" href="#/past">거울 다시 보기</a></div></div>' + foot() + '</div>';
+  };
+  V.past.bind = function(s){
+    if (+s === 1){
+      var pc = document.getElementById('pcard'); if (pc) setTimeout(function(){ pc.classList.add('on'); }, 60);
+      var b = $app.querySelector('[data-past]'); if (b) b.onclick = function(e){ e.preventDefault(); track('past_life_unlock'); sheetOpen('life'); };
+      track('view_past_life'); return;
+    }
+    var m = document.getElementById('mirror'); if (!m) return;
+    var p = 0, t0 = 0, raf = 0, down = false, done = false, DUR = RM ? 300 : 1600;
+    function setP(v){ p = v; m.style.setProperty('--p', v.toFixed(3)); }
+    function open(){
+      if (done) return; done = true; m.classList.remove('hold'); m.classList.add('burst'); buzz([18, 40, 26]);
+      if (!RM){ var v = document.createElement('div'); v.className = 'pveil'; document.body.appendChild(v); setTimeout(function(){ v.remove(); }, 1300);
+        var rc = m.getBoundingClientRect(); sparks(rc.left + rc.width / 2, rc.top + rc.height / 2, 28, 180); }
+      setTimeout(function(){ location.replace('#/past?s=1'); }, RM ? 50 : 750);
+    }
+    function tick(ts){
+      if (!t0) t0 = ts; var dt = ts - t0; t0 = ts;
+      setP(Math.max(0, Math.min(1, p + (down ? dt / DUR : -dt / 500))));
+      if (down && Math.random() < .35){ var rc = m.getBoundingClientRect(), a = Math.random() * 6.283; sparks(rc.left + rc.width / 2 + Math.cos(a) * rc.width * .48, rc.top + rc.height / 2 + Math.sin(a) * rc.height * .48, 1, 30); }
+      if (p >= 1) return open();
+      if (down || p > 0) raf = requestAnimationFrame(tick); else raf = 0;
+    }
+    function start(e){ if (done) return; if (e && e.preventDefault) e.preventDefault(); down = true; m.classList.add('hold'); buzz(8); if (!raf){ t0 = 0; raf = requestAnimationFrame(tick); } }
+    function stop(){ down = false; m.classList.remove('hold'); if (!raf && p > 0){ t0 = 0; raf = requestAnimationFrame(tick); } }
+    m.addEventListener('pointerdown', start); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
+    m.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
   };
   /* 우니의 편지: 접힌 편지가 펼쳐지며 오늘 운세 전문이 나온다(DAILY.today = 예전 앱과 같은 일진 계산) */
   function letterOpen(){
@@ -1348,6 +1424,61 @@
     if (buy) buy.onclick = function(e){ e.preventDefault(); sheetOpen('duo'); };
   };
 
+  /* ---------------- 2026-12-11 23시: 모션 층 (MO) ----------------
+     스크롤 등장(.rv) · 기울기+자개 반사(.tilt) · 탭 금가루 · 탭 표시 알약 · 스크롤 시차(--sy) · 숫자 굴리기.
+     transform/opacity만 쓰고, 동작 줄이기면 아무것도 안 건다 */
+  function buzz(p){ try { if (!RM && navigator.vibrate) navigator.vibrate(p); } catch(e){} }
+  function sparks(x, y, n, dist){
+    if (RM || document.documentElement.getAttribute('data-perf') === 'lite') return;
+    var C = ['#F7C6DA', '#C4E9F2', '#D9CBF8', '#FBE5BF'];
+    for (var i = 0; i < n; i++){ var e = document.createElement('i'), a = Math.random() * 6.283, d = (dist || 40) * (.5 + Math.random() * .7);
+      e.className = 'spk' + (i % 3 === 2 ? ' n' : ''); e.style.left = x + 'px'; e.style.top = y + 'px';
+      e.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d - 10).toFixed(1) + 'px'); e.style.setProperty('--c', C[i % 4]);
+      document.body.appendChild(e); setTimeout(function(el){ return function(){ el.remove(); }; }(e), 800); }
+  }
+  var MO = { io:null };
+  MO.init = function(){
+    var ticking = false;
+    function onScroll(){ if (ticking) return; ticking = true; requestAnimationFrame(function(){ ticking = false; var y = window.scrollY || 0;
+      document.body.classList.toggle('scrolled', y > 24); if (!RM) document.documentElement.style.setProperty('--sy', Math.min(y, 700)); }); }
+    window.addEventListener('scroll', onScroll, { passive:true });
+    document.addEventListener('pointerdown', function(e){
+      var t = e.target.closest && e.target.closest('.btn,.dbtn,.pastin,.ftabs button,#tab a,.opt,.plan,.care a,.quick a');
+      if (!t) return; sparks(e.clientX, e.clientY, t.matches('.btn,.pastin') ? 10 : 6, t.matches('.btn,.pastin') ? 46 : 30); if (t.matches('.btn')) buzz(6);
+    }, { passive:true });
+    var tab = document.getElementById('tab'); if (tab && !tab.querySelector('.tind')){ var ind = document.createElement('span'); ind.className = 'tind'; ind.setAttribute('aria-hidden', 'true'); tab.insertBefore(ind, tab.firstChild); }
+    window.addEventListener('resize', MO.tab);
+  };
+  MO.tab = function(){
+    var tab = document.getElementById('tab'), ind = tab && tab.querySelector('.tind'); if (!ind) return;
+    var a = tab.querySelector('a[aria-current=page]');
+    if (!a || a.classList.contains('orb')){ ind.classList.remove('on'); return; }
+    var w = Math.min(64, a.offsetWidth - 8); ind.style.width = w + 'px'; ind.style.setProperty('--tx', (a.offsetLeft + (a.offsetWidth - w) / 2) + 'px'); ind.classList.add('on');
+  };
+  MO.after = function(){
+    MO.tab();
+    if (RM || !window.IntersectionObserver) return;
+    if (MO.io) MO.io.disconnect();
+    MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
+    var groups = '.daily,.shelf,.care,.quick,.cast,.pgrid,.plans,.toc ol,.rank,.elbars';
+    $app.querySelectorAll(groups).forEach(function(g){ Array.prototype.forEach.call(g.children, function(c, i){ c.classList.add('rv'); c.style.setProperty('--rd', (i % 6) * .07 + 's'); MO.io.observe(c); }); });
+    $app.querySelectorAll('.scr>section:not(.followsec),.sec>.h2row,.sec>p,.sec>.lockline,.sec>.row,.sec>.pastin,.chap,.peek,.mhalf>*').forEach(function(c){
+      if (c.classList.contains('rv') || c.closest('.rv') || c.querySelector(groups)) return; c.classList.add('rv'); MO.io.observe(c); });
+    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) $app.querySelectorAll('.pastin,.dcard,.fslide .stage,.pcard').forEach(MO.tilt);
+    $app.querySelectorAll('.score em').forEach(function(e){ MO.count(e); });
+  };
+  MO.tilt = function(el){
+    el.classList.add('tilt'); if (!el.querySelector(':scope>.shine')){ var s = document.createElement('span'); s.className = 'shine'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
+    el.addEventListener('pointermove', function(e){ var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add('hot'); el.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg'); el.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg');
+      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
+    el.addEventListener('pointerleave', function(){ el.classList.remove('hot'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  };
+  MO.count = function(root){
+    var list = root.matches && root.matches('.score em') ? [root] : root.querySelectorAll ? root.querySelectorAll('.score em') : [];
+    Array.prototype.forEach.call(list, function(e){ if (e.dataset.cn) return; var v = parseInt(e.textContent, 10); if (isNaN(v)) return; e.dataset.cn = 1;
+      var t0 = 0; function f(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900); e.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); } requestAnimationFrame(f); });
+  };
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, lucky:3, my:4 };
   function route(){
@@ -1366,13 +1497,24 @@
     else if (name === 'rit') { if (needMe('rit')) return; html = V.rit(); bind = V.rit.bind; }
     else if (name === 'day') { if (needMe('day')) return; html = V.day(); bind = V.day.bind; }
     else if (name === 'people') { html = V.people(); bind = V.people.bind; }
+    else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s); }; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
     else if (name === 'r' && arg === 'duo') { if (needMe('r/duo')) return; html = V.duo(params.s); bind = function(){ V.duo.bind(params.s); }; }
     else if (name === 'r' && FL[arg]) { if (needMe('r/' + arg)) return; html = V.flow(arg, params.s); bind = function(){ V.flow.bind(arg, params.s); }; }
     else if (name === 'r') html = V.soon(arg);
     else { html = V.home(); bind = V.home.bind; }
     var prev = route.last; route.last = location.hash;
+    /* 화면 전환: 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 (View Transitions, 없으면 .enter 애니메이션) */
+    var stk = route.stk || (route.stk = []), hi = stk.lastIndexOf(location.hash), dir = hi > -1 && hi < stk.length - 1 ? 'back' : 'fwd';
+    if (dir === 'back') stk.length = hi + 1; else if (stk[stk.length - 1] !== location.hash) stk.push(location.hash);
+    if (stk.length > 30) stk.shift();
+    document.documentElement.setAttribute('data-dir', dir);
+    var moving = prev && prev !== location.hash && !RM;
+    if (moving && document.startViewTransition && !document.hidden){ try { document.startViewTransition(function(){ apply(); }); return; } catch(e){} }
+    apply();
+    function apply(){
     $app.innerHTML = html;
+    if (moving && !document.startViewTransition){ $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
     $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
@@ -1382,7 +1524,9 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보' }[name] || '사주 리포트');
+    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
+    MO.after();
+    }
   }
   /* 2026-12-11 결제 쉽게: 무료 풀이 결과 화면에서 결제 버튼이 화면 밖에 있으면, 탭 위에 가격과 '전체 열기'가 붙은 줄을 띄운다.
      누르면 같은 버튼을 누른 것과 같다(결제 시트 → 토스). 버튼이 보이면 줄은 숨는다 */
@@ -1473,5 +1617,6 @@
     document.addEventListener('click', function(e){ if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     document.addEventListener('dragstart', function(e){ if (e.target.closest && e.target.closest(ROWS)) e.preventDefault(); });
   })();
+  MO.init();
   route();
 })();
