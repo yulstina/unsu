@@ -1,7 +1,7 @@
 /**
  * POST /api/chat — 우니에게 묻기 (채팅형 AI 사주 상담)
  * body: {
- *   q: string (4~200자), topic: 'love'|'work'|'money'|'people'|'day'|'etc' (칩에서 고른 기본값),
+ *   q: string (개편판 10~600자, 예전 앱 4~600자), topic: 'love'|'work'|'money'|'people'|'day'|'etc' (칩에서 고른 기본값),
  *   name: 호칭, birth: { y, m, d, cal, leap, hour, minute, unknown, gender, corr } — 원국은 서버가 엔진으로 다시 계산한다,
  *   hist?: [{ q, a }] (최근 2개)
  * }
@@ -15,19 +15,29 @@
  */
 const AI = require('./_lib/saju-ai');
 const TXT = require('../src/textcheck.js');   /* 반복·자모·무의미 글자 검사(앱과 같은 규칙) */
+const DREAM = require('../src/dream.js');     /* 야화(꿈)는 꿈 사전 상징을 근거로 쓴다 */
 
-const BAN = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|개새|지랄|미친놈|미친년|느금|니애미|애미|섹스)/;
+const BAN = /(씨발|씨바|시발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|개새|개색|지랄|ㅈㄹ|미친놈|미친년|느금|니애미|애미|섹스|보지|자지|창녀|꺼져|닥쳐|뒤져|죽여버|한남|김치녀|틀딱)/;
 const PHONE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
 const RRN = /\d{6}[-\s]?[1-4]\d{6}/;
 const TOPIC = { love: '연애', marry: '결혼', work: '일·직장', study: '시험·공부', money: '돈', people: '인간관계', family: '가족', mind: '마음', move: '이사·이동', self: '나라는 사람', day: '오늘 하루', etc: '그 밖의 고민' };
 /* 개편판(v2) 캐릭터 5명 — body.who. 없으면 예전 마스코트 '우니'(옛 화면 그대로) */
 const PERSONA = {
-  reader: { name: '별을 읽는 여인', i: '이', tone: '차분하고 신비로운 해요체. 결론은 또렷하게 먼저 말하고, 시기(몇 월·어느 계절)가 보이면 짚어 줘요.' },
-  dory: { name: '적사 도령', i: '이', tone: '다정하고 정중한 해요체. 인연을 실에 빗대어 말하길 좋아하지만 과장하지 않아요.' },
-  neuru: { name: '금거북 느루', i: '가', tone: '느긋하고 지혜로운 해요체. 서두르지 말라고 다독이며, 움직일 때와 기다릴 때를 나눠 말해요.' },
-  yahwa: { name: '구미호 야화', i: '가', tone: '나른하고 은근한 해요체. 꿈과 마음속 장면을 읽어 주듯 말하되 겁주지 않아요.' },
+  reader: { name: '천계신녀', i: '가', tone: '차분하고 신비로운 해요체. 금빛 별가루로 여덟 글자를 비추듯 말하고, 결론은 또렷하게 먼저, 시기(몇 월·어느 계절)가 보이면 짚어 줘요.' },
+  dory: { name: '적사도령', i: '이', tone: '하오체("~하오", "~이오", "~구려"). 눈을 가리고 붉은 실을 읽는 사랑의 신답게 인연을 실에 빗대어 말하되 과장하지 않아요. 이름 뒤에 "님"을 붙이지 않고 "그대"라고 불러요.' },
+  neuru: { name: '느루', i: '가', tone: '반말, 짧고 직설적("~해", "~야", "돌려 말 안 할게"). 돈과 일의 흐름을 딱 짚어 주되 무례하거나 비꼬지 않아요. 이름 뒤에 "님"을 붙이지 않아요.' },
+  yahwa: { name: '야화', i: '가', tone: '느릿하고 나른한 구미호 말투의 해요체. 상대를 "당신"이라 부르고, 문장은 짧게 끊으며 말끝을 "…"로 흐리거나 가끔 "후후"로 웃어요. 꼬리·손거울·달빛·안개 같은 비유를 한 답에 한두 번만 써요. 살짝 놀리듯 속삭이지만 겁주지 않아요. 천계신녀처럼 공손하거나 사전처럼 딱딱하게 "~를 의미합니다"라고 말하지 않아요.' },
   unijoa: { name: '우니와 조아', i: '가', tone: '밝고 다정한 해요체. 우니(보라 망토 토끼)와 조아(분홍 망토 토끼) 둘이 함께 말하듯 "우리"라고 해요. 오늘 하루에 할 수 있는 작은 일을 챙겨 줘요.' }
 };
+/* 2026-12-12 소율: 꿈은 문맥을 다 읽고 더 길게. 상황에 따라 길몽·흉몽이 갈리는 점, 주의와 조언은 흐르듯 말하고, 정확한 때는 리포트 몫으로 남긴다 */
+const DREAM_RULE = `
+이번 질문은 꿈 이야기예요. 이때는 아래 방식이 위 '답하는 방식'보다 먼저예요.
+- 3~5개 문단, 전체 450~700자. 적어 준 장면을 순서대로 짚어서, 무엇이 나왔고 어떻게 됐는지 문맥을 읽어요.
+- 같은 꿈도 상황과 꿈속 기분에 따라 길몽·흉몽이 갈린다는 걸 자연스럽게 말하고, 이 사람의 꿈은 어느 쪽에 가까운지 이유와 함께 말해요.
+- [꿈 사전 참고]의 상징 풀이를 근거로 쓰고, [사주 원국]과 한 가지 이어 줘요.
+- 마지막 문단은 주의할 점과 조언을 경고처럼 따로 세우지 말고 이야기 흐름 속에 부드럽게 녹여요.
+- 꿈이 현실로 맞아떨어지는 정확한 달·날짜는 말하지 말고 "그 때는 거울을 더 기울여야 보여요"처럼 남겨 둬요.
+- 숫자는 쓰지 않아요(숫자는 화면에 따로 있어요).`;
 /* 명리 참고 사전은 기본 6주제로 고른다(2026-11-23 주제 확장: 새 주제는 가까운 기본 주제의 지식을 쓴다) */
 const BASE = { marry: 'love', study: 'work', family: 'people', mind: 'etc', move: 'etc', self: 'etc' };
 
@@ -50,7 +60,8 @@ const SYSTEM_BODY = `채팅 화면에서 사용자의 사주를 근거로 고민
 - 첫 문단: 질문에 바로 답해요(예/아니오, 좋다/조심 같은 결론 먼저).
 - 가운데 문단: 사주 근거 한두 가지를 쉬운 말로. 예) "일간이 계수(맑은 물)라서", "올해는 정관의 해라서", "목 기운이 없어서". 근거 없는 말은 하지 않아요.
 - 마지막 문단: 오늘이나 이번 주에 해 볼 수 있는 작은 행동 하나.
-- 전체 250~380자. 다정한 해요체, 친구처럼 편하지만 예의 있게. 이모지·마크다운·목록 기호는 쓰지 않아요.
+- 전체 250~420자. 말투는 맨 앞에 정한 캐릭터 말투를 끝까지 지켜요(아래 예시는 형식만 참고). 이모지·마크다운·목록 기호는 쓰지 않아요.
+- 첫 글자부터 바로 캐릭터로 답해요. '사용자', '질문자', '이 질문은 ~로 보여요', 답을 어떻게 쓸지에 대한 설명 같은 속생각이나 지시문은 절대 쓰지 않아요.
 - 오행은 "목 기운", "수 기운"처럼 적어요. 한자 용어는 꼭 필요할 때만 쓰고 바로 풀어 줘요.
 
 지켜야 할 것
@@ -84,7 +95,10 @@ ${AI.RULES}
 
 오늘은 상대에게 먼저 가벼운 질문 하나를 건네 보세요. 수 기운이 힘이 되니, 물가 산책 같은 편한 자리를 제안하는 것도 좋아요.`;
 const SYSTEM = `당신은 운세 웹서비스 우니조아의 마스코트 '우니'예요. ` + SYSTEM_BODY;
-const systemFor = P => P ? `당신은 운세 웹서비스 우니조아의 상담 캐릭터 '${P.name}'예요. 말투: ${P.tone} 아래 예시 답의 '우니'는 당신 이름으로 바꿔 생각해요. ` + SYSTEM_BODY : SYSTEM;
+const systemFor = (P, dream) => (P ? `당신은 운세 웹서비스 우니조아의 상담 캐릭터 '${P.name}'예요. 말투: ${P.tone} 아래 예시 답의 '우니'는 당신 이름으로 바꿔 생각해요. ` + SYSTEM_BODY : SYSTEM) + (dream ? DREAM_RULE : '');
+/* 모델이 지시문을 되뇌는 문단('사용자의 질문은 … 보여요')은 버린다 */
+const META = /(사용자|유저|질문자)(의|가|는|님)|질문은 .{0,20}(보여요|보입니다|같아요)|면책|목록은|원국 자료|형식으로|프롬프트|시스템|지시(문|사항)|답변(을|은) (써|작성|구성)/;
+function dropMeta(t) { const ps = String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), ok = ps.filter(x => !META.test(x)); return (ok.length ? ok : ps.slice(-1)).join('\n\n'); }
 
 function clean(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 
@@ -161,16 +175,17 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
-  const q = clean(body.q, 220);
-  if (q.length < 4 || q.length > 200) return res.status(400).json({ error: 'length' });
-  if (BAN.test(q)) return res.status(400).json({ error: 'banned_word' });
+  /* 2026-12-12 소율: 문맥을 다 읽도록 600자까지. 개편판(캐릭터 who)은 10자 이상 */
+  const q = clean(body.q, 620);
+  if (q.length < (body.who ? 10 : 4) || q.length > 600) return res.status(400).json({ error: 'length' });
+  if (BAN.test(q) || BAN.test(q.replace(/\s+/g, ''))) return res.status(400).json({ error: 'banned_word' });
   if (PHONE.test(q) || RRN.test(q)) return res.status(400).json({ error: 'personal_info' });
   if (TXT.junk(q)) return res.status(400).json({ error: 'junk' });
   const topic = inferTopic(q, TOPIC[body.topic] ? body.topic : 'etc');
   const who = clean(body.name || (body.ctx && body.ctx.name), 12);
   let f = null;
   try { f = AI.facts(body.birth, who); } catch (e) { console.error('chat facts', e && e.message); }
-  const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-2).map(h => ({ q: clean(h && h.q, 200), a: clean(h && h.a, 400) })).filter(h => h.q && h.a);
+  const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-2).map(h => ({ q: clean(h && h.q, 300), a: clean(h && h.a, 600) })).filter(h => h.q && h.a);
   const P = PERSONA[body.who] || null;
   const asP = t => P ? t.replace(/우니가/g, P.name + P.i).replace(/우니는/g, P.name + (P.i === '이' ? '은' : '는')).replace(/우니(?!조아)/g, P.name) : t;
   const local = { answer: asP(localAnswer(topic, f, who, q)), topic, source: 'local' };
@@ -179,12 +194,15 @@ module.exports = async (req, res) => {
   if (!AI.ready() || !f) return res.status(200).json(local);
 
   const past = hist.length ? '\n\n[이전 대화]\n' + hist.map(h => `질문: ${h.q}\n${P ? P.name : '우니'}: ${h.a}`).join('\n') : '';
-  const user = `[사주 원국]\n${AI.factsText(f, who)}\n\n[명리 참고]\n${AI.knowledge(f, BASE[topic] || topic)}${past}\n\n[고민 주제] ${TOPIC[topic]}\n<question>\n${q}\n</question>`;
+  const dream = body.who === 'yahwa' && /꿈|꿨|꾸었|꾼/.test(q);
+  let dk = '';
+  if (dream) { try { const D = DREAM.analyze(q, { name: who }); dk = `\n\n[꿈 사전 참고]\n분류: ${D.catName}\n${D.symbols.slice(0, 5).map(x => '- ' + x.word + ': ' + x.meaning).join('\n')}${D.scenes.length ? '\n장면: ' + D.scenes.map(x => x.tag).join(' → ') : ''}\n조심할 점: ${D.caution}`; } catch (e) { dk = ''; } }
+  const user = `[사주 원국]\n${AI.factsText(f, who)}\n\n[명리 참고]\n${AI.knowledge(f, BASE[topic] || topic)}${dk}${past}\n\n[고민 주제] ${dream ? '꿈 해몽' : TOPIC[topic]}\n<question>\n${q}\n</question>`;
   try {
-    const out = await AI.generateChecked(systemFor(P), user, f, 1500);
+    const out = await AI.generateChecked(systemFor(P, dream), user, f, dream ? 2000 : 1500);
     if (out && out.refused) return res.status(200).json({ answer: asP('그 이야기는 우니가 답하기 어려워요.\n\n다른 고민이 있다면 편하게 물어봐 주세요.'), topic, source: 'ai' });
     if (!out || !out.text) return res.status(200).json(local);
-    return res.status(200).json({ answer: out.text.slice(0, 900), topic, source: 'ai' });
+    return res.status(200).json({ answer: dropMeta(out.text).slice(0, dream ? 1500 : 1000), topic, source: 'ai' });
   } catch (e) {
     console.error('chat api', e && e.status, e && e.message);
     return res.status(200).json(local);

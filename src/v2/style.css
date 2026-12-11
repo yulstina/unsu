@@ -2154,3 +2154,36 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.shwrap .sheet,.shwrap.closing .sheet{transition:none}.log2 .bub.tw:after{display:none}.dcard{animation:none}}
 @media (max-width:360px){.dgb .gb{grid-template-columns:1fr}}
 .log2 .bub.dots{align-self:flex-start;width:auto}
+/* 2026-12-12 06:38 소율: 꿈 카드 박스가 너무 많음 → 야화 말풍선처럼 흐르는 글 + 잠금 카드 하나. 길몽·흉몽은 위아래 한 줄씩, 경고 상자 없앰 */
+.dflow{padding:14px 16px;border-radius:4px 18px 18px 18px;background:var(--card);border:1px solid var(--line)}
+.dflow h4{margin:0 0 10px;font-family:var(--serif);font-size:16px;color:var(--head)}
+.dflow p{margin:0;font-size:14.5px;line-height:1.7;color:var(--tx);word-break:keep-all}
+.dflow .gl{padding:2px 0 2px 12px;border-left:2px solid}
+.dflow .gl+.gl{margin-top:10px}
+.dflow .gl small{display:block;font-size:12px;font-weight:800;margin-bottom:2px}
+.dflow .gl.g{border-color:rgba(95,179,166,.6)}.dflow .gl.g small{color:#8FD6C8}
+.dflow .gl.b{border-color:rgba(201,122,138,.6)}.dflow .gl.b small{color:#E7A6B3}
+.dflow .mood{margin-top:12px;color:var(--tx2)}
+.dflow .mood b{color:var(--head)}
+.dflow .dnum2{margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.dflow .dnum2 small{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--gold)}
+.dflow .dnum2 b{font-family:var(--serif);font-size:24px;line-height:1.1;color:var(--gold)}
+.dflow .dnum2 i{font-style:normal;color:var(--sub)}
+.dflow .rx{margin-top:12px;color:var(--tx2);font-style:italic}
+.dlock{border-radius:18px}
+/* 첫 혜택 칩: 금빛 테두리가 천천히 돈다 */
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+.toc .plus li.glow{position:relative;border-color:transparent;color:var(--gold);isolation:isolate}
+.toc .plus li.glow:before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ga),rgba(var(--gold-rgb),.18) 0 55%,#F3CB72 72%,#FFF3CF 78%,#F3CB72 84%,rgba(var(--gold-rgb),.18) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:gaSpin 3.2s linear infinite}
+@keyframes gaSpin{to{--ga:360deg}}
+@media (prefers-reduced-motion:reduce){.toc .plus li.glow:before{animation:none;background:#E5C694}}
+/* 페이지 넘김: 조금 더 길고 부드러운 페이드 */
+#app.enter>.scr,html[data-dir=back] #app.enter>.scr{animation:in .45s cubic-bezier(.33,0,.2,1) both}
+::view-transition-old(root),html[data-dir=back]::view-transition-old(root){animation:vtFadeOut .28s ease-out both}
+::view-transition-new(root),html[data-dir=back]::view-transition-new(root){animation:vtFadeIn .5s cubic-bezier(.33,0,.2,1) .06s both}
+/* 채팅 화면 맨 아래 빈 공간(예전 떠 있는 입력창용 여백 184px) 제거 — 입력창 높이만큼만 남긴다 */
+#app.chatmode .log2{padding-bottom:12px}
+#app.chatmode .chat2{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}

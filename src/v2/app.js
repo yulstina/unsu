@@ -26,8 +26,8 @@
       chips:['돈이 왜 안 모일까요','부업 해도 될까요','이직은 언제가 좋아요'],
       items:['money','y2027','career','tojeong'], rec:'money' },
     { id:'yahwa', epi:'아홉 꼬리로 꿈을 비추는 구미호', legend:'금실이 놓인 얇은 보라 겉옷 뒤로 아홉 꼬리가 펼쳐져요. 꼬리 끝에 남은 꿈을 손거울에 비춰, 꿈이 하려던 말을 읽어요.',  name:'야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'55% 30%', tab:'꿈·타로', area:'꿈해몽 · 타로', topic:'mind',
-      say:'어젯밤 꿈, 그냥 넘기기엔 아까워요. 무엇을 알려 주려 했는지 들려 드릴게요.',
-      hello:'어젯밤 무슨 꿈을 꾸셨어요? 흐릿해도 괜찮아요. 기억나는 장면 하나면 돼요.',
+      say:'후후… 어젯밤 꿈, 그냥 흘려보내긴 아깝죠. 꼬리 끝에 걸린 이야기를 들려줄게요.',
+      hello:'어젯밤엔 무얼 봤어요? 흐릿해도 괜찮아요… 장면 하나만 건네주면, 나머진 제 거울이 읽어요.',
       chips:['뱀이 나오는 꿈','돌아가신 분이 나온 꿈','이가 빠지는 꿈'],
       items:['dream','@타로 세 장|마음 가는 카드 세 장 · 출시 후'], rec:'dream' },
     { id:'unijoa', epi:'오늘의 편지와 복주머니를 챙기는 달토끼', legend:'보라 망토 우니는 새벽마다 좋은 말 한 줄을 편지에 담아 와요. 한쪽 귀가 살짝 접힌 분홍 망토 조아는 복주머니에 오늘의 행운 숫자 세 개를 숨겨 둬요.',  name:'우니와 조아', short:'우니·조아', ch:'福', img:'v2-joa', pos:'50% 30%', cute:true, tab:'매일 무료', area:'매일 무료 · 행운 숫자', topic:'day',
@@ -64,7 +64,7 @@
     reader:['반가워요. 아직 별자리를 펼치지 못했어요.', '생년월일을 알려 주시면 고민 하나를 날짜까지 읽어 드릴게요.'],
     dory:['인연 이야기라면 내가 듣겠소.', '생년월일을 알려 주시오. 실이 어디로 이어졌는지 보여 드리리다.'],
     neuru:['왔구나. 돈 얘기는 짧고 정확하게 할게.', '생년월일 알려 줘. 돈 그릇부터 읽어 줄게.'],
-    yahwa:['꿈 이야기는 조용히 들을게요.', '생년월일을 알려 주시면 그 꿈이 어디서 왔는지 알려 드릴게요.'],
+    yahwa:['꿈 이야기라면… 꼬리 끝까지 귀 기울일게요.', '생년월일을 살짝 알려 줘요. 그 꿈이 어디서 흘러왔는지 거울에 비춰 볼게요.'],
     unijoa:['안녕하세요! 우니랑 조아예요.', '생년월일만 알려 주면 오늘의 숫자랑 색을 바로 챙겨 줄게요!']
   };
   var PROD = {
@@ -220,10 +220,11 @@
     var ms = DEAL_END - Date.now(); if (ms <= 0) return '';
     var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sec = Math.floor(ms % 6e4 / 1e3);
     function z(n){ return (n < 10 ? '0' : '') + n; }
-    return '<b>출시가 D-' + d + '</b><span class="clk">' + z(h) + ':' + z(m) + ':' + z(sec) + '</span><span class="aft">2월 1일부터 리포트 ' + wonS(V2P.after) + '</span>';
+    return '<b>출시가 ' + wonS(V2P.rep) + ' · D-' + d + '</b><span class="clk">' + z(h) + ':' + z(m) + ':' + z(sec) + '</span><span class="aft">2월 1일부터 ' + wonS(V2P.after) + '</span>';
   }
   /* 2026-12-09 소율: 화면 아래 고정 띠가 버튼·글을 가림 → 고정 띠를 없애고 본문 속 한 줄(.dealbar)로 둔다 */
-  function dealHTML(){ var t = dealText(); return t ? '<div class="dealbar">' + t + '</div>' : ''; }
+  /* 2026-12-12 소율: "왜 이벤트가 더 비싸?" → 출시가가 걸린 단품(9,900원)에서만 띠를 보인다. 평생 사주·고민 하나 화면엔 안 보임 */
+  function dealHTML(k){ if (k && priceOf(k) !== V2P.rep) return ''; var t = dealText(); return t ? '<div class="dealbar">' + t + '</div>' : ''; }
   function dealTick(){
     clearInterval(dealT);
     if (!$app.querySelector('.dealbar')) return;
@@ -647,17 +648,20 @@
     return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
   }
   /* 2026-12-12 소율: 답은 '…' → 한 문단씩 글씨가 써지며 말풍선이 늘어나고, 다음 말풍선 전에 다시 '…' */
-  var CQ_MAX = 1000;
+  var CQ_MAX = 600, CQ_MIN = 10;
+  /* 서버(api/chat.js BAN)와 같은 금지어. 서버가 최종 판정, 화면은 먼저 알려 주기만 */
+  var CQ_BAN = /(씨발|씨바|시발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|개새|개색|지랄|ㅈㄹ|미친놈|미친년|느금|니애미|애미|섹스|보지|자지|창녀|꺼져|닥쳐|뒤져|죽여버|한남|김치녀|틀딱)/;
   /* 2026-12-12 소율: 꿈은 상황에 따라 길몽·흉몽이 갈린다 → 갈림 표 · 꿈 숫자 2~3개 · 야화의 경고 한 줄(무료),
      정말 궁금한 부분(맞아떨어지는 때·대처법)은 흐리게 잠그고 구미호 말로 결제까지. 결제는 '고민 하나'(2,900원) 주문에 꿈 글을 담아 같은 리포트로 연다 */
+  /* 2026-12-12 06:40 소율: 구미호 말투로, 캡처한 사전 문장을 그대로 옮기지 말 것. 길몽·흉몽은 한 줄씩 위아래로 */
   var DGB = {
-    m:['돈이 들어오고 막혀 있던 돈이 풀리는 재물몽이에요.', '찝찝하고 불쾌했다면 돈이 새거나 말 때문에 구설이 생길 수 있어요.'],
-    g:['애써 온 일이 인정받고 자리가 한 칸 올라가요.', '꿈에서 놓치거나 떨어졌다면 들뜬 마음에 실수가 생기기 쉬워요.'],
-    t:['새 생명이나 오래 키운 일이 열매를 맺어요.', '손에서 놓쳤다면 서두르다 결실이 늦어질 수 있어요.'],
-    l:['도와줄 사람, 반가운 인연이 가까이 와요.', '다투거나 등을 돌렸다면 가까운 사이에 오해가 생길 수 있어요.'],
-    c:['이사·이직 같은 변화가 좋은 쪽으로 열려요.', '길을 잃고 헤맸다면 변화 앞에서 마음이 흔들리는 때예요.'],
-    w:['꿈에서 이겨 내거나 털어 냈다면 걱정이 풀리는 반대몽이에요.', '끝까지 무섭고 답답했다면 건강·약속·돈 거래를 조심하라는 신호예요.'],
-    x:['마음이 편했다면 요즘 흐름이 순하다는 뜻이에요.', '뒤숭숭했다면 쌓인 피로가 꿈으로 나온 거예요.']
+    m:['그 기운을 품에 안고 깼다면, 반짝이는 게 당신 주머니 쪽으로 굴러와요. 묶여 있던 돈길이 풀리는 거죠.', '꺼림칙하게 깼다면… 쥔 것이 손가락 사이로 새어 나가려는 거예요. 말 한마디가 돈을 끌고 나가기도 하고요.'],
+    g:['애써 온 걸 누군가 드디어 알아봐요. 계단 하나쯤은 사뿐히 올라설 거예요.', '꿈에서 미끄러졌다면 들뜬 발끝을 조심하라는 거예요. 잘 풀릴 때 한 번 더 살피면 돼요.'],
+    t:['오래 품어 온 게 이제 여물어요. 새 식구든, 공들인 일이든요.', '손에서 놓쳤다면 조급함이 열매를 늦춰요. 조금만 더 익혀 두세요.'],
+    l:['당신 쪽으로 걸어오는 발소리가 들려요. 손 내밀어 줄 사람, 반가운 인연이요.', '등 돌리고 다퉜다면 가까운 사이로 작은 오해가 스며들고 있어요.'],
+    c:['닫혀 있던 문 하나가 슬며시 열려요. 옮기고 바꾸는 일이 순하게 흘러가요.', '헤매다 깼다면 마음이 아직 갈림길에 서 있어서예요. 서두를 이유는 없어요.'],
+    w:['무서운 걸 이겨 내고 깼다면 거꾸로 읽어요. 짓누르던 걱정이 빠져나가는 꿈이에요.', '끝까지 쫓기다 숨 막히게 깼다면, 몸과 약속과 돈 거래를 조용히 단속하라는 귀띔이에요.'],
+    x:['편안하게 깼다면 요즘 흐름이 순해요. 이대로 흘러가면 돼요.', '뒤숭숭하게 깼다면 쌓인 피로가 꿈으로 새어 나온 거예요.']
   };
   var DLOCK = ['이 꿈이 나에게 하는 한 줄 말과 그렇게 본 이유', '내 사주로 보는 이 꿈의 뿌리', '꿈이 현실로 맞아떨어지는 때와 피할 때', '지금 해 볼 대처법 하나'];
   function dreamNums2(q, D){
@@ -671,17 +675,22 @@
   function dreamCard(t){
     var D = t.dream, gb = DGB[D.cat] || DGB.x, q = t.q;
     var good = /(기뻤|기쁘|좋았|시원|개운|행복|웃었|웃으|설레|신났|반가)/.test(q), bad = /(무서|두려|불쾌|찝찝|더럽|더러|답답|울었|슬펐|놀랐|불안|창피|당황|민망)/.test(q);
-    var mood = good && !bad ? '적어 주신 꿈은 기분이 밝았으니 <b>길몽 쪽</b>으로 읽혀요.' : bad && !good ? '적어 주신 꿈은 마음이 무거웠으니 <b>조심하라는 쪽</b>으로 읽혀요. 그래도 미리 알면 피할 수 있어요.' : '꿈속 기분이 어땠는지 떠올려 보세요. 그게 길흉을 가르는 열쇠예요.';
+    var mood = good && !bad ? '깨고 나서 기분이 밝았다면… 저는 <b>길몽 쪽</b>에 꼬리를 걸게요.' : bad && !good ? '마음이 무겁게 깼다면 <b>조심하라는 쪽</b>이에요. 그래도 먼저 안 사람은 비켜 갈 수 있어요.' : '깼을 때 기분이 어땠는지 떠올려 봐요. 길흉은 거기서 갈리거든요.';
     var N = dreamNums2(q, D);
     return '<section class="dcard" aria-label="야화의 꿈 풀이 더 보기">' +
-      '<div class="dgb"><h4>이 꿈은 상황에 따라 갈려요</h4><div class="gb"><div class="g"><small>길몽으로 볼 때</small><p>' + gb[0] + '</p></div><div class="b"><small>흉몽으로 볼 때</small><p>' + gb[1] + '</p></div></div><p class="mood">' + mood + '</p></div>' +
-      (NUMS_ON ? '<div class="dnum"><small>꿈이 건넨 숫자</small><div>' + N.map(function(o){ return '<span><b>' + o.n + '</b><i>' + esc(o.w) + '</i></span>'; }).join('') + '</div></div>' : '') +
-      '<div class="dwarn"><b>야화의 경고</b><p>' + esc(RXC(D)) + '</p></div>' +
+      '<div class="dflow"><h4>후후, 이 꿈은 얼굴이 둘이에요</h4>' +
+        '<p class="gl g"><small>길몽으로 비치면</small>' + gb[0] + '</p>' +
+        '<p class="gl b"><small>흉몽으로 비치면</small>' + gb[1] + '</p>' +
+        '<p class="mood">' + mood + '</p>' +
+        (NUMS_ON ? '<p class="dnum2"><small>꿈이 떨어뜨리고 간 숫자</small>' + N.map(function(o){ return '<b>' + o.n + '</b>'; }).join('<i aria-hidden="true">·</i>') + '</p>' : '') +
+        '<p class="rx">' + esc(RXC(D)) + '</p></div>' +
       '<div class="dlock"><ol>' + DLOCK.map(function(x, i){ return '<li><span class="n">' + (i + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
-        '<div class="tempt"><span class="fav sm">' + img('v2-face-yahwa', '') + '</span><p>꼬리 아홉 개 중 여덟 개는 아직 감춰 뒀어요. 이 꿈이 <b>정말로 맞아떨어지는 때</b>, 그리고 그 전에 꼭 해 둬야 할 한 가지… 궁금하지 않아요? 손거울을 조금만 더 기울여 드릴게요.</p></div>' +
-        '<button type="button" class="btn dpay" data-dpay="' + esc(q.slice(0, 74)) + '">야화의 꿈 풀이 전부 열기 · ' + wonS(V2P.one) + '</button><p class="tiny">4장 · 결제하면 바로 열려요 · 보관 코드로 다시 보기</p></div></section>';
+        '<div class="tempt"><span class="fav sm">' + img('v2-face-yahwa', '') + '</span><p>꼬리 아홉 중 여덟은 아직 감춰 뒀어요. 이 꿈이 <b>언제 현실에 닿는지</b>, 그 전에 무얼 해 두면 좋은지는… 거울을 조금 더 기울여야 보여요. 들여다볼래요?</p></div>' +
+        '<button type="button" class="btn dpay" data-dpay="' + esc(q.slice(0, 74)) + '">거울 더 기울여 보기 · ' + wonS(V2P.one) + '</button><p class="tiny">4장 · 보관 코드로 언제든 다시 보기</p></div></section>';
   }
-  function RXC(D){ var m = { m:'돈이 오갈 때일수록 금액과 계약 내용을 두 번 확인하세요. 들뜬 마음에 큰 결정은 하루 묵혀 두세요.', g:'좋은 소식에 들뜨기 쉬워요. 자랑은 한 박자 늦추고, 맡은 일을 끝까지 마무리하세요.', t:'서두르지 말고 키워 온 일을 차분히 마무리하세요. 몸을 무리하게 쓰는 일정은 피하세요.', l:'반가운 사람일수록 약속 시간을 지키고, 말은 한 번 더 고른 뒤에 하세요.', c:'바뀌는 흐름에 휩쓸리지 말고 새로운 것은 하나만 시작하세요.', w:'무리한 약속과 급한 결정은 미루세요. 물가, 계단, 운전은 평소보다 천천히 움직이세요.', x:'충분히 쉬고 따뜻한 음식을 챙기세요. 몸이 먼저 편해야 꿈도 맑아져요.' }; return D.caution || m[D.cat] || m.x; }
+  /* 경고 상자 대신 흐르는 귀띔 한 줄(주의 + 조언) */
+  function RXC(D){ var m = { m:'돈이 오가는 자리에선 숫자를 두 번 세어 봐요. 마음이 들뜨는 결정은 하룻밤 재워 두고요.', g:'좋은 소식은 조금 늦게 자랑할수록 오래가요. 맡은 일은 끝맺음까지 손에 쥐고 있어요.', t:'서두르지 말고 키워 온 걸 차분히 매듭지어요. 몸을 무리하게 쓰는 일정은 살짝 비켜 가고요.', l:'반가운 사람일수록 약속 시간을 지키고, 말은 한 번 더 골라서 건네요.', c:'바뀌는 물살에 휩쓸리지 말고, 새로 시작하는 건 하나만 골라요.', w:'급한 약속과 큰 결정은 며칠 미뤄 둬요. 물가, 계단, 운전대 앞에선 평소보다 한 박자 천천히요.', x:'푹 자고 따뜻한 걸 챙겨 먹어요. 몸이 편해야 꿈도 맑아지거든요.' };
+    var c = m[D.cat] || m.x; return '하나만 귀띔해 둘게요. ' + c; }
   function bindTurn(){
     $app.querySelectorAll('[data-dpay]').forEach(function(b){ b.onclick = function(){
       var qq = '꿈 · ' + b.dataset.dpay; track('view_paywall', { item:'dream' });
@@ -735,7 +744,9 @@
     function send(q){
       if (needMe('chat/' + i)) return;
       var c = CAST[i], arr = CHAT.log[c.id] = CHAT.log[c.id] || [];
-      if (q.length < 4){ toast('조금만 더 자세히 적어 주세요'); return; }
+      if (q.length < CQ_MIN){ toast(CQ_MIN + '자 이상 적어 주세요'); return; }
+      if (CQ_BAN.test(q.replace(/\s+/g, ''))){ toast('쓸 수 없는 말이 들어 있어요'); return; }
+      if (window.TXT && TXT.junk(q)){ toast('알아볼 수 있는 문장으로 적어 주세요'); return; }
       if (q.length > CQ_MAX) q = q.slice(0, CQ_MAX);
       document.getElementById('cq').value = '';
       if (!chatLeft()){ arr.push({ who:i, q:q, a:['오늘 무료 질문은 다 쓰셨어요. 자정에 다시 열려요.', '더 깊이 궁금하다면 아래 풀이를 먼저 무료로 보세요. 리포트를 사면 질문 3번이 같이 들어 있어요.'], rec:true }); route(); scrollLog(); return; }
@@ -746,7 +757,9 @@
         birth:{ y:me.y, m:me.m, d:me.d, cal:me.cal, leap:me.leap, hour:me.hour, minute:me.minute, unknown:me.unknown, gender:me.gender, corr:true } }) })
         .then(function(res){ return res.json(); })
         .then(function(j){
-          if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
+          if (j && j.error === 'banned_word'){ t.a = ['그 말은 받아 적을 수가 없어요. 다른 말로 다시 물어봐 주세요.']; }
+          else if (j && j.error === 'personal_info'){ t.a = ['전화번호나 주민번호 같은 건 빼고 다시 적어 주세요.']; }
+          else if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
           else if (!j || !j.answer){ t.a = ['지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.']; }
           else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(); }
         })
@@ -1066,9 +1079,9 @@
   }
   function cutHTML(k){
     var F = FL[k] || (k === 'duo' ? FL_DUO : null), t = (F && F.toc) || [];
-    return '<section class="toc"><h2>리포트에 들어 있는 것 · ' + t.length + '장</h2><ol>' + t.map(function(q, i){ return '<li><span class="no">' + (i + 1) + '</span><b>' + q + '</b><i aria-hidden="true">🔒</i></li>'; }).join('') + '</ol>' +
-      (k === 'y2027' || k === 'money' ? '<div class="sample"><small>리포트 안에서 이렇게 보여 드려요 · 예시 화면</small>' + monthChart(null) + '</div>' : '') +
-      '<ul class="plus"><li>장마다 결론 · 내 사주 근거 · 해 볼 행동 하나</li>' + (k === 'y2027' || k === 'money' ? '<li>2027년 열두 달 흐름 그래프</li>' : '') + '<li>' + CAST[F ? F.cast : 0].short + '에게 직접 묻기 3번</li><li>보관 코드로 언제든 다시 보기</li></ul></section>';
+    return '<section class="toc"><h2>풀이에 들어 있는 것 · ' + t.length + '장</h2><ol>' + t.map(function(q, i){ return '<li><span class="no">' + (i + 1) + '</span><b>' + q + '</b><i aria-hidden="true">🔒</i></li>'; }).join('') + '</ol>' +
+      (k === 'y2027' || k === 'money' ? '<div class="sample"><small>풀이 안에서 이렇게 보여 드려요 · 예시 화면</small>' + monthChart(null) + '</div>' : '') +
+      '<ul class="plus"><li class="glow">장마다 결론 · 내 사주 근거 · 해 볼 행동 하나</li>' + (k === 'y2027' || k === 'money' ? '<li>2027년 열두 달 흐름 그래프</li>' : '') + '<li>' + CAST[F ? F.cast : 0].short + '에게 직접 묻기 3번</li><li>보관 코드로 언제든 다시 보기</li></ul></section>';
   }
   /* 2027년 달별 흐름: 그 달의 천간·지지가 내게 필요한 기운(용신·희신)을 채우는지, 누르는지로 매긴 우니조아 자체 점수.
      r 이 없으면(결제 전 예시) 고정된 예시 값을 그린다 */
@@ -1095,13 +1108,13 @@
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
       '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p><h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
-      '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 리포트 · 결제하면 바로 열려요</p>' +
+      '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
           (p.sep ? '<span class="badge">' + won(p.sep - p.price) + ' 아껴요</span>' : '') +
           '<span class="pt"><b>' + p.name + '</b><small>' + p.sub + '</small></span><span class="pp"><b>' + won(p.price) + '</b>' + (p.sep ? '<small>따로 사면 ' + won(p.sep) + '</small>' : '') + '</span></button>';
       }).join('') + '</div>' +
-      (V2_LAUNCH && priceOf(k) === V2P.rep ? '<p class="shnote">1월 31일까지 출시가예요. 2월 1일부터 리포트 하나에 ' + won(V2P.after) + '이에요.</p>' : '') +
+      (V2_LAUNCH && priceOf(k) === V2P.rep ? '<p class="shnote">1월 31일까지 출시가예요. 2월 1일부터 풀이 하나에 ' + won(V2P.after) + '이에요.</p>' : '') +
       '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
       '<button type="button" class="btn paygo" data-go>' + won(P[0].price) + ' 결제하고 전체 보기</button>' +
       '<p class="shvault"><b>로그인 없이 결제해요.</b> 결제가 끝나면 보관 코드를 드려요. 이 코드로 1년 동안 어느 기기에서나 다시 열 수 있어요.</p>' +
@@ -1174,7 +1187,7 @@
         : '<p class="vault">보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서도 이 코드로 다시 열 수 있어요. 꼭 적어 두세요.</span></p>') : '') + '</section>' + elBars(r);
     var mc = k === 'y2027' || k === 'money' ? '<div class="sec" style="padding:8px 0 0">' + monthChart(r) + '</div>' : '';
     var body;
-    if (!D || D.wait) body = '<section class="sec"><div class="mread"><h1>' + c.short + '이 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 30초쯤 걸려요. 다음부터는 바로 열려요.</p></div></section>';
+    if (!D || D.wait) body = '<section class="sec"><div class="mread"><h1>' + c.short + '이 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 30초쯤 걸려요.</p></div></section>';
     else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="repretry">다시 불러오기</button></div></section>';
     else body = F.toc.map(function(t, i){ var ps = D.ch[i] || []; return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + ps.map(function(p){ return '<p>' + hl(esc(p)) + '</p>'; }).join('') + (i === (k === 'money' ? 2 : 1) && mc ? mc : '') + '</section>'; }).join('') +
       monthTodo(r) + nextRec(k) +
@@ -1504,10 +1517,10 @@
       '</section>' +
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' + rankHTML(key, r) +
         F.half(r, m).filter(function(h){ return !(r && /돈이 들어오는 달|돈이 되는 일|맞는 일 1|가장 좋은 달|그 사람의 띠/.test(h[0])); }).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
-        (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">리포트 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML() +
+        (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">풀이 전체 읽기' + ARR + '</a>' :
+        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML(key) +
         '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
-        '<p class="tiny" style="text-align:center;margin-top:8px">한 번 결제 · 바로 열려요 · 정기결제 없음</p>') +
+        '') +
         (key === 'one' && oneOrders().length ? '<a class="row" style="margin-top:18px" href="#/my"><span class="t"><b>지난 고민 풀이 ' + oneOrders().length + '개</b><small>보관함에서 다시 읽기</small></span><em>보기</em></a>' : '') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '1"><span class="t"><b>다른 질문으로 다시 보기</b><small>질문 3개부터 다시</small></span><em>다시</em></a>' +
       '</section></div>';
@@ -1683,7 +1696,7 @@
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         [['서로를 채워 주는 기운', EL_K[weakEl(r)] + ' · ' + EL_K[weakEl(pr)], 1], ['두 사람이 가까워지는 해', '0000년'], ['자주 부딪히는 달', '○○월'], ['다툼이 생기는 말버릇', '○○○○○'], ['오래 가려면 지킬 것 하나', '○○○○ ○○']].map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
         (owned('duo') ? '<a class="btn" href="#/rep/duo">리포트 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML() +
+        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML('duo') +
         '<a class="btn" href="#" data-act="buy">우리 둘의 궁합 전체 보기 · ' + won(V2P.rep) + '</a>') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '0"><span class="t"><b>다른 사람과 다시 보기</b><small>생일만 바꾸면 돼요</small></span><em>다시</em></a></section></div>';
   };
