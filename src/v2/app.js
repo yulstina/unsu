@@ -2082,7 +2082,7 @@
   MO.init = function(){
     var ticking = false;
     function onScroll(){ if (ticking) return; ticking = true; requestAnimationFrame(function(){ ticking = false; var y = window.scrollY || 0;
-      document.body.classList.toggle('scrolled', y > 24); if (!RM) document.documentElement.style.setProperty('--sy', Math.min(y, 700)); }); }
+      var sc = y > 24; if (sc !== document.body.classList.contains('scrolled')) document.body.classList.toggle('scrolled', sc); }); }
     window.addEventListener('scroll', onScroll, { passive:true });
     document.addEventListener('pointerdown', function(e){
       var t = e.target.closest && e.target.closest('.btn,.dbtn,.pastin,.ftabs button,#tab a,.opt,.plan,.care a,.quick a');
@@ -2106,8 +2106,29 @@
       setTimeout(function(){ h.querySelectorAll('.wl').forEach(function(w){ w.classList.add('done'); }); }, 1400 + lines.length * 320);
     });
   };
+  /* 2026-12-12 '사이트가 멈추고 버벅인다' 피드백: 화면 밖 효과는 멈추고, 느린 폰은 가벼운 모드로 */
+  var PERF = { io:null };
+  function perfInit(){
+    var de = document.documentElement, saved = null; try { saved = localStorage.getItem('v2_perf'); } catch(e){}
+    var weak = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 3) || (navigator.connection && navigator.connection.saveData);
+    if (saved === 'lite' || weak) de.setAttribute('data-perf', 'lite');
+    if (saved || RM) return;
+    /* 처음 3초 동안 실제 프레임을 재서 30fps 밑이면 가벼운 모드로 바꾸고 기억한다 */
+    var n = 0, t0 = 0;
+    function f(t){ if (!t0) t0 = t; n++; if (t - t0 < 3000) return requestAnimationFrame(f);
+      var fps = n / ((t - t0) / 1000); try { localStorage.setItem('v2_perf', fps < 30 ? 'lite' : 'full'); } catch(e){}
+      if (fps < 30){ de.setAttribute('data-perf', 'lite'); track('perf_lite', { fps:Math.round(fps) }); } }
+    setTimeout(function(){ if (!document.hidden) requestAnimationFrame(f); }, 1200);
+    var st = 0; window.addEventListener('scroll', function(){ if (!de.classList.contains('scrl')) de.classList.add('scrl'); clearTimeout(st); st = setTimeout(function(){ de.classList.remove('scrl'); }, 160); }, { passive:true });
+  }
+  function perfWatch(){
+    if (!window.IntersectionObserver) return;
+    if (PERF.io) PERF.io.disconnect();
+    PERF.io = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('zz', !e.isIntersecting); }); }, { rootMargin:'120px 0px' });
+    $app.querySelectorAll('.scr>section,.scr>div,.sec>*,.cast>a,.follow>*').forEach(function(el){ PERF.io.observe(el); });
+  }
   MO.after = function(){
-    MO.tab(); MO.write(); MO.type();
+    MO.tab(); MO.write(); MO.type(); perfWatch();
     if (RM || !window.IntersectionObserver) return;
     if (MO.io) MO.io.disconnect();
     MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
@@ -2288,6 +2309,7 @@
     }; });
     $app.querySelectorAll('.vault [data-act=copycode]').forEach(function(b){ b.onclick = function(){ var t = ls('v2_vault'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('보관 코드를 복사했어요'); }); }; });
   }
+  perfInit();
   window.addEventListener('hashchange', route);
   /* 구매 흐름 측정(GA4): index.html 에 GA4 측정 ID(meta name=wj-ga4)가 있으면 gtag 로, 없으면 dataLayer 에만 쌓는다 */
   function track(ev, p){

@@ -1716,7 +1716,7 @@ body:after{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;o
   background:radial-gradient(60% 50% at var(--mx,50%) var(--my,30%),rgba(255,255,255,.55),transparent 60%),linear-gradient(115deg,transparent 20%,rgba(247,198,218,.35) 40%,rgba(196,233,242,.35) 55%,transparent 75%)}
 .tilt.hot>.shine{opacity:1}
 /* 4) 스크롤 시차: 부름 그림이 살짝 늦게 따라온다 */
-.fslide .stage>img{translate:0 calc(var(--sy,0) * .12px)}
+.fslide .stage>img{translate:none}
 /* 5) 위 머리: 스크롤하면 얇아지며 유리처럼 */
 .home3>.top{position:sticky;top:0;z-index:12;transition:background .3s,box-shadow .3s,padding .3s}
 body.scrolled .home3>.top{background:rgba(var(--deep-rgb),.9);box-shadow:0 1px 0 rgba(248,240,232,.06)}
@@ -2473,3 +2473,12 @@ html,body{overflow-x:clip}
 .repwait .bar{position:relative;overflow:hidden}
 .repwait .bar i{position:absolute;inset:0;width:40%!important;transform:translateX(-100%);animation:repBar 1.5s ease-in-out infinite!important}
 @keyframes repBar{to{transform:translateX(260%)}}
+
+/* ===== 2026-12-12 성능: 화면 밖(.zz)·스크롤 중(.scrl) 효과 멈춤, 가벼운 모드(data-perf=lite) ===== */
+.zz,.zz *,.zz *:before,.zz *:after,.zz:before,.zz:after{animation-play-state:paused!important}
+html.scrl:after,html.scrl body:after,html.scrl .fx *,html.scrl .cast *{animation-play-state:paused!important}
+/* 하단 탭·결제 줄의 배경 흐림은 스크롤마다 다시 그려 무겁다 → 거의 불투명한 단색으로 */
+#tab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(var(--deep-rgb),.97)!important}
+.paybar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-perf=lite] .fx,html[data-perf=lite] .gdust,html[data-perf=lite] .sparkle,html[data-perf=lite] .dust{display:none!important}
+html[data-perf=lite] .fslide:before,html[data-perf=lite] .drawin:before,html[data-perf=lite] li.glow:before,html[data-perf=lite] .pastin:before,html[data-perf=lite] .pastin .ring,html[data-perf=lite] .mcover img,html[data-perf=lite] .arch img{animation:none!important}
