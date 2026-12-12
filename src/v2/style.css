@@ -2482,3 +2482,13 @@ html.scrl:after,html.scrl body:after,html.scrl .fx *,html.scrl .cast *{animation
 .paybar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-perf=lite] .fx,html[data-perf=lite] .gdust,html[data-perf=lite] .sparkle,html[data-perf=lite] .dust{display:none!important}
 html[data-perf=lite] .fslide:before,html[data-perf=lite] .drawin:before,html[data-perf=lite] li.glow:before,html[data-perf=lite] .pastin:before,html[data-perf=lite] .pastin .ring,html[data-perf=lite] .mcover img,html[data-perf=lite] .arch img{animation:none!important}
+/* 2026-12-12 22:24 소율: 물어보기 무료는 캐릭터마다 하루 1번 → 탭에 '무료' 꼬리표, 두 번째 질문은 잠긴 답 카드 */
+.who2 button{position:relative}
+.who2 .frb{position:absolute;top:0;right:calc(50% - 32px);padding:1px 6px;border-radius:999px;background:var(--gold-grad,#F3CB72);color:#2A1A08;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.5;box-shadow:0 0 0 2px #110B18}
+.qlock{margin-top:10px}
+.qlock .dlock{border-color:color-mix(in srgb,var(--acc,#C4A3F0) 55%,transparent);background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--acc,#9B78D2) 22%,transparent),transparent 70%),var(--card)}
+.qlock .qk{margin:0 0 12px;font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--head);word-break:keep-all}
+.qlock .qk small{display:block;margin-bottom:4px;font-family:inherit;font-size:12px;font-weight:700;color:var(--acc,var(--gold));letter-spacing:.02em}
+.qlock .n{background:color-mix(in srgb,var(--acc,#C4A3F0) 24%,transparent);color:var(--head)}
+.qlock .push{margin:0 0 12px}
+.qlock .dpay{background:var(--gold-grad,linear-gradient(135deg,#F3CB72,#E5A84B));color:#24160A;box-shadow:0 10px 26px -12px rgba(var(--gold-rgb),.9)}
