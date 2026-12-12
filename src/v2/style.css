@@ -2403,3 +2403,69 @@ html,body{overflow-x:clip}
 .zfall{position:fixed;top:-20px;z-index:90;pointer-events:none;background:var(--c);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);filter:drop-shadow(0 0 4px var(--c));animation:zFall 2s cubic-bezier(.4,.1,.6,1) both}
 @keyframes zFall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),105vh) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.fan .sw,.fan .tas,.fanb.me .fwr,.con .cl path,.con .cs circle,.zld *{animation:none!important}.con .cl path{stroke-dashoffset:0}.con .cs circle{opacity:1}.starv .zres{opacity:1;animation:none}.fan .pn,.slip{transition:none}}
+
+/* ===== 2026-12-12 10:23 소율: 캐릭터 결제 한마디 · 마고할매 인트로 · 할매 결제 상자 ===== */
+.push{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;text-align:left}
+.push .av{width:38px;height:38px;flex:none;border-color:var(--acc)}
+.push p{position:relative;margin:0;padding:11px 14px;border-radius:4px 16px 16px 16px;font-family:var(--serif);font-size:15.5px;line-height:1.6;color:var(--head);background:color-mix(in srgb,var(--acc) 14%,#1a1224);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent);word-break:keep-all}
+.push p small{display:block;margin-bottom:2px;font-family:var(--sans);font-size:11.5px;font-weight:800;color:var(--acc)}
+.push.p-cta{margin:18px 0 12px}
+.push.p-cta p{font-size:16.5px;font-weight:700}
+.shsay{margin:-2px 0 10px;font-family:var(--serif);font-size:15px;line-height:1.55;color:var(--acc);word-break:keep-all}
+/* 할매 엠블럼(그림 오기 전) */
+.mgav{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#5a1e22,#1e0a0c 72%);box-shadow:inset 0 0 0 1.5px #D9A14A,0 0 16px -4px rgba(220,80,60,.7)}
+.mgav b{font-family:var(--han);font-weight:700;font-size:15px;letter-spacing:-1px;line-height:1;color:#F3CB72}
+.mgav img{width:100%;height:100%;object-fit:cover}
+.mgav.big{width:176px;height:176px;box-shadow:inset 0 0 0 3px #D9A14A,0 0 0 10px rgba(217,161,74,.12),0 0 70px 6px rgba(200,60,40,.45)}
+.mgav.big b{font-size:58px;letter-spacing:-4px}
+/* 인트로 */
+.mgov{position:fixed;inset:0;z-index:88;display:flex;flex-direction:column;align-items:center;color:var(--head);overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(60% 45% at 50% 32%,#3a1418,#14070a 62%,#060304);animation:mgIn .5s ease-out both}
+.mgov.out{opacity:0;transition:opacity .45s ease-out}
+@keyframes mgIn{from{opacity:0}to{opacity:1}}
+.mgov:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,220,180,.55),rgba(200,40,30,.25) 60%,transparent);opacity:0}
+.mgov.hit:after{animation:mgFlash .55s ease-out}
+@keyframes mgFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.mgbg{position:absolute;inset:0;pointer-events:none}
+.mgbg .smk i{position:absolute;bottom:-60px;width:90px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,210,220,.10),transparent);animation:mgSmoke 7s linear var(--d) infinite}
+@keyframes mgSmoke{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-110vh) scale(1.6);opacity:0}}
+.mgbg .cdl{position:absolute;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:14px;height:64px;border-radius:3px;background:linear-gradient(90deg,#d8c7a8,#f4ead6 45%,#bfa984)}
+.mgbg .cdl.l{left:9%}.mgbg .cdl.r{right:9%}
+.mgbg .cdl i{position:absolute;left:50%;bottom:100%;width:14px;height:26px;margin-left:-7px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6d0,#ffc04a 45%,#e2541f 80%,transparent 82%);box-shadow:0 0 30px 12px rgba(255,150,60,.35);transform-origin:50% 100%;animation:mgFlame 1.3s ease-in-out infinite alternate}
+.mgbg .cdl.r i{animation-delay:.4s}
+@keyframes mgFlame{0%{transform:scale(1,1) rotate(-2deg);opacity:.9}50%{transform:scale(.92,1.12) rotate(2deg);opacity:1}100%{transform:scale(1.05,.94) rotate(-1deg);opacity:.85}}
+.mgskip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:3;padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);cursor:pointer}
+.mgfig{position:relative;z-index:1;margin-top:calc(16vh + env(safe-area-inset-top,0px));animation:mgBreath 4.5s ease-in-out infinite alternate}
+.mgfig>img{display:block;width:min(86vw,420px);height:58vh;object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.mgov.hit .mgfig{animation:mgPunch .55s cubic-bezier(.3,1.6,.5,1),mgBreath 4.5s ease-in-out .55s infinite alternate}
+@keyframes mgBreath{from{transform:scale(1)}to{transform:scale(1.035)}}
+@keyframes mgPunch{0%{transform:scale(1)}30%{transform:scale(1.1)}100%{transform:scale(1)}}
+.mgbig{position:relative;z-index:2;min-height:64px;margin-top:22px;text-align:center}
+.mgbig b{display:inline-block;font-family:var(--han);font-size:38px;letter-spacing:.08em;color:#F3CB72;text-shadow:0 0 22px rgba(243,203,114,.55);opacity:0;transform:scale(1.5)}
+.mgbig.on b{animation:mgBig .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes mgBig{to{opacity:1;transform:scale(1)}}
+.mgbox{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:2;max-width:460px;margin:0 auto;min-height:132px;padding:18px 18px 16px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(32,14,16,.94),rgba(18,8,10,.96));box-shadow:inset 0 0 0 1.5px rgba(217,161,74,.75),0 -10px 40px rgba(0,0,0,.6)}
+.mgbox small{position:absolute;top:-13px;left:16px;padding:4px 12px;border-radius:4px;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#F6EEDF;background:#B8322F}
+.mgbox .mgt{margin:4px 0 0;min-height:58px;font-family:var(--serif);font-size:19px;line-height:1.6;color:#F6EEDF;word-break:keep-all}
+.mgnext{position:absolute;right:16px;bottom:10px;font-size:11px;color:#D9A14A;animation:mgBlink 1s steps(2) infinite}
+.mgov.last .mgnext{display:none}
+@keyframes mgBlink{50%{opacity:0}}
+.mgend{width:100%;margin-top:12px;background:linear-gradient(180deg,#C8423A,#8E211C);color:#FFF4E0;box-shadow:inset 0 0 0 1px rgba(255,220,170,.5)}
+/* 할매 결제 상자 */
+.mgcard{position:relative;margin:22px 20px 0;padding:18px 18px 16px;border-radius:18px;background:radial-gradient(90% 70% at 100% 0,rgba(200,60,40,.22),transparent 60%),linear-gradient(165deg,#2a1215,#140809);box-shadow:inset 0 0 0 1.5px rgba(217,161,74,.6)}
+.mvbox .mgcard,.mhalf .mgcard{margin:16px 0 4px}
+.mghd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mghd small{display:block;font-size:11.5px;font-weight:800;color:#E9826F;letter-spacing:.06em}
+.mghd b{font-family:var(--serif);font-size:18px;color:#F6EEDF}
+.mgl{margin:0 0 8px;font-family:var(--serif);font-size:15.5px;line-height:1.65;color:#EFE2CF;word-break:keep-all}
+.mgl.hot{font-size:19px;font-weight:700;color:#F3CB72}
+.mgdl{margin:2px 0 12px;font-size:13px;color:#E9B8A8}
+.mgbuy{width:100%;background:linear-gradient(180deg,#C8423A,#8E211C);color:#FFF4E0}
+.mgfree{display:block;margin-top:10px;text-align:center;font-size:13.5px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.mgov *,.mgov:after{animation:none!important}.mgbig b{opacity:1;transform:none}}
+.mgov .mgend[hidden]{display:none}
+.mgov .btn.mgend,.mgcard .btn.mgbuy{background:linear-gradient(180deg,#C8423A,#8E211C);color:#FFF4E0;box-shadow:inset 0 0 0 1px rgba(255,220,170,.5),0 10px 24px -10px rgba(200,40,30,.7)}
+.mgbig b{font-size:clamp(24px,7.4vw,34px);letter-spacing:.02em;white-space:nowrap}
+.mgav:not(.big) b{font-size:12.5px;letter-spacing:-1.5px}
+.push p{flex:1;min-width:0}

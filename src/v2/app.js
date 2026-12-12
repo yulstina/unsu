@@ -930,6 +930,7 @@
       '<section class="sec">' + h2('한 해 처방') +
         '<div class="trip"><span>지니면 좋은 색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div>' +
         '<button type="button" class="btn ghost shr" data-act="share">내 토정비결 공유하기</button></section>' +
+      magoBox('tj') +
       '<section class="papercard" style="margin-top:22px"><small>내 여덟 글자로 본 2027년이 궁금하다면</small><b>토정비결은 괘로, 신년 사주는 내 사주로 봐요.<br>둘을 같이 보면 더 또렷해요.</b><a class="btn ink" href="#/r/y2027?s=1">느루 따라가기 · 신년 사주 무료</a></section>' +
       '<p class="note pad" style="margin-top:18px">토정비결은 음력 생년월일과 그해 간지로 괘를 짓는 전통 풀이예요. 풀이 글은 우니조아가 새로 썼고, 재미로 보는 참고용이에요.</p>' +
       '<div style="height:30px"></div></div>';
@@ -1126,7 +1127,7 @@
     var sel = P[0].id, el = document.createElement('div'), CI = o.cast != null ? o.cast : (FL[k] || FL_DUO).cast;
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
-      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p><h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
+      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
       '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
@@ -1498,6 +1499,80 @@
       return '<span class="col"><small>' + { hour:'시', day:'일', month:'월', year:'년' }[k] + '</small>' + cell(p && p.sh, p && p.sEl) + cell(p && p.bh, p && p.bEl) + '</span>';
     }).join('') + '</div>';
   }
+  /* ---------------- 2026-12-12 소율: 캐릭터마다 결제 앞 한마디 (무료 끝 cut · 결제 버튼 위 cta · 결제 시트 sheet) ----------------
+     말투는 캐릭터 그대로(천계신녀 해요체 · 적사도령 하오체 · 느루 반말 · 야화 구미호 · 우니조아 다정).
+     지키는 선: 거짓 기한('이 창이 사라지면'), 결제로 운명이 바뀐다는 말, 겁주기는 쓰지 않는다. 기한은 진짜(출시가 1/31)만 */
+  var PUSH = [
+    { cut:['여기까지가 별가루가 비춘 첫 장이에요. 나머지 장에 당신 흐름이 바뀌는 때가 적혀 있어요.', '당신의 기회는 오는 해가 정해져 있어요. 그해를 알고 싶다면 다음 장을 펼쳐요.', '같은 자리를 맴도는 이유, 다음 장에 적어 두었어요.'],
+      cta:['흐름을 바꿀 때를 알고 싶다면, 지금 펼쳐요.', '기회를 붙잡고 싶다면, 그해부터 알아야 해요.', '천 년을 이어 온 당신의 운, 끝까지 읽어 드릴게요.'],
+      sheet:['여덟 글자 전부, 하나도 빼지 않고 읽어 드릴게요.', '펼치는 순간부터 끝까지 제가 곁에서 읽어 드려요.'] },
+    { cut:['실은 여기까지만 보여 주겠소. 매듭이 어디서 풀리는지는 다음 장에 있소.', '그 사람과의 실, 당길 때와 놓을 때가 따로 있소.', '인연이 오는 해를 모르면, 와도 스쳐 지나가오.'],
+      cta:['그 인연을 붙잡고 싶다면, 매듭 짓는 법을 끝까지 보시오.', '더는 엇갈리고 싶지 않다면, 펼치시오.', '붉은 실 끝에 누가 있는지, 이제 보여 드리리다.'],
+      sheet:['매듭은 내가 지어 두겠소. 그대는 펼치기만 하시오.', '끝까지 읽으면 실이 어디로 이어지는지 보이오.'] },
+    { cut:['여기까지가 공짜야. 돈 들어오는 달은 다음 장에 있어.', '돈 새는 구멍, 계속 그대로 둘 거야?', '네 그릇 크기는 알았지? 언제 채워지는지는 따로야.'],
+      cta:['돈 붙는 때를 잡고 싶으면, 열어.', '더는 통장 보고 한숨 쉬고 싶지 않으면, 지금 봐.', '기회 오는 달 모르고 지나가면 그게 손해야. 열어 봐.'],
+      sheet:['달마다 할 일까지 다 적어 놨어.', '읽고 나면 뭘 해야 할지 딱 보여.'] },
+    { cut:['후후… 꿈은 여기까지만 비춰 줄게요.', '이 꿈이 맞아떨어지는 날이 있어요… 언제인지는 거울 속에.', '당신, 이 꿈이 왜 찾아왔는지 궁금하지 않아요…?'],
+      cta:['거울을 마저 닦아 볼까요… 당신 꿈의 끝이 보여요.', '후후… 알고 싶으면, 펼쳐요.', '같은 꿈에 또 휘둘리고 싶지 않다면… 지금이에요.'],
+      sheet:['거울 속 이야기, 하나도 빼지 않고 들려줄게요…', '펼치면 당신 꿈의 뜻이 끝까지 보여요… 후후.'] },
+    { cut:['여기까지가 무료예요! 진짜 중요한 건 다음 장에 있어요.', '우니가 숨겨 둔 페이지가 아직 남았어요.', '조아가 접어 둔 장, 펼쳐 볼래요?'],
+      cta:['오늘의 행운을 진짜로 붙잡고 싶다면, 열어 봐요!', '궁금한 거 참지 말아요. 지금 펼쳐요!', '끝까지 보면 조아가 다 알려 줄게요.'],
+      sheet:['끝까지 같이 봐요!', '보관 코드로 언제든 다시 볼 수 있어요.'] }];
+  function pushLine(ci, sit){ var L = (PUSH[ci] || PUSH[4])[sit]; return L[SHARE.seedHash(today() + '|' + ci + sit + location.hash) % L.length]; }
+  function pushHTML(ci, sit){ var c = CAST[ci] || CAST[4]; return '<div class="push p-' + sit + '" style="--acc:var(--c-' + c.id + ')">' + av(c) + '<p><small>' + esc(c.short) + '</small>' + esc(pushLine(ci, sit)) + '</p></div>'; }
+
+  /* ---------------- 이벤트 캐릭터 '마고할매' (이름은 제안) — 토정비결 · 평생 사주 ----------------
+     인트로: 촛불 · 향 연기 속에서 할매가 나와 대사를 친다(탭하면 다음 줄). 하루 한 번(v2_mago {key:날짜}), 언제든 건너뛰기.
+     말투는 거칠고 세게, 그래도 거짓 기한·협박은 없다. 그림이 오기 전엔 麻姑 엠블럼 → 그림이 오면 MG_IMG = true */
+  var MG_IMG = false;
+  function mgAv(big){ return '<span class="av mgav' + (big ? ' big' : '') + '">' + (MG_IMG ? img('v2-face-mago', '') : '<b aria-hidden="true">麻姑</b>') + '</span>'; }
+  function magoLines(key, me, r){
+    var nb = bare(callName(me), '야'), I = ILGAN[r.pillars.day.stem], P = ['year', 'month', 'day', 'hour'].map(function(k){ return r.pillars[k] ? r.pillars[k].hanja : ''; }).filter(Boolean);
+    if (key === 'tj'){ var T = tjCalc(r), S = TJ_SANG[T.sang], ord = T.months.slice().sort(function(a, b){ return b.sc - a.sc; });
+      return [{ t:'그래, 들어왔냐. 잘 왔다.' }, { t:nb + ', 2027년 괘를 뽑아 왔다.', big:T.no + '괘', fx:1 }, { t:'“' + S.head + '”… 이게 네 2027년이다.' },
+        { t:'좋은 달이 셋, 조심할 달이 둘이다. 하나는 ' + ord[0].m + '월이고.', big:mask('○월') + ' · ' + mask('○월'), fx:1 }, { t:'나머지는 지금 펼쳐 주마. 눈 크게 뜨고 끝까지 봐라.', end:'펼쳐 봐요' }]; }
+    return [{ t:'그래, 들어왔냐. 잘 왔다.' }, { t:nb + ', 여덟 글자를 들고 왔구먼. 어디 보자.', big:P.join(' '), fx:1 }, { t:I.t + '… ' + I.img + '로구나. ' + I.kw[0] + ', ' + I.kw[1] + '. 맞지?' },
+      { t:'네 인생에 문이 크게 한 번 열리는 해가 있다.', big:mask('○○세'), fx:1 }, { t:'그걸 모르고 지나가면 또 같은 자리를 맴돈다. 끝까지 따라와라.', end:'따라가기' }];
+  }
+  function showMago(key, cb){
+    var me = getMe(), r = calc(me); if (!r) return false;
+    var S = ls('v2_mago') || {}; if (S[key] === today() || document.querySelector('.mgov')) return false;
+    S[key] = today(); ls('v2_mago', S);
+    var L = magoLines(key, me, r), i = -1, el = document.createElement('div'), done = false;
+    el.className = 'mgov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마고할매');
+    var smoke = ''; for (var k = 0; k < 6; k++) smoke += '<i style="left:' + (18 + k * 13) + '%;--d:' + (k * .9).toFixed(1) + 's"></i>';
+    el.innerHTML = '<div class="mgbg" aria-hidden="true"><span class="smk">' + smoke + '</span><span class="cdl l"><i></i></span><span class="cdl r"><i></i></span></div>' +
+      '<button type="button" class="mgskip">건너뛰기</button>' +
+      '<div class="mgfig">' + (MG_IMG ? img('v2-mago', '마고할매') : mgAv(1)) + '</div><div class="mgbig" aria-live="polite"></div>' +
+      '<div class="mgbox"><small>마고할매</small><p class="mgt" aria-live="polite"></p><span class="mgnext" aria-hidden="true">▼</span><button type="button" class="btn mgend" hidden></button></div>';
+    document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_intro', { item:key });
+    var tp = el.querySelector('.mgt'), bg = el.querySelector('.mgbig'), endb = el.querySelector('.mgend'), typing = null;
+    function close(){ if (done) return; done = true; clearInterval(typing); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450); if (cb) cb(); }
+    function next(){
+      if (typing){ clearInterval(typing); typing = null; tp.textContent = L[i].t; if (L[i].end) showEnd(); return; }
+      if (i >= L.length - 1) return; i++; var o = L[i], n = 0;
+      bg.innerHTML = o.big ? '<b>' + o.big + '</b>' : ''; bg.classList.toggle('on', !!o.big);
+      if (o.fx && !RM){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); buzz([30, 40, 30]); }
+      endb.hidden = true; el.classList.toggle('last', !!o.end);
+      if (RM){ tp.textContent = o.t; if (o.end) showEnd(); return; }
+      tp.textContent = ''; typing = setInterval(function(){ n++; tp.textContent = o.t.slice(0, n); if (n >= o.t.length){ clearInterval(typing); typing = null; if (o.end) showEnd(); } }, 42);
+    }
+    function showEnd(){ endb.textContent = L[i].end; endb.hidden = false; endb.focus(); }
+    el.addEventListener('click', function(e){ if (e.target.closest('.mgskip') || e.target.closest('.mgend')) return; next(); });
+    el.querySelector('.mgskip').onclick = close; endb.onclick = close;
+    el.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); else if (e.key === 'Enter' || e.key === ' '){ if (!e.target.closest('button')){ e.preventDefault(); next(); } } });
+    setTimeout(next, RM ? 0 : 700); return true;
+  }
+  /* 할매 결제 상자: 토정비결 끝(→ 2027 신년 사주) · 평생 사주 무료 끝 */
+  function magoBox(key){
+    var tj = key === 'tj';
+    var L = tj ? ['괘는 한 해에 부는 바람이다. 그 바람에 네 돈이, 네 사람이 언제 움직이는지는 네 여덟 글자를 봐야 안다.', '돈 붙는 달, 사람 조심할 달, 이직 볼 달. 2027년 신년 사주에 다 짚어 놨다.']
+      : ['여기서 멈추면 네가 왜 늘 같은 선택을 하는지 끝내 모른다.', '대운 열 개, 문이 열리는 해, 맞는 일, 맞는 사람. 내가 하나도 빼놓지 않고 짚어 놨다.'];
+    var dl = tj && V2_LAUNCH ? '<p class="mgdl">출시가는 1월 31일까지다. 2월부터는 ' + won(V2P.after) + '이다.</p>' : '';
+    return '<section class="mgcard"><div class="mghd">' + mgAv() + '<span><small>오늘의 이벤트</small><b>마고할매가 왔다</b></span></div>' +
+      L.map(function(t){ return '<p class="mgl">' + esc(t) + '</p>'; }).join('') + '<p class="mgl hot">' + (tj ? '볼 테냐, 말 테냐.' : '볼 테냐?') + '</p>' + dl +
+      (tj ? '<button type="button" class="btn mgbuy" data-mgbuy="y2027">2027 신년 사주 열기 · ' + won(priceOf('y2027')) + '</button><a class="mgfree" href="#/r/y2027?s=1">무료 풀이 먼저 보기</a>' : '') + '</section>';
+  }
   V.flow = function(key, s){
     var F = FL[key], me = getMe(), r = calc(me), c = CAST[F.cast], A = fAns(key), n = esc(callName(me)), H = '#/r/' + key + '?s=';
     s = Math.max(0, Math.min(6, +s || 0));
@@ -1544,8 +1619,8 @@
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' + rankHTML(key, r) +
         F.half(r, m).filter(function(h){ return !(r && /돈이 들어오는 달|돈이 되는 일|맞는 일 1|가장 좋은 달|그 사람의 띠/.test(h[0])); }).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
         (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">풀이 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML(key) +
-        '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
+        '<div class="freecut"><span>여기까지 무료</span></div>' + (key === 'life' ? magoBox('life') : pushHTML(F.cast, 'cut')) + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML(key) +
+        pushHTML(F.cast, 'cta') + '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
         '') +
         (key === 'one' && oneOrders().length ? '<a class="row" style="margin-top:18px" href="#/my"><span class="t"><b>지난 고민 풀이 ' + oneOrders().length + '개</b><small>보관함에서 다시 읽기</small></span><em>보기</em></a>' : '') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '1"><span class="t"><b>다른 질문으로 다시 보기</b><small>질문 3개부터 다시</small></span><em>다시</em></a>' +
@@ -1940,8 +2015,8 @@
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         [['서로를 채워 주는 기운', EL_K[weakEl(r)] + ' · ' + EL_K[weakEl(pr)], 1], ['두 사람이 가까워지는 해', '0000년'], ['자주 부딪히는 달', '○○월'], ['다툼이 생기는 말버릇', '○○○○○'], ['오래 가려면 지킬 것 하나', '○○○○ ○○']].map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
         (owned('duo') ? '<a class="btn" href="#/rep/duo">리포트 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML('duo') +
-        '<a class="btn" href="#" data-act="buy">우리 둘의 궁합 전체 보기 · ' + won(V2P.rep) + '</a>') +
+        '<div class="freecut"><span>여기까지 무료</span></div>' + pushHTML(1, 'cut') + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML('duo') +
+        pushHTML(1, 'cta') + '<a class="btn" href="#" data-act="buy">우리 둘의 궁합 전체 보기 · ' + won(V2P.rep) + '</a>') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '0"><span class="t"><b>다른 사람과 다시 보기</b><small>생일만 바꾸면 돼요</small></span><em>다시</em></a></section></div>';
   };
   V.duo.bind = function(s){
@@ -2108,7 +2183,10 @@
     $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
-    if (prev !== location.hash && (name === 'tj' || (name === 'r' && XQ[arg] && xqDone(arg)))) showLD(name === 'tj' ? 'tj' : arg);
+    if (prev !== location.hash && name === 'tj'){ if (!showMago('tj')) showLD('tj'); }
+    else if (prev !== location.hash && name === 'r' && XQ[arg] && xqDone(arg)) showLD(arg);
+    if (prev !== location.hash && name === 'r' && arg === 'life' && !+params.s) showMago('life');
+    var mgb = $app.querySelector('[data-mgbuy]'); if (mgb) mgb.onclick = function(){ track('mago_buy', { item:mgb.dataset.mgbuy }); sheetOpen(mgb.dataset.mgbuy, { cast:2, say:'할매가 짚어 둔 2027년, 느루가 달마다 풀어 줄게.' }); };
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
     bindCommon(); bindVideos(); bindCast(); payBar();
     var tv = name === '' ? 'view_home' : name === 'lucky' ? 'click_lucky' : name === 'birth' ? 'birth_start' : name === 'cat' ? 'select_report' : (name === 'r' && (+params.s === 6 || (arg === 'duo' && +params.s === 2))) ? 'view_free_result' : name === 'r' && !+params.s ? 'select_report' : null;
