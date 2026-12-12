@@ -77,10 +77,24 @@ module.exports = async (req, res) => {
     const user = `[리포트] ${NAME[key]}\n` + (oq ? `[고민] ${oq}\n이 고민 하나에 직접 답해요. 1장 첫 문장은 질문에 대한 답(해도 되는 쪽인지, 기다리는 쪽인지, 언제쯤인지)이에요.\n` : '') + `[목차]\n${TOC[key].map((t, i) => (i + 1) + '. ' + t).join('\n')}\n\n[사주 원국]\n${AI.factsText(f, who)}` +
       (pf ? `\n\n[상대 사주 원국]\n${AI.factsText(pf, b.pname || '그 사람')}` : '') +
       `\n\n[명리 참고]\n${AI.RULES}\n${AI.knowledge(f, topic) || ''}\n\n목차 ${TOC[key].length}장을 순서대로 모두 써 주세요.`;
-    const out = await AI.generateChecked(SYSTEM, user, f, MAXTOK[key] || 4200);
-    if (!out || !out.text) return S.send(res, 502, { ok: false, err: 'ai' });
-    const ch = out.text.split(/^\s*=+\s*\d+\s*=+\s*$/m).map(x => x.trim()).filter(Boolean).map(x => x.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean));
-    if (ch.length < TOC[key].length - 1) return S.send(res, 502, { ok: false, err: 'ai_format' });
+    /* 2026-12-12: 평생 사주 9장을 한 번에 쓰면 25초 제한에 걸려 '쓰는 중'에서 멈췄다 → 장을 묶음으로 나눠 동시에 쓴다 */
+    const n = TOC[key].length, size = n > 4 ? 3 : n, parts = [];
+    for (let a = 0; a < n; a += size) parts.push([a, Math.min(n, a + size)]);
+    const outs = await Promise.all(parts.map(([a, z]) => AI.generateChecked(SYSTEM, user.replace(/목차 \d+장을 순서대로 모두 써 주세요\.$/, '') +
+      (parts.length > 1 ? `이번에는 ${a + 1}~${z}장만 써요. 장 번호는 위 목차 번호 그대로 "=== ${a + 1} ===" 처럼 써요.` : `목차 ${n}장을 순서대로 모두 써 주세요.`),
+      f, (z - a) * 1100 + 300, { timeout: 75e3 })));
+    if (outs.some(x => !x || !x.text)) return S.send(res, 502, { ok: false, err: 'ai' });
+    const ch = [];
+    outs.forEach((x, pi) => { const [a, z] = parts[pi];
+      const segs = x.text.split(/^\s*=+\s*(\d+)\s*=+\s*$/m);
+      /* segs = [앞글, 번호, 본문, 번호, 본문 …] — 번호가 맞지 않으면 순서대로 채운다 */
+      let k = a;
+      for (let i = 1; i < segs.length; i += 2){ const no = +segs[i] - 1, body = (segs[i + 1] || '').trim(); if (!body) continue;
+        const at = no >= a && no < z && !ch[no] ? no : k; if (at >= z) break; ch[at] = body.split(/\n\s*\n/).map(q => q.trim()).filter(Boolean); k = at + 1; }
+    });
+    const got = ch.filter(Boolean).length;
+    if (got < n - 1) return S.send(res, 502, { ok: false, err: 'ai_format' });
+    for (let i = 0; i < n; i++) if (!ch[i]) ch[i] = [];
     const rep = Object.assign({}, (o.raw && o.raw.rep) || {}); rep[h] = ch.slice(0, TOC[key].length);
     await S.db('orders?order_id=eq.' + o.order_id, { method: 'PATCH', prefer: 'return=minimal', body: { raw: Object.assign({}, o.raw, { rep }) } });
     return S.send(res, 200, { ok: true, toc: TOC[key], ch: rep[h] });

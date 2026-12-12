@@ -2469,3 +2469,7 @@ html,body{overflow-x:clip}
 .mgbig b{font-size:clamp(24px,7.4vw,34px);letter-spacing:.02em;white-space:nowrap}
 .mgav:not(.big) b{font-size:12.5px;letter-spacing:-1.5px}
 .push p{flex:1;min-width:0}
+/* 2026-12-12: 리포트 쓰는 중 — 막대가 끝까지 차고 멈춰 '멈춘 것'처럼 보이던 것 → 계속 흐르는 막대 */
+.repwait .bar{position:relative;overflow:hidden}
+.repwait .bar i{position:absolute;inset:0;width:40%!important;transform:translateX(-100%);animation:repBar 1.5s ease-in-out infinite!important}
+@keyframes repBar{to{transform:translateX(260%)}}

@@ -1207,7 +1207,7 @@
         : '<p class="vault">보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서도 이 코드로 다시 열 수 있어요. 꼭 적어 두세요.</span></p>') : '') + '</section>' + elBars(r);
     var mc = k === 'y2027' || k === 'money' ? '<div class="sec" style="padding:8px 0 0">' + monthChart(r) + '</div>' : '';
     var body;
-    if (!D || D.wait) body = '<section class="sec"><div class="mread"><h1>' + c.short + '이 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 30초쯤 걸려요.</p></div></section>';
+    if (!D || D.wait) body = '<section class="sec"><div class="mread repwait"><h1>' + josa(c.short, '이', '가') + ' 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><ul>' + F.toc.slice(0, 4).map(function(t, i){ return '<li style="animation-delay:' + (.6 + i * 4) + 's">' + (i + 1) + '장 · ' + esc(t) + '</li>'; }).join('') + '</ul><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 20~40초쯤 걸려요. 다 쓰면 저장해 두니, 다음부터는 바로 열려요. 이 화면을 닫아도 결제는 그대로예요.</p></div></section>';
     else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="repretry">다시 불러오기</button></div></section>';
     else body = F.toc.map(function(t, i){ var ps = D.ch[i] || []; return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + ps.map(function(p){ return '<p>' + hl(esc(p)) + '</p>'; }).join('') + (i === (k === 'money' ? 2 : 1) && mc ? mc : '') + '</section>'; }).join('') +
       monthTodo(r) + nextRec(k) +
@@ -1253,8 +1253,16 @@
     var body = { code:ls('v2_vault'), key:k, birth:me, name:me.name || '' };
     if (ord) body.oid = ord.o;
     if (k === 'duo'){ var P = duoGet(); body.partner = P; body.pname = P && P.name; }
-    fetch('/api/report', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(j){
-      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', partner:'궁합 상대 생일을 다시 넣어 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+    /* 2026-12-12: 응답이 오래 걸리면(멈춘 것처럼 보임) 끊고, 서버 쪽 실패는 한 번 자동으로 다시 부른다 */
+    function call(n){
+      var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 170e3) : 0;
+      return fetch('/api/report', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal:ac ? ac.signal : undefined })
+        .then(function(r){ return r.json().catch(function(){ return { ok:false, err:'server' }; }); }, function(e){ return { ok:false, err:e && e.name === 'AbortError' ? 'timeout' : 'net' }; })
+        .then(function(j){ clearTimeout(tm); if (!(j && j.ok) && n < 1 && /^(ai|ai_format|server|net)$/.test(j && j.err)){ track('report_retry', { item:k, err:j.err }); return call(n + 1); } return j; });
+    }
+    call(0).then(function(j){
+      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', partner:'궁합 상대 생일을 다시 넣어 주세요.', timeout:'리포트를 쓰는 데 평소보다 오래 걸리고 있어요. 다시 불러오기를 눌러 주세요.', net:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      if (!(j && j.ok)) track('report_fail', { item:k, err:j && j.err });
     }).catch(function(){ REPC[RK] = { err:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }; }).then(function(){ if (location.hash.indexOf('#/rep/' + k) === 0) route(); });
   };
 
