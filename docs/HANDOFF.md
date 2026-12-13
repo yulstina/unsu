@@ -255,10 +255,10 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - 크기: 세로 장면·표지 3:4(1536×2048) · 화면 배경 9:19.5(1290×2796) · 얼굴 1:1(1024×1024, 얼굴이 가운데 원 안) · 오려 쓰는 물건은 투명 PNG.
 - 앱에 넣기:
   1. 웹용으로 줄여 **webp**(긴 변 약 720px)로 `src/img/<이름>.webp`. 이미 있는 슬롯은 **같은 이름으로 덮어쓰기**(예: `v2-life`, `v2-face-dory`).
-  2. 같은 이름으로 바꿨으면 **`IMGV` 숫자를 올려요**: `src/v2/app.js`의 `var IMGV = '?v=…'`와 `scripts/build.js` PC 옆 패널의 `?v=…` 두 곳(지금 `1213b` / `1213`).
+  2. 같은 이름으로 바꿨으면 **`IMGV` 숫자를 올려요**: `src/v2/app.js`의 `var IMGV = '?v=…'`와 `scripts/build.js` PC 옆 패널의 `?v=…` 두 곳(지금 `1213d` / `1213d`).
   3. 그림을 기다리는 스위치: 마고할매 `MG_IMG`(파일 `v2-mago`, `v2-face-mago`), 미리내 `MR_IMG`(`v2-face-mirinae`), 전생 배경 `PAST_IMG`(`v2-past-bg`). 그림이 들어오면 `true`로.
   4. 영상: `src/img/<이름>.mp4` + 같은 이름 포스터 webp, `CAST[].vid`.
-- 지금 슬롯: 캐릭터 대표 `v2-reader·dory·neuru·yahwa·uni·joa` · 얼굴 `v2-face-*` · 표지 `v2-life·one·love·duo·money·2027·dream` · 부채 `v2-fan-jade·nacre·red·trio` · 부적 `charm-envelope`·`charm-talisman` · 영상 `v2-hero`, `v2-tarot`.
+- 지금 슬롯: 캐릭터 대표 `v2-reader·dory·neuru·yahwa·uni·joa` · 얼굴 `v2-face-*` · 표지 `v2-life·one·love·duo·money·2027·dream` · 부채 `v2-fan-jade·nacre·red·trio` · 부적 `charm-envelope`·`charm-talisman` · 천계신녀 장면 `v2-reader-scroll`(평생 사주 스토리)·`v2-reader-letter`(고민 하나 스토리)·`v2-reader-tarot`·`v2-reader-spread`(타로 화면)·`v2-reader-coins`·`v2-reader-kite`(다시 보기)·`v2-star-ld`(별자리 로딩) · 영상 `v2-hero`(`v2-tarot`는 이제 안 씀).
 - 원본 PNG·프롬프트 기록: 프로젝트 파일 `design/gpt-1211/`(README에 슬롯 대응표), `design/gpt-1213/`.
 - 앱 아이콘·OG 그림 원본은 `scripts/assets/og-source.png`(소율 제공, `scripts/og.js`로 덮어쓰지 말 것).
 
@@ -394,7 +394,8 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | 12-10 | 행운 숫자 3개, 평생 사주·고민 하나 오픈 |
 | 12-11 | 달빛 서고 → **자개 밤** 테마, 이름 천계신녀·적사도령·느루·야화·우니·조아 |
 | 12-12 | 모션은 페이드만, 기울기·반동·흐림 제거. 적사도령 하오체, 느루 반말. 토정비결 무료 공개 |
-| 12-13 | 마고할매 = 살풀이 할매 + 부적(살풀이 상세 4,900). 토정 상세 4,900, 대화 이용권 3,900/9,900, 하단 메뉴 홈·사주·물어보기·타로·별자리, 마이페이지 아이콘, 그림 모델 GPT-Image-2.6 Sunburst |
+| 12-13 | 마고할매 = 살풀이 할매 + 부적(살풀이 상세 4,900). 토정 상세 4,900, 대화 이용권 3,900/9,900, 하단 메뉴 홈·사주·물어보기·타로·별자리(→ 같은 날 마이로 바뀜), 마이페이지 아이콘, 그림 모델 GPT-Image-2.6 Sunburst |
+| 12-13 | 천계신녀 새 그림(금빛 한복·별가루 그릇)으로 교체. 하단 메뉴 별자리 → 마이(별자리는 홈 가볍게 즐기기 타일). 홈 별자리·다섯 수호자 영역 삭제, 부채 뽑기 생일 없이. 정적 안내 페이지 /guide/ + sitemap·llms.txt(SEO·AEO·GEO) |
 
 ---
 

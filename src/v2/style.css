@@ -3103,3 +3103,58 @@ textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
 @media (prefers-reduced-motion:reduce){.fanb .fwr .fimg,.fanone.open .fimg{animation:none}.fanone .fimg{transition:none}}
 .fanstage.picked .fanb.me[data-fan="0"]{transform:translateX(calc(100% + 6px))}
 .fanstage.picked .fanb.me[data-fan="2"]{transform:translateX(calc(-100% - 6px))}
+
+/* ===== 2026-12-13 소율 결정(카드 A): 마고할매의 살풀이 #/sal ===== */
+.salp .slintro{margin-top:8px}
+.salp .slintro .mgl b{color:#F3CB72}
+.slb .sb{cursor:default}
+.slc{margin:0 0 12px;padding:18px 18px 16px;border-radius:16px;border:1px solid rgba(242,163,163,.28);background:linear-gradient(170deg,rgba(242,163,163,.08),rgba(255,255,255,.02))}
+.slc header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.slc .slh{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;border:1.5px solid rgba(242,163,163,.6);color:#F2A3A3;font-family:var(--han,serif);font-size:22px;letter-spacing:-.04em}
+.slc header span{flex:1;min-width:0}.slc header small{display:block;font-size:12.5px;color:var(--mute)}
+.slc h3{margin:2px 0 0;font-family:var(--serif);font-size:20px;color:var(--head)}
+.slc header em{font-style:normal;font-size:12.5px;font-weight:800;color:#F2A3A3;padding:4px 10px;border-radius:99px;border:1px solid rgba(242,163,163,.45)}
+.slc>p{margin:0 0 10px;font-size:15px;line-height:1.7;color:var(--tx);word-break:keep-all}
+.slc .slw{font-size:14px;color:var(--sub)}.slc .slw span{display:inline-block;margin-right:8px;font-size:12.5px;font-weight:800;color:var(--gold3,#E5C694)}
+.slrx{margin:4px 0 12px;padding:14px 16px;border-radius:12px;background:rgba(var(--gold-rgb),.07);border:1px solid rgba(var(--gold-rgb),.25)}
+.slrx small{display:block;margin-bottom:6px;font-size:12.5px;font-weight:800;color:var(--gold)}
+.slrx ol{margin:0;padding-left:20px;display:grid;gap:6px}.slrx li{font-size:14.5px;line-height:1.6;color:var(--tx);word-break:keep-all}
+.slmg{margin:0;font-family:var(--serif);font-size:16px;line-height:1.6;color:#F3CB72;word-break:keep-all}
+.slcharm{display:flex;gap:16px;align-items:center;padding:16px;border-radius:16px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(var(--gold-rgb),.05)}
+.slcharm .slbu{flex:none;width:110px;display:grid;place-items:center}
+.slcharm .slbu img{grid-area:1/1;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.slcharm .slbu{position:relative}.slcharm .slbu .charm_glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8E2621;font:700 34px/1 var(--han,var(--serif))}
+.slcharm b{display:block;font-family:var(--serif);font-size:17px;color:var(--head);margin-bottom:6px}
+.slcharm p{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.slcharm .btn{min-height:48px}
+.charm .slrow{margin:18px 0 0}
+
+/* ===== 2026-12-13 소율: 별자리 로딩 = GPT 그림 + 도는 금빛 고리 + 흩날리는 머리카락·옷 + 한 줄씩 ===== */
+.zld2{background:#06040B;align-items:flex-end;overflow:hidden}
+.zld2 .zstage{position:absolute;left:50%;top:50%;width:max(100vw,56.25dvh);aspect-ratio:9/16;transform:translate(-50%,-50%)}
+.zld2 .zstage>img,.zld2 .zov{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zld2 .zstage>img{animation:zldIn 1.2s ease-out both}
+.zld2 .zstage:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,4,11,.5) 0%,rgba(6,4,11,.28) 30%,rgba(6,4,11,.45) 55%,rgba(6,4,11,.92) 76%,#06040B 88%)}
+.zld2 .zring{transform-box:view-box;transform-origin:489px 448px;animation:zSpin 26s linear infinite}
+.zld2 .zring.r2{animation-duration:18s;animation-direction:reverse}
+.zld2 .zpulse{transform-box:view-box;transform-origin:489px 448px;animation:zPulse 2.4s ease-in-out infinite alternate}
+.zld2 .ldtx{z-index:1}
+.zld2 small{color:#E9D9B0}
+.zld2 p{color:#F6EEDD;text-shadow:0 2px 12px rgba(0,0,0,.8);animation-delay:calc(.35s + var(--i) * 1s)}
+.zld2 .ldbar i{background:#F3CB72;animation-duration:3.3s}
+@keyframes zldIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes zPulse{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.zld2 *{animation:none!important}.zld2 p{opacity:1}}
+
+/* 2026-12-13 소율: 붙어 있는 박스 사이 간격, 뒤로가기 버튼과 제목 간격 */
+a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
+.back{gap:12px}
+.back>a{width:42px;height:42px;border-radius:12px}
+.back>a svg{width:22px;height:22px}
+/* 2026-12-13 성능: 스크롤마다 다시 그리는 카드 뒤 흐림(backdrop-filter)을 끄고 불투명한 바탕으로 */
+.lucky,.rep,.row,.worry,.luckbox,.verdict,.tease,.callbox,.opt,.who-tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rv{opacity:1!important;transform:none!important;filter:none!important}
+/* 12-13 천계신녀 새 그림: 타로 스프레드 */
+.tarotfig{margin:18px 0 0;border-radius:var(--r,4px);overflow:hidden;position:relative;aspect-ratio:4/5;background:#120c1a}
+.tarotfig img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+.tarotfig figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;font-size:14px;color:#f4ebdc;background:linear-gradient(transparent,rgba(10,6,16,.85))}

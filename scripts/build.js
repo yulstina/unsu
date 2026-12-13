@@ -12,6 +12,7 @@ const KCH_ENV = process.env.KAKAO_CHANNEL_URL || '';
 const KCH = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+$/.test(KCH_ENV) ? KCH_ENV : '';
 const { minify } = require('terser');
 const CleanCSS = require('clean-css');
+const SEO = require('./seo.js');
 const ROOT = path.join(__dirname, '..');
 const r = f => fs.readFileSync(path.join(ROOT, f.startsWith('node_modules') ? f : 'src/' + f), 'utf8');
 const OUT = path.join(ROOT, 'public');
@@ -152,7 +153,7 @@ ${d.html()}
     const tab = '<svg class="nacdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="nacreI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D3E4"/><stop offset=".3" stop-color="#CFE9F2"/><stop offset=".55" stop-color="#DCD0F8"/><stop offset=".8" stop-color="#F6E4BD"/><stop offset="1" stop-color="#BDE6D6"/></linearGradient></defs></svg>' +
       ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '사주') +
       '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
-      ti('#/tarot', 'tarot', '타로') + ti('#/star', 'star', '별자리');
+      ti('#/tarot', 'tarot', '타로') + ti('#/my', 'my', '마이');   /* 2026-12-13 소율: 별자리 → 마이(보관함·구매 내역). 별자리는 홈 타일 */
     const QR = fs.readFileSync(path.join(ROOT, 'src/img/qr-woonijoa.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
     fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
     fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
@@ -168,6 +169,7 @@ ${d.html()}
 <meta property="og:description" content="나를 이해하는 사주부터 오늘의 행운까지. 돈 · 인연 · 2027년을 근거와 함께 읽어 드려요. 매일 바뀌는 행운 숫자는 무료.">
 <meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+${SEO.homeHead()}
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#110B18">
 <script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
@@ -179,10 +181,10 @@ ${KCH ? `<meta name="wj-kch" content="${KCH}">` : ''}
 ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}')</script>` : ''}
 </head>
 <body>
-<main id="app" aria-live="polite"></main>
+<main id="app" aria-live="polite">${SEO.homeStatic()}</main>
 <nav id="tab" aria-label="주요 메뉴">${tab}</nav>
-<aside class="side l" aria-label="우니조아 소개"><span class="moon" aria-hidden="true"></span><span class="brand">우니조아</span><p class="tag">여섯 수호자가 당신의 여덟 글자를 읽어요.<br>풀이까지는 언제나 무료예요.</p><div class="crew" aria-hidden="true"><img src="/img/v2-reader.webp?v=1213" alt=""><img src="/img/v2-dory.webp?v=1213" alt=""><img src="/img/v2-neuru.webp?v=1213" alt=""><img src="/img/v2-yahwa.webp?v=1213" alt=""></div><p class="names">천계신녀 · 적사도령 · 느루 · 야화 · 우니 · 조아</p></aside>
-<aside class="side r" aria-label="휴대폰으로 보기"><span class="moon" aria-hidden="true"></span><div class="qr"><span class="code" role="img" aria-label="woonijoa.com 으로 가는 QR 코드">${QR}</span><b>휴대폰으로 이어 보기</b><small>카메라로 비추면 바로 열려요.<br>홈 화면에 추가하면 앱처럼 써요.</small></div><div class="r2"><a href="#/past"><img src="/img/v2-reader.webp?v=1213" alt=""><span>전생 체험<small>천 년 전, 나는 누구였을까</small></span></a><a href="#/r/love?s=1"><img src="/img/v2-face-dory.webp?v=1213" alt=""><span>적사도령 따라가기<small>내 인연은 언제, 어떤 사람일까</small></span></a><a href="#/lucky"><img src="/img/v2-face-joa.webp?v=1213" alt=""><span>조아의 복주머니<small>오늘의 행운 숫자 세 개</small></span></a></div></aside>
+<aside class="side l" aria-label="우니조아 소개"><span class="moon" aria-hidden="true"></span><span class="brand">우니조아</span><p class="tag">여섯 수호자가 당신의 여덟 글자를 읽어요.<br>풀이까지는 언제나 무료예요.</p><div class="crew" aria-hidden="true"><img src="/img/v2-reader.webp?v=1213d" alt=""><img src="/img/v2-dory.webp?v=1213d" alt=""><img src="/img/v2-neuru.webp?v=1213d" alt=""><img src="/img/v2-yahwa.webp?v=1213d" alt=""></div><p class="names">천계신녀 · 적사도령 · 느루 · 야화 · 우니 · 조아</p></aside>
+<aside class="side r" aria-label="휴대폰으로 보기"><span class="moon" aria-hidden="true"></span><div class="qr"><span class="code" role="img" aria-label="woonijoa.com 으로 가는 QR 코드">${QR}</span><b>휴대폰으로 이어 보기</b><small>카메라로 비추면 바로 열려요.<br>홈 화면에 추가하면 앱처럼 써요.</small></div><div class="r2"><a href="#/past"><img src="/img/v2-reader.webp?v=1213d" alt=""><span>전생 체험<small>천 년 전, 나는 누구였을까</small></span></a><a href="#/r/love?s=1"><img src="/img/v2-face-dory.webp?v=1213d" alt=""><span>적사도령 따라가기<small>내 인연은 언제, 어떤 사람일까</small></span></a><a href="#/lucky"><img src="/img/v2-face-joa.webp?v=1213d" alt=""><span>조아의 복주머니<small>오늘의 행운 숫자 세 개</small></span></a></div></aside>
 <script src="/js/lunar.js?v=${ver(lunar)}"></script>
 <script src="/js/core.js?v=${ver(core)}"></script>
 <script src="/v2/v2.js?v=${ver(v2js)}"></script>
@@ -190,7 +192,8 @@ ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}">
 </html>
 `);
   }
-  fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+  /* SEO · AEO · GEO: /guide/ 안내 페이지 · sitemap.xml · robots.txt · llms.txt (scripts/seo.js) */
+  SEO.write(OUT, LEGAL.footer());
   /* 서버(api/_lib/core.js)가 쓰는 계산 엔진 묶음 — Cloudflare Workers 용(vm 없이) */
   require('./engine.js')();
   

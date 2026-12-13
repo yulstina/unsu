@@ -1,2 +1,29 @@
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yeti
+User-agent: Daumoa
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /pay/
+Disallow: /old/
+
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /pay/
+Disallow: /old/
+
+Sitemap: https://woonijoa.com/sitemap.xml
