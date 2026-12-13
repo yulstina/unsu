@@ -163,7 +163,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | reader | 천계신녀 | 평생 사주·고민 하나·자녀운 | 차분하고 신비로운 해요체 |
 | dory | 적사도령 | 연애·궁합·재회 | 하오체("~하오"), 상대를 "그대" |
 | neuru | 느루 | 재물·커리어·2027 | 반말, 직설 |
-| yahwa | 야화 | 꿈해몽(타로는 따로 `#/tarot`, 출시 예정) | 나른한 구미호 해요체, "당신", "…", 가끔 "후후" |
+| yahwa | 야화 | 꿈해몽(타로는 따로 `#/tarot`, 천계신녀·우니조아 담당) | 나른한 구미호 해요체, "당신", "…", 가끔 "후후" |
 | unijoa | 우니·조아 | 매일 무료(편지·복주머니·행운 숫자) | 귀엽고 다정 |
 | (이벤트) | 마고할매 | **살풀이 할매 + 부적**(2026-12-13 소율 결정): `#/sal` 살풀이, 토정비결 설명, 토정·평생 사주 인트로, 홈 '오늘의 이벤트' 카드 → `#/sal` | 거칠고 센 말투, 단정 대신 '이렇게 눌러 쓴다' 처방(거짓 기한·협박 없음). 그림 오기 전엔 麻姑 엠블럼(`MG_IMG=false`) |
 | (안내) | 미리내 | 별자리(은하수 까치, 이름 제안) | 그림 오기 전엔 鵲 엠블럼(`MR_IMG=false`) |
@@ -190,7 +190,10 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | `#/star` `#/rank` `#/sal/<id>` | 별자리 · 2027 운 순위 · 살·귀인 개별 상세 |
 | `#/past` | 전생 체험(무료, 숙제만 평생 사주로 연결) |
 | `#/people` | 저장한 사주 |
-| `#/tarot` | 타로(출시 예정 화면) |
+| `#/tarot` | 타로 메뉴(PR 타로): 오늘의 한 장·세 장 질문 타로 4주제 |
+| `#/tarot/one` | 우니·조아 오늘의 카드 한 장(무료, 하루 1번 고정) |
+| `#/tarot/three?t=love·money·work·now` | 세 장 질문 타로(생일 없이, 무료 = 카드별 한 줄 + 이어 읽기, 같은 주제 하루 1번 고정) |
+| `#/tarot/rep?o=주문번호` | 깊은 풀이 2,900원 본문(그림자 카드·조언 카드 공개) |
 | `#/gallery` | 일러스트 다시보기 |
 | `#/cat/<n>` | 분류 목록 |
 
@@ -277,18 +280,18 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 ## 9. 이름을 바꾸면 안 되는 것(데이터 약속)
 
 **API 호출(`src/v2/app.js`)**
-- `POST /api/pay?a=v2order` `{ key, plan, vault, who?, q?, cat? }` → `{ orderId, amount, orderName, customerKey, vault, provider }`
+- `POST /api/pay?a=v2order` `{ key, plan, vault, who?, q?, cat?, tc? }` (타로는 `tc:{t, c:[[카드0~21, 거꾸로]×3], b}` · 조언 카드는 서버가 고름) → `{ orderId, amount, orderName, customerKey, vault, provider }`
 - `GET /api/pay?a=vault&code=WJ-…` → 그 코드로 산 것 목록(이용권은 `plan` 포함)
-- `POST /api/report` `{ code, key, birth, name, partner?, oid? }` → 장별 본문
+- `POST /api/report` `{ code, key, birth, name, partner?, oid? }` → 장별 본문 (타로는 `key:'tarot', oid` 필수, 생일 없이, `raw.rep.tarot`에 보관)
 - `POST /api/chat` · `GET /api/me`(결제 켜짐 `cfg.pay`, 토스 클라이언트 키)
 
-**상품 키·플랜**: `y2027` `money` `love` `duo` `life` `one` `tj` `chat`(+ who = reader·dory·neuru·yahwa·unijoa). 플랜 `one` `two` `all`(숨김) `d1` `d7`.
+**상품 키·플랜**: `y2027` `money` `love` `duo` `life` `one` `tj` `salp` `tarot` `chat`(+ who = reader·dory·neuru·yahwa·unijoa). 플랜 `one` `two` `all`(숨김) `d1` `d7`.
 
 **localStorage 키(바꾸면 산 리포트·이용권이 안 보임)**
-`v2_vault` `v2_owned` `v2_orders` `v2_pend` `v2_me` `v2_people` `v2_duo` `v2_chat` `v2_last` `v2_money` `v2_f_*` `v2_x_*` `v2_charm` `v2_rit` `v2_draw` `v2_letter` `v2_pouch` `v2_story` `v2_mago` `v2_mgev` (+ 예전 앱 연동 `unsu_me` `unsu_list`)
+`v2_vault` `v2_owned` `v2_orders` `v2_pend` `v2_me` `v2_people` `v2_duo` `v2_chat` `v2_last` `v2_money` `v2_f_*` `v2_x_*` `v2_charm` `v2_rit` `v2_draw` `v2_letter` `v2_pouch` `v2_story` `v2_mago` `v2_mgev` `v2_tarot`(오늘의 한 장·주제별 세 장) `v2_tsnd`(타로 소리 켬) (+ 예전 앱 연동 `unsu_me` `unsu_list`)
 
 **GA4 이벤트 이름(바꾸면 분석이 끊김)**
-`birth_complete` `select_report` `view_paywall` `begin_checkout` `purchase` `report_open` `report_fail` `report_retry` `share_result` `kakao_channel` `return_visit` `click_lucky` `draw_charm` `draw_fan` `select_day_purpose` `select_dream_cat` `view_past_life` `past_life_unlock` `story_play` `mago_intro` `mago_event` `mago_event_pay` `mago_buy` `perf_lite` (+ `data-tv` 속성)
+`birth_complete` `select_report` `view_paywall` `begin_checkout` `purchase` `report_open` `report_fail` `report_retry` `share_result` `kakao_channel` `return_visit` `click_lucky` `draw_charm` `draw_fan` `select_day_purpose` `select_dream_cat` `view_past_life` `past_life_unlock` `story_play` `mago_intro` `mago_event` `mago_event_pay` `mago_buy` `tarot_draw` `perf_lite` (+ `data-tv` 속성)
 
 **리포트 목차**: 화면 `FL[].toc` ↔ 서버 `api/report.js`의 `TOC` 장 수·순서가 같아야 해요.
 
@@ -313,6 +316,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | 고민 하나 | 2,900원 | 질문마다 결제. 꿈 풀이 잠금도 이걸로 |
 | 2027 토정비결 상세 | 4,900원 | 2026-12-13 결정 |
 | 마고할매 살풀이 상세(`salp`) | 4,900원 | 나머지 살 상세·조심할 해·처방·살막이 부적(PR #136) |
+| 세 장 타로 깊은 풀이(`tarot`) | 2,900원 | 5장, 고민마다 결제(재결제 허용), 2026-12-13 결정 |
 | 캐릭터 대화 이용권 | 하루 3,900원 · 7일 9,900원 | 캐릭터별, 하루 30번, 연장하면 이어 붙음. 30일권은 토스 '선결제' 확인 뒤 |
 
 - 이미 산 리포트는 서버가 재결제를 막아요(409 `owned`). 고민 하나·이용권은 예외.
@@ -380,6 +384,13 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 
 ---
 
+## 5-5. 타로(2026-12-13)
+- 파일: `src/v2/tarot.js`(덱 22장·이어 읽기 문장·타로 테이블 `WJT.table`·진동·소리) + `src/v2/tarot.css`. 빌드가 app.js 앞에 붙여요. 화면은 app.js `V.tarot`.
+- 덱 = 메이저 22장 한국 신화 재해석(0 길 떠나는 나그네 … 21 사방신의 원). 서버 사본 `api/_lib/tarot-deck.js`.
+- 손맛: 꾹 눌러 섞기(게이지) → 옆으로 밀어 세 묶음 → 묶음 고르기 → 부채 훑기(틱 진동) → 고르기 → 꾹 눌렀다 떼서 뒤집기. 타로 테이블 안만 모션 예외(소율 승인), 기울기 없음, 움직임 줄이기 설정이면 바로 부채로.
+- 그림: `src/img/tarot-00~21.webp`·`tarot-back.webp`, `TAROT_IMG` 스위치, 바꾸면 `?v=` 올리기.
+- CSS 주의: 전역 `.rv`(스크롤 등장)가 transform을 덮어써서 거꾸로 카드는 `.trv`를 써요.
+
 ## 17. 결정 이력
 
 | 날짜 | 결정 |
@@ -395,6 +406,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | 12-11 | 달빛 서고 → **자개 밤** 테마, 이름 천계신녀·적사도령·느루·야화·우니·조아 |
 | 12-12 | 모션은 페이드만, 기울기·반동·흐림 제거. 적사도령 하오체, 느루 반말. 토정비결 무료 공개 |
 | 12-13 | 마고할매 = 살풀이 할매 + 부적(살풀이 상세 4,900). 토정 상세 4,900, 대화 이용권 3,900/9,900, 하단 메뉴 홈·사주·물어보기·타로·별자리(→ 같은 날 마이로 바뀜), 마이페이지 아이콘, 그림 모델 GPT-Image-2.6 Sunburst |
+| 12-13 | 타로 출시: 오늘의 한 장(무료)·세 장 질문 타로(생일 없이 무료) + 깊은 풀이 2,900원, 덱 22장 한국 신화 재해석, 그림 23장 |
 | 12-13 | 천계신녀 새 그림(금빛 한복·별가루 그릇)으로 교체. 하단 메뉴 별자리 → 마이(별자리는 홈 가볍게 즐기기 타일). 홈 별자리·다섯 수호자 영역 삭제, 부채 뽑기 생일 없이. 정적 안내 페이지 /guide/ + sitemap·llms.txt(SEO·AEO·GEO) |
 | 12-13 | UI/UX 피드백: 홈 5섹션(부름·우니조아의 오늘·서가·마고할매의 방·더 알아보기), 생년월일 폼 빈 값+시진, 카운트다운 시계 삭제, 한자 아이콘→그림(ICO), 풀이 샘플 #/sample(가상 인물), 마고할매 = 유료 담당(살풀이에 삼재·2027 위험한 달 포함, 거짓 기한 금지) |
 
@@ -412,7 +424,8 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 
 **개발**
 - [ ] 그림 들어오면 `MG_IMG`·`MR_IMG`·`PAST_IMG` 켜기 + `IMGV` 올리기
-- [ ] 타로 `#/tarot`(출시 후), 30일 이용권(토스 확인 후)
+- [ ] 30일 이용권(토스 확인 후)
+- [ ] 타로: 실기기에서 진동(iOS 18 스위치 꼼수)·손맛 확인, 테스트 결제 1건, 카드 이름 바꾸면 `api/_lib/tarot-deck.js`도 같이
 - [ ] 새 상품의 약관·상품 시트 이용 기간 문구 점검
 - [ ] `style.css` 층 정리(전면 재디자인 때)
 - [ ] 오래된 열린 PR #93·#94·#96 정리
