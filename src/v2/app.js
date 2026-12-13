@@ -25,11 +25,11 @@
       hello:'돈이랑 일 얘기면 나한테 해. 돌려 말 안 하고 딱 짚어 줄게.',
       chips:['돈이 왜 안 모일까요','부업 해도 될까요','이직은 언제가 좋아요'],
       items:['money','y2027','career','tojeong'], rec:'money' },
-    { id:'yahwa', epi:'아홉 꼬리로 꿈을 비추는 구미호', legend:'금실이 놓인 얇은 보라 겉옷 뒤로 아홉 꼬리가 펼쳐져요. 꼬리 끝에 남은 꿈을 손거울에 비춰, 꿈이 하려던 말을 읽어요.',  name:'야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'55% 30%', tab:'꿈·타로', area:'꿈해몽 · 타로', topic:'mind',
+    { id:'yahwa', epi:'아홉 꼬리로 꿈을 비추는 구미호', legend:'금실이 놓인 얇은 보라 겉옷 뒤로 아홉 꼬리가 펼쳐져요. 꼬리 끝에 남은 꿈을 손거울에 비춰, 꿈이 하려던 말을 읽어요.',  name:'야화', short:'야화', ch:'夢', img:'v2-yahwa', pos:'55% 30%', tab:'꿈 해몽', area:'꿈해몽', topic:'mind',
       say:'후후… 어젯밤 꿈, 그냥 흘려보내긴 아깝죠. 꼬리 끝에 걸린 이야기를 들려줄게요.',
       hello:'어젯밤엔 무얼 봤어요? 흐릿해도 괜찮아요… 장면 하나만 건네주면, 나머진 제 거울이 읽어요.',
       chips:['뱀이 나오는 꿈','돌아가신 분이 나온 꿈','이가 빠지는 꿈'],
-      items:['dream','@타로 세 장|마음 가는 카드 세 장 · 출시 후'], rec:'dream' },
+      items:['dream'], rec:'dream' },
     { id:'unijoa', epi:'오늘의 편지와 복주머니를 챙기는 달토끼', legend:'보라 망토 우니는 새벽마다 좋은 말 한 줄을 편지에 담아 와요. 한쪽 귀가 살짝 접힌 분홍 망토 조아는 복주머니에 오늘의 행운 숫자 세 개를 숨겨 둬요.',  name:'우니와 조아', short:'우니·조아', ch:'福', img:'v2-joa', pos:'50% 30%', cute:true, tab:'매일 무료', area:'매일 무료 · 행운 숫자', topic:'day',
       say:'오늘 것은 우리가 챙길게요! 매일 자정에 새로 바뀌어요.',
       hello:'우니랑 조아가 오늘 것 챙겨 왔어요. 궁금한 거 있으면 편하게 물어봐요!',
@@ -88,7 +88,7 @@
   /* 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'): 리포트 하나 12,900원, 1/31까지 출시가 9,900원 · 두 개 19,900 · 평생 19,900 · 고민 하나 2,900.
      전체 묶음(all)은 평생 사주가 열릴 때까지 0 = 숨김 */
   var V2_LAUNCH = Date.now() <= Date.UTC(2027, 0, 31, 14, 59, 59);
-  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900 };
+  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, pass1:3900, pass7:9900 };
   function wonS(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   ['y2027', 'money', 'love', 'duo'].forEach(function(k){ PROD[k].price = wonS(V2P.rep); }); PROD.life.price = wonS(V2P.life); PROD.one.price = wonS(V2P.one);
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life', 'one'];
@@ -131,9 +131,16 @@
     cheoneul:{ name:'천을귀인', hanja:'天乙貴人', who:2, prod:'money',
       desc:'하늘이 보낸 귀인이에요. 어려울 때 도와주는 사람이 나타나는 복이에요. 살 중에 가장 반가운 별이에요.',
       how:'태어난 날의 천간으로 봐요. 甲·戊·庚 → 丑·未 · 乙·己 → 子·申 · 丙·丁 → 亥·酉 · 辛 → 寅·午 · 壬·癸 → 巳·卯',
-      next:'귀인이 드는 해, 나를 돕는 사람은 어디서 올까' }
+      next:'귀인이 드는 해, 나를 돕는 사람은 어디서 올까' },
+    /* 2026-12-13 소율 결정: '살과 귀인'으로 묶는다. 귀인 하나 더(문창귀인 — 글·시험·배움의 복) */
+    munchang:{ name:'문창귀인', hanja:'文昌貴人', who:2, prod:'y2027', gw:1,
+      desc:'글과 배움의 별이에요. 시험·자격증·글쓰기처럼 머리로 하는 일에 복이 붙고, 말과 글로 사람을 움직이는 힘이 있어요.',
+      how:'태어난 날의 천간으로 봐요. 甲 → 巳 · 乙 → 午 · 丙·戊 → 申 · 丁·己 → 酉 · 庚 → 亥 · 辛 → 子 · 壬 → 寅 · 癸 → 卯',
+      next:'문창이 드는 해, 시험·이직 운은 언제 열릴까' }
   };
-  var SAL_KEYS = ['dohwa', 'hongyeom', 'yeokma', 'baekho', 'goegang', 'cheoneul'];
+  SAL.cheoneul.gw = 1;
+  var MUNCH = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+  var SAL_KEYS = ['cheoneul', 'munchang', 'dohwa', 'hongyeom', 'yeokma', 'baekho', 'goegang'];
 
   /* ---------------- 유틸 ---------------- */
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -270,6 +277,7 @@
       has = at(targets);
     } else if (key === 'hongyeom'){ targets = [HONG[P.day.stem]]; has = at(targets); }
     else if (key === 'cheoneul'){ targets = CHEON[P.day.stem]; has = at(targets); }
+    else if (key === 'munchang'){ targets = [MUNCH[P.day.stem]]; has = at(targets); }
     else if (key === 'baekho'){ pil = BAEKHO; has = keys.filter(function(k){ return BAEKHO.indexOf(P[k].name) > -1; }); }
     else if (key === 'goegang'){ pil = GOEGANG; has = GOEGANG.indexOf(P.day.name) > -1 ? ['day'] : []; }
     var next = null, y0 = new Date().getFullYear();
@@ -308,7 +316,7 @@
     var opened = ls('v2_pouch') === today(), read = ls('v2_letter') === today();
     var nums = L && NUMS_ON ? L.nums.map(function(o, i){ return '<span class="num" style="--i:' + i + '">' + o.n + '</span>'; }).join('') : '';
     var hi = me ? esc(callName(me)) + ', 오늘은 누구를 따라가 볼까요?' : '마음 가는 이를 따라가 보세요. 풀이까지 무료예요.';
-    var uni = '<article class="dcard uni" style="--acc:var(--c-unijoa)"><span class="dimg">' + img('v2-uni', '편지를 든 우니') + '<i class="env" aria-hidden="true"></i></span>' +
+    var uni = '<article class="dcard uni" style="--acc:var(--c-unijoa)"><span class="dimg">' + img('v2-uni', '편지를 든 우니') + '</span>' +
       '<span class="dt"><small>우니의 편지 · 오늘 운세</small>' +
       (D ? (read ? '<b class="dl">' + esc(D.head) + '</b><span class="score"><em>' + D.total + '</em>점</span>' : '<b class="dl">새벽에 온 편지 한 통</b>') +
            '<button type="button" class="dbtn" data-act="letter">' + (read ? '두루마리 다시 펼치기' : '두루마리 펼치기') + '</button>'
@@ -324,8 +332,8 @@
     }).join('');
     /* 2026-12-12 소율: '가볍게 보기'가 가볍지 않다 → 정말 가벼운 것(뽑기·별자리·순위·살)과 바로 묻는 것(꿈·고민·토정·커리어·재회·자녀)을 나눈다. 카드는 금테 + 캐릭터 얼굴로 누르고 싶게 */
     /* 12-12 07:38 소율: 카드 옆 캐릭터 얼굴은 빼고, 보기 버튼은 테두리만. 별자리는 따로 섹션 */
-    var LIGHT = [['#/rank', '順', '2027 운 순위', '친구랑 비교', 2], ['#/sal/dohwa', '煞', '내 사주의 살', '도화 · 역마', 1], ['#/lucky', '數', '행운 숫자', '매일 세 개', 4]];
-    var ASK = [['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료', 3], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', '緣', '재회 궁합', '다시 이어질까', 1], ['#/r/child', '子', '자녀운', '아이는 언제 올까', 0], ['#/tj', '卦', '2027 토정비결', '내 괘 · 12달 한 줄', 2], ['#/r/one', '問', '고민 하나', '시기까지 · ' + wonS(V2P.one), 0]];
+    var LIGHT = [['#/rank', '順', '2027 운 순위', '친구랑 비교', 2], ['#/sal/cheoneul', '煞', '살과 귀인', '도화 · 역마 · 천을귀인', 1], ['#/lucky', '數', '행운 숫자', '매일 세 개', 4]];
+    var ASK = [['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료', 3], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', '緣', '재회 궁합', '다시 이어질까', 1], ['#/r/child', '子', '자녀운', '아이는 언제 올까', 0], ['#/tj', '卦', '2027 토정비결', '무료 괘 · 상세 ' + wonS(V2P.tj), 2], ['#/day', '日', '중요한 날 잡기', '개업 · 이사 · 계약 · 고백', 2], ['#/r/one', '問', '고민 하나', '시기까지 · ' + wonS(V2P.one), 0]];
     function gtile(q){ var c = CAST[q[4]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[1] + '</span><i aria-hidden="true">' + q[1] + '</i><b>' + q[2] + '</b><small>' + q[3] + '</small><em>보기' + ARR + '</em></a>'; }
     var zMe = r ? zOf(r.solar.m, r.solar.d) : null, zH = zMe || ZOD[3], zHi = ZOD.indexOf(zH);
     return '<div class="scr home3">' +
@@ -341,10 +349,8 @@
       '<section class="sec">' + h2('매일 챙기기') + '<div class="care">' +
         '<a href="#/charm" class="c1"><i aria-hidden="true">符</i><b>오늘 부적 뽑기</b><small>하루 한 장 · 색·방향·숫자</small></a>' +
         '<a href="#/rit" class="c2"><i aria-hidden="true">運</i><b>오늘의 개운법</b><small>세 가지만 해 보기</small></a>' +
-        '<a href="#/day" class="c3"><i aria-hidden="true">日</i><b>중요한 날 잡기</b><small>개업·이사·계약·고백</small></a></div></section>' +
+        '<a href="#/draw" class="c3 cfan"><span class="fanmini" aria-hidden="true">' + [0, 1, 2].map(function(i){ return '<span class="mf" style="--t:' + [-22, 0, 22][i] + 'deg;--dl:' + (i * .6) + 's">' + fanSVG(i, 'h') + '</span>'; }).join('') + '</span><b>오늘의 부채 뽑기</b><small>하루 한 번 · 오늘의 한마디</small></a></div></section>' +
       '<section class="sec">' + h2('가볍게 즐기기') +
-        '<a class="drawin" href="#/draw"><span class="fans3" aria-hidden="true">' + [0, 1, 2].map(function(i){ return '<span class="mf" style="--t:' + [-18, 0, 18][i] + 'deg;--dl:' + (i * .6) + 's">' + fanSVG(i, 'h') + '</span>'; }).join('') + '</span>' +
-          '<span class="t"><small>하루 한 번 · 무료</small><b>오늘의 부채 뽑기</b><span>부채 하나를 고르면 오늘의 한마디가 나와요</span><em class="ol">뽑으러 가기' + ARR + '</em></span></a>' +
         '<div class="quick gq g3">' + LIGHT.map(gtile).join('') + '</div></section>' +
       '<section class="sec">' + h2('오늘의 별자리') +
         '<a class="zin" href="#/star' + (zMe ? '' : '?z=' + zHi) + '"><span class="zcn" aria-hidden="true">' + conSVG(zH, 'cmini') + '</span>' +
@@ -389,8 +395,8 @@
       return '<div class="scr past">' + dust(26, 3) + head +
         '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>천계신녀가 거울에 비춰 드릴게요.</p>' +
         '<button type="button" class="mirror" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="rim"></span><span class="zod" aria-hidden="true">' + zod + '</span><span class="glass"><span class="swirl"></span></span>' +
-        '<span class="face" aria-hidden="true"><b>前生</b>길게 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" transform="rotate(-90 50 50)" pathLength="100"/></svg></button>' +
-        '<p class="hint">거울을 꾹 누르고 있어 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
+        '<span class="face" aria-hidden="true"><b>前生</b>꾹 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" transform="rotate(-90 50 50)" pathLength="100"/></svg></button>' +
+        '<p class="hint">거울을 잠깐 꾹 눌러 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
     }
     var P = pastOf(r), life = PROD.life;
     return '<div class="scr past">' + dust(18, 11) + head +
@@ -410,7 +416,7 @@
       track('view_past_life'); return;
     }
     var m = document.getElementById('mirror'); if (!m) return;
-    var p = 0, t0 = 0, raf = 0, down = false, done = false, DUR = RM ? 300 : 1600;
+    var p = 0, t0 = 0, raf = 0, down = false, done = false, DUR = RM ? 300 : 800;   /* 12-13 소율: 누르는 시간 더 짧게(1.6초 → 0.8초) */
     function setP(v){ p = v; m.style.setProperty('--p', v.toFixed(3)); }
     function open(){
       if (done) return; done = true; m.classList.add('reveal'); buzz([18, 40, 26]);
@@ -496,7 +502,7 @@
       return '<a class="item" href="' + p.href + '"><span class="t"><b>' + p.title + '</b><small>' + (/무료/.test(p.price) ? '' : '무료로 먼저: ') + p.free + (p.meta ? ' · ' + p.meta : '') + '</small></span><span class="go"><em>' + p.price + '</em>' + ARR + '</span></a>';
     }).join('');
     return '<div class="scr" style="--acc:var(--c-' + c.id + ')"><div class="chips" style="padding-top:14px;margin:0" role="tablist">' +
-      CAST.map(function(x, j){ return '<a class="chip' + (j === i ? ' on' : '') + '" role="tab" aria-selected="' + (j === i) + '" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + '</div>' +
+      CAST.map(function(x, j){ return '<a class="chip' + (j === i ? ' on' : '') + '" role="tab" aria-selected="' + (j === i) + '" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + TAROT_CHIP + '</div>' +
       '<section class="arch bigarch' + (c.cute ? ' cute' : '') + '">' + img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%')) + fx(c.id) +
         '<span class="cap"><small>' + c.area + '</small><b>' + c.name + '</b></span></section>' +
       '<p class="legend">' + c.legend + '</p>' +
@@ -588,7 +594,7 @@
   };
 
   V.sal = function(key){
-    if (!SAL[key]) key = 'dohwa';
+    if (!SAL[key]) key = 'cheoneul';
     var me = getMe(), r = calc(me); if (!r) return '';
     var S = SAL[key], c = CAST[S.who], R = salCheck(key, r), N = callName(me), p = PROD[S.prod];
     var P = r.pillars, pstr = ['year', 'month', 'day', 'hour'].filter(function(k){ return P[k]; }).map(function(k){ return P[k].name; }).join(' ');
@@ -596,8 +602,12 @@
       ? '<b>' + josa(N, '은', '는') + ' 타고났어요</b><p>' + R.has.map(function(k){ return PIL_K[k]; }).join(', ') + '에 ' + S.name + '이 앉아 있어요. ' + (key === 'cheoneul' ? '어려운 순간마다 손을 내미는 사람이 나타나는 사주예요.' : '이 기운을 어떻게 쓰느냐에 따라 장점이 되기도, 짐이 되기도 해요.') + '</p>'
       : '<b>타고난 사주에는 없어요</b><p>' + S.name + '은 ' + S.how.split('<br>')[0].replace(/^태어난 날의 천간으로 봐요\. /, '') + ' 기준으로 찾는데, ' + josa(N, '의', '의').replace(/의의$/, '의') + ' 네 기둥에는 없어요.</p>';
     body += R.next ? '<p>대신 ' + S.name + '은 해마다 들어오기도 해요. 다음에 들어오는 해는 <span class="mask" aria-label="리포트에서 공개">0000년</span>이에요.</p>' : '';
-    return '<div class="scr">' + back('내 사주에 이 살이 있을까') +
-      '<div class="chips" style="margin:0;padding-top:4px">' + SAL_KEYS.map(function(k){ return '<a class="chip' + (k === key ? ' on' : '') + '" href="#/sal/' + k + '">' + SAL[k].name + '</a>'; }).join('') + '</div>' +
+    /* 한눈에 보기: 귀인(반가운 별) 2개 + 살(센 기운) 5개, 있는지 없는지 */
+    var board = '<section class="salboard" aria-label="내 사주의 살과 귀인 한눈에">' + [['반가운 별 · 귀인', SAL_KEYS.filter(function(k){ return SAL[k].gw; })], ['센 기운 · 살', SAL_KEYS.filter(function(k){ return !SAL[k].gw; })]].map(function(g){
+      return '<div class="sbg"><small>' + g[0] + '</small><div class="sbr">' + g[1].map(function(k){ var h = salCheck(k, r).has.length;
+        return '<a href="#/sal/' + k + '" class="sb' + (h ? ' has' : '') + (k === key ? ' cur' : '') + (SAL[k].gw ? ' gw' : '') + '"><b>' + SAL[k].hanja.slice(0, 2) + '</b><span>' + SAL[k].name + '</span><em>' + (h ? '있어요' : '없어요') + '</em></a>'; }).join('') + '</div></div>'; }).join('') + '</section>';
+    return '<div class="scr">' + back('내 사주의 살과 귀인') +
+      '<div class="chips" style="margin:0;padding-top:4px">' + SAL_KEYS.map(function(k){ return '<a class="chip' + (k === key ? ' on' : '') + '" href="#/sal/' + k + '">' + SAL[k].name + '</a>'; }).join('') + '</div>' + board +
       '<div class="salhead"><h1>' + S.name + ' ' + S.hanja + '</h1><p>' + S.desc + '</p></div>' +
       '<section class="verdict"><small>' + esc(N) + ' 사주 · ' + pstr + '</small>' + body + '</section>' +
       '<a class="tease" style="margin-top:20px" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>' + josa(c.name, '이', '가') + ' 이어서 봐요</small><b>' + S.next + '</b><span>' + p.title + ' · 무료 풀이부터</span></span></a>' +
@@ -626,7 +636,19 @@
   var CHAT = { who:0, log:{}, dc:'animal' };
   /* 2026-12-12 22:24 소율: 무료는 캐릭터(분야)마다 하루 1번씩. 두 번째부터는 잠긴 답 + 결제(고민 하나 2,900 주문에 질문을 담음) */
   function chatBy(){ var c = ls('v2_chat') || {}; return c.day === today() && c.by ? c.by : {}; }
-  function chatLeft(i){ var c = CAST[i == null ? CHAT.who : i]; return chatBy()[c.id] ? 0 : 1; }
+  function chatLeft(i){ var c = CAST[i == null ? CHAT.who : i]; if (passOn(c.id)) return Math.max(0, PASS_DAY - (chatBy()[c.id] || 0)); return chatBy()[c.id] ? 0 : 1; }
+  /* 2026-12-13 소율 결정: 캐릭터 대화 이용권 — 캐릭터별 하루(24시간) 3,900원 · 7일 9,900원. 무료(하루 1번)를 쓰면 입력창을 잠그고 이용권을 권한다.
+     기간 = 보관 코드로 결제한 'chat.<캐릭터>' 주문을 결제 순서대로 이어 붙임(서버 api/_lib/shop.js V2_PASS 와 같은 규칙). 하루 30번까지(공정 사용) */
+  var PASS_DAY = 30, PASS_PLAN = { d1:{ days:1, name:'하루 이용권', sub:'24시간' }, d7:{ days:7, name:'7일 이용권', sub:'7일(하루 ' + won(Math.round(V2P.pass7 / 7)) + '꼴)' } };
+  function passUntil(id){
+    var end = 0;
+    (ls('v2_orders') || []).slice().sort(function(a, b){ return Date.parse(a.at || 0) - Date.parse(b.at || 0); }).forEach(function(o){
+      if (!o.items || o.items.indexOf('chat.' + id) < 0 || !PASS_PLAN[o.plan]) return;
+      var at = Date.parse(o.at) || 0; end = Math.max(at, end) + PASS_PLAN[o.plan].days * 864e5; });
+    return end;
+  }
+  function passOn(id){ return passUntil(id) > Date.now(); }
+  function passLeftTxt(id){ var ms = passUntil(id) - Date.now(), h = Math.floor(ms / 36e5); return h >= 48 ? Math.floor(h / 24) + '일 남음' : h >= 1 ? h + '시간 남음' : Math.max(1, Math.ceil(ms / 6e4)) + '분 남음'; }
   function chatUse(i){ var c = ls('v2_chat') || {}; if (c.day !== today() || !c.by) c = { day:today(), by:{} }; var id = CAST[i].id; c.by[id] = (c.by[id] || 0) + 1; ls('v2_chat', c); }
   function chatPill(i){ var f = $app.querySelector('.freepill'); if (f && CHAT.who === i){ f.classList.add('off'); f.innerHTML = esc(CAST[i].short) + ' 무료 <b>0</b>번'; }
     var x = $app.querySelector('[data-who="' + i + '"] .frb'); if (x) x.remove(); }
@@ -657,16 +679,17 @@
     var mine = r ? '<p class="ctx"><span class="dot" aria-hidden="true"></span>' + esc(N) + ' 사주(' + r.pillars.day.name + ' 일주)를 펼쳐 놓고 답해요</p>'
       : '<a class="ctx link" href="#/birth?next=' + encodeURIComponent('chat/' + i) + '"><span class="dot" aria-hidden="true"></span>생년월일을 알려 주시면 내 사주로 답해요 ›</a>';
     return '<div class="scr chat2">' +
-      '<header class="chtop"><a class="chback" href="#/" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">' + esc(c.short) + ' 무료 <b>' + left + '</b>번</span></header>' +
+      '<header class="chtop"><a class="chback" href="#/" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>물어보기</h1>' + (passOn(c.id) ? '<span class="freepill pass">이용권 · ' + passLeftTxt(c.id) + '</span>' : '<span class="freepill' + (left ? '' : ' off') + '">' + esc(c.short) + ' 무료 <b>' + left + '</b>번</span>') + '</header>' +
       '<div class="who2" role="tablist" aria-label="물어볼 상대">' + CAST.map(function(x, j){
-        return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span>' + (chatLeft(j) ? '<i class="frb">무료</i>' : '') + '</button>'; }).join('') + '</div>' +
+        return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span>' + (passOn(x.id) ? '<i class="frb ps">이용권</i>' : chatLeft(j) ? '<i class="frb">무료</i>' : '') + '</button>'; }).join('') + '</div>' +
       '<section class="chcard" style="--acc:var(--c-' + c.id + ')">' + img(c.img, '', 'object-position:' + (c.pos || '50% 30%')) + '<span class="fav big' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><span class="t"><b>' + c.name + '</b><small>' + c.epi + '</small><span class="tags">' +
         c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
       '<div class="log2" id="log">' + mine +
         '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
         (turns.length ? '' : c.id === 'yahwa' ? dreamPick() : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
         turns.map(function(t, ti){ return renderTurn(t, ti); }).join('') + '</div>' +
-      '<form class="composer2" id="cf"><label for="cq" class="sr">질문 적기</label><span class="cqw"><textarea id="cq" rows="1" maxlength="' + CQ_MAX + '" autocomplete="off" enterkeyhint="send" placeholder="' + (c.id === 'yahwa' ? '어젯밤 꿈을 장면대로 적어 주세요' : josa(c.short, '에게', '에게') + ' 궁금한 것 하나') + '"></textarea><small class="cqn" aria-live="polite"></small></span><button type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
+      (left ? '' : chatLockBar(i)) +
+      '<form class="composer2' + (left ? '' : ' locked') + '" id="cf"' + (left ? '' : ' aria-disabled="true"') + '><label for="cq" class="sr">질문 적기</label><span class="cqw"><textarea id="cq" rows="1" maxlength="' + CQ_MAX + '" autocomplete="off" enterkeyhint="send" placeholder="' + (!left ? '오늘 무료 대화를 다 썼어요' : c.id === 'yahwa' ? '어젯밤 꿈을 장면대로 적어 주세요' : josa(c.short, '에게', '에게') + ' 궁금한 것 하나') + '"' + (left ? '' : ' disabled') + '></textarea><small class="cqn" aria-live="polite"></small></span><button type="submit" aria-label="보내기"' + (left ? '' : ' disabled') + '><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>';
   };
   function dreamPick(){
     var cur = DREAM_CATS.filter(function(x){ return x.k === CHAT.dc; })[0] || DREAM_CATS[0];
@@ -681,7 +704,7 @@
     var c = CAST[t.who], sh = t.wait ? 0 : t.shown == null ? t.a.length : t.shown, done = !t.wait && sh >= t.a.length;
     var ans = t.wait ? DOTS : t.a.slice(0, sh).map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('') + (done ? '' : DOTS);
     var p = PROD[c.rec];
-    var rec = done && t.dream ? dreamCard(t) : done && t.lock ? qlockCard(t) : done && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span></a>' : '';
+    var rec = done && t.dream ? dreamCard(t) : done && t.lock ? qlockCard(t) : done && t.rec ? '<a class="rec rec2" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span><em class="recgo">' + (p.price === '무료' ? '무료로 보기' : '풀이 보기') + ARR + '</em></a>' : '';
     return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
   }
   /* 2026-12-12 소율: 답은 '…' → 한 문단씩 글씨가 써지며 말풍선이 늘어나고, 다음 말풍선 전에 다시 '…' */
@@ -780,7 +803,7 @@
     cq.oninput = grow; grow();
     cq.onkeydown = function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches){ e.preventDefault(); document.getElementById('cf').requestSubmit ? document.getElementById('cf').requestSubmit() : document.getElementById('cf').onsubmit(e); } };
     document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = cq.value.trim(); if (v){ send(v); } };
-    bindTurn();
+    bindTurn(); bindLock();
     function send(q){
       if (needMe('chat/' + i)) return;
       var c = CAST[i], arr = CHAT.log[c.id] = CHAT.log[c.id] || [];
@@ -788,17 +811,10 @@
       if (CQ_BAN.test(q.replace(/\s+/g, ''))){ toast('쓸 수 없는 말이 들어 있어요'); return; }
       if (window.TXT && TXT.junk(q)){ toast('알아볼 수 있는 문장으로 적어 주세요'); return; }
       if (q.length > CQ_MAX) q = q.slice(0, CQ_MAX);
+      /* 12-13 소율: 무료를 다 쓰면 입력을 막고 이용권 결제창(아래에서 올라옴)을 띄운다. 적던 글은 그대로 둔다 */
+      if (!chatLeft(i)){ track('view_paywall', { item:'chat_pass', who:c.id }); passSheet(i); return; }
       document.getElementById('cq').value = '';
       var me = getMe(), t = { who:i, q:q, wait:true }; arr.push(t);
-      if (!chatLeft(i)){
-        /* 두 번째부터: AI를 부르지 않고 잠긴 답. 야화는 꿈 얼굴 두 개(무료)까지 보여 주고 잠금 */
-        if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
-        if (!t.dream) t.lock = true;
-        t.a = QLOCK_SAY[i] || QLOCK_SAY[4]; track('view_paywall', { item:'chat2', who:c.id });
-        route(); scrollLog();
-        setTimeout(function(){ t.wait = false; t.shown = 0; var ti = arr.indexOf(t), b = $app.querySelector('.turn[data-ti="' + ti + '"]'); if (b){ b.outerHTML = renderTurn(t, ti); playTurn(t, ti); } else t.shown = t.a.length; }, 900);
-        return;
-      }
       route(); scrollLog();
       if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
       var hist = arr.filter(function(x){ return x !== t && !x.wait && x.a; }).slice(-2).map(function(x){ return { q:x.q, a:x.a.join('\n\n') }; });
@@ -810,7 +826,7 @@
           else if (j && j.error === 'personal_info'){ t.a = ['전화번호나 주민번호 같은 건 빼고 다시 적어 주세요.']; }
           else if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
           else if (!j || !j.answer){ t.a = ['지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.']; }
-          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(i); chatPill(i); }
+          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(i); chatPill(i); if (!chatLeft(i)) setTimeout(function(){ chatLock(i); }, RM ? 0 : 400 + t.a.length * 900); }
         })
         .catch(function(){ t.a = ['연결이 잠깐 끊겼어요. 다시 보내 주세요.']; })
         .then(function(){ if (!t.rec) t.dream = null; t.wait = false; t.shown = 0;
@@ -818,6 +834,24 @@
     }
   };
   function scrollLog(){ setTimeout(function(){ window.scrollTo({ top:document.body.scrollHeight, behavior:'smooth' }); }, 30); }
+  /* 무료 끝 라벨: 입력창 바로 위에 붙는 잠금 띠(캐릭터 얼굴 + 결제 한마디 + 이용권 버튼) */
+  function chatLockBar(i){
+    var c = CAST[i];
+    return '<div class="chlock" role="region" aria-label="무료 대화 끝" style="--acc:var(--c-' + c.id + ')">' + av(c) +
+      '<span class="t"><small>오늘 ' + esc(c.short) + ' 무료 대화 끝 · 자정에 1번 다시</small><b>' + esc(passPush(i, 'bar')) + '</b></span>' +
+      '<button type="button" class="chpass" data-pass="' + i + '">계속 대화하기<small>' + wonS(V2P.pass1) + '부터</small></button></div>';
+  }
+  function chatLock(i){
+    if (CHAT.who !== i || !/^#\/chat/.test(location.hash) || $app.querySelector('.chlock')) return;
+    var f = document.getElementById('cf'); if (!f) return;
+    f.insertAdjacentHTML('beforebegin', chatLockBar(i)); f.classList.add('locked'); f.setAttribute('aria-disabled', 'true');
+    var cq = document.getElementById('cq'); cq.disabled = true; cq.placeholder = '오늘 무료 대화를 다 썼어요'; f.querySelector('button[type=submit]').disabled = true;
+    bindLock();
+  }
+  function bindLock(){
+    $app.querySelectorAll('[data-pass]').forEach(function(b){ b.onclick = function(){ track('view_paywall', { item:'chat_pass', who:CAST[+b.dataset.pass].id }); passSheet(+b.dataset.pass); }; });
+    var f = $app.querySelector('.composer2.locked'); if (f) f.onclick = function(e){ if (e.target.closest('.cqw,button')){ e.preventDefault(); passSheet(CHAT.who); } };
+  }
 
   V.my = function(){
     keepMe();
@@ -945,11 +979,89 @@
     }
     return { no:'' + sang + jung + ha, sang:sang, jung:jung, ha:ha, age:age, months:months };
   }
+  /* 2026-12-13 소율 결정: 토정비결 = 괘·총평·상하반기·12달 그래프 모양은 무료, 달별 상세·좋은 달 순위·조심할 달 대처·마고할매 처방·달마다 길일은 4,900원 단품(서버 key 'tj').
+     달별 상세는 그 달 천간이 내 일간에 주는 십성(비겁·식상·재성·관성·인성) + 괘 번호로 고른다 — 모두 엔진 값 */
+  var TJ_DET = {
+    '비겁':{ money:['돈은 들어오는 만큼 나가요. 빌려주는 돈은 받지 못할 셈 치고 정하세요.', '함께 버는 돈이 생겨요. 다만 나눌 몫은 처음에 글로 남겨 두세요.'],
+      work:['동료와 손발이 맞는 달이에요. 혼자 끌기보다 같이 할 사람을 찾으세요.', '경쟁자가 눈에 띄어요. 비교하지 말고 내 속도를 지키면 이겨요.'],
+      people:['오래된 친구에게서 연락이 와요. 반가운 만남이 다음 일을 엽니다.', '가까운 사람과 자존심 싸움이 붙기 쉬워요. 먼저 한 발 물러서세요.'],
+      body:['기운이 넘치는 달이에요. 운동을 시작하기 좋아요.', '무리하기 쉬워요. 잠을 줄이지 마세요.'],
+      do:'함께할 사람과 역할을 나눠 적어 두기', dont:'보증 · 큰돈 빌려주기' },
+    '식상':{ money:['재주가 돈이 되는 달이에요. 부업이나 작은 판매를 시험해 보세요.', '쓰는 돈이 늘어요. 즐거움에 쓰는 돈엔 한도를 정하세요.'],
+      work:['아이디어가 인정받아요. 회의에서 먼저 말을 꺼내세요.', '말이 앞서면 일이 꼬여요. 약속은 지킬 만큼만 하세요.'],
+      people:['새로운 사람이 쉽게 다가와요. 소개팅·모임에 나가 보세요.', '농담이 상처가 될 수 있어요. 단체방 말은 한 번 더 읽고 보내세요.'],
+      body:['표정이 밝아지는 달이에요. 취미 하나가 기운을 채워요.', '목·입·소화기를 조심하세요. 늦은 야식은 줄이세요.'],
+      do:'미뤄 둔 기획 · 글 · 영상 하나 내놓기', dont:'충동구매 · 홧김에 한 말' },
+    '재성':{ money:['돈이 움직이는 달이에요. 수입을 늘릴 기회를 먼저 잡으세요.', '정산·계약을 마무리하기 좋아요. 받을 돈은 이 달에 받아 두세요.'],
+      work:['성과가 숫자로 보이는 달이에요. 실적을 정리해 두세요.', '현실적인 선택이 답이에요. 꿈보다 조건을 따지세요.'],
+      people:['이성 인연이 들어오는 달이에요. 소개를 마다하지 마세요.', '아버지나 윗사람과 돈 이야기가 오가요. 차분하게 숫자로 말하세요.'],
+      body:['몸이 가벼워요. 다만 일에 빠져 끼니를 거르지 마세요.', '허리·관절을 챙기세요. 오래 앉아 있지 마세요.'],
+      do:'통장 쪼개기 · 미수금 받기 · 계약서 꼼꼼히', dont:'남의 말만 믿고 하는 투자' },
+    '관성':{ money:['고정 수입이 단단해지는 달이에요. 큰 지출은 다음 달로 미루세요.', '세금·과태료 같은 나갈 돈이 생겨요. 미리 챙기면 피할 수 있어요.'],
+      work:['책임이 커지고 이름이 알려져요. 맡은 일을 끝까지 해내세요.', '규칙과 절차가 중요해요. 서류 한 장도 빠뜨리지 마세요.'],
+      people:['믿을 만한 사람이 곁에 와요. 진지한 만남이 이어져요.', '윗사람과 부딪히기 쉬워요. 감정은 빼고 사실만 말하세요.'],
+      body:['긴장이 쌓이는 달이에요. 어깨·두통을 조심하세요.', '스트레스가 몸으로 와요. 주말엔 꼭 쉬세요.'],
+      do:'자격증 · 승진 · 공식 서류 처리', dont:'규칙을 건너뛰는 지름길' },
+    '인성':{ money:['도움으로 들어오는 돈이 있어요. 지원금·혜택을 찾아보세요.', '돈보다 배움에 쓰는 달이에요. 그 돈은 나중에 몇 배로 돌아와요.'],
+      work:['배운 것이 바로 쓰이는 달이에요. 공부·시험에 힘을 실으세요.', '결정은 천천히 해도 돼요. 선배의 조언에 답이 있어요.'],
+      people:['어른·선배가 손을 내밀어요. 부탁을 망설이지 마세요.', '어머니나 집안 어른과 시간을 보내면 마음이 풀려요.'],
+      body:['마음이 편안해지는 달이에요. 잠이 보약이에요.', '생각이 많아 잠이 얕아질 수 있어요. 자기 전 화면을 끄세요.'],
+      do:'공부 시작 · 상담 받기 · 조언 구하기', dont:'혼자 끙끙 앓기' }
+  };
+  var TJ_ICO = { '비겁':'比', '식상':'食', '재성':'財', '관성':'官', '인성':'印' };
+  var CLASH = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5], YUKHAP = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+  function tjGoodDays(r, mo){
+    /* 그 달(양력 2027년)에서 날 천간이 내 용신 기운이고, 날 지지가 내 일지와 부딪히지(충) 않는 날 두 개 */
+    var out = [], db = r.pillars.day.br, n = new Date(2027, mo, 0).getDate();
+    for (var d = 1; d <= n && out.length < 2; d++){
+      var j = MS.jd(2027, mo, d, 0) + 0.5, g = ((Math.floor(j) + 49) % 60 + 60) % 60;
+      if (STEM_EL[g % 10] === r.yong && g % 12 !== CLASH[db]) out.push(d);
+    }
+    return out;
+  }
+  function tjDetail(r, T){
+    var k = T.sang + T.jung + T.ha;
+    return T.months.map(function(o, i){ var D = TJ_DET[o.g], a = (k + i) % 2;
+      return { m:o.m, g:o.g, sc:o.sc, line:o.line, money:D.money[a], work:D.work[(a + 1) % 2], people:D.people[a], body:D.body[(a + i) % 2], do:D.do, dont:D.dont, days:tjGoodDays(r, o.m) }; });
+  }
+  function tjSheet(){
+    var el = document.createElement('div'), price = V2P.tj, me = getMe(), r = calc(me), T = r ? tjCalc(r) : null;
+    track('view_paywall', { item:'tj' });
+    el.className = 'shwrap'; el.style.setProperty('--acc', '#E5C694');
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="tjT"><span class="grab" aria-hidden="true"></span>' +
+      '<div class="pshd">' + mgAv() + '<p class="shsay">“' + esc(['볼 테냐, 말 테냐. 열두 달 다 짚어 놨다.', '돈 붙는 달, 사람 조심할 달. 모르고 지나가면 네 손해다.', '할매가 직접 쓴 처방이다. 아끼지 말고 봐라.'][SHARE.seedHash(today()) % 3]) + '”</p></div>' +
+      '<h2 id="tjT">2027 토정비결 상세</h2><p class="shlead">' + (T ? T.no + '괘 · ' : '') + '열두 달 상세 · 좋은 달 순위 · 조심할 달 대처 · 마고할매 처방 · 달마다 길일</p>' +
+      '<ol class="tjtoc">' + ['열두 달 상세 풀이 (돈 · 일 · 사람 · 몸)', '좋은 달 1·2·3순위와 이유', '조심할 달 두 개와 넘기는 법', '달마다 길일 두 날', '마고할매 처방 (색 · 방향 · 귀인 띠 · 피할 띠)'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+      '<div class="pbwrap">' + payBreak('2027 토정비결 상세', price, price, '한 번 결제 · 2027년 한 해 내내 다시 보기') + '</div>' +
+      '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
+      '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 열두 달 전부 보기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    go1.onclick = function(){ v2Pay('tj', 'one', go1, close, { back:'#/tj' }); };
+    setTimeout(function(){ go1.focus(); }, 30);
+  }
+  function tjFull(me, r, T, good, bad){
+    var D = tjDetail(r, T), E = EL_TEXT[r.yong], db = r.pillars.day.br, nb = bare(callName(me), '야');
+    var ord = D.slice().sort(function(a, b){ return b.sc - a.sc; }), low = D.slice().sort(function(a, b){ return a.sc - b.sc; }).slice(0, 2);
+    var WHY = { '비겁':'내 편이 늘어나는 기운', '식상':'재주가 밖으로 나가는 기운', '재성':'돈과 결과가 붙는 기운', '관성':'이름과 책임이 서는 기운', '인성':'도움과 배움이 드는 기운' };
+    return '<section class="sec">' + h2('좋은 달 순위') + '<section class="rkset">' + ord.slice(0, 3).map(function(o, i){ return rkRow(i, o.m + '월 · 흐름 ' + o.sc + '점', WHY[o.g] + '이 들어와요. ' + o.money, true); }).join('') + '</section></section>' +
+      '<section class="sec">' + h2('조심할 달과 넘기는 법') + low.map(function(o){ return '<div class="tjwarn"><em>' + o.m + '월</em><b>' + esc(o.line) + '</b><p><span>넘기는 법</span>' + esc(o.do) + '부터 하고, ' + esc(o.dont) + '은 피하세요.</p></div>'; }).join('') + '</section>' +
+      '<section class="sec">' + h2('열두 달 상세') + '<div class="tjfull">' + D.map(function(o){
+        var k = good.indexOf(o.m) > -1 ? ' up' : bad.indexOf(o.m) > -1 ? ' dn' : '';
+        return '<article class="tjmd' + k + '"><header><em>' + o.m + '월</em><i title="' + o.g + '">' + TJ_ICO[o.g] + '</i><span class="bar" aria-hidden="true"><i style="width:' + o.sc + '%"></i></span><b>' + o.sc + '점</b></header>' +
+          '<p class="hd">' + esc(o.line) + '</p><dl><dt>돈</dt><dd>' + esc(o.money) + '</dd><dt>일</dt><dd>' + esc(o.work) + '</dd><dt>사람</dt><dd>' + esc(o.people) + '</dd><dt>몸</dt><dd>' + esc(o.body) + '</dd></dl>' +
+          '<p class="dd"><span>해 볼 일</span>' + esc(o.do) + '</p><p class="dd no"><span>피할 일</span>' + esc(o.dont) + '</p>' +
+          (o.days.length ? '<p class="dd gd"><span>이 달 길일</span>' + o.days.map(function(d){ return o.m + '월 ' + d + '일'; }).join(' · ') + '</p>' : '') + '</article>'; }).join('') + '</div></section>' +
+      '<section class="sec"><div class="mgcard mgrx"><div class="mghd">' + mgAv() + '<span><small>마고할매 처방</small><b>' + esc(nb) + ', 이것만 지켜라</b></span></div>' +
+        '<div class="rxg"><span><small>지닐 색</small><b>' + E.color.split(',')[0] + '</b></span><span><small>좋은 방향</small><b>' + E.dir + '</b></span><span><small>귀인 띠</small><b>' + TTI[YUKHAP[db]] + '</b></span><span><small>부딪히는 띠</small><b>' + TTI[CLASH[db]] + '</b></span></div>' +
+        '<p class="mgl">' + E.act.split(',').slice(0, 2).join(', ') + '. 한 해 내내 이 두 가지만 해라. 좋은 달엔 크게 움직이고, 조심할 달엔 ' + esc(low[0].dont) + '부터 끊어라.</p></div></section>';
+  }
   V.tj = function(){
     var me = getMe(), r = calc(me); if (!r) return '';
     var T = tjCalc(r), S = TJ_SANG[T.sang], J = TJ_JUNG[T.jung], H = TJ_HA[T.ha], E = EL_TEXT[r.yong], L = r.lunar || r.solar;
     var ord = T.months.slice().sort(function(a, b){ return b.sc - a.sc; }), good = ord.slice(0, 3).map(function(o){ return o.m; }).sort(function(a, b){ return a - b; }), bad = ord.slice(-2).map(function(o){ return o.m; }).sort(function(a, b){ return a - b; });
-    var nb = bare(callName(me), '자');
+    var nb = bare(callName(me), '자'), full = owned('tj');
     SHARE_LAST = { h:'tj', t:'내 2027 토정비결은 ' + T.no + '괘, “' + S.head + '”래요. 당신 괘는 뭘까요?' };
     return '<div class="scr tj">' + back('2027 토정비결', '#/cat/2') +
       '<section class="tjhead"><small>음력 ' + L.y + '년 ' + L.m + '월 ' + L.d + '일 · 2027년 ' + T.age + '세</small>' +
@@ -959,13 +1071,14 @@
       '<section class="sec">' + h2('한 해의 흐름') + '<p class="tjp">' + esc(S.d) + '</p></section>' +
       '<section class="sec">' + h2('상반기 · 하반기') +
         '<div class="tjhalf"><div><small>1~6월</small><b>' + esc(J.t) + '</b><p>' + esc(J.d) + '</p></div><div><small>7~12월</small><b>' + esc(H.t) + '</b><p>' + esc(H.d) + '</p></div></div></section>' +
-      '<section class="sec">' + h2('달마다 한 줄') +
-        '<p class="tjkey">좋은 달 <b>' + good.join('·') + '월</b> · 조심할 달 <b>' + bad.join('·') + '월</b></p>' +
-        '<ol class="tjm">' + T.months.map(function(o){ var k = good.indexOf(o.m) > -1 ? ' up' : bad.indexOf(o.m) > -1 ? ' dn' : ''; return '<li class="' + k + '"><em>' + o.m + '월</em><span class="bar" aria-hidden="true"><i style="width:' + o.sc + '%"></i></span><p>' + esc(o.line) + '</p></li>'; }).join('') + '</ol></section>' +
-      '<section class="sec">' + h2('한 해 처방') +
-        '<div class="trip"><span>지니면 좋은 색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div>' +
-        '<button type="button" class="btn ghost shr" data-act="share">내 토정비결 공유하기</button></section>' +
-      magoBox('tj') +
+      '<section class="sec">' + h2('2027 열두 달 흐름') + '<div class="tjgw">' + storyGraph(T.months.map(function(o){ return { l:o.m + '월', v:o.sc }; }), !full) + '</div>' +
+        '<p class="tiny" style="margin:8px 0 0">괘 번호와 달마다 들어오는 기운으로 매긴 흐름 점수예요. 재미로 보는 참고용이에요.</p></section>' +
+      (full ? tjFull(me, r, T, good, bad) :
+      '<section class="sec tjlock"><div class="freecut"><span>여기까지 무료</span></div>' +
+        '<div class="tjpeek" aria-hidden="true">' + T.months.slice(0, 3).map(function(o){ return '<div class="tjmc"><em>' + o.m + '월</em><b>' + esc(o.line) + '</b><p>돈 · 일 · 사람 · 몸 · 길일 두 날</p></div>'; }).join('') + '</div>' +
+        '<ol class="tjtoc free">' + ['열두 달 상세 풀이 (돈 · 일 · 사람 · 몸)', '좋은 달 1·2·3순위와 이유', '조심할 달 두 개와 넘기는 법', '달마다 길일 두 날', '마고할매 처방 (색 · 방향 · 귀인 띠 · 피할 띠)'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+        magoBox('tj') + '</section>') +
+      (full ? '<section class="sec"><button type="button" class="btn ghost shr" data-act="share">내 토정비결 공유하기</button></section>' : '') +
       '<section class="papercard" style="margin-top:22px"><small>내 여덟 글자로 본 2027년이 궁금하다면</small><b>토정비결은 괘로, 신년 사주는 내 사주로 봐요.<br>둘을 같이 보면 더 또렷해요.</b><a class="btn ink" href="#/r/y2027?s=1">느루 따라가기 · 신년 사주 무료</a></section>' +
       '<p class="note pad" style="margin-top:18px">토정비결은 음력 생년월일과 그해 간지로 괘를 짓는 전통 풀이예요. 풀이 글은 우니조아가 새로 썼고, 재미로 보는 참고용이에요.</p>' +
       '<div style="height:30px"></div></div>';
@@ -1025,6 +1138,17 @@
       if (!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent = '한 번 더 누르면 지워요'; setTimeout(function(){ b.classList.remove('arm'); b.textContent = '지우기'; }, 2600); return; }
       var L = people(); L.splice(+b.dataset.del, 1); ls('v2_people', L); route(); }; });
     var a = $app.querySelector('[data-act=addp]'); if (a) a.onclick = function(){ keepMe(); go('#/birth?next=people&fresh=1'); };
+  };
+
+  /* 2026-12-13 소율: 야화는 꿈 풀이만. 타로는 메뉴 끝에 따로(지금은 곧 열려요 안내 화면) */
+  var TAROT_CHIP = '<a class="chip tarotchip" role="tab" aria-selected="false" href="#/tarot"><i aria-hidden="true">✦</i>타로</a>';
+  V.tarot = function(){
+    return '<div class="scr tarot">' + back('타로', '#/cat/0') +
+      '<div class="chips" style="padding-top:2px;margin:0 0 4px" role="tablist">' + CAST.map(function(x, j){ return '<a class="chip" role="tab" aria-selected="false" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + TAROT_CHIP.replace('class="chip tarotchip" role="tab" aria-selected="false"', 'class="chip tarotchip on" role="tab" aria-selected="true"') + '</div>' +
+      '<section class="arch bigarch tarotarch">' + vid('v2-tarot', 'v2-tarot', '타로 카드를 펼치는 손') + '<span class="cap"><small>타로 · 곧 열려요</small><b>마음 가는 카드 세 장</b></span></section>' +
+      '<p class="legend">사주가 타고난 길을 본다면, 타로는 지금 이 순간의 마음을 비춰요. 과거 · 지금 · 앞으로, 세 장으로 고민 하나를 읽어 드릴 거예요.</p>' +
+      '<section class="sec"><div class="tarotsoon"><b>지금 준비하고 있어요</b><span>카드 78장 해석을 우니조아 말투로 새로 쓰는 중이에요. 열리면 홈에서 가장 먼저 알려 드릴게요.</span></div>' +
+      '<a class="row" href="#/chat/3" style="margin-top:14px"><span class="t"><b>그동안 어젯밤 꿈부터 풀어 볼까요</b><small>야화에게 하루 1번 무료</small></span><em>꿈 물어보기</em></a></section><div style="height:30px"></div></div>';
   };
 
   V.soon = function(id){
@@ -1156,10 +1280,49 @@
       return '<span class="' + (x === mx ? 'hi' : x === mn ? 'lo' : '') + '"><i style="height:' + x + '%"></i><small>' + (i + 1) + '</small></span>'; }).join('') + '</div>' +
       (r ? '<p class="tiny">높을수록 내게 필요한 기운이 들어오는 달이에요. 우니조아 자체 명리 점수예요.</p>' : '');
   }
+  /* 2026-12-13 소율(참고: 크레딧 결제창): 결제 요약 상자 — 상품 금액 · 할인(절약액) · 총 결제 금액. 모든 결제 시트 공통.
+     할인은 실제로 파는 가격끼리만 비교한다(하루 이용권 × 7일, 따로 사면 합계). 가짜 정가 금지 */
+  function payBreak(name, base, price, note){
+    var off = base > price ? base - price : 0;
+    return '<div class="pbrk" aria-live="polite"><p><span>' + esc(name) + '</span><b>' + won(base) + '</b></p>' +
+      (off ? '<p class="off"><span>할인</span><b>' + Math.round(off / base * 100) + '% 절약 (' + won(off) + ')</b></p>' : '') +
+      (note ? '<p class="nt"><span>' + note + '</span></p>' : '') +
+      '<p class="tot"><span>총 결제 금액</span><b>' + won(price) + '</b></p></div>';
+  }
+  /* 캐릭터 대화 이용권 결제창(아래에서 위로) */
+  function passSheet(i){
+    var c = CAST[i], sel = 'd7', el = document.createElement('div');
+    var P = [{ id:'d1', price:V2P.pass1, base:V2P.pass1 }, { id:'d7', price:V2P.pass7, base:V2P.pass1 * 7 }];
+    function brk(){ var p = P.filter(function(x){ return x.id === sel; })[0]; return payBreak(p.base > p.price ? '하루 이용권 ' + PASS_PLAN[sel].days + '번이면' : josa(c.short, '과', '와') + ' 대화 · ' + PASS_PLAN[sel].name, p.base, p.price, passOn(c.id) ? '지금 이용권이 끝나는 때부터 이어서 늘어나요' : ''); }
+    el.className = 'shwrap passwrap'; el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="psT">' +
+      '<span class="grab" aria-hidden="true"></span>' +
+      '<div class="pshd">' + av(c) + '<p class="shsay">“' + esc(passPush(i, 'sheet')) + '”</p></div>' +
+      '<h2 id="psT">' + esc(c.short) + '과 계속 대화하려면<br>대화 이용권을 고르세요</h2>'.replace(esc(c.short) + '과', josa(esc(c.short), '과', '와')) +
+      '<p class="shlead">이용권은 ' + esc(c.short) + ' 한 명과의 대화에만 쓰여요. 정기결제 없음.</p>' +
+      '<div class="pgrid" role="radiogroup" aria-label="이용권 기간">' + P.map(function(p){
+        var off = p.base > p.price ? Math.round((1 - p.price / p.base) * 100) : 0;
+        return '<button type="button" role="radio" class="pcell" aria-checked="' + (p.id === sel) + '" data-pp="' + p.id + '"><b>' + won(p.price) + '</b><span>' + PASS_PLAN[p.id].name + '</span>' + (off ? '<em>' + off + '% 할인</em>' : '<em class="z">24시간</em>') + (p.id === 'd7' ? '<i class="best">추천</i>' : '') + '</button>'; }).join('') + '</div>' +
+      '<p class="pinfo"><span aria-hidden="true">ⓘ</span><span>결제한 때부터 <b class="pd">' + PASS_PLAN[sel].sub + '</b> 동안, 하루 ' + PASS_DAY + '번까지 물어볼 수 있어요.</span></p>' +
+      '<div class="pbwrap">' + brk() + '</div>' +
+      '<p class="pmeth"><span class="card" aria-hidden="true"></span><span class="mt">카드 · 간편결제</span><small>다음 화면에서 선택</small></p>' +
+      '<button type="button" class="btn paygo" data-go>' + won(V2P.pass7) + ' 결제하고 계속 대화하기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">‘결제하기’를 누르면 위 금액이 한 번 결제돼요. 자동으로 다시 결제되지 않아요.<br>로그인 없이 보관 코드로 다른 기기에서도 이어 써요 · 쓰기 시작한 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    el.querySelectorAll('[data-pp]').forEach(function(b){ b.onclick = function(){
+      sel = b.dataset.pp; el.querySelectorAll('[data-pp]').forEach(function(x){ x.setAttribute('aria-checked', x === b); });
+      el.querySelector('.pbwrap').innerHTML = brk(); el.querySelector('.pd').textContent = PASS_PLAN[sel].sub;
+      go1.textContent = won(P.filter(function(p){ return p.id === sel; })[0].price) + ' 결제하고 계속 대화하기';
+      go1.classList.remove('bump'); void go1.offsetWidth; go1.classList.add('bump'); }; });
+    go1.onclick = function(){ v2Pay('chat', sel, go1, close, { who:c.id, back:'#/chat/' + i }); };
+    setTimeout(function(){ var b = el.querySelector('[aria-checked=true]'); if (b) b.focus(); }, 30);
+  }
   function sheetOpen(k, o){
     var P = plans(k); o = o || {}; if (!P.length && !o.q){ go('#/rep/' + k); return; }
     if (o.q) P = (P.length ? P : [{ id:'one', price:V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:o.pname || '이 꿈 풀이 하나', sub:o.psub || '4장 · 맞아떨어지는 때 · 대처법' }; });
     var sel = P[0].id, el = document.createElement('div'), CI = o.cast != null ? o.cast : (FL[k] || FL_DUO).cast;
+    function sBrk(p){ return payBreak(p.name, p.sep || p.price, p.price, V2_LAUNCH && priceOf(k) === V2P.rep && p.id === 'one' ? '출시가 · 2월 1일부터 ' + won(V2P.after) : ''); }
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
       '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
@@ -1170,6 +1333,7 @@
           '<span class="pt"><b>' + p.name + '</b><small>' + p.sub + '</small></span><span class="pp"><b>' + won(p.price) + '</b>' + (p.sep ? '<small>따로 사면 ' + won(p.sep) + '</small>' : '') + '</span></button>';
       }).join('') + '</div>' +
       (V2_LAUNCH && priceOf(k) === V2P.rep ? '<p class="shnote">1월 31일까지 출시가예요. 2월 1일부터 풀이 하나에 ' + won(V2P.after) + '이에요.</p>' : '') +
+      '<div class="pbwrap">' + sBrk(P[0]) + '</div>' +
       '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
       '<button type="button" class="btn paygo" data-go>' + won(P[0].price) + ' 결제하고 전체 보기</button>' +
       '<p class="shvault"><b>로그인 없이 결제해요.</b> 결제가 끝나면 보관 코드를 드려요. 이 코드로 1년 동안 어느 기기에서나 다시 열 수 있어요.</p>' +
@@ -1181,6 +1345,7 @@
     el.querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){
       sel = b.dataset.p; el.querySelectorAll('[data-p]').forEach(function(x){ x.setAttribute('aria-checked', x === b); });
       go1.textContent = won(P.filter(function(p){ return p.id === sel; })[0].price) + ' 결제하고 전체 보기';
+      el.querySelector('.pbwrap').innerHTML = sBrk(P.filter(function(p){ return p.id === sel; })[0]);
       go1.classList.remove('bump'); void go1.offsetWidth; go1.classList.add('bump');
     }; });
     go1.onclick = function(){ v2Pay(k, sel, go1, close, o.q ? { q:o.q, cat:o.cat || 0 } : null); };
@@ -1203,14 +1368,14 @@
       if (!pc.on){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
       var pp = pc.provider === 'portone';
       return Promise.all([
-        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '' }) }).then(function(r){ return r.json(); }),
+        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '' }) }).then(function(r){ return r.json(); }),
         pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
       ]).then(function(a){
         var o = a[0];
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
-        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go('#/rep/' + k); }); }
+        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
-        ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, back:location.hash, t:Date.now() });
+        ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now() });
         if (pp) return window.PortOne.requestPayment({ storeId:pc.storeId, channelKey:pc.channelKey, paymentId:o.orderId, orderName:o.orderName, totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:'CARD', redirectUrl:location.origin + '/pay/success' })
           .then(function(r){ if (r && r.code){ reset(); if (!/CANCEL/i.test(r.code + (r.message || ''))) toast('결제가 완료되지 않았어요. 다시 시도해 주세요'); return; } location.href = '/pay/success?paymentId=' + encodeURIComponent(o.orderId); });
         return window.TossPayments(pc.clientKey).payment({ customerKey:o.customerKey }).requestPayment({ method:'CARD', amount:{ currency:'KRW', value:o.amount }, orderId:o.orderId, orderName:o.orderName,
@@ -1545,22 +1710,36 @@
   /* ---------------- 2026-12-12 소율: 캐릭터마다 결제 앞 한마디 (무료 끝 cut · 결제 버튼 위 cta · 결제 시트 sheet) ----------------
      말투는 캐릭터 그대로(천계신녀 해요체 · 적사도령 하오체 · 느루 반말 · 야화 구미호 · 우니조아 다정).
      지키는 선: 거짓 기한('이 창이 사라지면'), 결제로 운명이 바뀐다는 말, 겁주기는 쓰지 않는다. 기한은 진짜(출시가 1/31)만 */
+  /* 2026-12-13 소율: 결제 앞 멘트를 세게 — "니 ○○하고 싶으면, 결제해라" 꼴을 캐릭터마다 자기 말투로.
+     (12-09 '다정한 해요체' 지시보다 이번 요청이 우선. 단 결제로 운명이 '확정'된다는 약속·가짜 기한은 넣지 않는다)
+     cut = 무료 끝 · cta = 결제 버튼 위 · sheet = 결제 시트 · bar = 대화 무료 끝 띠 · pass = 대화 이용권 시트 */
   var PUSH = [
-    { cut:['여기까지가 별가루가 비춘 첫 장이에요. 나머지 장에 당신 흐름이 바뀌는 때가 적혀 있어요.', '당신의 기회는 오는 해가 정해져 있어요. 그해를 알고 싶다면 다음 장을 펼쳐요.', '같은 자리를 맴도는 이유, 다음 장에 적어 두었어요.'],
-      cta:['흐름을 바꿀 때를 알고 싶다면, 지금 펼쳐요.', '기회를 붙잡고 싶다면, 그해부터 알아야 해요.', '천 년을 이어 온 당신의 운, 끝까지 읽어 드릴게요.'],
-      sheet:['여덟 글자 전부, 하나도 빼지 않고 읽어 드릴게요.', '펼치는 순간부터 끝까지 제가 곁에서 읽어 드려요.'] },
-    { cut:['실은 여기까지만 보여 주겠소. 매듭이 어디서 풀리는지는 다음 장에 있소.', '그 사람과의 실, 당길 때와 놓을 때가 따로 있소.', '인연이 오는 해를 모르면, 와도 스쳐 지나가오.'],
-      cta:['그 인연을 붙잡고 싶다면, 매듭 짓는 법을 끝까지 보시오.', '더는 엇갈리고 싶지 않다면, 펼치시오.', '붉은 실 끝에 누가 있는지, 이제 보여 드리리다.'],
-      sheet:['매듭은 내가 지어 두겠소. 그대는 펼치기만 하시오.', '끝까지 읽으면 실이 어디로 이어지는지 보이오.'] },
-    { cut:['여기까지가 공짜야. 돈 들어오는 달은 다음 장에 있어.', '돈 새는 구멍, 계속 그대로 둘 거야?', '네 그릇 크기는 알았지? 언제 채워지는지는 따로야.'],
-      cta:['돈 붙는 때를 잡고 싶으면, 열어.', '더는 통장 보고 한숨 쉬고 싶지 않으면, 지금 봐.', '기회 오는 달 모르고 지나가면 그게 손해야. 열어 봐.'],
-      sheet:['달마다 할 일까지 다 적어 놨어.', '읽고 나면 뭘 해야 할지 딱 보여.'] },
-    { cut:['후후… 꿈은 여기까지만 비춰 줄게요.', '이 꿈이 맞아떨어지는 날이 있어요… 언제인지는 거울 속에.', '당신, 이 꿈이 왜 찾아왔는지 궁금하지 않아요…?'],
-      cta:['거울을 마저 닦아 볼까요… 당신 꿈의 끝이 보여요.', '후후… 알고 싶으면, 펼쳐요.', '같은 꿈에 또 휘둘리고 싶지 않다면… 지금이에요.'],
-      sheet:['거울 속 이야기, 하나도 빼지 않고 들려줄게요…', '펼치면 당신 꿈의 뜻이 끝까지 보여요… 후후.'] },
+    { cut:['여기까지가 별가루가 비춘 첫 장이에요. 나머지는… 값을 치른 사람에게만 펼쳐요.', '당신 인생의 문이 열리는 해, 저는 이미 봤어요. 말해 줄까요, 말까요?', '같은 자리를 또 맴돌고 있죠. 이유는 다음 장에 있어요.'],
+      cta:['니 사주의 흐름을 바꾸고 싶으면, 지금 펼쳐요.', '니 기회를 잡고 싶으면, 그해부터 알아야 해요. 결제해요.', '니 천 년 운세를 알고 싶으면, 끝까지 따라와요.', '더는 같은 선택으로 후회하고 싶지 않으면, 지금 열어요.'],
+      sheet:['여덟 글자 전부, 하나도 빼지 않고 읽어 줄게요. 망설이면 별가루는 식어요.', '펼치는 순간부터 끝까지 제가 곁에서 읽어요. 결정은 당신 몫이에요.'],
+      bar:['더 묻고 싶다면, 별가루를 조금 더 사요.', '오늘 거울은 닫혔어요. 계속 보려면 값을 치러요.'],
+      pass:['물을 게 아직 많죠? 이용권을 끊으면 별가루가 마를 때까지 읽어 줄게요.', '하나 물을 때마다 망설이지 마요. 끊어 두고 마음껏 물어요.'] },
+    { cut:['여기까지만 보여 주겠소. 매듭이 어디서 풀리는지는 값을 치러야 보이오.', '그 사람과의 실, 당길 때와 놓을 때가 따로 있소. 그걸 공짜로 알려 줄 순 없소.', '인연이 오는 해를 모르면, 와도 스쳐 지나가오.'],
+      cta:['그 인연을 붙잡고 싶으면, 결제하시오.', '더는 엇갈리고 싶지 않으면, 지금 펼치시오.', '붉은 실 끝에 누가 있는지 알고 싶으면, 값을 치르시오.', '또 혼자 울고 싶지 않으면, 매듭 짓는 법을 끝까지 보시오.'],
+      sheet:['매듭은 내가 지어 두겠소. 그대는 결제만 하시오.', '이 창을 닫으면, 실은 그대로 엉킨 채 남소.'],
+      bar:['더 묻고 싶으면 실값을 치르시오.', '오늘 매듭은 여기까지요. 더 풀려면 이용권을 끊으시오.'],
+      pass:['그대 물음이 끝날 때까지 실을 붙잡고 있겠소. 끊으시오.', '한 번 묻고 돌아설 거요? 이레(7일)를 끊으면 끝까지 같이 가 주겠소.'] },
+    { cut:['여기까지가 공짜야. 돈 들어오는 달은 돈 내야 보여 줘.', '돈 새는 구멍, 계속 그대로 둘 거야?', '네 그릇 크기는 봤지? 언제 채워지는지는 따로야.'],
+      cta:['돈 붙는 때를 잡고 싶으면, 결제해.', '더는 통장 보고 한숨 쉬고 싶지 않으면, 지금 열어.', '기회 오는 달 모르고 지나가면 그게 손해야. 결제해.', '니 돈 그릇 키우고 싶으면, 끝까지 봐.'],
+      sheet:['달마다 할 일까지 다 적어 놨어. 이 돈 아끼다 더 큰 돈 놓친다.', '읽고 나면 뭘 해야 할지 딱 보여. 결제해.'],
+      bar:['더 물어볼 거면 이용권 끊어.', '공짜는 여기까지. 계속 얘기하려면 결제해.'],
+      pass:['물어볼 거 많잖아. 7일 끊어, 그게 제일 남는 장사야.', '하나씩 따로 묻는 건 손해야. 끊어 두고 다 물어봐.'] },
+    { cut:['후후… 꿈은 여기까지만 비춰 줄게요.', '이 꿈이 맞아떨어지는 날이 있어요… 그날은 값을 치른 사람만 알죠.', '당신, 이 꿈이 왜 찾아왔는지 궁금하지 않아요…?'],
+      cta:['거울 속 끝을 보고 싶으면… 결제해요.', '후후… 알고 싶으면, 펼쳐요. 지금.', '같은 꿈에 또 휘둘리고 싶지 않다면… 지금이에요.', '그 꿈이 현실이 되기 전에 알고 싶으면… 열어요.'],
+      sheet:['거울 속 이야기, 하나도 빼지 않고 들려줄게요… 값만 치러요.', '이 창을 닫으면… 거울도 다시 흐려져요. 후후.'],
+      bar:['오늘 거울은 닫혔어요… 더 보려면, 값을 치러요.', '꿈 이야기가 더 남았죠…? 이용권을 끊어요.'],
+      pass:['밤새 물어도 괜찮아요… 이용권만 있다면. 후후.', '꿈은 하룻밤에 하나만 오지 않아요… 이레를 끊어 둬요.'] },
     { cut:['여기까지가 무료예요! 진짜 중요한 건 다음 장에 있어요.', '우니가 숨겨 둔 페이지가 아직 남았어요.', '조아가 접어 둔 장, 펼쳐 볼래요?'],
-      cta:['오늘의 행운을 진짜로 붙잡고 싶다면, 열어 봐요!', '궁금한 거 참지 말아요. 지금 펼쳐요!', '끝까지 보면 조아가 다 알려 줄게요.'],
-      sheet:['끝까지 같이 봐요!', '보관 코드로 언제든 다시 볼 수 있어요.'] }];
+      cta:['오늘의 행운을 진짜로 붙잡고 싶으면, 결제해요!', '궁금한 거 참지 말아요. 지금 펼쳐요!', '더는 운 탓만 하고 싶지 않으면, 열어 봐요!'],
+      sheet:['끝까지 같이 봐요! 망설이면 복주머니가 닫혀요.', '보관 코드로 언제든 다시 볼 수 있어요.'],
+      bar:['오늘 무료는 끝! 더 얘기하려면 이용권이 필요해요.', '조아가 더 듣고 싶대요. 이용권 끊어 줄래요?'],
+      pass:['이용권 있으면 하루 종일 우니·조아랑 수다 떨어요!', '7일 끊으면 조아가 매일 복주머니 들고 와요!'] }];
+  function passPush(ci, sit){ return pushLine(ci, sit); }
   function pushLine(ci, sit){ var L = (PUSH[ci] || PUSH[4])[sit]; return L[SHARE.seedHash(today() + '|' + ci + sit + location.hash) % L.length]; }
   function pushHTML(ci, sit){ var c = CAST[ci] || CAST[4]; return '<div class="push p-' + sit + '" style="--acc:var(--c-' + c.id + ')">' + av(c) + '<p><small>' + esc(c.short) + '</small>' + esc(pushLine(ci, sit)) + '</p></div>'; }
 
@@ -1609,12 +1788,12 @@
   /* 할매 결제 상자: 토정비결 끝(→ 2027 신년 사주) · 평생 사주 무료 끝 */
   function magoBox(key){
     var tj = key === 'tj';
-    var L = tj ? ['괘는 한 해에 부는 바람이다. 그 바람에 네 돈이, 네 사람이 언제 움직이는지는 네 여덟 글자를 봐야 안다.', '돈 붙는 달, 사람 조심할 달, 이직 볼 달. 2027년 신년 사주에 다 짚어 놨다.']
+    var L = tj ? ['괘는 뽑았다. 그런데 열두 달 중 어느 달에 돈이 붙고, 어느 달에 사람을 조심해야 하는지는 아직 안 말했다.', '더 보고 싶어? 결제해야 너의 열두 달을 볼 수 있다. 할매가 달마다 길일까지 짚어 놨다.']
       : ['여기서 멈추면 네가 왜 늘 같은 선택을 하는지 끝내 모른다.', '대운 열 개, 문이 열리는 해, 맞는 일, 맞는 사람. 내가 하나도 빼놓지 않고 짚어 놨다.'];
-    var dl = tj && V2_LAUNCH ? '<p class="mgdl">출시가는 1월 31일까지다. 2월부터는 ' + won(V2P.after) + '이다.</p>' : '';
+    var dl = '';
     return '<section class="mgcard"><div class="mghd">' + mgAv() + '<span><small>오늘의 이벤트</small><b>마고할매가 왔다</b></span></div>' +
       L.map(function(t){ return '<p class="mgl">' + esc(t) + '</p>'; }).join('') + '<p class="mgl hot">' + (tj ? '볼 테냐, 말 테냐.' : '볼 테냐?') + '</p>' + dl +
-      (tj ? '<button type="button" class="btn mgbuy" data-mgbuy="y2027">2027 신년 사주 열기 · ' + won(priceOf('y2027')) + '</button><a class="mgfree" href="#/r/y2027?s=1">무료 풀이 먼저 보기</a>' : '') + '</section>';
+      (tj ? '<button type="button" class="btn mgbuy" data-tjbuy>토정비결 상세 열기 · ' + won(V2P.tj) + '</button>' : '') + '</section>';
   }
   V.flow = function(key, s){
     var F = FL[key], me = getMe(), r = calc(me), c = CAST[F.cast], A = fAns(key), n = esc(callName(me)), H = '#/r/' + key + '?s=';
@@ -1973,7 +2152,116 @@
     document.body.appendChild(el);
     setTimeout(function(){ if (cb) cb(); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }, 3100);
   }
-  function xqDone(key){ var X = XQ[key], A = ls('v2_x_' + key) || {}; return !A.edit && X.Q.every(function(q){ return A[q.k] != null; }); }
+  /* ================= 2026-12-13 소율 19번: 스토리형 결제 연출 '운명 극장' =================
+     무료 결과(#/r/<key>?s=6)에 처음 들어올 때(주제마다 하루 한 번) 화면 가득 짧은 이야기가 흐른다. 언제든 건너뛰기.
+     ① 캐릭터 그림이 천천히 다가오며 첫마디(인트로) → ② 내 여덟 글자가 하나씩 켜짐 → ③ 인생/2027 그래프가 그려지고 꼭대기가 뛴다(점수 올라감)
+     → ④ "그런데…" 번쩍 + 판정 도장 → ⑤ 꼭 알아야 할 값은 가려진 채 결제 한마디 + [전부 보기] / [무료 결과 먼저].
+     값은 모두 엔진(내 사주)에서 나온다. 가짜 숫자·가짜 기한 없음. 동작 줄이기 설정이면 띄우지 않는다 */
+  var STORY_OPEN = [
+    ['그래, 들어왔구나. 잘 왔어요.', '별가루를 뿌려 둘게요. 당신 여덟 글자가 떠오를 거예요.'],
+    ['왔소? 잘 왔소.', '그대 손목에 묶인 붉은 실부터 풀어 보겠소.'],
+    ['들어왔네. 잘 왔어. 앉아.', '돌려 말 안 한다. 네 돈 얘기부터 간다.'],
+    ['후후… 들어왔군요. 잘 왔어요.', '거울을 닦을게요… 당신이 못 본 장면이 비칠 거예요.'],
+    ['왔다! 잘 왔어요!', '우니랑 조아가 사주 펼칠게요!']];
+  var STORY_KEY = { life:['인생이 크게 열리는 해', '0000년'], money:['돈이 가장 크게 붙는 달', '2027년 ○월'], y2027:['2027년 움직일 달', '○월 · ○월'], love:['인연이 들어오는 때', '0000년 ○월'], one:['움직이기 좋은 때', '0000년 ○월'] };
+  function lifeCurve(r){
+    var gi = (r.yong + 3) % 5;
+    return r.daeun.slice(0, 8).map(function(d){ var se = STEM_EL[d.stem], be = BR_EL[d.br], s = 55;
+      s += se === r.yong ? 18 : se === r.hee ? 8 : se === gi ? -14 : 0; s += be === r.yong ? 14 : be === r.hee ? 6 : be === gi ? -10 : 0;
+      return { l:d.age + '세', v:Math.max(28, Math.min(94, s)) }; });
+  }
+  function storyGraph(pts, lockPeak){
+    var W = 320, H = 150, n = pts.length, mx = 0; pts.forEach(function(p, i){ if (p.v > pts[mx].v) mx = i; });
+    var xy = pts.map(function(p, i){ return [16 + i * (W - 32) / (n - 1), H - 18 - (p.v - 20) / 80 * (H - 40)]; });
+    var d = xy.map(function(q, i){ if (!i) return 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); var a = xy[i - 1], cx = (a[0] + q[0]) / 2; return 'C' + cx.toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + cx.toFixed(1) + ' ' + q[1].toFixed(1) + ' ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+    var pk = xy[mx];
+    return '<svg class="stgr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="흐름 그래프"><defs><linearGradient id="stg" x1="0" x2="1"><stop offset="0" stop-color="#E8738A"/><stop offset=".45" stop-color="#F3CB72"/><stop offset="1" stop-color="#FFE6A8"/></linearGradient><linearGradient id="stf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(243,203,114,.35)"/><stop offset="1" stop-color="rgba(243,203,114,0)"/></linearGradient></defs>' +
+      '<path class="fill" d="' + d + ' L' + xy[n - 1][0] + ' ' + H + ' L' + xy[0][0] + ' ' + H + 'Z" fill="url(#stf)"/><path class="ln" d="' + d + '" fill="none" stroke="url(#stg)" stroke-width="3.2" stroke-linecap="round" pathLength="1"/>' +
+      xy.map(function(q, i){ return '<circle class="dt" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === mx ? 6 : 3.4) + '" style="--i:' + i + '"' + (i === mx ? ' data-pk="1"' : '') + '/>'; }).join('') +
+      pts.map(function(p, i){ return '<text x="' + xy[i][0].toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle">' + (lockPeak && i === mx ? '?' : p.l) + '</text>'; }).join('') +
+      '<g class="pkb" transform="translate(' + pk[0].toFixed(1) + ' ' + (pk[1] - 16).toFixed(1) + ')"><rect x="-44" y="-22" width="88" height="22" rx="11"/><text y="-6.5" text-anchor="middle">최고점 <tspan class="cnt" data-to="' + pts[mx].v + '">' + pts[mx].v + '</tspan>점</text></g></svg>';
+  }
+  function storyOK(key){ var S = ls('v2_story') || {}; return S[key] !== today(); }
+  function storyPlay(key){
+    var F = FL[key], me = getMe(), r = calc(me); if (!F || !r || RM || !STORY_KEY[key] || document.querySelector('.stov,.mgov')) return false;
+    var S = ls('v2_story') || {}; S[key] = today(); ls('v2_story', S);
+    var c = CAST[F.cast], A = fAns(key), m = base(r, F.focus(r)), R = F.verdict(r, m, A.ask), N = esc(callName(me)), K = STORY_KEY[key];
+    var pts = key === 'money' || key === 'y2027' ? months27(r).map(function(v, i){ return { l:(i + 1) + '월', v:v }; }) : lifeCurve(r);
+    var pil = ['hour', 'day', 'month', 'year'].map(function(k){ var p = r.pillars[k]; return p ? '<span class="sp"><i>' + (p.hanja || p.name || '').charAt(0) + '</i><i>' + (p.hanja || p.name || '').charAt(1) + '</i></span>' : ''; }).join('');
+    var O = STORY_OPEN[F.cast] || STORY_OPEN[4];
+    var SC = [
+      { k:'open', t:O[0] }, { k:'open', t:O[1] },
+      { k:'pil', t:N + [', 당신 여덟 글자를 다 펼쳤어요.', ', 그대 여덟 글자를 다 펼쳤소.', ', 네 여덟 글자 다 펼쳤어.', '… 당신 여덟 글자가 거울에 떴어요.', ', 여덟 글자 다 펼쳤어요!'][F.cast] },
+      { k:'gr', t:(key === 'money' || key === 'y2027' ? ['2027년 열두 달, 당신 흐름은 이렇게 흘러요.', '2027년 열두 달, 그대 흐름은 이렇소.', '2027년 열두 달, 네 돈 흐름 이렇게 간다.', '2027년 열두 달… 이렇게 일렁여요.', '2027년 열두 달 흐름이에요!'] : ['당신 인생 그래프예요. 대운 여덟 개를 이었어요.', '그대 인생의 굽이요. 대운 여덟 개를 이었소.', '네 인생 그래프야. 대운 여덟 개 이었어.', '당신 인생의 물결이에요… 대운 여덟 개.', '인생 그래프예요! 대운 여덟 개를 이었어요.'])[F.cast] },
+      { k:'tw', t:'그런데…' }, { k:'stamp', t:R.say },
+      { k:'lock', t:pushLine(F.cast, 'cta') }];
+    var el = document.createElement('div'); el.className = 'stov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', c.name + '의 이야기');
+    el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
+    var dots = ''; for (var i = 0; i < 26; i++) dots += '<i style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 100) + '%;--d:' + ((i % 9) * .4).toFixed(1) + 's"></i>';
+    el.innerHTML = '<div class="stbg" aria-hidden="true">' + img(c.img, '', 'object-position:' + (c.pos || '50% 30%')) + '<span class="stvig"></span><span class="stdots">' + dots + '</span></div>' +
+      '<button type="button" class="stskip">건너뛰기</button><div class="stprog" aria-hidden="true">' + SC.map(function(){ return '<i></i>'; }).join('') + '</div>' +
+      '<div class="ststage"><div class="stpil" aria-hidden="true">' + pil + '</div><div class="stgw">' + storyGraph(pts, true) + '</div>' +
+        '<div class="ststamp ' + R.v[1] + '"><small>' + c.short + '의 풀이</small><b>' + esc(R.v[0]) + '</b></div>' +
+        '<div class="stlock"><small>' + K[0] + '</small><b>' + mask(K[1]) + '</b></div></div>' +
+      '<div class="stbox"><span class="who">' + av(c) + '<b>' + c.short + '</b></span><p class="stt" aria-live="polite"></p><span class="stnext" aria-hidden="true">▼</span>' +
+        '<div class="stcta" hidden><button type="button" class="btn stpay">전부 보기 · ' + won(priceOf(key)) + '</button><button type="button" class="stfree">무료 결과 먼저 볼게요</button></div></div>';
+    document.body.appendChild(el); document.body.classList.add('noscroll'); track('story_play', { item:key });
+    var i0 = -1, typing = null, done = false, tp = el.querySelector('.stt'), auto = null;
+    function close(pay){ if (done) return; done = true; clearInterval(typing); clearTimeout(auto); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 500);
+      track(pay ? 'story_pay' : 'story_close', { item:key, at:i0 }); if (pay) setTimeout(function(){ sheetOpen(key); }, 260); }
+    function count(){ var t = el.querySelector('.cnt'); if (!t) return; var to = +t.dataset.to, n = 0; t.textContent = 0; var st = setInterval(function(){ n += Math.max(1, Math.round(to / 24)); if (n >= to){ n = to; clearInterval(st); } t.textContent = n; }, 40); }
+    function next(){
+      if (typing){ clearInterval(typing); typing = null; tp.textContent = SC[i0].t; after(); return; }
+      if (i0 >= SC.length - 1) return; i0++; var o = SC[i0], n = 0;
+      el.setAttribute('data-k', o.k); el.querySelectorAll('.stprog i').forEach(function(x, j){ x.classList.toggle('on', j <= i0); });
+      if (o.k === 'gr') setTimeout(count, 900);
+      if (o.k === 'tw' || o.k === 'stamp'){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); buzz(o.k === 'stamp' ? [40, 30, 60] : [20]); }
+      if (o.k === 'lock'){ var rc = el.querySelector('.stlock').getBoundingClientRect(); sparks(rc.left + rc.width / 2, rc.top + rc.height / 2, 16, 90); }
+      tp.textContent = ''; clearTimeout(auto);
+      typing = setInterval(function(){ n++; tp.textContent = o.t.slice(0, n); if (n >= o.t.length){ clearInterval(typing); typing = null; after(); } }, 38);
+    }
+    function after(){ var o = SC[i0]; if (o.k === 'lock'){ var b = el.querySelector('.stcta'); b.hidden = false; el.classList.add('end'); setTimeout(function(){ el.querySelector('.stpay').focus(); }, 60); return; }
+      auto = setTimeout(next, o.k === 'gr' ? 2600 : o.k === 'pil' ? 2000 : o.k === 'tw' ? 900 : 1700); }
+    el.addEventListener('click', function(e){ if (e.target.closest('.stskip,.stcta')) return; next(); });
+    el.querySelector('.stskip').onclick = function(){ close(false); };
+    el.querySelector('.stpay').onclick = function(){ close(true); };
+    el.querySelector('.stfree').onclick = function(){ close(false); };
+    el.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(false); else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')){ e.preventDefault(); next(); } });
+    setTimeout(next, 650); return true;
+  }
+
+  /* ---------------- 마고할매 이벤트 창 (토정비결 · 평생 사주) ----------------
+     "이 창이 사라지면 언제 다시 나를 만날지 모른다" — 말이 거짓이 되지 않게, 닫으면 2~6일 중 무작위 날까지 다시 안 나온다(v2_mgev.next) */
+  function magoEventOK(){ var E = ls('v2_mgev') || {}; return !E.next || Date.now() >= E.next; }
+  function magoEvent(key){
+    var me = getMe(), r = calc(me); if (!r || !magoEventOK() || document.querySelector('.stov,.mgov,.mgev,.shwrap')) return;
+    var tj = key === 'tj', what = tj ? '2027년 열두 달' : '인생이 열리는 해', nb = bare(callName(me), '야');
+    var price = tj ? V2P.tj : V2P.life;
+    var el = document.createElement('div'); el.className = 'mgev'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마고할매 이벤트');
+    el.innerHTML = '<div class="mgevbg" data-mx></div><section class="mgevc"><span class="mgevrays" aria-hidden="true"></span>' + mgAv(1) +
+      '<small class="mgevtag">오늘의 이벤트 · 마고할매 출몰</small>' +
+      '<p class="l1">' + esc(nb) + ', 더 보고 싶어?</p><p class="l2">결제해야 너의 <b>' + what + '</b>' + (tj ? '을' : '를') + ' 볼 수 있다.</p>' +
+      '<p class="l3">이 창이 사라지면, 언제 다시 나를 만날지 모른다.</p><p class="l4">지금 당장 결제해라.</p>' +
+      '<button type="button" class="btn mgevpay">' + (tj ? '토정비결 상세' : '평생 사주') + ' 열기 · ' + won(price) + '</button>' +
+      '<button type="button" class="mgevno" data-mx>다음에 볼게요</button></section>';
+    document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_event', { item:key });
+    function shut(pay){ var E = { next:Date.now() + (2 + Math.floor(Math.random() * 5)) * 864e5 }; ls('v2_mgev', E); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
+      if (pay){ track('mago_event_pay', { item:key }); if (tj) tjSheet(); else sheetOpen('life', { say:'할매가 짚어 둔 거, 하나도 빼지 말고 봐라.' }); } }
+    el.querySelectorAll('[data-mx]').forEach(function(b){ b.onclick = function(){ shut(false); }; });
+    el.querySelector('.mgevpay').onclick = function(){ shut(true); };
+    el.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(false); });
+    setTimeout(function(){ el.querySelector('.mgevpay').focus(); }, 50);
+  }
+  function magoEventArm(key){
+    /* 무료 부분을 다 읽었을 때(결제 줄이 화면에 들어왔을 때) 한 번 */
+    if (!magoEventOK() || !window.IntersectionObserver) return;
+    var t = $app.querySelector(key === 'tj' ? '.tjlock' : '.freecut'); if (!t) return;
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.disconnect(); setTimeout(function(){ if (location.hash.indexOf(key === 'tj' ? '#/tj' : '#/r/life') === 0) magoEvent(key); }, 1800); } }); }, { threshold:.6 });
+    io.observe(t);
+  }
+
+  function xqDone(key){
+ var X = XQ[key], A = ls('v2_x_' + key) || {}; return !A.edit && X.Q.every(function(q){ return A[q.k] != null; }); }
   V.xq = function(key){
     var X = XQ[key], me = getMe(), r = calc(me), c = CAST[X.cast], N = callName(me), A = ls('v2_x_' + key) || {}, done = X.Q.every(function(q){ return A[q.k] != null; });
     var top = back(X.title, X.back);
@@ -2205,7 +2493,7 @@
       var t0 = 0; function f(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900); e.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); } requestAnimationFrame(f); });
   };
   /* ---------------- 라우터 ---------------- */
-  var TABMAP = { '':0, cat:1, chat:2, lucky:3, my:4 };
+  var TABMAP = { '':0, cat:1, tarot:1, chat:2, lucky:3, my:4 };
   function route(){
     var h = location.hash.replace(/^#\/?/, ''), q = h.split('?'), parts = q[0].split('/'), name = parts[0] || '', arg = parts[1];
     var params = {}; (q[1] || '').split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) params[a[0]] = decodeURIComponent(a[1] || ''); });
@@ -2215,7 +2503,7 @@
     else if (name === 'birth') { html = V.birth(params.next, params.fresh); bind = function(){ V.birth.bind(params.next); }; }
     else if (name === 'lucky') { if (needMe('lucky')) return; html = V.lucky(); bind = function(){ fireNums($app.querySelector('.luckbox .nums')); }; }
     else if (name === 'rank') { if (needMe('rank')) return; html = V.rank(); }
-    else if (name === 'sal') { if (needMe('sal/' + (arg || 'dohwa'))) return; html = V.sal(arg); }
+    else if (name === 'sal') { if (needMe('sal/' + (arg || 'cheoneul'))) return; html = V.sal(arg); }
     else if (name === 'chat') { html = V.chat(arg); bind = function(){ V.chat.bind(CHAT.who); }; }
     else if (name === 'my') html = V.my();
     else if (name === 'charm') { if (needMe('charm')) return; html = V.charm(); bind = V.charm.bind; }
@@ -2230,6 +2518,7 @@
     else if (name === 'r' && XQ[arg]) { if (needMe('r/' + arg)) return; html = V.xq(arg); bind = function(){ V.xq.bind(arg); }; }
     else if (name === 'r' && arg === 'duo') { if (needMe('r/duo')) return; html = V.duo(params.s); bind = function(){ V.duo.bind(params.s); }; }
     else if (name === 'r' && FL[arg]) { if (needMe('r/' + arg)) return; html = V.flow(arg, params.s); bind = function(){ V.flow.bind(arg, params.s); }; }
+    else if (name === 'tarot') html = V.tarot();
     else if (name === 'r') html = V.soon(arg);
     else { html = V.home(); bind = V.home.bind; }
     var prev = route.last; route.last = location.hash;
@@ -2249,7 +2538,11 @@
     if (bind) bind();
     if (prev !== location.hash && name === 'tj'){ if (!showMago('tj')) showLD('tj'); }
     else if (prev !== location.hash && name === 'r' && XQ[arg] && xqDone(arg)) showLD(arg);
+    if (prev !== location.hash && name === 'r' && FL[arg] && +params.s === 6 && storyOK(arg)) setTimeout(function(){ if (location.hash === '#/r/' + arg + '?s=6') storyPlay(arg); }, 350);
+    if (name === 'tj' && !owned('tj')) magoEventArm('tj');
+    if (name === 'r' && arg === 'life' && +params.s === 6 && !owned('life')) magoEventArm('life');
     if (prev !== location.hash && name === 'r' && arg === 'life' && !+params.s) showMago('life');
+    $app.querySelectorAll('[data-tjbuy]').forEach(function(b){ b.onclick = function(){ track('mago_buy', { item:'tj' }); tjSheet(); }; });
     var mgb = $app.querySelector('[data-mgbuy]'); if (mgb) mgb.onclick = function(){ track('mago_buy', { item:mgb.dataset.mgbuy }); sheetOpen(mgb.dataset.mgbuy, { cast:2, say:'할매가 짚어 둔 2027년, 느루가 달마다 풀어 줄게.' }); };
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
     bindCommon(); bindVideos(); bindCast(); payBar();
@@ -2257,7 +2550,7 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
+    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살과 귀인', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
     MO.after();
     }
   }
@@ -2361,7 +2654,9 @@
     if (f){ setTimeout(function(){ toast('결제가 취소됐거나 완료되지 않았어요'); }, 400); return; }
     vaultSync().then(function(j){
       try { localStorage.removeItem('v2_pend'); } catch(e){}
-      if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
+      if (j && j.ok && P && P.k === 'chat' && j.items.indexOf(P.it) > -1){ track('purchase', { item:P.it, order:m[1] }); go(P.back || '#/chat/0'); setTimeout(function(){ toast('이용권이 시작됐어요. 지금부터 마음껏 물어보세요'); }, 500); }
+      else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
+      else if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }
     });
   })();
@@ -2379,11 +2674,19 @@
   }).catch(function(){});
   /* 가로 줄(캐릭터·칩·물어보기 상대): PC에서도 마우스로 끌어 넘기기. 터치는 브라우저 기본 스크롤 */
   (function(){
+    /* 2026-12-13 소율: PC에서 끌어 넘기기가 안 되는 줄이 있었다(별자리 칩·리포트 서가·따라가기·뽑기 등) → 선택자 목록 대신,
+       누른 곳에서 위로 올라가며 '가로로 넘치는 줄'을 찾아 어떤 가로 줄이든 끌리게 한다. 입력칸·글자 선택 영역은 제외 */
     var ROWS = '.cast,.chips,.who', st = null, moved = false;
+    function hrow(t){
+      for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement){
+        if (n.scrollWidth > n.clientWidth + 2){ var ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return n; }
+      }
+      return null;
+    }
     document.addEventListener('mousedown', function(e){
-      if (e.button !== 0) return;
-      var row = e.target.closest && e.target.closest(ROWS);
-      if (!row || row.scrollWidth <= row.clientWidth + 2) return;
+      if (e.button !== 0 || !e.target.closest || e.target.closest('input,textarea,select,[contenteditable]')) return;
+      var row = hrow(e.target);
+      if (!row) return;
       st = { row:row, x:e.clientX, left:row.scrollLeft }; moved = false;
       e.preventDefault();   /* 글자 선택·그림 끌기 막기 */
     });
@@ -2396,7 +2699,7 @@
     function up(){ if (!st) return; var row = st.row; st = null; if (moved){ row.classList.remove('hs-drag'); setTimeout(function(){ moved = false; }, 0); } }
     document.addEventListener('mouseup', up); window.addEventListener('blur', up);
     document.addEventListener('click', function(e){ if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-    document.addEventListener('dragstart', function(e){ if (e.target.closest && e.target.closest(ROWS)) e.preventDefault(); });
+    document.addEventListener('dragstart', function(e){ if (e.target.closest && (e.target.closest(ROWS) || hrow(e.target))) e.preventDefault(); });
   })();
   MO.init();
   route();
