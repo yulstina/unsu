@@ -60,6 +60,7 @@
 ### 1-2. 머지하면 바로 운영 배포
 - `main` 머지 → Cloudflare "Workers Builds: woonijoa"가 `npm run build:site` 다음 `npx wrangler deploy`를 실행해요. PR 체크 목록에 이 항목이 떠요. 1~2분이면 운영에 반영돼요.
 - 배포가 안 되면 Cloudflare 빌드 설정에서 GitHub 연결이 끊겼는지부터 봐요(12-09에 한 번 끊겼음).
+- 참고: PR 브랜치에서는 `Workers Builds: woonijoa` 체크가 **늘 실패로 떠요**(#131~#137 모두). `main` 빌드는 성공하니 운영과 무관해요. 이 실패를 고치려고 코드를 바꾸지 마세요. 확인은 Vercel 미리보기 주소나 로컬 빌드로 해요.
 - 운영에 올라간 버전 확인: woonijoa.com 소스에서 `v2.js?v=해시`를 그 커밋의 `public/index.html`과 비교해요.
 
 ---
