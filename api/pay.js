@@ -77,7 +77,7 @@ function newVault(){ const b = crypto.randomBytes(8); let s = ''; for (let i = 0
 async function v2paidItems(code){
   const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at,q:raw->>q&order=created_at.desc&limit=50');
   const items = [], list = [];
-  (Array.isArray(rows) ? rows : []).forEach(o => { const it = o.pack.split(':')[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, amount: o.amount, at: o.approved_at, q: o.q || undefined }); });
+  (Array.isArray(rows) ? rows : []).forEach(o => { const pk = o.pack.split(':'), it = pk[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, plan: pk[1], amount: o.amount, at: o.approved_at, q: o.q || undefined }); });
   return { items, list };
 }
 async function v2order(req, res){
@@ -85,7 +85,7 @@ async function v2order(req, res){
   if (!S.CONF.pay) return S.send(res, 503, { ok: false, err: 'off' });
   const b = await S.body(req);
   const plan = String(b.plan || ''), key = String(b.key || '');
-  const P = v2Plan(key, plan);
+  const P = v2Plan(key, plan, String(b.who || ''));
   if (!P) return S.send(res, 400, { ok: false, err: 'item' });
   /* 고민 하나: 질문마다 따로 결제한다. 질문 글은 서버가 다듬어 주문에 붙이고, 본문은 이 질문으로 쓴다 */
   let q = '', cat = 0;
@@ -96,7 +96,7 @@ async function v2order(req, res){
   }
   let code = String(b.vault || '').toUpperCase();
   if (!VAULT_RE.test(code)) code = newVault();
-  else if (key !== 'one') {
+  else if (key !== 'one' && !P.pass) {   /* 대화 이용권은 기간제라 여러 번 살 수 있다(이어 붙임) */
     const had = await v2paidItems(code);
     if (P.items.every(k => had.items.includes(k))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
