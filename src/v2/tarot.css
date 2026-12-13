@@ -1,0 +1,162 @@
+/* ===== 2026-12-13 타로(손맛 테이블) — src/v2/tarot.js 와 짝. 움직임은 transform·opacity만, 기울기 없음 ===== */
+.tt{position:relative;margin:0 -4px;border-radius:22px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(120% 70% at 50% 30%,rgba(217,203,248,.13),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(var(--gold-rgb),.12),transparent 70%),#140c1e;
+  border:1px solid rgba(var(--gold-rgb),.28);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+.tt::before{content:"";position:absolute;inset:14px;border-radius:16px;border:1px dashed rgba(var(--gold-rgb),.18);pointer-events:none}
+.tthint{position:absolute;left:0;right:0;top:14px;z-index:400;text-align:center;font-size:15px;line-height:1.5;color:var(--sub);pointer-events:none;padding:0 18px;transition:opacity .4s}
+.tthint b{color:var(--gold3);font-weight:700}
+.tthint.pop{animation:ttpop .5s var(--ease,ease) both}
+.tthint.off{opacity:0}
+@keyframes ttpop{from{opacity:0}to{opacity:1}}
+.ttg{position:absolute;left:50%;width:180px;height:180px;margin-left:-90px;top:60px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:1}
+.ttg.on{opacity:1}
+.ttg circle{fill:none;stroke-width:3}
+.ttg .g0{stroke:rgba(var(--gold-rgb),.15)}
+.ttg .g1{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:452;stroke-dashoffset:452;transform:rotate(-90deg);transform-origin:80px 80px;filter:drop-shadow(0 0 6px rgba(var(--gold-rgb),.7))}
+.ttg.full .g1{stroke:var(--gold3)}
+.ttcards{position:absolute;inset:0}
+.tc{position:absolute;left:0;top:0;width:92px;height:152px;padding:0;border:0;background:none;perspective:700px;transition:transform .5s var(--ease,ease),opacity .4s;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.tc:focus-visible .tci{box-shadow:0 0 0 3px var(--gold3)}
+.tci{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.25,.4,1);border-radius:9px}
+.tcb,.tcf{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tcf{transform:rotateY(180deg)}
+.tc.up .tci{transform:rotateY(180deg)}
+/* 카드 뒷면: 천계신녀 별 문양 / 우니·조아 달토끼 문양 */
+.tbk{position:absolute;inset:0;border-radius:9px;background:
+  radial-gradient(circle at 50% 50%,rgba(var(--gold-rgb),.35) 0 9%,transparent 10%),
+  repeating-conic-gradient(from 0deg at 50% 50%,rgba(var(--gold-rgb),.18) 0 6deg,transparent 6deg 30deg),
+  linear-gradient(160deg,#2b1c46,#170e27 60%,#24153a);border:1.5px solid rgba(var(--gold-rgb),.75);box-shadow:inset 0 0 0 4px #1a1029,inset 0 0 0 5px rgba(var(--gold-rgb),.45),0 4px 12px rgba(0,0,0,.45)}
+.tbk i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(var(--gold-rgb),.8);box-shadow:0 0 12px rgba(var(--gold-rgb),.4)}
+.tbk i::before{content:"";position:absolute;inset:6px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.tbk.uni{background:radial-gradient(circle at 50% 50%,rgba(247,185,201,.4) 0 10%,transparent 11%),repeating-conic-gradient(from 15deg at 50% 50%,rgba(247,198,218,.2) 0 8deg,transparent 8deg 24deg),linear-gradient(160deg,#3a2350,#20122e 60%,#3b2140);border-color:#F7C6DA}
+.tbk.uni i{border-color:#F7C6DA}
+.tbk.uni i::before{background:#F7C6DA;clip-path:circle(42% at 50% 50%);-webkit-mask:radial-gradient(circle at 70% 35%,transparent 38%,#000 40%);mask:radial-gradient(circle at 70% 35%,transparent 38%,#000 40%)}
+.tbk.img img,.tfa.img img{width:100%;height:100%;object-fit:cover;display:block}
+/* 카드 앞면(임시: 그림 오기 전) */
+.tfa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:9px;color:var(--ec,#F3CB72);text-align:center;
+  background:radial-gradient(90% 60% at 50% 38%,rgba(255,255,255,.1),transparent 70%),linear-gradient(170deg,#2a1d3c,#160e22);border:1.5px solid rgba(var(--gold-rgb),.85);box-shadow:inset 0 0 0 4px #1b1226,inset 0 0 0 5px rgba(var(--gold-rgb),.35)}
+.tfa em{font-style:normal;font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:var(--gold3)}
+.tfa svg{width:56px;height:56px;filter:drop-shadow(0 0 8px currentColor)}
+.tfa b{font-family:var(--serif);font-size:13px;line-height:1.25;color:var(--head);font-weight:700;word-break:keep-all}
+.tfa small{font-size:10px;color:var(--mute);letter-spacing:.02em}
+.tfa.img{padding:0;justify-content:flex-end}
+.tfa.img b{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 8px;background:linear-gradient(transparent,rgba(10,6,16,.9));font-size:12px}
+.tc.trv .tfa{transform:rotate(180deg)}
+/* 부채: 손가락 아래 카드 */
+.tc.foc .tbk{box-shadow:inset 0 0 0 4px #1a1029,inset 0 0 0 5px rgba(var(--gold-rgb),.7),0 0 18px rgba(var(--gold-rgb),.55),0 6px 14px rgba(0,0,0,.5)}
+.tc.chosen{pointer-events:none}
+.tt.revealing .tc.chosen{pointer-events:auto}
+/* 뒤집기 전 빛 모으기 */
+.tc.chg .tci{animation:ttchg .6s linear forwards}
+.tc.chg .tbk{box-shadow:inset 0 0 0 4px #1a1029,0 0 0 2px var(--gold3),0 0 26px rgba(var(--gold-rgb),.85)}
+@keyframes ttchg{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+.tc.up.glory .tcf{box-shadow:0 0 0 2px var(--gold3),0 0 40px rgba(var(--gold-rgb),.9)}
+.tc.up .tcf::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,246,216,.55) 48%,transparent 66%);transform:translateX(-120%);animation:ttshine 1.1s .35s ease-out forwards;pointer-events:none}
+@keyframes ttshine{to{transform:translateX(120%)}}
+/* 자리 표시 */
+.ttslots{position:absolute;inset:0;pointer-events:none;transition:opacity .4s}
+.ttslots.off{opacity:0}
+.tsl{position:absolute;left:0;top:0;width:68px;height:100px;border-radius:8px;border:1px dashed rgba(var(--gold-rgb),.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute)}
+.tsl i{font-style:normal;font-family:var(--serif);font-size:18px;color:rgba(var(--gold-rgb),.75)}
+.tsl small{font-size:11px;line-height:1.2;text-align:center;padding:0 4px;word-break:keep-all}
+.tsl.got{border-color:transparent}
+.tsl.got i,.tsl.got small{opacity:0}
+/* 날아가는 금빛 꼬리 */
+.ttr{position:fixed;z-index:60;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:radial-gradient(circle,#FFF6D8,rgba(243,203,114,.0) 70%);pointer-events:none;animation:ttr .7s ease-out forwards}
+@keyframes ttr{from{opacity:.95;transform:scale(1.6)}to{opacity:0;transform:scale(.2)}}
+.ttskip{position:absolute;right:12px;bottom:10px;z-index:400;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(20,12,30,.7);color:var(--sub);font-size:13px}
+.tt.fanning .ttskip,.tt.revealing .ttskip{display:none}
+
+/* ===== 타로 화면(#/tarot) ===== */
+.tarot2 .tlead{padding:4px 20px 0}
+.tarot2 .tlead small{display:inline-block;font-size:13px;color:var(--gold);letter-spacing:.04em;margin-bottom:6px}
+.tarot2 .tlead h1{font-family:var(--serif);font-size:26px;line-height:1.35;color:var(--head);margin:0 0 8px}
+.tarot2 .tlead p{font-size:15px;line-height:1.6;color:var(--sub);margin:0}
+.tmode{display:grid;gap:12px}
+.tmode a{position:relative;display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center;padding:14px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid rgba(var(--gold-rgb),.3);min-height:120px}
+.tmode a .fan3{position:relative;height:96px}
+.tmode a .fan3 i{position:absolute;left:50%;bottom:0;width:44px;height:72px;margin-left:-22px;border-radius:6px;transform-origin:50% 120%;background:linear-gradient(160deg,#2b1c46,#170e27);border:1px solid rgba(var(--gold-rgb),.8);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.tmode a .fan3.uni i{border-color:#F7C6DA;background:linear-gradient(160deg,#3a2350,#20122e)}
+.tmode a .fan3 i:nth-child(1){transform:rotate(-16deg)}
+.tmode a .fan3 i:nth-child(2){transform:rotate(0)}
+.tmode a .fan3 i:nth-child(3){transform:rotate(16deg)}
+.tmode a .fan3 img{position:absolute;inset:auto 0 0 50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;object-fit:cover;border:2px solid rgba(var(--gold-rgb),.7);bottom:-6px}
+.tmode b{display:block;font-family:var(--serif);font-size:18px;color:var(--head);margin-bottom:4px}
+.tmode small{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
+.tmode em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;color:var(--gold3);padding:3px 10px;border-radius:99px;border:1px solid rgba(var(--gold-rgb),.4)}
+.tmode em.done{color:var(--mute);border-color:rgba(255,255,255,.15)}
+.ttopic{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.ttopic button{min-height:64px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(255,255,255,.03);color:var(--tx);font-size:15px;font-weight:600;padding:10px;line-height:1.35}
+.ttopic button small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
+.ttopic button[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--gold-rgb),.12);color:var(--gold3)}
+.tqin{margin-top:12px}
+.tqin label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.tqin input{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(0,0,0,.25);color:var(--tx);font-size:16px;padding:0 14px}
+.tplayhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px 10px}
+.tplayhd p{margin:0;font-size:14px;color:var(--sub);line-height:1.5}
+.tplayhd p b{color:var(--head)}
+.tsnd{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(255,255,255,.04);color:var(--gold3);display:grid;place-items:center}
+.tsnd[aria-pressed=false]{color:var(--mute)}
+.tres{margin-top:18px}
+.tres[hidden]{display:none}
+.tcards3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tcards3.one{grid-template-columns:1fr}
+.tcard{position:relative;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--gold-rgb),.25)}
+.tcard small{display:block;font-size:12px;color:var(--gold);margin-bottom:4px}
+.tcard b{display:block;font-family:var(--serif);font-size:15px;line-height:1.35;color:var(--head);word-break:keep-all}
+.tcard .kw{display:inline-block;margin-top:6px;font-size:12px;color:var(--sub);padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06)}
+.tcard .kw.trv{color:#F7C6DA;background:rgba(247,198,218,.1)}
+.tcard p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--tx)}
+.tcards3:not(.one) .tcard p{font-size:13px}
+.tthread{position:relative;margin:18px 0 0;padding:18px 16px 16px;border-radius:16px;background:linear-gradient(170deg,rgba(var(--gold-rgb),.1),rgba(var(--gold-rgb),.02));border:1px solid rgba(var(--gold-rgb),.35)}
+.tthread h3{margin:0 0 10px;font-family:var(--serif);font-size:18px;color:var(--gold3)}
+.tthread p{margin:0 0 8px;font-size:15px;line-height:1.7;color:var(--tx)}
+.tthread p:last-child{margin-bottom:0}
+.tthread svg.knot{position:absolute;left:16px;right:16px;top:-10px;width:calc(100% - 32px);height:20px;overflow:visible}
+.tthread svg.knot path{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:400;stroke-dashoffset:400;animation:ttknot 1.4s .2s ease-out forwards}
+.tthread svg.knot circle{fill:var(--gold3)}
+@keyframes ttknot{to{stroke-dashoffset:0}}
+.tsay{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0}
+.tsay .fav{flex:none}
+.tsay p{margin:0;padding:12px 14px;border-radius:4px 16px 16px 16px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.6;color:var(--tx)}
+.tdo{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.3);font-size:15px;color:var(--tx)}
+.tdo small{display:block;font-size:12px;color:var(--gold);margin-bottom:2px}
+.tlock{margin-top:18px}
+.tnext{display:grid;gap:10px;margin-top:16px}
+.tnext a,.tnext button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:12px 16px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(255,255,255,.03);color:var(--tx);text-decoration:none;font-size:15px;text-align:left}
+.tnext a span,.tnext button span{display:block}
+.tnext small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.tnext em{flex:none;font-style:normal;font-size:13px;color:var(--gold3)}
+.tqchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tqchips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(255,255,255,.03);color:var(--tx);font-size:14px}
+.tshadow{margin-top:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.tshadow .mini{position:relative;width:72px;height:118px}
+.tshadow .mini .tfa{border-radius:7px}
+.tshadow .mini .tfa svg{width:36px;height:36px}
+.tshadow .mini .tfa b{font-size:11px}
+.tshadow .mini .tfa small{display:none}
+.tdaybig{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.tdaybig .mini{position:relative;width:110px;height:182px}
+@media (prefers-reduced-motion:reduce){.tc,.tci,.tthint{transition:none!important;animation:none!important}.tthread svg.knot path{animation:none;stroke-dashoffset:0}}
+/* 결과 카드 작은 앞면 */
+.tmini{position:relative;display:block;width:100%;aspect-ratio:92/152;margin:0 auto 8px;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tmini .tfa{position:absolute;inset:0;width:100%;height:100%}
+.tmini.trv .tfa{transform:rotate(180deg)}
+.tmini.big{width:110px;height:182px;aspect-ratio:auto}
+.tmini.sm{width:72px;height:118px;aspect-ratio:auto}
+.tpos{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--gold,#d8b96a);margin-bottom:6px;text-align:center}
+.tnm{display:block;font-size:14px;font-weight:700;line-height:1.35;text-align:center;word-break:keep-all}
+.tdayrow{margin-top:12px}
+/* 카드 그림(TAROT_IMG) */
+.tfa.img{padding:0;overflow:hidden;justify-content:flex-end;gap:0;background:#160e22}
+.tfa.img img{position:absolute;inset:0}
+.tfa.img em{position:absolute;top:5px;left:0;right:0;font-size:10px;color:#FFE6A8;text-shadow:0 1px 3px #000}
+.tfa.img b{position:relative;display:block;width:100%;padding:16px 4px 6px;font-size:11px;line-height:1.25;color:#FFE6A8;background:linear-gradient(transparent,rgba(17,11,24,.92) 45%);word-break:keep-all}
+.tfa.img::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(var(--gold-rgb),.85),inset 0 0 0 4px rgba(27,18,38,.6);pointer-events:none}
+.tbk.img{overflow:hidden;background:#160e22}
+.tbk.img.uni img{filter:hue-rotate(-40deg) saturate(1.15) brightness(1.05)}
+.tmini.big .tfa.img b{font-size:13px}
+/* 거꾸로 카드: 그림만 뒤집고 이름은 바로 읽히게 */
+.tc.trv .tfa.img,.tmini.trv .tfa.img{transform:none}
+.tc.trv .tfa.img img,.tmini.trv .tfa.img img{transform:rotate(180deg)}
+.tdaybig .tpos,.tdaybig .tnm{text-align:left}

@@ -88,7 +88,7 @@
   /* 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'): 리포트 하나 12,900원, 1/31까지 출시가 9,900원 · 두 개 19,900 · 평생 19,900 · 고민 하나 2,900.
      전체 묶음(all)은 평생 사주가 열릴 때까지 0 = 숨김 */
   var V2_LAUNCH = Date.now() <= Date.UTC(2027, 0, 31, 14, 59, 59);
-  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, pass1:3900, pass7:9900 };
+  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, tarot:2900, pass1:3900, pass7:9900 };
   function wonS(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   ['y2027', 'money', 'love', 'duo'].forEach(function(k){ PROD[k].price = wonS(V2P.rep); }); PROD.life.price = wonS(V2P.life); PROD.one.price = wonS(V2P.one);
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life', 'one'];
@@ -353,7 +353,8 @@
         '<a href="#/charm" class="c1"><i aria-hidden="true">符</i><b>오늘 부적 뽑기</b><small>하루 한 장 · 색·방향·숫자</small></a>' +
         '<a href="#/lucky" class="c4"><i aria-hidden="true">數</i><b>오늘 행운 숫자</b><small>내 사주로 세 개</small></a>' +
         '<a href="#/rit" class="c2"><i aria-hidden="true">運</i><b>오늘의 개운법</b><small>세 가지만 해 보기</small></a>' +
-        '<a href="#/draw" class="c3 cfan"><span class="fanmini ill" aria-hidden="true">' + img('v2-fan-trio', '') + '</span><b>오늘의 부채 뽑기</b><small>하루 한 번 · 오늘의 한마디</small></a></div></section>' +
+        '<a href="#/draw" class="c3 cfan"><span class="fanmini ill" aria-hidden="true">' + img('v2-fan-trio', '') + '</span><b>오늘의 부채 뽑기</b><small>하루 한 번 · 오늘의 한마디</small></a></div>' +
+        '<a class="row tdayrow" href="#/tarot/one"><span class="fav sm cute" aria-hidden="true">' + img('v2-face-joa', '') + '</span><span class="t"><b>우니·조아의 오늘의 카드 한 장</b><small>직접 섞고 뽑는 타로 · 하루 1번 무료</small></span><em>뽑기</em></a></section>' +
       magoHome() +
       '<section class="sec">' + h2('가볍게 즐기기') +
         '<div class="quick gq">' + LIGHT.map(gtile).join('') + '</div></section>' +
@@ -803,7 +804,7 @@
     { k:'work', t:'시험·일', e:'📝', q:['시험에 늦는 꿈','시험을 망친 꿈','회사에서 혼난 꿈','합격 소식을 들은 꿈'] },
     { k:'thing', t:'물건·음식', e:'🎁', q:['선물을 받은 꿈','신발을 잃어버린 꿈','밥을 배불리 먹은 꿈','거울이 깨지는 꿈','열쇠를 받은 꿈'] }
   ];
-  var CHAT = { who:0, log:{}, dc:'animal' };
+  var CHAT = { who:0, log:{}, dc:'animal', pre:null };
   /* 2026-12-12 22:24 소율: 무료는 캐릭터(분야)마다 하루 1번씩. 두 번째부터는 잠긴 답 + 결제(고민 하나 2,900 주문에 질문을 담음) */
   function chatBy(){ var c = ls('v2_chat') || {}; return c.day === today() && c.by ? c.by : {}; }
   function chatLeft(i){ var c = CAST[i == null ? CHAT.who : i]; if (passOn(c.id)) return Math.max(0, PASS_DAY - (chatBy()[c.id] || 0)); return chatBy()[c.id] ? 0 : 1; }
@@ -970,7 +971,7 @@
       track('select_dream_cat', { cat:CHAT.dc }); }; });
     var cq = document.getElementById('cq'), cqn = $app.querySelector('.cqn');
     function grow(){ cq.style.height = 'auto'; cq.style.height = Math.min(cq.scrollHeight, 132) + 'px'; var n = cq.value.length; cqn.textContent = n ? n + ' / ' + CQ_MAX : ''; cqn.classList.toggle('max', n >= CQ_MAX); }
-    cq.oninput = grow; grow();
+    cq.oninput = grow; if (CHAT.pre && chatLeft(i)){ cq.value = CHAT.pre.slice(0, CQ_MAX); CHAT.pre = null; setTimeout(function(){ cq.focus(); }, 300); } grow();
     cq.onkeydown = function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches){ e.preventDefault(); document.getElementById('cf').requestSubmit ? document.getElementById('cf').requestSubmit() : document.getElementById('cf').onsubmit(e); } };
     document.getElementById('cf').onsubmit = function(e){ e.preventDefault(); var v = cq.value.trim(); if (v){ send(v); } };
     bindTurn(); bindLock();
@@ -1031,7 +1032,8 @@
         (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + (me.unknown ? '시간 모름' : me.hour + '시' + (me.minute ? ' ' + me.minute + '분' : '')) + '</small></span><em>고치기</em></a>'
           : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
         '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
-      '<section class="sec">' + h2('내 리포트') + (own.length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
+      '<section class="sec">' + h2('내 리포트') + (own.length || tOrders().length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
+          tOrders().map(function(o){ return '<a class="row" href="#/tarot/rep?o=' + o.o + '"><span class="t"><b>세 장 타로 · “' + esc(o.q || '내 고민') + '”</b><small>5장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>' + (/^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이 · “' + esc(o.q.slice(4)) : '고민 하나 · “' + esc(o.q || '내 고민')) + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
         : '<div class="soonbox" style="margin:0">아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
@@ -1042,7 +1044,7 @@
   function myMore(){
     var od = (ls('v2_orders') || []).slice().sort(function(a, b){ return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
     function onm(o){ var it = (o.items || [])[0] || ''; if (/^chat\./.test(it)){ var c = CAST.filter(function(x){ return x.id === it.slice(5); })[0]; return (c ? c.short : '캐릭터') + ' 대화 · ' + (o.plan === 'd7' ? '7일' : '하루') + ' 이용권'; }
-      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
+      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
     function dt(a){ var d = new Date(a || 0); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
     var pass = CAST.filter(function(c){ return passOn(c.id); });
     return '<section class="sec">' + h2('구매 내역') +
@@ -1419,14 +1421,160 @@
       el.onclick = shut; document.addEventListener('keydown', esck);
     }; });
   };
-  V.tarot = function(){ /* 12-13 소율: 천계신녀 새 그림(타로 카드·원형 스프레드)으로 교체, 영상 대신 그림 */
-    return '<div class="scr tarot">' + tabTop('타로') +
-      '<section class="arch bigarch tarotarch">' + img('v2-reader-tarot', '타로 카드를 든 천계신녀', 'object-position:50% 40%') + '<span class="cap"><small>타로 · 곧 열려요</small><b>마음 가는 카드 세 장</b></span></section>' +
-      '<p class="legend">사주가 타고난 길을 본다면, 타로는 지금 이 순간의 마음을 비춰요. 과거 · 지금 · 앞으로, 세 장으로 고민 하나를 읽어 드릴 거예요.</p>' +
-      '<section class="sec"><div class="tarotsoon"><b>지금 준비하고 있어요</b><span>카드 78장 해석을 우니조아 말투로 새로 쓰는 중이에요. 열리면 홈에서 가장 먼저 알려 드릴게요.</span></div>' +
-      '<figure class="tarotfig">' + img('v2-reader-spread', '원형으로 펼친 타로 카드') + '<figcaption>천계신녀가 별 아래 카드를 펼쳐 둘게요</figcaption></figure>' +
-      '<a class="row" href="#/chat/3" style="margin-top:14px"><span class="t"><b>그동안 어젯밤 꿈부터 풀어 볼까요</b><small>야화에게 하루 1번 무료</small></span><em>꿈 물어보기</em></a></section><div style="height:30px"></div></div>';
+  /* ---------------- 타로 (2026-12-13 소율 승인: 게임처럼 손맛 나는 타로) ----------------
+     #/tarot 메뉴 · #/tarot/one 우니·조아의 오늘의 카드 한 장(무료, 하루 1번) · #/tarot/three?t=love|money|work|now 천계신녀의 세 장 질문 타로
+     #/tarot/rep?o=주문번호 깊은 풀이(2,900원, 서버 api/report.js key 'tarot'). 생년월일 없이 시작하고, 결과에서 물어보기·사주로 잇는다.
+     게임 테이블·덱·흐름 문장은 src/v2/tarot.js(window.WJT). 기록 v2_tarot = { one:{d,c}, q:{<갈래>:{d,c,b}}, last:{t,q} } */
+  var TT_TOC = ['세 장이 말하는 한 줄 답', '카드 한 장씩, 내 고민 속 깊은 뜻', '세 장이 밀어주는 곳과 부딪히는 곳', '그림자 카드와 조언 카드', '흐름이 바뀌는 때와 지금 할 일'];
+  var TT_SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var TT_QCHIP = { love:['그 사람도 같은 마음일까요?', '언제쯤 마음이 전해질까요?', '지금 먼저 연락해도 될까요?'], money:['돈이 들어오는 때는 언제쯤일까요?', '지금 아끼는 게 맞을까요?', '새는 돈은 어디서 막을까요?'], work:['지금 옮겨도 될까요?', '언제쯤 인정받을까요?', '지금 무엇부터 해야 할까요?'], now:['언제쯤 풀릴까요?', '지금 기다리는 게 맞을까요?', '오늘 무엇부터 하면 좋을까요?'] };
+  function tGet(){ var s = ls('v2_tarot') || {}; s.q = s.q || {}; return s; }
+  function tToday(t){ var s = tGet(); if (t === 'one') return s.one && s.one.d === today() ? s.one : null; var x = s.q[t]; return x && x.d === today() ? x : null; }
+  function tName(i){ return WJT.DECK[i].n; }
+  function tMini(x, cls){ return '<span class="tmini' + (x.rv ? ' trv' : '') + (cls ? ' ' + cls : '') + '">' + WJT.face(x.i) + '</span>'; }
+  function tOrders(){ return (ls('v2_orders') || []).filter(function(o){ return o.items && o.items.indexOf('tarot') > -1; }); }
+  function tSndBtn(){ return '<button type="button" class="tsnd" data-act="tsnd" aria-pressed="' + WJT.sound() + '" aria-label="카드 소리 ' + (WJT.sound() ? '끄기' : '켜기') + '">' + TT_SND + '</button>'; }
+  V.tarot = function(arg, params){
+    if (!window.WJT) return '<div class="scr">' + tabTop('타로') + '<div class="soonbox">타로를 불러오지 못했어요. 새로고침해 주세요.</div></div>';
+    if (arg === 'one') return tarotOne();
+    if (arg === 'three') return tarotThree(WJT.TOPIC[params.t] ? params.t : 'now');
+    if (arg === 'rep') return tarotRep(params);
+    var s = tGet(), last = s.last || {}, one = tToday('one');
+    return '<div class="scr tarot2">' + tabTop('타로') +
+      '<section class="arch bigarch tarotarch">' + img('v2-reader-tarot', '타로 카드를 든 천계신녀', 'object-position:50% 40%') + '<span class="cap"><small>생년월일 없이 바로</small><b>직접 섞고, 직접 뽑는 타로</b></span></section>' +
+      '<section class="sec"><div class="tmode">' +
+        '<a href="#/tarot/one"><span class="fan3 uni" aria-hidden="true"><i></i><i></i><i></i>' + img('v2-face-joa', '') + '</span><span><b>오늘의 카드 한 장</b><small>우니가 섞고 조아가 건네는 오늘의 카드. 한 줄 메시지와 오늘 해 볼 일 하나.</small>' + (one ? '<em class="done">오늘 뽑았어요 · ' + esc(tName(one.c.i)) + '</em>' : '<em>무료 · 하루 1번</em>') + '</span></a>' +
+      '</div></section>' +
+      '<section class="sec">' + h2('세 장 질문 타로') + '<p class="note" style="margin:-6px 0 12px">천계신녀가 고민 하나를 세 장으로 이어 읽어요. 뽑기와 흐름 풀이는 무료예요.</p>' +
+        '<div class="ttopic" role="group" aria-label="고민 고르기">' + Object.keys(WJT.TOPIC).map(function(k){ var T = WJT.TOPIC[k], d = tToday(k);
+          return '<button type="button" data-tt="' + k + '" aria-pressed="' + (k === (last.t || 'love')) + '">' + T.n + '<small>' + (d ? '오늘 뽑았어요 · 결과 보기' : T.pos.join(' · ')) + '</small></button>'; }).join('') + '</div>' +
+        '<div class="tqin"><label for="tq">고민을 한 줄로 적어도 좋아요 (선택)</label><input id="tq" maxlength="60" autocomplete="off" placeholder="예: 그 사람과 다시 이어질까요?" value="' + esc(last.q || '') + '"></div>' +
+        '<button type="button" class="btn" data-act="tgo" style="margin-top:14px">카드 섞으러 가기</button>' +
+        '<p class="tiny" style="text-align:center;margin-top:10px">같은 고민은 하루에 한 번만 뽑아요. 카드의 무게를 지키려고요.</p></section>' +
+      '<section class="sec"><figure class="tarotfig">' + img('v2-reader-spread', '원형으로 펼친 타로 카드') + '<figcaption>사주가 타고난 길을 본다면, 타로는 지금 이 순간의 마음을 비춰요</figcaption></figure></section>' +
+      '<div style="height:20px"></div>' + foot() + '</div>';
   };
+  V.tarot.bind = function(arg, params){
+    var sb = $app.querySelector('[data-act=tsnd]');
+    if (sb) sb.onclick = function(){ var on = !WJT.sound(); WJT.setSound(on); sb.setAttribute('aria-pressed', on); sb.setAttribute('aria-label', '카드 소리 ' + (on ? '끄기' : '켜기')); toast(on ? '카드 소리를 켰어요' : '카드 소리를 껐어요'); };
+    if (!arg){
+      $app.querySelectorAll('[data-tt]').forEach(function(b){ b.onclick = function(){ $app.querySelectorAll('[data-tt]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); WJT.hap(6); }; });
+      var g = $app.querySelector('[data-act=tgo]'); if (g) g.onclick = function(){
+        var on = $app.querySelector('[data-tt][aria-pressed=true]'), t = on ? on.dataset.tt : 'love', q = ($app.querySelector('#tq').value || '').replace(/[<>]/g, '').trim().slice(0, 60);
+        if (q && window.TXT && TXT.junk(q)){ toast('알아볼 수 있는 문장으로 적어 주세요'); return; }
+        var s = tGet(); s.last = { t:t, q:q }; ls('v2_tarot', s); go('#/tarot/three?t=' + t); };
+      return;
+    }
+    if (arg === 'rep'){ tarotRepBind(params); return; }
+    tBindResult();
+    var box = $app.querySelector('#ttbox'); if (!box) return;
+    var one = arg === 'one', t = one ? 'one' : (WJT.TOPIC[params.t] ? params.t : 'now');
+    WJT.table(box, { n:one ? 1 : 3, back:one ? 'uni' : 'reader', pos:one ? ['오늘의 카드'] : WJT.TOPIC[t].pos,
+      done:function(cards, b){
+        var s = tGet();
+        if (one) s.one = { d:today(), c:cards[0] }; else s.q[t] = { d:today(), c:cards, b:b };
+        ls('v2_tarot', s); track('tarot_draw', { mode:one ? 'one' : 'three', t:t });
+        var res = $app.querySelector('#tres'); if (!res) return;
+        res.innerHTML = one ? tOneRes(cards[0], false) : tThreeRes(t, cards, (s.last && s.last.t === t ? s.last.q : '') || '', false);
+        res.hidden = false; tBindResult(); MO.typeX(res);
+        setTimeout(function(){ var y = res.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top:y, behavior:RM ? 'auto' : 'smooth' }); }, 120);
+      } });
+  };
+  function tPlayHead(who, txt){ return '<div class="tplayhd"><p>' + who + ' · ' + txt + '</p>' + tSndBtn() + '</div>'; }
+  function tarotOne(){
+    var d = tToday('one');
+    if (d) return '<div class="scr tarot2 tplay">' + back('오늘의 카드 한 장', '#/tarot') + '<section class="sec" style="padding-top:4px"><div class="tres" id="tres">' + tOneRes(d.c, true) + '</div></section>' + foot() + '</div>';
+    return '<div class="scr tarot2 tplay">' + back('오늘의 카드 한 장', '#/tarot') + tPlayHead('우니·조아', '<b>오늘 하루</b>를 떠올려요') +
+      '<section class="sec" style="padding-top:0"><div id="ttbox"></div><div class="tres" id="tres" hidden></div></section>' + foot() + '</div>';
+  }
+  function tOneRes(x, stat){
+    var D = WJT.DECK[x.i], c = CAST[4];
+    SHARE_LAST = { h:'tarot', t:'우니조아 오늘의 카드: ' + D.n + '. “' + D.d + '” 당신의 카드도 뽑아 봐요.' };
+    return '<div class="tdaybig">' + tMini(x, 'big') + '<div><small class="tpos">오늘의 카드' + (x.rv ? ' · 거꾸로' : '') + '</small><h2 class="tnm">' + D.n + '</h2><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? D.rk : D.k) + '</span></div></div>' +
+      '<div class="tsay">' + av(c) + '<p class="shsay">' + esc(x.rv ? D.d.replace(/날이에요\./, '날이에요. 카드가 거꾸로 섰으니 서두르지만 않으면 돼요.') : D.d) + '</p></div>' +
+      '<div class="tdo"><small>오늘 해 볼 일 하나</small>' + esc(D.a) + '</div>' +
+      '<div class="tnext">' +
+        '<a href="#/tarot"><span>고민이 있다면 세 장 질문 타로<small>천계신녀가 세 장을 이어 읽어요 · 무료</small></span><em>뽑기' + ARR + '</em></a>' +
+        '<a href="#/draw"><span>오늘의 부채 뽑기<small>하루 한 번 · 오늘의 한마디</small></span><em>뽑기' + ARR + '</em></a>' +
+        '<button type="button" data-act="share"><span>오늘의 카드 공유하기<small>카드 이름과 한 줄만 보내요</small></span><em>공유</em></button></div>' +
+      '<p class="tiny" style="text-align:center;margin-top:12px">' + (stat ? '오늘은 이미 뽑았어요. ' : '') + '내일 자정에 새 카드를 섞어 둘게요.</p>';
+  }
+  function tarotThree(t){
+    var T = WJT.TOPIC[t], d = tToday(t), s = tGet(), q = s.last && s.last.t === t ? s.last.q : '';
+    var hd = q ? '<b>“' + esc(q) + '”</b>' : '<b>' + T.n + '</b>';
+    if (d) return '<div class="scr tarot2 tplay">' + back(T.s + ' 타로', '#/tarot') + '<section class="sec" style="padding-top:4px"><div class="tres" id="tres">' + tThreeRes(t, d.c, q, true) + '</div></section>' + foot() + '</div>';
+    return '<div class="scr tarot2 tplay">' + back(T.s + ' 타로', '#/tarot') + tPlayHead('천계신녀', hd) +
+      '<section class="sec" style="padding-top:0"><div id="ttbox"></div><div class="tres" id="tres" hidden></div></section>' + foot() + '</div>';
+  }
+  function tThreeRes(t, cards, q, stat){
+    var T = WJT.TOPIC[t], F = WJT.flow(cards, t), p = PROD[T.rep], me = getMe(), names = cards.map(function(x){ return tName(x.i); });
+    SHARE_LAST = { h:'tarot', t:'천계신녀의 세 장 타로에서 ' + names.join(' · ') + '이 나왔어요. 당신도 직접 뽑아 봐요.' };
+    return (stat ? '<p class="tiny" style="margin:0 0 12px">오늘 뽑은 카드예요. 같은 고민은 내일 다시 뽑을 수 있어요.</p>' : '') +
+      '<div class="tcards3">' + cards.map(function(x, k){ var D = WJT.DECK[x.i];
+        return '<div class="tcard">' + (stat ? tMini(x) : '') + '<small>' + (k + 1) + ' · ' + T.pos[k] + '</small><b>' + D.n + '</b><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? '거꾸로 · ' + D.rk : D.k) + '</span><p>' + esc(WJT.line(x, t)) + '</p></div>'; }).join('') + '</div>' +
+      '<div class="tthread"><svg class="knot" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M50 10 Q100 -6 150 10 T250 10"/><circle cx="50" cy="10" r="3"/><circle cx="150" cy="10" r="3"/><circle cx="250" cy="10" r="3"/></svg>' +
+        '<h3>세 장을 이어 읽으면</h3>' + F.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
+      '<div class="tsay">' + av(CAST[0]) + '<p class="shsay">여기까지가 카드가 먼저 건넨 말이에요. 세 장이 서로 무엇을 주고받는지, 덱 맨 아래 숨어 있던 그림자 카드까지 펼쳐 드릴까요?</p></div>' +
+      '<section class="qlock tlock" style="--acc:var(--c-reader)" aria-label="세 장 깊은 풀이 열기"><div class="dlock"><p class="qk"><small>세 장 깊은 풀이 · 5장</small>“' + esc(q || T.n) + '”</p><ol>' + TT_TOC.map(function(x, k){ return '<li><span class="n">' + (k + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
+        '<button type="button" class="btn dpay" data-act="tpay" data-t="' + t + '">깊은 풀이 열기 · ' + wonS(V2P.tarot) + '</button><p class="tiny">한 번 결제 · 정기결제 없음 · 보관 코드로 언제든 다시 보기</p></div></section>' +
+      '<div class="tnext">' +
+        '<button type="button" data-act="tchat" data-t="' + t + '"><span>이 카드로 천계신녀에게 더 묻기<small>하루 1번 무료 · 세 장을 함께 들고 가요</small></span><em>물어보기' + ARR + '</em></button>' +
+        '<a href="' + p.href + '"><span>카드는 지금의 마음을, 사주는 ‘언제’를 말해요<small>' + p.title + ' · ' + (me ? '내 사주로 무료 풀이부터' : '생년월일 넣고 무료 풀이부터') + '</small></span><em>사주로 보기' + ARR + '</em></a>' +
+        '<button type="button" data-act="share"><span>뽑은 카드 공유하기<small>고민 글은 빼고 카드 이름만 보내요</small></span><em>공유</em></button></div>' +
+      '<div class="tqchips" aria-label="천계신녀에게 이어서 물어보기">' + TT_QCHIP[t].map(function(c){ return '<button type="button" data-tq="' + esc(c) + '" data-t="' + t + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+  }
+  function tChatGo(t, extra){
+    var d = tToday(t); if (!d) return;
+    var T = WJT.TOPIC[t], s = tGet(), q = s.last && s.last.t === t ? s.last.q : '';
+    CHAT.pre = '타로(' + T.s + ')에서 ' + d.c.map(function(x, k){ return T.pos[k] + ' ' + tName(x.i) + (x.rv ? '(거꾸로)' : ''); }).join(', ') + ' 카드가 나왔어요. ' + (extra || q || '이 흐름이 저한테 어떤 뜻일까요?');
+    track('select_report', { item:'tarot_chat' }); go('#/chat/0');
+  }
+  function tBindResult(){
+    $app.querySelectorAll('[data-act=tpay]').forEach(function(b){ b.onclick = function(){
+      var t = b.dataset.t, d = tToday(t), s = tGet(), q = (s.last && s.last.t === t ? s.last.q : '') || WJT.TOPIC[t].n; if (!d) return;
+      track('view_paywall', { item:'tarot' });
+      sheetOpen('tarot', { title:'세 장 타로 깊은 풀이', lead:esc(d.c.map(function(x){ return tName(x.i); }).join(' · ')) + '<br>', cast:0, q:q, tocN:TT_TOC.length, pname:'세 장 깊은 풀이', psub:'5장 · 그림자·조언 카드 · 흐름이 바뀌는 때',
+        tc:{ t:t, c:d.c.map(function(x){ return [x.i, x.rv ? 1 : 0]; }), b:d.b } }); }; });
+    $app.querySelectorAll('[data-act=tchat]').forEach(function(b){ b.onclick = function(){ tChatGo(b.dataset.t); }; });
+    $app.querySelectorAll('[data-tq]').forEach(function(b){ b.onclick = function(){ tChatGo(b.dataset.t, b.dataset.tq); }; });
+  }
+  /* 깊은 풀이(결제 후) */
+  var TREPC = {};
+  function tarotRep(params){
+    var os = tOrders(), o = params && params.o ? os.filter(function(x){ return x.o === params.o; })[0] : os[0], top = back('세 장 타로 깊은 풀이', '#/my');
+    if (!o || !o.tc) return '<div class="scr tarot2">' + top + '<div class="soonbox">이 타로 풀이를 찾지 못했어요.<br>보관 코드로 다시 불러오거나, 새로 뽑아 보세요.<br><a class="btn" style="margin-top:16px" href="#/tarot">타로로</a></div></div>';
+    var tc = o.tc, T = WJT.TOPIC[tc.t] || WJT.TOPIC.now, cards = tc.c.map(function(x){ return { i:x[0], rv:!!x[1] }; }), D = TREPC[o.o], code = ls('v2_vault');
+    var head = '<section class="rephead' + (params.new ? ' opened' : '') + '"><small>천계신녀의 타로 · 5장</small><h1>세 장 타로 깊은 풀이</h1>' + (o.q ? '<p class="oneq">“' + esc(o.q) + '”</p>' : '') +
+      (params.new ? '<p class="paidok"><span aria-hidden="true">✓</span>결제가 끝났어요. 풀이가 열렸어요.</p>' : '') +
+      (code ? '<p class="vault">보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="tcopy">복사</button><br><span>다른 기기에서도 이 코드로 다시 열 수 있어요. 꼭 적어 두세요.</span></p>' : '') + '</section>' +
+      '<section class="sec"><div class="tcards3">' + cards.map(function(x, k){ var C = WJT.DECK[x.i]; return '<div class="tcard">' + tMini(x) + '<small>' + (k + 1) + ' · ' + T.pos[k] + '</small><b>' + C.n + '</b><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? '거꾸로 · ' + C.rk : C.k) + '</span></div>'; }).join('') + '</div>' +
+      '<div class="tshadow">' + tMini({ i:tc.b }, 'sm') + '<div><small class="tpos">그림자 카드 · 덱 맨 아래</small><b class="tnm">' + tName(tc.b) + '</b></div></div>' +
+      (tc.a != null ? '<div class="tshadow">' + tMini({ i:tc.a }, 'sm') + '<div><small class="tpos">조언 카드 · 지금 꺼내 쓸 힘</small><b class="tnm">' + tName(tc.a) + '</b></div></div>' : '') + '</section>';
+    var body;
+    if (!D || D.wait) body = '<section class="sec"><div class="mread repwait"><h1>천계신녀가 풀이를 쓰는 중이에요…</h1><div class="bar"><i></i></div><ul>' + TT_TOC.slice(0, 4).map(function(t, i){ return '<li style="animation-delay:' + (.6 + i * 4) + 's">' + (i + 1) + '장 · ' + esc(t) + '</li>'; }).join('') + '</ul><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 20~40초쯤 걸려요. 다 쓰면 저장해 두니 다음부터는 바로 열려요.</p></div></section>';
+    else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="trepretry">다시 불러오기</button></div></section>';
+    else body = TT_TOC.map(function(t, i){ return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + (D.ch[i] || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</section>'; }).join('') +
+      '<section class="sec"><button type="button" class="btn" data-act="tchat" data-t="' + (tc.t || 'now') + '">천계신녀에게 더 물어보기</button><p class="tiny" style="margin-top:10px">타로는 지금의 마음을 비추는 참고 자료예요. 중요한 결정은 여러 사정을 함께 살펴 주세요.</p></section>';
+    return '<div class="scr tarot2 repv">' + top + head + body + foot() + '</div>';
+  }
+  function tarotRepBind(params){
+    var os = tOrders(), o = params && params.o ? os.filter(function(x){ return x.o === params.o; })[0] : os[0];
+    var cc = $app.querySelector('[data-act=tcopy]'); if (cc) cc.onclick = function(){ var t = ls('v2_vault'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('보관 코드를 복사했어요'); }); };
+    var rt = $app.querySelector('[data-act=trepretry]'); if (rt && o) rt.onclick = function(){ delete TREPC[o.o]; route(); };
+    $app.querySelectorAll('[data-act=tchat]').forEach(function(b){ b.onclick = function(){ if (!o) return; var T = WJT.TOPIC[o.tc.t] || WJT.TOPIC.now;
+      CHAT.pre = '타로에서 ' + o.tc.c.map(function(x, k){ return T.pos[k] + ' ' + tName(x[0]) + (x[1] ? '(거꾸로)' : ''); }).join(', ') + ' 카드가 나왔어요. ' + (o.q || '이 흐름이 저한테 어떤 뜻일까요?'); go('#/chat/0'); }; });
+    if (!o || !o.tc || TREPC[o.o]) return;
+    TREPC[o.o] = { wait:1 }; track('report_open', { item:'tarot' });
+    function call(n){
+      return fetch('/api/report', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ code:ls('v2_vault'), key:'tarot', oid:o.o }) })
+        .then(function(r){ return r.json().catch(function(){ return { ok:false, err:'server' }; }); }, function(){ return { ok:false, err:'net' }; })
+        .then(function(j){ if (!(j && j.ok) && n < 1 && /^(ai|ai_format|server|net)$/.test(j && j.err)){ track('report_retry', { item:'tarot', err:j.err }); return call(n + 1); } return j; });
+    }
+    call(0).then(function(j){
+      TREPC[o.o] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'풀이를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', net:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }[j && j.err] || '풀이를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      if (!(j && j.ok)) track('report_fail', { item:'tarot', err:j && j.err });
+    }).then(function(){ if (location.hash.indexOf('#/tarot/rep') === 0) route(); });
+  }
 
   V.soon = function(id){
     var p = PROD[id] || PROD.one;
@@ -1602,14 +1750,14 @@
     setTimeout(function(){ var b = el.querySelector('[aria-checked=true]'); if (b) b.focus(); }, 30);
   }
   function sheetOpen(k, o){
-    var P = plans(k); o = o || {}; if (!P.length && !o.q){ go('#/rep/' + k); return; }
-    if (o.q) P = (P.length ? P : [{ id:'one', price:V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:o.pname || '이 꿈 풀이 하나', sub:o.psub || '4장 · 맞아떨어지는 때 · 대처법' }; });
+    var P = k === 'tarot' ? [] : plans(k); o = o || {}; if (!P.length && !o.q){ go('#/rep/' + k); return; }
+    if (o.q) P = (P.length ? P : [{ id:'one', price:k === 'tarot' ? V2P.tarot : V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:o.pname || '이 꿈 풀이 하나', sub:o.psub || '4장 · 맞아떨어지는 때 · 대처법' }; });
     var sel = P[0].id, el = document.createElement('div'), CI = o.cast != null ? o.cast : (FL[k] || FL_DUO).cast;
     function sBrk(p){ return payBreak(p.name, p.sep || p.price, p.price, V2_LAUNCH && priceOf(k) === V2P.rep && p.id === 'one' ? '출시가 · 2월 1일부터 ' + won(V2P.after) : ''); }
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
       '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
-      '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
+      '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (o.tocN || (FL[k] || FL_DUO).toc.length) + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
           (p.sep ? '<span class="badge">' + won(p.sep - p.price) + ' 아껴요</span>' : '') +
@@ -1631,7 +1779,7 @@
       el.querySelector('.pbwrap').innerHTML = sBrk(P.filter(function(p){ return p.id === sel; })[0]);
       go1.classList.remove('bump'); void go1.offsetWidth; go1.classList.add('bump');
     }; });
-    go1.onclick = function(){ v2Pay(k, sel, go1, close, o.q ? { q:o.q, cat:o.cat || 0 } : null); };
+    go1.onclick = function(){ v2Pay(k, sel, go1, close, o.q ? { q:o.q, cat:o.cat || 0, tc:o.tc } : null); };
     setTimeout(function(){ el.querySelector('[aria-checked=true]').focus(); }, 30);
   }
 
@@ -1651,10 +1799,11 @@
       if (!pc.on){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
       var pp = pc.provider === 'portone';
       return Promise.all([
-        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '' }) }).then(function(r){ return r.json(); }),
+        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'tarot' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex && ex.q || '', tc:ex && ex.tc } : k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '' }) }).then(function(r){ return r.json(); }),
         pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
       ]).then(function(a){
         var o = a[0];
+        if (o && o.err === 'tc'){ reset(); close(); toast('카드를 다시 뽑아 주세요'); return; }
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
         if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
@@ -2858,7 +3007,7 @@
     else if (name === 'r' && XQ[arg]) { if (needMe('r/' + arg)) return; html = V.xq(arg); bind = function(){ V.xq.bind(arg); }; }
     else if (name === 'r' && arg === 'duo') { if (needMe('r/duo')) return; html = V.duo(params.s); bind = function(){ V.duo.bind(params.s); }; }
     else if (name === 'r' && FL[arg]) { if (needMe('r/' + arg)) return; html = V.flow(arg, params.s); bind = function(){ V.flow.bind(arg, params.s); }; }
-    else if (name === 'tarot') html = V.tarot();
+    else if (name === 'tarot') { html = V.tarot(arg, params); bind = function(){ V.tarot.bind(arg, params); }; }
     else if (name === 'gallery') { html = V.gallery(); bind = V.gallery.bind; }
     else if (name === 'r') html = V.soon(arg);
     else { html = V.home(); bind = V.home.bind; }
@@ -3002,6 +3151,7 @@
       try { localStorage.removeItem('v2_pend'); } catch(e){}
       if (j && j.ok && P && P.k === 'chat' && j.items.indexOf(P.it) > -1){ track('purchase', { item:P.it, order:m[1] }); go(P.back || '#/chat/0'); setTimeout(function(){ toast('이용권이 시작됐어요. 지금부터 마음껏 물어보세요'); }, 500); }
       else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
+      else if (j && j.ok && P && P.k === 'tarot' && j.items.indexOf('tarot') > -1){ track('purchase', { item:'tarot', order:m[1] }); go('#/tarot/rep?o=' + m[1] + '&new=1'); }
       else if (j && j.ok && P && P.k === 'salp' && j.items.indexOf('salp') > -1){ track('purchase', { item:'salp', order:m[1] }); go('#/sal'); }
       else if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }

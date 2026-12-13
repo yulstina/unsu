@@ -17,8 +17,36 @@ const TOC = {
   love: ['내 인연 기운이 열리는 해와 달', '나와 잘 맞는 사람의 성격', '어디서 만나기 쉬운가요', '나와 맞는 띠, 조심할 띠', '내 연애가 늘 비슷하게 끝나는 이유', '결혼 운이 열리는 때', '인연을 당기는 색과 방향'],
   duo: ['우리 둘, 어떤 궁합인가요', '서로에게 끌린 이유', '자주 부딪히는 지점과 그 달', '두 사람이 가까워지는 해', '결혼까지 간다면 언제가 좋을까요', '다툼이 생길 때 먼저 할 말', '오래 가는 두 사람의 약속 하나'],
   life: ['내 여덟 글자, 한 글자씩 읽기', '타고난 성격과 마음의 결', '나를 살리는 기운, 나를 지치게 하는 기운', '일과 재능, 나한테 맞는 길', '돈을 대하는 방식과 재물 그릇', '사람과 인연, 나와 맞는 관계', '대운으로 보는 인생 흐름과 큰 전환점', '지금 대운과 앞으로 10년', '평생 곁에 두면 좋은 색 · 방향 · 습관'],
-  one: ['한 줄 답과 그렇게 본 이유', '내 사주로 보는 이 고민의 뿌리', '움직이기 좋은 때와 피할 때', '지금 해 볼 일 하나']
+  one: ['한 줄 답과 그렇게 본 이유', '내 사주로 보는 이 고민의 뿌리', '움직이기 좋은 때와 피할 때', '지금 해 볼 일 하나'],
+  tarot: ['세 장이 말하는 한 줄 답', '카드 한 장씩, 내 고민 속 깊은 뜻', '세 장이 밀어주는 곳과 부딪히는 곳', '그림자 카드와 조언 카드', '흐름이 바뀌는 때와 지금 할 일']
 };
+/* 2026-12-13 타로 깊은 풀이: 생년월일 없이 카드만으로 쓴다(주문에 붙은 세 장·그림자·조언 카드) */
+const DECK = require('./_lib/tarot-deck');
+const T_TOPIC = { love: ['연애 · 그 사람 마음', ['내 마음', '그 사람 마음', '우리 앞날']], money: ['재물 · 돈의 흐름', ['지나온 돈길', '지금 돈의 흐름', '들어올 길']], work: ['일 · 진로', ['지나온 일', '지금 자리', '다가올 일']], now: ['지금 고민', ['지나온 일', '지금', '다가올 일']] };
+const T_EL = ['나무', '불', '흙', '쇠', '물'];
+const T_SYSTEM = `우니조아의 유료 타로 풀이 본문을 써요. 화자는 천계신녀(차분하고 신비로운 해요체)예요. 읽는 사람은 이 풀이를 돈을 내고 열었어요.
+
+[카드]는 사용자가 직접 뽑은 우니조아 달빛 카드예요. 카드 이름·자리·방향(바로/거꾸로)·뜻은 적힌 그대로만 쓰고, 다른 카드를 지어내지 않아요. 전통 타로 이름은 괄호 속 참고예요.
+
+형식
+- 장마다 첫 줄에 "=== 장번호 ===" 한 줄만 쓰고, 그 아래 본문을 써요. 장 제목은 쓰지 않아요(화면이 붙여요).
+- 한 장은 2~3문단, 문단 사이는 빈 줄. 한 장에 250~420자.
+- 1장 첫 문장은 고민에 대한 한 줄 답이에요. 세 장을 따로 풀지 말고 늘 이어서 읽어요(앞 카드가 뒤 카드에 무엇을 넘겨주는지).
+- 4장은 그림자 카드(덱 맨 아래, 마음 밑에 숨은 것)와 조언 카드(지금 꺼내 쓸 힘)를 풀어요.
+- 5장의 시기는 '이번 주', '이번 달', '석 달 안'처럼 넓게 말하고, 마지막에 오늘 해 볼 행동 하나를 써요.
+- 이모지·마크다운·목록 기호 금지.
+
+지켜야 할 것
+- "반드시", "무조건", "100%" 같은 단정과 겁주는 말 금지. "~하기 쉬워요", "~하면 좋아요".
+- 숫자·번호 추천, 복권·로또·도박, 투자 종목·코인·부동산 매매 시점, 건강 진단, 법률 판단은 쓰지 않아요.
+- 상대의 마음을 단정하지 않아요. 카드가 비추는 쪽으로 말하고, 확인하는 방법을 권해요.
+- 타로는 마음을 비추는 참고 자료라는 태도를 지켜요.`;
+function tarotUser(t, q){
+  const T = T_TOPIC[t.t] || T_TOPIC.now, card = (i, rv) => { const d = DECK[i]; return d.n + '(' + d.tr + ') · ' + (rv ? '거꾸로 · ' + d.rk : '바로 · ' + d.k) + ' · ' + T_EL[d.el] + ' 기운'; };
+  return `[리포트] 세 장 타로 깊은 풀이\n[고민 갈래] ${T[0]}\n` + (q ? `[고민] ${q}\n` : '') +
+    `[카드]\n` + t.c.map((x, i) => `${i + 1}. ${T[1][i]}: ${card(x[0], x[1])}`).join('\n') +
+    `\n그림자 카드: ${card(t.b, 0)}\n조언 카드: ${card(t.a, 0)}\n\n[목차]\n${TOC.tarot.map((x, i) => (i + 1) + '. ' + x).join('\n')}\n\n`;
+}
 const TOPIC = { y2027: 'etc', money: 'money', love: 'love', duo: 'love', life: 'work' };
 const ONE_TOPIC = ['money', 'love', 'people', 'etc', 'etc', 'work', 'people'];   /* 고민 하나 분야(화면 FL.one 첫 질문 순서) */
 const NAME = { y2027: '2027 신년운세', money: '재물운', love: '인연', duo: '우리 둘 궁합', life: '평생 사주(타고난 운 전체)', one: '고민 하나 상세 풀이' };
@@ -57,9 +85,24 @@ module.exports = async (req, res) => {
 
     const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,raw&order=created_at.asc&limit=50');
     const oid = String(b.oid || '');
-    if (key === 'one' && !OID_RE.test(oid)) return S.send(res, 400, { ok: false, err: 'bad' });
-    const o = (Array.isArray(rows) ? rows : []).find(x => x.pack.split(':')[2].split('+').includes(key) && (key !== 'one' || x.order_id === oid));
+    if ((key === 'one' || key === 'tarot') && !OID_RE.test(oid)) return S.send(res, 400, { ok: false, err: 'bad' });
+    const o = (Array.isArray(rows) ? rows : []).find(x => x.pack.split(':')[2].split('+').includes(key) && ((key !== 'one' && key !== 'tarot') || x.order_id === oid));
     if (!o) return S.send(res, 403, { ok: false, err: 'not_paid' });
+    if (key === 'tarot'){
+      const t = o.raw && o.raw.tarot;
+      if (!t || !Array.isArray(t.c) || t.c.length !== 3) return S.send(res, 400, { ok: false, err: 'tc' });
+      const tout = { c: t.c, b: t.b, a: t.a, t: t.t };
+      if (o.raw.rep && o.raw.rep.tarot) return S.send(res, 200, { ok: true, toc: TOC.tarot, ch: o.raw.rep.tarot, tarot: tout, cached: true });
+      if (!AI.ready()) return S.send(res, 503, { ok: false, err: 'ai_off' });
+      const x = await AI.generateChecked(T_SYSTEM, tarotUser(t, String(o.raw.q || '').slice(0, 80)) + '목차 5장을 순서대로 모두 써 주세요.', null, 5 * 1100 + 300, { timeout: 75e3 });
+      if (!x || !x.text) return S.send(res, 502, { ok: false, err: 'ai' });
+      const segs = x.text.split(/^\s*=+\s*(\d+)\s*=+\s*$/m), ch = [];
+      for (let i = 1; i < segs.length; i += 2){ const no = +segs[i] - 1, body = (segs[i + 1] || '').trim(); if (body && no >= 0 && no < 5 && !ch[no]) ch[no] = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean); }
+      if (ch.filter(Boolean).length < 4) return S.send(res, 502, { ok: false, err: 'ai_format' });
+      for (let i = 0; i < 5; i++) if (!ch[i]) ch[i] = [];
+      await S.db('orders?order_id=eq.' + o.order_id, { method: 'PATCH', prefer: 'return=minimal', body: { raw: Object.assign({}, o.raw, { rep: Object.assign({}, o.raw.rep || {}, { tarot: ch }) }) } });
+      return S.send(res, 200, { ok: true, toc: TOC.tarot, ch, tarot: tout });
+    }
 
     const f = AI.facts(b.birth, String(b.name || '').slice(0, 12));
     if (!f) return S.send(res, 400, { ok: false, err: 'birth' });
