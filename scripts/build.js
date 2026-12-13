@@ -143,14 +143,16 @@ ${d.html()}
       home: '<path d="M3.5 10.5 12 4l8.5 6.5V19a2 2 0 0 1-2 2h-3.5v-5.5h-6V21H5.5a2 2 0 0 1-2-2z"/>',
       rep: '<path d="M7 3h10a2 2 0 0 1 2 2v16l-3.5-2-3.5 2-3.5-2L5 21V5a2 2 0 0 1 2-2z"/><path d="m12 7.2 1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 12.7l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/>',
       luck: '<path d="M11 3.5l1.9 4.9 4.9 1.9-4.9 1.9L11 17.1l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M18.5 14.5l.75 2 2 .75-2 .75-.75 2-.75-2-2-.75 2-.75z"/>',
-      my: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>'
+      my: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
+      tarot: '<rect x="4" y="5" width="9.5" height="14" rx="1.6" transform="rotate(-10 8.75 12)"/><rect x="10.5" y="4" width="9.5" height="14" rx="1.6" transform="rotate(8 15.25 11)"/><path d="m15.4 8.6.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z"/>',
+      star: '<circle cx="5" cy="17" r="1.3"/><circle cx="10" cy="9" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19.5" cy="5" r="1.3"/><path d="M6 16l3.3-6M11.1 9.8l3.3 2.4M16.2 12l2.7-5.9"/>'
     };
     /* 2026-12-12 소율: 아이콘은 자개(진주빛 무지개) 선, 고르면 자개로 채움 */
     const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="url(#nacreI)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
     const tab = '<svg class="nacdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="nacreI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D3E4"/><stop offset=".3" stop-color="#CFE9F2"/><stop offset=".55" stop-color="#DCD0F8"/><stop offset=".8" stop-color="#F6E4BD"/><stop offset="1" stop-color="#BDE6D6"/></linearGradient></defs></svg>' +
-      ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '사주풀이') +
+      ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '사주') +
       '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
-      ti('#/lucky', 'luck', '오늘 행운') + ti('#/my', 'my', '보관함');
+      ti('#/tarot', 'tarot', '타로') + ti('#/star', 'star', '별자리');
     const QR = fs.readFileSync(path.join(ROOT, 'src/img/qr-woonijoa.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
     fs.writeFileSync(path.join(OUT, 'v2/index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace('/' + location.hash)</script><meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">우니조아로 이동</a></body></html>\n`);
     fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
