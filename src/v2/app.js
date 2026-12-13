@@ -68,13 +68,13 @@
     unijoa:['안녕하세요! 우니랑 조아예요.', '생년월일만 알려 주면 오늘의 숫자랑 색을 바로 챙겨 줄게요!']
   };
   var PROD = {
-    y2027:{ hook:'2027년, 나에게 변화가 찾아오는 달은 언제일까?', cta:'내 2027년 무료로 보기', cta2:'나의 2027년 전체 보기', title:'2027년, 나는 언제 움직여야 할까', free:'올해 한 줄 풀이, 가장 좋은 달 하나', meta:'7장 · 12달 흐름', price:'19,900원', img:'v2-neuru', cat:'올해와 앞으로', href:'#/r/y2027' },
-    money:{ hook:'열심히 버는데 왜 돈이 모이지 않을까?', cta:'내 재물 흐름 알아보기', cta2:'나의 재물운 전체 읽기', title:'내 돈은 어디서 나올까', free:'내 질문 풀이, 골든타임 달', meta:'7장', price:'19,900원', img:'v2-neuru', cat:'돈·일·시험', href:'#/r/money' },
-    love:{ hook:'나와 잘 맞는 인연은 어떤 사람일까?', cta:'내 인연 이야기 열기', cta2:'내 인연 이야기 전체 보기', title:'내 인연은 언제, 어떤 사람일까', free:'인연이 오는 해', meta:'7장', price:'19,900원', img:'v2-dory', cat:'연애·재회', href:'#/r/love' },
+    y2027:{ hook:'2027년, 나에게 변화가 찾아오는 달은 언제일까?', cta:'내 2027년 무료로 보기', cta2:'나의 2027년 전체 보기', title:'2027년, 나는 언제 움직여야 할까', free:'올해 한 줄 풀이, 가장 좋은 달 하나', meta:'7장 · 12달 흐름', price:'19,900원', img:'v2-2027', cat:'올해와 앞으로', href:'#/r/y2027' },
+    money:{ hook:'열심히 버는데 왜 돈이 모이지 않을까?', cta:'내 재물 흐름 알아보기', cta2:'나의 재물운 전체 읽기', title:'내 돈은 어디서 나올까', free:'내 질문 풀이, 골든타임 달', meta:'7장', price:'19,900원', img:'v2-money', cat:'돈·일·시험', href:'#/r/money' },
+    love:{ hook:'나와 잘 맞는 인연은 어떤 사람일까?', cta:'내 인연 이야기 열기', cta2:'내 인연 이야기 전체 보기', title:'내 인연은 언제, 어떤 사람일까', free:'인연이 오는 해', meta:'7장', price:'19,900원', img:'v2-love', cat:'연애·재회', href:'#/r/love' },
     duo:{ hook:'좋아하는 마음만으로 충분할까?', cta:'우리 둘의 궁합 확인', title:'우리 둘 궁합', free:'궁합 점수, 부딪히는 지점', meta:'7장', price:'19,900원', img:'v2-duo', cat:'연애·재회', href:'#/r/duo' },
-    life:{ hook:'나는 왜 늘 비슷한 선택을 할까?', cta:'내 평생 사주 펼치기', cta2:'평생 사주 전체 읽기', title:'타고난 내 운, 전부 펼치기', free:'타고난 기질 풀이 · 여덟 글자 하나씩', meta:'9장 · 대운 10개', price:'19,900원', img:'v2-reader', cat:'나라는 사람', href:'#/r/life' },
-    one:{ hook:'말 못 한 고민, 해도 될까 기다릴까?', cta:'고민 하나 풀어 보기', cta2:'시기까지 전부 읽기', title:'고민 하나, 시기까지 풀이', free:'되는 쪽인지 먼저', meta:'4장 · 질문마다', price:'2,900원', img:'v2-reader', cat:'고민 하나', href:'#/r/one' },
-    dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'하루 1번 무료', img:'v2-yahwa', href:'#/chat/3' },
+    life:{ hook:'나는 왜 늘 비슷한 선택을 할까?', cta:'내 평생 사주 펼치기', cta2:'평생 사주 전체 읽기', title:'타고난 내 운, 전부 펼치기', free:'타고난 기질 풀이 · 여덟 글자 하나씩', meta:'9장 · 대운 10개', price:'19,900원', img:'v2-life', cat:'나라는 사람', href:'#/r/life' },
+    one:{ hook:'말 못 한 고민, 해도 될까 기다릴까?', cta:'고민 하나 풀어 보기', cta2:'시기까지 전부 읽기', title:'고민 하나, 시기까지 풀이', free:'되는 쪽인지 먼저', meta:'4장 · 질문마다', price:'2,900원', img:'v2-one', cat:'고민 하나', href:'#/r/one' },
+    dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'하루 1번 무료', img:'v2-dream', href:'#/chat/3' },
     lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 3개와 고른 이유', price:'무료', img:'v2-joa', href:'#/lucky' },
     reunion:{ title:'재회 궁합 · 다시 이어질 수 있을까', free:'다시 당겨지는 해 · 피할 해', price:'무료', img:'v2-dory', href:'#/r/reunion' },
     tojeong:{ title:'2027 토정비결', free:'내 괘 · 상·하반기 · 12달 한 줄', price:'무료', img:'v2-neuru', href:'#/tj' },
@@ -141,7 +141,7 @@
   function josa(w, a, b){ return w + (bat(w) ? a : b); }
   function ls(k, v){ try { if (v === undefined){ var s = localStorage.getItem(k); return s == null ? null : JSON.parse(s); } localStorage.setItem(k, JSON.stringify(v)); } catch(e){ return null; } }
   function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  var IMGV = '?v=1211';  /* 그림을 같은 이름으로 바꿨을 때 휴대폰에 남은 옛 그림을 다시 받게 한다. 그림 바꾸면 숫자도 바꿀 것 */
+  var IMGV = '?v=1213';  /* 그림을 같은 이름으로 바꿨을 때 휴대폰에 남은 옛 그림을 다시 받게 한다. 그림 바꾸면 숫자도 바꿀 것 */
   function img(name, alt, style){ return name ? '<img src="' + IMG + name + '.webp' + IMGV + '" alt="' + esc(alt || '') + '" loading="lazy"' + (style ? ' style="' + style + '"' : '') + '>' : ''; }
   /* 2026-12-09 소율: 캐릭터 영상화. 영상은 소리 없이 반복, 화면 밖이면 멈춤, 동작 줄이기 설정·실패 시 정지 그림 */
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -320,7 +320,7 @@
          : '<b class="dl">오늘의 숫자 세 개</b><a class="dbtn" href="#/birth?next=lucky">무료로 받기</a>') + '</span></article>';
     var shelf = HOME_REPORTS.filter(function(k){ return !SOON[k]; }).map(function(k){
       var p = PROD[k], c = CAST[(FL[k] || FL_DUO).cast];
-      return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '', k === 'y2027' ? 'object-position:50% 92%;transform:scaleX(-1) scale(1.25)' : '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
+      return '<a class="book" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')"><span class="cov">' + img(p.img, '', '') + '<em>' + esc(c.short) + '</em></span><small>' + esc(p.cat) + '</small><b>' + esc(p.title) + '</b><span class="pr"><i>무료 풀이 먼저</i>' + p.price + '</span></a>';
     }).join('');
     /* 2026-12-12 소율: '가볍게 보기'가 가볍지 않다 → 정말 가벼운 것(뽑기·별자리·순위·살)과 바로 묻는 것(꿈·고민·토정·커리어·재회·자녀)을 나눈다. 카드는 금테 + 캐릭터 얼굴로 누르고 싶게 */
     /* 12-12 07:38 소율: 카드 옆 캐릭터 얼굴은 빼고, 보기 버튼은 테두리만. 별자리는 따로 섹션 */
@@ -1288,7 +1288,7 @@
     ['이번 시험 붙을까요', '공부를 계속해도 될까요', '자격증을 따도 될까요', '언제 시험 보면 좋아요'],
     ['아이는 언제 생길까요', '둘째를 가져도 될까요', '아이 진로, 어느 쪽이 맞을까요', '가족과 언제 화해하면 좋을까요']];
   var FL = {
-    money:{ cast:2, title:'내 돈은 어디서 나올까', kicker:'재물 풀이', cover:'v2-neuru',
+    money:{ cast:2, title:'내 돈은 어디서 나올까', kicker:'재물 풀이', cover:'v2-money',
       Q:[
         { q:'지금 어떤 일로 돈을 버세요?', k:'job', o:['회사에 다녀요', '내 가게·사업을 해요', '프리랜서·부업을 해요', '준비 중이거나 학생이에요', '잠시 쉬고 있어요'] },
         { q:'돈 때문에 가장 마음 쓰이는 건 뭐예요?', k:'worry', o:['벌어도 모이지 않아요', '버는 돈 자체가 적어요', '큰돈 쓸 일이 다가와요', '투자·부업을 고민 중이에요'] },
@@ -1326,7 +1326,7 @@
       toc:['내 돈 그릇, 얼마나 큰가요', '돈이 새는 진짜 구멍은 어디인가요', '2027년 열두 달, 언제 벌고 언제 아껴야 하나요', '나한테 돈이 되는 일 1~3위는요', '투자·부업, 움직이기 좋은 해와 조심할 해', '돈을 부르는 방향 · 색 · 사람', '앞으로 10년, 재물 기운이 가장 크게 열리는 때']
     },
 
-    y2027:{ cast:2, title:'2027년, 나는 언제 움직여야 할까', kicker:'2027 풀이', cover:'v2-neuru',
+    y2027:{ cast:2, title:'2027년, 나는 언제 움직여야 할까', kicker:'2027 풀이', cover:'v2-2027',
       Q:[
         { q:'2027년에 가장 바라는 건 뭐예요?', k:'wish', o:['돈이 붙었으면', '일이 풀렸으면', '좋은 사람이 생겼으면', '몸과 마음이 편했으면'] },
         { q:'올해 2026년은 어땠어요?', k:'now', o:['많이 버거웠어요', '그럭저럭 버텼어요', '생각보다 괜찮았어요', '큰 변화가 있었어요'] },
@@ -1358,7 +1358,7 @@
       toc:['2027년, 나에게 어떤 해인가요', '열두 달 운세, 달마다 흐름으로', '움직일 달과 쉬어 갈 달', '돈 · 일 · 사람, 어디에 힘을 줄까요', '2027년 조심할 사람과 자리', '나를 끌어 줄 귀인의 띠와 방향', '2028년까지 이어지는 흐름']
     },
 
-    love:{ cast:1, title:'내 인연은 언제, 어떤 사람일까', kicker:'인연 풀이', cover:'v2-dory',
+    love:{ cast:1, title:'내 인연은 언제, 어떤 사람일까', kicker:'인연 풀이', cover:'v2-love',
       Q:[
         { q:'지금 마음은 어디쯤에 있어요?', k:'st', o:['혼자인 지 꽤 됐어요', '마음 가는 사람이 있어요', '연애 중이에요', '헤어진 지 얼마 안 됐어요'] },
         { q:'인연에서 가장 바라는 건 뭐예요?', k:'want', o:['편안하게 기댈 사람', '설레는 연애', '결혼까지 갈 사람', '다시 그 사람'] },
@@ -1413,7 +1413,7 @@
     },
 
     /* 평생 사주 (2026-12-10 열림, 19,900원). '정통 사주 풀이(여덟 글자 하나하나)'는 1장으로 합침 */
-    life:{ cast:0, title:'타고난 내 운, 전부 펼치기', kicker:'평생 사주', cover:'v2-reader',
+    life:{ cast:0, title:'타고난 내 운, 전부 펼치기', kicker:'평생 사주', cover:'v2-life',
       Q:[
         { q:'요즘 나에 대해 가장 궁금한 건 뭐예요?', k:'cur', o:['나는 어떤 사람인지', '나한테 맞는 일', '앞으로 10년의 흐름', '왜 늘 비슷한 일이 반복되는지'] },
         { q:'사람들 속에서 나는 어떤 편이에요?', k:'me', o:['앞에 나서는 편', '조용히 지켜보는 편', '분위기를 맞추는 편', '혼자가 편한 편'] },
@@ -1453,7 +1453,7 @@
     },
 
     /* 고민 하나 (2026-12-10 열림, 2,900원). 질문마다 따로 결제·보관. 직접 쓴 질문은 서버가 다시 검사(textcheck) */
-    one:{ cast:0, title:'고민 하나, 시기까지 풀이', kicker:'고민 하나', cover:'v2-reader',
+    one:{ cast:0, title:'고민 하나, 시기까지 풀이', kicker:'고민 하나', cover:'v2-one',
       Q:[
         { q:'어떤 고민이에요?', k:'cat', o:ONE_CAT },
         { q:'언제쯤 답이 필요해요?', k:'when', o:['이번 달 안에', '2027년 안에', '1~2년 안에', '길게 보고 있어요'] },
