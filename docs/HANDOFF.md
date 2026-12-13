@@ -1,0 +1,441 @@
+# 우니조아 인수인계 · Claude + GPT 공동 작업 문서
+
+> 최신 기준: 2026-12-13 · `main@c4c7bbb`(PR #135까지) · 저장소 `github.com/yulstina/unsu`
+> 이 문서 하나로 Claude와 GPT(Codex 등)가 **같은 규칙으로** 일하는 것이 목표예요. 디자인·화면도 포함해요.
+> 비밀 키 값은 적지 않았어요. 이름만 있어요. 코드 안 주석이 이 문서보다 최신일 수 있으니, 다르면 코드를 믿고 이 문서를 고쳐 주세요.
+
+---
+
+## 0. 먼저 읽을 것
+
+| 항목 | 지금 상태 |
+|---|---|
+| 서비스 | 우니조아(사주·운세 모바일 웹). 웹 전용(앱스토어 출시 안 함) |
+| 운영 주소 | https://woonijoa.com = **개편판(v2)** · https://woonijoa.com/old/ = 예전 앱 |
+| 서버 | **Cloudflare Workers**(이름 `woonijoa`). `main`에 머지되면 자동 빌드·배포 |
+| 롤백용 | Vercel 프로젝트 `woonijoa` 유지(요금제 내리지 말 것) |
+| DB | Supabase 프로젝트 `woonijoa`(서울) |
+| 결제 | 토스페이먼츠 **결제창(API 개별 연동)**, 지금 **테스트 키**(돈 안 나감) |
+| 실결제 | 소율이 라이브 키 + `PAY_LIVE=1`을 넣고 "전환해줘"라고 할 때만 |
+| 출시일 | **2026-12-21** |
+| AI | Claude Haiku(`claude-haiku-5-5`), `ANTHROPIC_API_KEY` 입력돼 있음 |
+| 그림 | **GPT-Image-2.6 Sunburst**(2026-12-13 소율 지정) |
+| 분석 | GA4 `G-EX8GBFH6TZ` |
+
+### 절대 규칙 (Claude·GPT 공통)
+1. **`main`에 직접 푸시하지 않아요.** 브랜치를 만들고 PR을 올려요. 머지(= 운영 배포)는 소율이 해요.
+2. **`src/`를 고친 뒤 `npm run build:site`를 돌리고 `public/` 결과물까지 같이 커밋**해요. `public/`을 손으로 고치지 않아요.
+3. **가격은 화면과 서버 두 곳에 있어요.** 하나만 바꾸면 화면 금액과 실제 결제 금액이 달라져요 → [§10](#10-가격-두-곳에-똑같이).
+4. 디자인 작업에서는 `api/`, `worker/`, `wrangler.jsonc`, `vercel.json`, `public/_headers`, `supabase/`, `src/engine.js`, `src/legal.js`, `api/_lib/shop.js`를 건드리지 않아요. 꼭 필요하면 PR 설명에 이유를 적어요.
+5. 화면 코드 안의 **데이터 약속**(API 호출, 저장 키, 해시 주소, GA4 이벤트 이름, 리포트 목차, 상품 키)은 이름과 형식을 그대로 둬요 → [§9](#9-이름을-바꾸면-안-되는-것-데이터-약속).
+6. 비밀 키는 코드·문서·커밋·채팅 어디에도 쓰지 않아요. Cloudflare 대시보드에만 넣어요(소율이 해요).
+7. 거짓 기한, 가짜 정가 취소선, 가짜 후기, 가짜 "누가 방금 결제했어요" 알림, 협박("안 사면 불행해져요")은 넣지 않아요. "로또·당첨·번호 추천" 표현도 쓰지 않아요(PG 심사 거절 사유였음).
+
+---
+
+## 1. 누가 어디서 일하나
+
+| 누구 | 어디서 | 하는 일 |
+|---|---|---|
+| 소율 | GitHub 웹, Cloudflare·토스·Supabase 대시보드, 로컬 `D:\! pp\운수 site` | 결정, PR 머지(= 배포), 환경변수·키 관리, 테스트 결제 |
+| Claude | claude.ai 프로젝트 "우니조아"의 스레드(클라우드 컨테이너에서 저장소 복제) | 기능·서버·결제·디자인 구현, PR 작성 |
+| GPT | ChatGPT **Codex**(chatgpt.com/codex, 클라우드) 또는 로컬 Codex CLI | 디자인·화면·그림 반영, PR 작성 |
+
+- 저장소 루트의 `AGENTS.md`를 Codex가 자동으로 읽어요. 거기서 이 문서를 가리켜요.
+- 그림 원본·캡처·기획 문서는 Claude 프로젝트 파일(`/mnt/project-files/…`)에 있어요. GPT는 이 경로를 못 읽으니, 필요한 파일은 소율이 첨부하거나 저장소에 넣어 줘요.
+
+### 1-1. 브랜치·PR 규칙
+- 브랜치 이름: Claude는 `claude/…`, GPT는 `codex/…` 또는 `gpt/…`. 작업 하나에 브랜치 하나.
+- 시작 전에 항상 최신 `main`에서 브랜치를 새로 따요. 오래된 브랜치로 작업하지 않아요(예: 열린 채 남은 PR #93·#94·#96은 지금 `main`과 맞지 않아요).
+- PR 제목은 한국어로 "무엇을 바꿨나"가 보이게. PR 설명에 쓸 것:
+  - 무엇을 바꿨나(소율 요청 원문 요약)
+  - 지킨 것(api·가격·저장 키·해시 주소·GA4 이벤트를 안 바꿨다는 확인)
+  - 확인(390px·320px 캡처, 가로 넘침 0, 콘솔 오류 0)
+  - 남은 것
+- 같은 시간에 Claude와 GPT가 같은 파일을 크게 고치면 충돌이 나요. 특히 `src/v2/app.js`·`src/v2/style.css`는 둘 다 자주 고치는 파일이에요.
+  - PR 설명 맨 위에 "지금 고치는 화면"을 적어요(예: `#/tj`, 홈 '매일 챙기기').
+  - 충돌이 `public/` 빌드 파일에서만 나면, `src/`를 합친 뒤 `npm run build:site`를 다시 돌려 빌드 파일을 새로 만들어요(빌드 파일끼리 손으로 합치지 않아요).
+  - `style.css`는 **파일 끝에 날짜 머리말과 함께 덮어쓰는 층을 추가**하는 방식으로 쌓여 왔어요(§6-3). 새 스타일도 끝에 날짜 머리말을 달아 추가하면 충돌이 적어요.
+
+### 1-2. 머지하면 바로 운영 배포
+- `main` 머지 → Cloudflare "Workers Builds: woonijoa"가 `npm run build:site` 다음 `npx wrangler deploy`를 실행해요. PR 체크 목록에 이 항목이 떠요. 1~2분이면 운영에 반영돼요.
+- 배포가 안 되면 Cloudflare 빌드 설정에서 GitHub 연결이 끊겼는지부터 봐요(12-09에 한 번 끊겼음).
+- 운영에 올라간 버전 확인: woonijoa.com 소스에서 `v2.js?v=해시`를 그 커밋의 `public/index.html`과 비교해요.
+
+---
+
+## 2. 소율 할 일: GPT가 직접 GitHub에 올리고 배포까지 하게 하려면
+
+GPT가 하는 건 **브랜치 푸시 + PR 만들기**까지예요. 운영 반영은 소율이 PR을 머지할 때 일어나요. Cloudflare 키를 GPT에게 줄 필요는 없어요.
+
+**A. Codex(클라우드, 추천)**
+1. chatgpt.com/codex 접속 → GitHub 연결 → **ChatGPT Codex Connector** GitHub 앱을 `yulstina/unsu` 저장소에 설치(읽기·쓰기 권한).
+2. Codex에서 환경(Environment) 만들기: 저장소 `yulstina/unsu`, 기본 브랜치 `main`.
+   - 설정 스크립트: `npm ci`
+   - 인터넷 접근: 설정 스크립트 단계에서 npm 설치가 되게 켜기(빌드 때 폰트·CDN은 받지 않아도 돼요)
+   - 비밀 값(환경변수)은 **넣지 않아요**. 빌드에 필요한 키는 없어요.
+3. 작업을 맡길 때 첫 줄에 "AGENTS.md와 docs/HANDOFF.md를 먼저 읽고 시작"이라고 적어요.
+4. Codex가 PR을 만들면 GitHub에서 확인하고 머지 → 자동 배포.
+
+**B. 로컬 Codex CLI(소율 PC에서)**
+1. `D:\! pp\운수 site`가 `yulstina/unsu`를 복제한 폴더인지 확인(`git remote -v`).
+2. 소율 PC의 git이 GitHub에 로그인돼 있어야 푸시돼요(GitHub Desktop이나 `gh auth login`).
+3. Codex CLI에 "새 브랜치 만들고, 빌드하고, 커밋·푸시하고, PR 만들어"라고 요청. 머지는 GitHub 웹에서.
+
+**C. 권장 안전장치(선택)**
+- GitHub › Settings › Branches에서 `main` 보호 규칙: "PR 없이 푸시 금지". 실수로 `main`에 직접 올라가 바로 배포되는 걸 막아요.
+- GPT에게 주지 않을 것: Cloudflare API 토큰, 토스 시크릿 키, Supabase service 키, Anthropic 키. 환경변수 변경은 계속 소율이 직접 해요.
+
+**D. 그림 작업 순서**
+GPT-Image-2.6 Sunburst로 그림 생성 → 소율이 파일 이름대로 저장 → Codex 작업에 첨부하거나 저장소 `src/img/`에 올림 → PR에서 `IMGV` 숫자 올리기(§7).
+
+---
+
+## 3. 서비스·사업자 정보
+
+| 항목 | 값 |
+|---|---|
+| 서비스명 | 우니조아(화면엔 한글만, 영문 WooniJoa는 도메인·파일명에만) |
+| 상호 / 대표 | 실로(SYLO) / 홍소율 |
+| 사업자등록번호 | 471-06-03822 (간이과세, 개업일 2026-12-04) |
+| 통신판매업 | 간이과세자 신고 면제(푸터에 문구로 표기) |
+| 주소 | 경기도 김포시 고촌읍 상미1로 7, 214동 604호(힐스테이트 리버시티 2단지) |
+| 고객센터 | sylostudio.official@gmail.com · 010-7475-5393 (평일 10:00~18:00) |
+| 호스팅 표기 | Cloudflare, Inc. |
+
+- 전부 `src/legal.js`의 `BIZ`에서 나와요(푸터·약관 페이지·앱 시트).
+- **푸터는 모든 화면 하단에 그대로 보여야 해요.** 상호·대표·사업자번호·통신판매업·주소·고객센터·호스팅·"결제 즉시 제공, 이용 1년, 7일 청약철회" 줄은 디자인을 바꿔도 빠지면 안 돼요(토스·카드사 심사 요건). 토스 가맹 신청서와 글자까지 같아야 해요.
+- 참고 앱(woonpick, 사주아이, 운세위키, 홍연당 등)은 **구조만 참고**하고, 그림·캐릭터·이름은 따라 하지 않아요. ('홍연 도령' → '적사도령'으로 바꾼 이유)
+
+---
+
+## 4. 저장소 구조
+
+```
+├─ AGENTS.md               Codex 입구(이 문서를 가리킴)
+├─ api/                    ★서버 API (Vercel식 (req,res) 핸들러, Cloudflare에서도 그대로)
+│  ├─ _lib/srv.js          DB·세션·결제 켜짐 판단(CONF.pay)
+│  ├─ _lib/shop.js         ★모든 가격·상품·적립 규칙의 서버 기준값
+│  ├─ _lib/saju-ai.js      Claude 호출·원국 정리·출력 검증
+│  ├─ _lib/og-tree.js      공유 카드 모양
+│  ├─ _lib/engine.gen.js   빌드가 자동 생성(손대지 말 것)
+│  ├─ auth.js me.js coins.js   로그인·회원·엽전(예전 앱)
+│  ├─ pay.js               ★결제(주문·승인·웹훅·개편판 비회원 주문·보관 코드)
+│  ├─ report.js            개편판 유료 리포트 본문(AI)
+│  ├─ chat.js              물어보기 AI(캐릭터별 말투 정의 포함)
+│  ├─ dream.js             꿈해몽 AI
+│  └─ share.js og.js       공유 링크·OG 그림
+├─ worker/index.js og.js   ★Cloudflare Worker(라우팅·OG)
+├─ wrangler.jsonc vercel.json public/_headers   ★서버 설정(두 곳 이중 관리)
+├─ supabase/               DB 스키마
+├─ src/
+│  ├─ v2/app.js            ◆개편판 화면·흐름 전부(약 2,800줄) — 디자인 작업 주 대상
+│  ├─ v2/style.css         ◆개편판 스타일(약 2,900줄, 끝으로 갈수록 최신 층)
+│  ├─ v2/score.js rank.json   점수·순위 계산
+│  ├─ engine.js            ★만세력 엔진(건드리지 말 것)
+│  ├─ content*.js daily.js lens.js story.js reveal.js taekil.js dream.js   해설 사전(서버 AI도 씀)
+│  ├─ legal.js             ★사업자 정보·약관 전문
+│  ├─ textcheck.js         막치기 글 검사(앱+서버 공용)
+│  ├─ app.js app.src.html  예전 앱(/old/)
+│  └─ img/                 ◆그림·영상 원본 → 빌드 때 public/img로 복사
+├─ scripts/build.js        src → public 빌드(GA4·카카오 채널·PC 옆 패널 HTML 포함)
+├─ public/                 빌드 결과물(커밋 대상, 손으로 고치지 말 것)
+└─ docs/                   HANDOFF.md(이 문서), ACCOUNTS-SETUP.md, CLOUDFLARE.md, DESIGN.md(예전 앱 디자인 기록)
+```
+★ = 디자인 작업에서 건드리지 않음 · ◆ = 디자인 작업 대상
+
+빌드·확인:
+```bash
+npm ci
+npm run build:site   # 반드시 실행 후 public까지 커밋
+npm run dev          # http://localhost:3000 (정적 화면 확인. 결제·AI는 서버 키가 있어야 동작)
+npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
+```
+
+---
+
+## 5. 개편판 기능 지도
+
+### 5-1. 캐릭터(이름은 화면·서버 모두 이걸로)
+| id | 이름 | 맡는 주제 | 말투 |
+|---|---|---|---|
+| reader | 천계신녀 | 평생 사주·고민 하나·자녀운 | 차분하고 신비로운 해요체 |
+| dory | 적사도령 | 연애·궁합·재회 | 하오체("~하오"), 상대를 "그대" |
+| neuru | 느루 | 재물·커리어·2027 | 반말, 직설 |
+| yahwa | 야화 | 꿈해몽(타로는 따로 `#/tarot`, 출시 예정) | 나른한 구미호 해요체, "당신", "…", 가끔 "후후" |
+| unijoa | 우니·조아 | 매일 무료(편지·복주머니·행운 숫자) | 귀엽고 다정 |
+| (이벤트) | 마고할매 | 토정비결·평생 사주 인트로, 홈 '오늘의 이벤트' | 거칠고 센 말투(거짓 기한·협박 없음). 그림 오기 전엔 麻姑 엠블럼(`MG_IMG=false`). 역할 확정은 소율 결정 대기 |
+| (안내) | 미리내 | 별자리(은하수 까치, 이름 제안) | 그림 오기 전엔 鵲 엠블럼(`MR_IMG=false`) |
+
+- 물어보기 AI 말투는 `api/chat.js`의 캐릭터 정의에 있어요. 화면 말투를 바꾸면 여기와 맞는지 확인해요(서버 파일이라 PR 설명에 따로 적기).
+- 캐릭터 화면 말투 규칙: 처음 온 사람을 민망하게 하는 말 금지(예: "또 왔구나"), 반말·하오체는 위 표의 캐릭터만.
+
+### 5-2. 하단 메뉴(2026-12-13 소율 결정)
+홈 · 사주 · **물어보기(가운데 점괘 구슬)** · 타로 · 별자리. 마이페이지는 오른쪽 위 아이콘(`#/my`). 물어보기 화면에선 하단 메뉴를 숨기고 입력창을 맨 아래 고정.
+
+### 5-3. 해시 주소
+| 주소 | 화면 |
+|---|---|
+| `#/` | 홈(캐릭터 따라가기, 매일 챙기기 2×2, 가볍게 즐기기, 바로 물어보기, 오늘의 이벤트 할매) |
+| `#/birth` (`?fresh=1` 새 사람) | 생일 입력 |
+| `#/r/<key>?s=0..` | 리포트 흐름(질문 → 무료 결과 → 결제). key = y2027·money·love·duo·life·one·dream 등 |
+| `#/rep/<key>` (`?o=주문번호`, `?new=1`) | 결제한 리포트 본문 |
+| `#/my` | 마이페이지(내 정보·리포트·보관 코드·구매 내역·이용권·데이터 초기화) |
+| `#/chat/<0~4>` | 캐릭터별 물어보기 |
+| `#/lucky` `#/charm` `#/rit` `#/draw` | 행운 숫자 · 오늘 부적 · 개운법 · 오늘의 뽑기(부채) |
+| `#/day` | 중요한 날 잡기(무료) |
+| `#/tj` | 2027 토정비결(무료 + 상세 4,900원) |
+| `#/star` `#/rank` `#/sal/<id>` | 별자리 · 2027 운 순위 · 살과 귀인 |
+| `#/past` | 전생 체험(무료, 숙제만 평생 사주로 연결) |
+| `#/people` | 저장한 사주 |
+| `#/tarot` | 타로(출시 예정 화면) |
+| `#/gallery` | 일러스트 다시보기 |
+| `#/cat/<n>` | 분류 목록 |
+
+복귀 쿼리: 결제 성공 `/?v2paid=주문번호`, 실패 `/?v2pay=fail`. `?login=`·`?pay=`·`?owner=`는 예전 앱 복귀라 `/old/`로 넘어가요.
+
+### 5-4. 무료와 유료의 선
+- 무료는 **'지금' 정보**(오늘 일진, 현재 대운, 올해 흐름, 순위 1위). 리포트가 파는 "가장 크게 열리는 때", 순위 2·3위, 달별 상세는 무료에 쓰지 않아요.
+- 결제 시트: 로그인 없이 결제 → **보관 코드**(`WJ-XXXX-XXXX`) 발급 → 다른 기기에서 마이페이지에 코드 입력해 다시 열기.
+- 물어보기: 캐릭터마다 하루 1번 무료(기기 기준). 그다음은 잠긴 답 카드 → 고민 하나 2,900원 또는 대화 이용권.
+- 리포트 본문은 결제 확인 뒤 서버가 Claude로 써서 주문에 보관(다시 열어도 같은 내용). 9장짜리는 3묶음으로 나눠 동시에 써요(묶음당 75초, 화면은 170초 기다림 + 자동 재시도 1번).
+
+---
+
+## 6. 디자인 시스템(지금 운영 중인 것)
+
+### 6-1. 테마: '자개 밤'(2026-12-11 소율 선택) + 한지 결
+- 바탕 옻칠 자두빛 먹, 카드 테두리 자개 무지갯빛(약하게, 어지러움 주의), 주 버튼 진금, 배경에 한지 결 + 앤틱 골드 별빛 + 달빛 산수.
+- 리포트 본문은 한지색 종이(어두운 표지 → 종이 본문).
+
+### 6-2. 토큰(마지막 층 기준, `src/v2/style.css` 1647행 이후)
+| 토큰 | 값 | 쓰임 |
+|---|---|---|
+| `--bg` / `--deep` | `#0E0817` / `#09050F` | 바탕 |
+| `--card` | `#1B1226` | 카드 |
+| `--tx` `--head` `--sub` `--mute` | `#F8F0E8` `#FFF8EF` `#CABDCB` `#A89BAF` | 글자 |
+| `--gold` `--gold3` `--gold-d` | `#F3CB72` `#FFE6A8` `#B8873A` | 금(버튼·강조) |
+| `--gold-grad` | 위→아래 `#FFEBB3 → #C8913A` | 주 버튼 |
+| `--n1~n5`, `--nacre` | 분홍 `#F7C6DA` 하늘 `#C4E9F2` 라벤더 `#D9CBF8` 살구 `#FBE5BF` 민트 `#BDE8D4` | 자개 |
+| `--paper` `--paper-tx` `--seal` | `#EFE6D6` `#2A2140` `#B8423A` | 한지·도장 |
+| 캐릭터 색 | reader `#D9CBF8` · dory `#F08C98` · neuru `#8FDCC1` · yahwa `#C9B8F5` · unijoa `#D8B8F0` · joa `#F7B9C9` | 말풍선·배너 |
+| `*-rgb` 변수 | `--gold-rgb` `--bg-rgb` 등 | 투명도 섞을 때 |
+| `--ease` `--spring` | `cubic-bezier(.22,1,.36,1)` 등 | 모션 |
+
+- 글꼴: 제목 **고운바탕**(`--serif`), 본문 **SUIT Variable**(`--sans`, 대체 Pretendard). 본문 글씨는 얇지 않게(12-13 굵게 조정).
+- 크기·간격: 앱 폭 최대 480px, 좌우 여백 16~20px, 누를 곳 48px 이상, 입력칸 글자 16px 이상(iOS 확대 방지), 13px 미만 글자는 쓰지 않기.
+- PC(1100px 이상): 가운데 앱 480px + 왼쪽 캐릭터 무대 + 오른쪽 QR(이 HTML은 `scripts/build.js` 안에 있음).
+
+### 6-3. CSS 구조(중요)
+`style.css`는 **위에서 아래로 날짜별 층을 덮어쓰는 구조**예요. 같은 선택자가 여러 번 나오면 **맨 아래가 이겨요**. 앞쪽 규칙을 고쳐도 아래 층에 덮여 안 바뀔 수 있으니, 고칠 땐 파일 끝에서 위로 찾아 올라가요. 전면 재디자인이라면 새 층을 끝에 추가하거나, 정리 PR을 따로 하나 만들어 층을 합쳐요(정리 PR은 다른 작업과 겹치지 않게 소율에게 먼저 알리기).
+
+### 6-4. 모션 규칙(소율 피드백으로 정해진 것)
+- 화면 전환·등장은 **투명도 페이드만**(위아래로 튀는 이동, 흐림(blur), 눌림 반동, 기울기(tilt) 효과는 12-12~13에 전부 뺐음. 어지럽다는 피드백).
+- 움직임은 `transform`·`opacity`만. 움직이는 배경 위에 `backdrop-filter`를 새로 얹지 않기(끊김).
+- 화면 밖·스크롤 중엔 효과 멈춤, 느린 기기는 `lite`로 자동 전환(`perf_lite` 이벤트), `prefers-reduced-motion`이면 움직임 없이 결과만.
+- 글자 효과: 캐릭터 말은 한 글자씩 켜짐(`MO.type` / `MO.typeX`), 번짐 없이.
+- iOS 사파리: 둥근 모서리 안의 blur·blend가 밖으로 새는 문제가 있었어요(점괘 구슬은 안쪽 `.gl` 래퍼에서 mask로 자름).
+- 전역 클래스 이름 충돌 주의: `.burst`(복주머니 효과)가 다른 요소에 걸려 위치가 튄 적 있어요. `.ring`은 캐릭터 효과 전용, 궁합 점수 링은 `.dring`.
+
+### 6-5. 확인 기준
+320 · 390 · 430px에서 가로 넘침 0, 전체 화면 순회 시 JS 오류 0(마지막 확인 59개 화면), 캡처를 PR에 첨부.
+
+---
+
+## 7. 그림 규칙
+
+- **모델: GPT-Image-2.6 Sunburst.** 그림 한 장마다 새 대화로 만들기.
+- **공통 스타일 문장·캐릭터 고정 문장·크기 표·화면별 요청 목록**은 `GPT-일러스트-요청서-화면별.md`(프로젝트 파일 `design/gpt-1213/`)를 그대로 써요. 핵심만:
+  - 한국 신화 판타지, 손그림 2D, 한지 결, 앤틱 골드 별빛, 자개 빛. 치비·3D·사진·애니 셀 금지. 중국·일본 복식 금지.
+  - **그림 안에 글자·한자·로고·워터마크·테두리 절대 금지.**
+  - 얼굴과 주인공 물건은 가운데 60% 안, 아래 30%는 어둡고 차분하게(제목 글자 자리).
+  - 캐릭터 그림을 만들 땐 지금 앱 그림을 참고로 첨부(얼굴·옷 고정).
+- 크기: 세로 장면·표지 3:4(1536×2048) · 화면 배경 9:19.5(1290×2796) · 얼굴 1:1(1024×1024, 얼굴이 가운데 원 안) · 오려 쓰는 물건은 투명 PNG.
+- 앱에 넣기:
+  1. 웹용으로 줄여 **webp**(긴 변 약 720px)로 `src/img/<이름>.webp`. 이미 있는 슬롯은 **같은 이름으로 덮어쓰기**(예: `v2-life`, `v2-face-dory`).
+  2. 같은 이름으로 바꿨으면 **`IMGV` 숫자를 올려요**: `src/v2/app.js`의 `var IMGV = '?v=…'`와 `scripts/build.js` PC 옆 패널의 `?v=…` 두 곳(지금 `1213b` / `1213`).
+  3. 그림을 기다리는 스위치: 마고할매 `MG_IMG`(파일 `v2-mago`, `v2-face-mago`), 미리내 `MR_IMG`(`v2-face-mirinae`), 전생 배경 `PAST_IMG`(`v2-past-bg`). 그림이 들어오면 `true`로.
+  4. 영상: `src/img/<이름>.mp4` + 같은 이름 포스터 webp, `CAST[].vid`.
+- 지금 슬롯: 캐릭터 대표 `v2-reader·dory·neuru·yahwa·uni·joa` · 얼굴 `v2-face-*` · 표지 `v2-life·one·love·duo·money·2027·dream` · 부채 `v2-fan-jade·nacre·red·trio` · 부적 `charm-envelope`·`charm-talisman` · 영상 `v2-hero`, `v2-tarot`.
+- 원본 PNG·프롬프트 기록: 프로젝트 파일 `design/gpt-1211/`(README에 슬롯 대응표), `design/gpt-1213/`.
+- 앱 아이콘·OG 그림 원본은 `scripts/assets/og-source.png`(소율 제공, `scripts/og.js`로 덮어쓰지 말 것).
+
+---
+
+## 8. 글·말투 규칙
+
+- 본문(리포트)은 다정한 해요체. 결론 먼저 → 사주 근거 → 해 볼 행동 하나.
+- "반드시·무조건·100%", 겁주는 말, 이혼·죽음·사고를 단정하는 말 금지. "~하기 쉬워요", "~하면 좋아요".
+- 숫자는 "재미로 보는 행운 숫자"로만. 복권·투자 권유 금지.
+- 할인·기한은 **실제 기한만**: 출시가 2027-01-31까지(그 뒤 12,900원), 마고 이벤트는 닫으면 2~6일 뒤 다시 나옴(그래서 "언제 다시 만날지 몰라요"가 거짓이 아님).
+- 화면 브랜드명은 '우니조아' 한글만.
+
+---
+
+## 9. 이름을 바꾸면 안 되는 것(데이터 약속)
+
+**API 호출(`src/v2/app.js`)**
+- `POST /api/pay?a=v2order` `{ key, plan, vault, who?, q?, cat? }` → `{ orderId, amount, orderName, customerKey, vault, provider }`
+- `GET /api/pay?a=vault&code=WJ-…` → 그 코드로 산 것 목록(이용권은 `plan` 포함)
+- `POST /api/report` `{ code, key, birth, name, partner?, oid? }` → 장별 본문
+- `POST /api/chat` · `GET /api/me`(결제 켜짐 `cfg.pay`, 토스 클라이언트 키)
+
+**상품 키·플랜**: `y2027` `money` `love` `duo` `life` `one` `tj` `chat`(+ who = reader·dory·neuru·yahwa·unijoa). 플랜 `one` `two` `all`(숨김) `d1` `d7`.
+
+**localStorage 키(바꾸면 산 리포트·이용권이 안 보임)**
+`v2_vault` `v2_owned` `v2_orders` `v2_pend` `v2_me` `v2_people` `v2_duo` `v2_chat` `v2_last` `v2_money` `v2_f_*` `v2_x_*` `v2_charm` `v2_rit` `v2_draw` `v2_letter` `v2_pouch` `v2_story` `v2_mago` `v2_mgev` (+ 예전 앱 연동 `unsu_me` `unsu_list`)
+
+**GA4 이벤트 이름(바꾸면 분석이 끊김)**
+`birth_complete` `select_report` `view_paywall` `begin_checkout` `purchase` `report_open` `report_fail` `report_retry` `share_result` `kakao_channel` `return_visit` `click_lucky` `draw_charm` `draw_fan` `select_day_purpose` `select_dream_cat` `view_past_life` `past_life_unlock` `story_play` `mago_intro` `mago_event` `mago_event_pay` `mago_buy` `perf_lite` (+ `data-tv` 속성)
+
+**리포트 목차**: 화면 `FL[].toc` ↔ 서버 `api/report.js`의 `TOC` 장 수·순서가 같아야 해요.
+
+**빌드가 넣는 meta**: `meta[name=wj-ga4]`, `meta[name=wj-kch]` 지우지 않기.
+
+---
+
+## 10. 가격(두 곳에 똑같이)
+
+| 무엇 | 화면 | 서버(실제 결제 금액) |
+|---|---|---|
+| 개편판 | `src/v2/app.js` `V2P` | `api/_lib/shop.js` `v2Price()` · `v2Plan()` |
+| 예전 앱 | `src/app.js` `WON` `COST` `PKG` `COIN_PACKS` | `api/_lib/shop.js` `WON` `PRICES` `PKGS` `PACKS` |
+
+### 개편판 가격(지금)
+| 상품 | 가격 | 비고 |
+|---|---|---|
+| 2027 신년운세 · 재물운 · 인연 · 우리 둘 궁합 리포트 | **9,900원**(출시가, 2027-01-31까지) → 12,900원 | 7장 |
+| 두 개 같이 | 19,900원 | 따로보다 쌀 때만 보임 → 출시가 기간엔 숨김 |
+| 전부 열기 | 숨김(가격 미정) | |
+| 평생 사주 | 19,900원 | 9장 |
+| 고민 하나 | 2,900원 | 질문마다 결제. 꿈 풀이 잠금도 이걸로 |
+| 2027 토정비결 상세 | 4,900원 | 2026-12-13 결정 |
+| 캐릭터 대화 이용권 | 하루 3,900원 · 7일 9,900원 | 캐릭터별, 하루 30번, 연장하면 이어 붙음. 30일권은 토스 '선결제' 확인 뒤 |
+
+- 이미 산 리포트는 서버가 재결제를 막아요(409 `owned`). 고민 하나·이용권은 예외.
+- 예전 앱(/old/)은 원화 단건(990~4,900), 패키지(9,900 / 출시가 29,900→44,000 / 69,000), 엽전(무료 포인트), 첫 결제 50%(12/31까지)가 그대로 있어요. 상세는 `shop.js` 주석.
+
+---
+
+## 11. 결제
+
+- 토스 **결제창(API 개별 연동)**. 키는 `test_ck_`/`test_sk_`(지금) 또는 `live_…`. **결제위젯 키(`gck`) 아님.**
+- 서버가 금액을 정해 주문 생성(브라우저 금액은 안 믿음) → 결제창 → `/pay/success`에서 금액 대조 → 토스 승인 → 기록.
+- 결제 켜짐 판단은 `api/_lib/srv.js` `CONF.pay` 한 곳: 키 있음 + `PAY_OFF≠1` + (테스트 키, 또는 라이브 키 + `PAY_LIVE=1` + 2026-12-04 이후).
+- 웹훅 `https://woonijoa.com/api/pay?a=webhook`(이벤트 `PAYMENT_STATUS_CHANGED`): 토스에 다시 조회해 취소된 건만 주문을 `refunded`로.
+- 주문 번호: 예전 앱 `wj…`, 개편판 `wjv…`(pack `v2:<plan>:<items>`, `raw.vault` = 보관 코드).
+- 결제사 경과: 토스 퀵오픈 1차 거절(사유 "로또 등 번호 추천") → 번호 기능 제거·원화 단건으로 재설계 → 2026-11-28 퀵오픈 적용 완료. 포트원 코드(`PORTONE_*`)도 남아 있지만 지금은 안 씀.
+- **실결제 전환**(소율이 "전환해줘"라고 할 때만): Cloudflare 환경변수에 라이브 `TOSS_CLIENT_KEY`·`TOSS_SECRET_KEY` + `PAY_LIVE=1` → 재배포 → 소액 실결제 1건 → 상점관리자에서 취소까지 확인. 문제 생기면 `PAY_OFF=1`.
+- 환불은 당분간 수동(토스 상점관리자에서 취소 → 웹훅이 기록 맞춤). 정책: 7일 청약철회, 이용 기간 1년, 배송 없음.
+- 테스트 결제 점검표: 프로젝트 파일 `plans/v2-결제-점검표-1210.md`(토정 상세·대화 이용권은 이후 추가된 상품이라 같이 확인 필요).
+
+---
+
+## 12. 로그인
+
+- **개편판은 로그인이 없어요**(보관 코드 방식). 마이페이지의 로그인 줄은 "준비 중" 안내.
+- 예전 앱: 구글 동작, 카카오 코드 있음, 네이버는 운영에 키가 있어 버튼이 보이지만 **검수 전**(숨기려면 `NAVER_*` 삭제), 이메일은 `RESEND_API_KEY`가 없어 꺼짐.
+- 콘솔 Redirect URI: `https://woonijoa.com/auth/<kakao|google|naver>/callback`.
+
+---
+
+## 13. 환경변수(이름만 · 값은 Cloudflare › Workers › woonijoa › Settings › Variables and Secrets)
+
+| 분류 | 이름 |
+|---|---|
+| 필수 | `SUPABASE_URL` `SUPABASE_SERVICE_KEY` `SESSION_SECRET` |
+| 로그인 | `KAKAO_REST_KEY` `KAKAO_CLIENT_SECRET` `KAKAO_ADMIN_KEY` `KAKAO_JS_KEY` `GOOGLE_CLIENT_ID` `GOOGLE_CLIENT_SECRET` `NAVER_CLIENT_ID` `NAVER_CLIENT_SECRET` `RESEND_API_KEY` `MAIL_FROM` `EMAIL_LOGIN` |
+| 결제 | `TOSS_CLIENT_KEY` `TOSS_SECRET_KEY` `PAY_LIVE` `PAY_OFF` `PAY_PROVIDER` `PORTONE_STORE_ID` `PORTONE_CHANNEL_KEY` `PORTONE_API_SECRET` `PORTONE_KAKAOPAY_CHANNEL_KEY` `PORTONE_TEST` |
+| AI | `ANTHROPIC_API_KEY` `AI_MODEL` |
+| 운영 | `OWNER_KEY` |
+| 판매 스위치(예전 앱) | `WON_SALE` `PKG_SALE` `PASS_SALE` `COIN_SALE` `AD_COIN_ON` `LAUNCH_PRICE` `COUPON_OFF` `EVENT_FROM` `EVENT_TO` `LUCKY_NUMS` |
+| 빌드 때만 | `GA4_ID`(기본값 build.js에 있음) `KAKAO_CHANNEL_URL`(없으면 홈 채널 줄 숨김) |
+
+`keep_vars: true`라 git 배포 때 대시보드 값이 지워지지 않아요. 롤백용 Vercel에도 같은 이름으로 있어요.
+
+---
+
+## 14. 배포·롤백·도메인
+
+- 배포: `main` 머지 → Cloudflare 자동 빌드·배포(§1-2). `run_worker_first`로 `/api/*` `/auth/*` `/pay/*` `/s/*` `/i/*`만 Worker가 받고 나머지는 정적 파일.
+- 시험 주소: `https://woonijoa.lalalapanda910.workers.dev`.
+- **코드 롤백**: GitHub에서 문제 PR의 "Revert" 버튼 → 되돌리는 PR 머지 → 자동 재배포. (브랜치 `old` = 개편판 전 main, `backup/prod-2026-11-21` = 로또 제거 직전)
+- **서버 롤백**(Cloudflare 자체 문제): Worker Custom Domain `woonijoa.com`·`www` 삭제 → Cloudflare DNS의 `@`·`www` CNAME을 예전 Vercel 값으로 복구(DNS only). 자세한 건 `docs/CLOUDFLARE.md`.
+- 라우팅·헤더를 바꾸면 `worker/index.js`+`public/_headers`와 `vercel.json` 둘 다.
+- 도메인 woonijoa.com, DNS는 Cloudflare. 카카오 JS SDK 도메인에 `https://woonijoa.com` 등록 필요. 카톡 미리보기가 안 뜨면 Cloudflare 봇 차단 설정 의심.
+
+## 15. AI
+- 모델 Claude Haiku(`AI_MODEL`). GPT는 서비스 AI로 쓰지 않음(2026-11-23 결정).
+- 서버가 원국을 직접 계산 → 해설 사전에서 해당 항목만 넣음 → 시스템 프롬프트 + 예시 → **출력 검증**(일간·오행·용신 틀림, 숫자·복권·투자, 마크다운) → 1번 고쳐 쓰기 → 규칙 답.
+- 쓰는 곳: `api/report.js`, `api/chat.js`, `api/dream.js`. 키가 없으면 리포트는 `ai_off`, 채팅·꿈은 규칙 답.
+- Anthropic 크레딧 잔액 확인 필요(12-09에 $10 충전).
+
+## 16. 분석·공유·약관
+- GA4 `G-EX8GBFH6TZ`, 이벤트는 §9.
+- 개편판 공유는 `navigator.share`(링크). 서버 OG 카드(`/s/`, `/i/`)는 예전 앱 것.
+- 약관 `src/legal.js`: 제8조 제공 방법·기간, 제9조 7일 청약철회, 환불 정책 '1-2 리포트 상품', 개인정보처리방침의 보관 코드·비회원 결제. **새 상품(토정 상세·대화 이용권)의 이용 기간 문구가 약관·상품 시트에 맞는지 출시 전 확인 필요.**
+
+---
+
+## 17. 결정 이력
+
+| 날짜 | 결정 |
+|---|---|
+| 11-13 | 웹 전용 |
+| 11-21 | 로또·번호 뽑기·엽전 판매 폐기 → 원화 단건, 엽전은 무료 포인트 |
+| 11-23 | 서비스 AI = Claude Haiku + 서버 계산·검증 |
+| 12-04 | 같은 맥락의 화면·기능은 하나만 고치지 말고 다 같이 수정 |
+| 12-07 | Vercel → Cloudflare, 결제 중심 개편판 |
+| 12-08 | 출시일 12/21, '홍연 도령' → 적사도령 |
+| 12-09 | 루트 = 개편판, /old/ = 예전 앱, 개편판에서 /old/로 가는 링크 금지. 비회원 결제 + 보관 코드, 가격 인하 |
+| 12-10 | 행운 숫자 3개, 평생 사주·고민 하나 오픈 |
+| 12-11 | 달빛 서고 → **자개 밤** 테마, 이름 천계신녀·적사도령·느루·야화·우니·조아 |
+| 12-12 | 모션은 페이드만, 기울기·반동·흐림 제거. 적사도령 하오체, 느루 반말. 토정비결 무료 공개 |
+| 12-13 | 토정 상세 4,900, 대화 이용권 3,900/9,900, 하단 메뉴 홈·사주·물어보기·타로·별자리, 마이페이지 아이콘, 그림 모델 GPT-Image-2.6 Sunburst |
+
+---
+
+## 18. 남은 일
+
+**소율**
+- [ ] GPT 연결(§2): Codex Connector 설치, Codex 환경 만들기, (선택) main 보호 규칙
+- [ ] 테스트 결제 점검(리포트 6종 + 토정 상세 + 대화 이용권)
+- [ ] 실결제 전환 시점(12/21 출시 전후)
+- [ ] 마고할매 역할 확정(인도 역할 / 토정·평생 / 살·귀인 풀이, 부적 연결), 할매·미리내·전생 배경 그림
+- [ ] 카카오 채널 주소(`KAKAO_CHANNEL_URL`), 네이버 키 정리, Anthropic 잔액
+- [ ] '전부 열기' 묶음 가격, 출시가 기간 '두 개 같이' 가격
+
+**개발**
+- [ ] 그림 들어오면 `MG_IMG`·`MR_IMG`·`PAST_IMG` 켜기 + `IMGV` 올리기
+- [ ] 타로 `#/tarot`(출시 후), 30일 이용권(토스 확인 후)
+- [ ] 새 상품의 약관·상품 시트 이용 기간 문구 점검
+- [ ] `style.css` 층 정리(전면 재디자인 때)
+- [ ] 오래된 열린 PR #93·#94·#96 정리
+
+---
+
+## 19. 콘텐츠 참고 메모(소율이 본 자료, 2026-12-13)
+
+소율이 "참고해서 쓰면 좋겠다"고 준 해석이에요. 쓸 때는 §8 말투 규칙에 맞게 **단정하지 않고 피하는 법까지** 같이 써요.
+- **공망**: 사주에서 어떤 기운이 비어 있어 일이 뜻대로 안 풀리기 쉬운 상태.
+- **이별살**: 가까운 사람과 멀어지거나 돌아서기 쉬운 살. 공망과 함께 있으면 이른 결혼에서 굴곡이 생기기 쉽다고 봄. 다만 그 기운을 일로 쓰는 경우(예: 이혼 변호사처럼 매일 남의 이별을 다루는 직업)는 사주를 "눌러 준다"고 봄.
+  - 쓰는 법: "이혼할 수밖에 없다"가 아니라 "서두른 결혼에서 굴곡이 생기기 쉬우니 이렇게 해 보세요".
+- **형살**: 뒤통수·사기·법적인 일에 휘말리기 쉽고, 돈이 쓰기도 전에 나가기 쉬움. 개띠·양띠·소띠 해에 조심. 작게는 구설·시비로 넘어가지만 나쁜 해에는 사기나 건강 문제로 커질 수 있다고 봄.
+- 이 해석을 엔진 계산값(공망은 엔진에 있음)과 묶어 무료는 "있다/없다 + 한 줄", 유료는 "언제·어떻게 피하나"로 나누는 구성이 지금 무료/유료 선(§5-4)과 맞아요. 부적(`#/charm`)과 연결할 땐 "이 살을 달래는 오늘의 부적"처럼 매일 무료 쪽으로.
+
+---
+
+## 20. 참고 문서
+
+| 무엇 | 위치 |
+|---|---|
+| 계정·결제 켜는 법 | `docs/ACCOUNTS-SETUP.md` |
+| Cloudflare 이전·롤백 | `docs/CLOUDFLARE.md` |
+| 예전 앱 디자인 기록 | `docs/DESIGN.md`(개편판 기준 아님) |
+| GPT 일러스트 요청서 | 프로젝트 파일 `design/gpt-1213/GPT-일러스트-요청서-화면별.md` |
+| 그림 원본·슬롯 대응표 | 프로젝트 파일 `design/gpt-1211/README.md` |
+| PR별 캡처 | 프로젝트 파일 `previews/`(moon-1211, fix19-1213, followup-1213 등) |
+| 결제 점검표 | 프로젝트 파일 `plans/v2-결제-점검표-1210.md` |
+| 서버 이전·출시 체크리스트(구글 시트) | https://docs.google.com/spreadsheets/d/1uY88gmXNwXDKESFGph3lR-gyo723NwgCELLewZDndyQ/edit |
+| PM 리뷰 대조 계획 | https://claude.ai/artifact/Ep2cY4rvFREkUut6sEqLVg |
+| Codex 공식 안내 | https://developers.openai.com/codex/cloud · https://developers.openai.com/codex/cloud/environments |
