@@ -3158,3 +3158,50 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 .tarotfig{margin:18px 0 0;border-radius:var(--r,4px);overflow:hidden;position:relative;aspect-ratio:4/5;background:#120c1a}
 .tarotfig img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
 .tarotfig figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;font-size:14px;color:#f4ebdc;background:linear-gradient(transparent,rgba(10,6,16,.85))}
+/* ===== 12-13 UI/UX 피드백 반영: 홈 5섹션 · 우니조아의 오늘 · 마고할매의 방 · 그림 아이콘 · 샘플 ===== */
+.ujlogo{display:inline-flex;align-items:center;gap:8px}
+.ujlogo .ujm{width:30px;height:30px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px rgba(243,203,114,.6);flex:none}
+.ujlogo .ujm img{width:100%;height:100%;object-fit:cover}
+.ujsec .ujhd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ujsec .ujhd .h2{margin:0}
+.ujsec .ujhd p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
+.ujfaces{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(216,184,240,.55),0 6px 16px -6px rgba(0,0,0,.6)}
+.ujfaces img{width:100%;height:100%;object-fit:cover}
+.taste{display:grid;gap:10px;margin-bottom:12px}
+.taste a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid rgba(243,203,114,.45)}
+.taste a>span:not(.fanmini){display:flex;flex-direction:column;min-width:0;flex:1}
+.taste b{font-size:16px;color:var(--head)}.taste small{font-size:13px;color:var(--sub)}
+.taste em{flex:none;font-style:normal;font-size:13px;font-weight:800;color:#1A1220;background:var(--gold-grad);padding:7px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.taste em svg{width:12px;height:12px}
+.taste .fanmini{flex:none;width:58px;height:40px;position:static}
+.taste .fanmini img{width:100%;height:100%;object-fit:contain}
+.taste .tstar i{flex:none;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#B9C8FF;box-shadow:inset 0 0 0 1.2px rgba(185,200,255,.6)}
+.ujsec .care{margin-top:12px}
+.care i svg{width:28px;height:28px}
+.quick.gq .gt i svg{width:22px;height:22px;stroke:#F3CB72}
+.quick.gq .gt i{color:#F3CB72;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.mgroom{margin-top:6px}
+.mgroom .mgrhd{display:flex;align-items:center;gap:14px}
+.mgroom .mgrhd .h2{margin:2px 0 0}
+.mgroom .mgav{flex:none;width:64px;height:64px}
+.mgroom .mhtag{font-size:12.5px;font-weight:800;color:#FF9A8A;letter-spacing:.02em}
+.mgsay{margin:12px 0 12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(142,38,33,.32),rgba(40,14,20,.6));border:1px solid rgba(255,140,120,.35);font-family:var(--serif);font-size:16px;line-height:1.6;color:#FFE3D6}
+.mgitems{display:grid;gap:10px}
+.mgit{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid rgba(243,203,114,.4)}
+.mgit span{display:flex;flex-direction:column;flex:1;min-width:0}
+.mgit b{font-size:15.5px;color:var(--head)}.mgit small{font-size:13px;color:var(--sub);line-height:1.5}
+.mgit em{flex:none;font-style:normal;font-size:12.5px;font-weight:800;color:#F3CB72;border:1px solid rgba(243,203,114,.6);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.bform select.wide{width:100%}
+.zpickh{font-family:var(--serif);font-size:24px;color:var(--head);margin:6px 0 6px}
+.zgrid small{display:block;font-size:11.5px;color:var(--sub)}
+.sample .smcov{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;background:var(--card);border:1px solid rgba(243,203,114,.35)}
+.sample .smcov img{width:84px;height:112px;object-fit:cover;border-radius:8px;flex:none}
+.sample .smcov span{display:flex;flex-direction:column;gap:4px}
+.sample .smcov small{font-size:12.5px;color:var(--sub)}.sample .smcov b{font-size:17px;color:var(--head)}.sample .smcov em{font-style:normal;color:#F3CB72;font-weight:800}
+.smbars h2{font-size:16px;color:var(--head);margin:0 0 10px}
+.smb{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px}
+.smb span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.smb i{display:block;width:100%;height:var(--h);border-radius:4px 4px 0 0;background:var(--gold-grad);opacity:.85}
+.smb small{font-size:11px;color:var(--sub);margin-top:4px}
+.sample .peek .blur{filter:none!important}
+#bex[hidden]{display:none!important}
