@@ -175,21 +175,21 @@ function anthropic() {
   return client;
 }
 /* system 은 고정 문자열이라 캐시 대상(cache_control), 사람마다 다른 내용은 messages 에 둔다 */
-async function ask(system, messages, maxTokens) {
+async function ask(system, messages, maxTokens, opt) {
   const msg = await anthropic().messages.create({
     model: MODEL,
     max_tokens: maxTokens || 1500,
     system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
     output_config: { effort: 'low' },
     messages
-  });
+  }, opt && opt.timeout ? { timeout: opt.timeout, maxRetries: 0 } : undefined);
   if (msg.stop_reason === 'refusal') return { refused: true, text: '' };
   return { refused: false, text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('').trim() };
 }
 
 /* 생성 → 검증 → (걸리면) 한 번 고쳐 쓰기 → 그래도 걸리면 null */
-async function generateChecked(system, userContent, f, maxTokens) {
-  const first = await ask(system, [{ role: 'user', content: userContent }], maxTokens);
+async function generateChecked(system, userContent, f, maxTokens, opt) {
+  const first = await ask(system, [{ role: 'user', content: userContent }], maxTokens, opt);
   if (first.refused) return { refused: true };
   let text = tidy(first.text), bad = validate(text, f);
   if (!bad.length) return { text, retried: false };
@@ -197,7 +197,7 @@ async function generateChecked(system, userContent, f, maxTokens) {
     { role: 'user', content: userContent },
     { role: 'assistant', content: first.text },
     { role: 'user', content: `방금 답에서 고칠 점이 있어요.\n- ${bad.join('\n- ')}\n[사주 원국] 값과 맞게, 같은 형식으로 답을 처음부터 다시 써 주세요.` }
-  ], maxTokens);
+  ], maxTokens, opt);
   if (second.refused) return { refused: true };
   text = tidy(second.text); bad = validate(text, f);
   if (!bad.length) return { text, retried: true };

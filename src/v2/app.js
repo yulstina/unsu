@@ -74,7 +74,7 @@
     duo:{ hook:'좋아하는 마음만으로 충분할까?', cta:'우리 둘의 궁합 확인', title:'우리 둘 궁합', free:'궁합 점수, 부딪히는 지점', meta:'7장', price:'19,900원', img:'v2-duo', cat:'연애·재회', href:'#/r/duo' },
     life:{ hook:'나는 왜 늘 비슷한 선택을 할까?', cta:'내 평생 사주 펼치기', cta2:'평생 사주 전체 읽기', title:'타고난 내 운, 전부 펼치기', free:'타고난 기질 풀이 · 여덟 글자 하나씩', meta:'9장 · 대운 10개', price:'19,900원', img:'v2-life', cat:'나라는 사람', href:'#/r/life' },
     one:{ hook:'말 못 한 고민, 해도 될까 기다릴까?', cta:'고민 하나 풀어 보기', cta2:'시기까지 전부 읽기', title:'고민 하나, 시기까지 풀이', free:'되는 쪽인지 먼저', meta:'4장 · 질문마다', price:'2,900원', img:'v2-one', cat:'고민 하나', href:'#/r/one' },
-    dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'하루 1번 무료', img:'v2-dream', href:'#/chat/3' },
+    dream:{ title:'어젯밤 꿈, 야화에게 물어보기', free:'꿈의 흐름과 길흉', meta:'', price:'야화에게 하루 1번 무료', img:'v2-dream', href:'#/chat/3' },
     lucky:{ title:'오늘 내 사주의 행운 숫자', free:'숫자 3개와 고른 이유', price:'무료', img:'v2-joa', href:'#/lucky' },
     reunion:{ title:'재회 궁합 · 다시 이어질 수 있을까', free:'다시 당겨지는 해 · 피할 해', price:'무료', img:'v2-dory', href:'#/r/reunion' },
     tojeong:{ title:'2027 토정비결', free:'내 괘 · 상·하반기 · 12달 한 줄', price:'무료', img:'v2-neuru', href:'#/tj' },
@@ -509,7 +509,7 @@
           (r && !c.cute && !FL[c.rec] ? '<p class="tiny fnote">' + rp.title + ' · 무료로 먼저: ' + rp.free + '</p>' : '') + '</section>';
       })() +
       '<section class="sec" style="padding-top:24px">' + h2(josa(c.name, '이', '가') + ' 보는 풀이') + items +
-        (c.id !== 'unijoa' ? '<a class="row dash" style="margin-top:22px" href="#/chat/' + i + '"><span class="t"><b>' + josa(c.short, '에게', '에게') + ' 직접 물어보기</b><small>하루 1번 무료</small></span><em>물어보기</em></a>' : '') +
+        (c.id !== 'unijoa' ? '<a class="row dash" style="margin-top:22px" href="#/chat/' + i + '"><span class="t"><b>' + josa(c.short, '에게', '에게') + ' 직접 물어보기</b><small>' + c.short + '에게 하루 1번 무료</small></span><em>물어보기</em></a>' : '') +
       '</section><div style="height:30px"></div></div>';
   };
 
@@ -624,19 +624,42 @@
     { k:'thing', t:'물건·음식', e:'🎁', q:['선물을 받은 꿈','신발을 잃어버린 꿈','밥을 배불리 먹은 꿈','거울이 깨지는 꿈','열쇠를 받은 꿈'] }
   ];
   var CHAT = { who:0, log:{}, dc:'animal' };
-  function chatLeft(){ var c = ls('v2_chat') || {}; return c.day === today() ? Math.max(0, 1 - (c.n || 0)) : 1; }
-  function chatUse(){ var c = ls('v2_chat') || {}; if (c.day !== today()) c = { day:today(), n:0 }; c.n++; ls('v2_chat', c); }
+  /* 2026-12-12 22:24 소율: 무료는 캐릭터(분야)마다 하루 1번씩. 두 번째부터는 잠긴 답 + 결제(고민 하나 2,900 주문에 질문을 담음) */
+  function chatBy(){ var c = ls('v2_chat') || {}; return c.day === today() && c.by ? c.by : {}; }
+  function chatLeft(i){ var c = CAST[i == null ? CHAT.who : i]; return chatBy()[c.id] ? 0 : 1; }
+  function chatUse(i){ var c = ls('v2_chat') || {}; if (c.day !== today() || !c.by) c = { day:today(), by:{} }; var id = CAST[i].id; c.by[id] = (c.by[id] || 0) + 1; ls('v2_chat', c); }
+  function chatPill(i){ var f = $app.querySelector('.freepill'); if (f && CHAT.who === i){ f.classList.add('off'); f.innerHTML = esc(CAST[i].short) + ' 무료 <b>0</b>번'; }
+    var x = $app.querySelector('[data-who="' + i + '"] .frb'); if (x) x.remove(); }
+  /* 두 번째 질문에 캐릭터가 먼저 하는 말(말투는 캐릭터마다) */
+  var QLOCK_SAY = [
+    ['오늘 펼쳐 둔 첫 장은 이미 읽어 드렸어요. 그런데 이 질문… 당신 여덟 글자 속에 답이 벌써 반짝이고 있어요.', '되는 쪽인지, 언제 움직여야 하는지까지 한 장씩 적어 둘게요. 아래에서 펼쳐요.'],
+    ['오늘 그대 몫의 첫 물음은 이미 풀어 주었소. 허나 이 물음엔 실 하나가 더 얽혀 있구려.', '매듭이 어느 쪽으로 풀리는지, 언제 당겨야 하는지 적어 두겠소. 아래를 보시오.'],
+    ['오늘 공짜 질문은 아까 썼잖아. 근데 이 질문, 답 벌써 보여.', '되는지 안 되는지, 언제 움직여야 돈이 붙는지까지 정리해 줄게. 아래 열어 봐.'],
+    ['후후… 오늘 거울은 한 번 이미 비춰 드렸죠. 그런데 이 꿈… 그냥 보내기엔 아까운 얼굴이에요.', '얼굴 두 개는 보여 드릴게요. 언제 현실에 닿는지는… 거울 속에 적어 둘게요.'],
+    ['오늘 무료 질문은 아까 썼어요! 그래도 이 질문, 우니가 사주 펼쳐 놓고 벌써 들여다보고 있어요.', '답이랑 좋은 때까지 조아가 4장에 꼭꼭 적어 줄게요. 아래에서 열어 봐요!']];
+  /* 고민 하나 분야(ONE_CAT) 고르기: 질문 글자 먼저, 없으면 캐릭터 분야 */
+  function chatCat(q, i){
+    var R = [[6, /(아이|자녀|임신|출산|아들|딸|육아|부모님|엄마|아빠|가족)/], [1, /(연애|사랑|남친|여친|남자친구|여자친구|결혼|재회|썸|고백|이별|헤어|인연|그 사람|그사람)/], [5, /(시험|합격|공부|수능|자격증|면접|입시)/], [3, /(이사|집|부동산|매매|전세|월세|청약)/], [4, /(건강|병원|수술|우울|불안|마음|스트레스|잠)/], [0, /(돈|재물|주식|코인|투자|월급|이직|취업|퇴사|사업|창업|직장|회사|일)/], [2, /(친구|동료|상사|사람|관계|싸움|다툼)/]];
+    for (var k = 0; k < R.length; k++) if (R[k][1].test(q)) return R[k][0];
+    return [2, 1, 0, 4, 2][i] || 0;
+  }
+  function qlockCard(t){
+    var c = CAST[t.who];
+    return '<section class="qlock" style="--acc:var(--c-' + c.id + ')" aria-label="이 질문의 답 열기"><div class="dlock"><p class="qk"><small>이 질문의 답 · 4장</small>“' + esc(t.q.length > 46 ? t.q.slice(0, 46) + '…' : t.q) + '”</p><ol>' + FL.one.toc.map(function(x, k){ return '<li><span class="n">' + (k + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
+      pushHTML(t.who, 'cta') +
+      '<button type="button" class="btn dpay" data-qpay="' + t.who + '" data-qq="' + esc(t.q.slice(0, 80)) + '">이 질문 답 열기 · ' + wonS(V2P.one) + '</button><p class="tiny">한 번 결제 · 보관 코드로 언제든 다시 보기<br>' + josa(c.short, '에게', '에게') + ' 무료 질문은 내일 다시 1번 열려요</p></div></section>';
+  }
   /* 2026-12-09 소율: 물어보기 UIUX 전면 개편. 얼굴 아바타로 상대 고르기 → 상대 소개 카드 → 대화 → 추천 질문 → 입력 */
   V.chat = function(i){
     i = Math.max(0, Math.min(CAST.length - 1, +i || 0)); CHAT.who = i;
-    var c = CAST[i], me = getMe(), r = calc(me), N = callName(me), left = chatLeft();
+    var c = CAST[i], me = getMe(), r = calc(me), N = callName(me), left = chatLeft(i);
     var turns = CHAT.log[c.id] || [];
     var mine = r ? '<p class="ctx"><span class="dot" aria-hidden="true"></span>' + esc(N) + ' 사주(' + r.pillars.day.name + ' 일주)를 펼쳐 놓고 답해요</p>'
       : '<a class="ctx link" href="#/birth?next=' + encodeURIComponent('chat/' + i) + '"><span class="dot" aria-hidden="true"></span>생년월일을 알려 주시면 내 사주로 답해요 ›</a>';
     return '<div class="scr chat2">' +
-      '<header class="chtop"><a class="chback" href="#/" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">오늘 무료 <b>' + left + '</b>번</span></header>' +
+      '<header class="chtop"><a class="chback" href="#/" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>물어보기</h1><span class="freepill' + (left ? '' : ' off') + '">' + esc(c.short) + ' 무료 <b>' + left + '</b>번</span></header>' +
       '<div class="who2" role="tablist" aria-label="물어볼 상대">' + CAST.map(function(x, j){
-        return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span></button>'; }).join('') + '</div>' +
+        return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span>' + (chatLeft(j) ? '<i class="frb">무료</i>' : '') + '</button>'; }).join('') + '</div>' +
       '<section class="chcard" style="--acc:var(--c-' + c.id + ')">' + img(c.img, '', 'object-position:' + (c.pos || '50% 30%')) + '<span class="fav big' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><span class="t"><b>' + c.name + '</b><small>' + c.epi + '</small><span class="tags">' +
         c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
       '<div class="log2" id="log">' + mine +
@@ -658,7 +681,7 @@
     var c = CAST[t.who], sh = t.wait ? 0 : t.shown == null ? t.a.length : t.shown, done = !t.wait && sh >= t.a.length;
     var ans = t.wait ? DOTS : t.a.slice(0, sh).map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('') + (done ? '' : DOTS);
     var p = PROD[c.rec];
-    var rec = done && t.dream ? dreamCard(t) : done && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span></a>' : '';
+    var rec = done && t.dream ? dreamCard(t) : done && t.lock ? qlockCard(t) : done && t.rec ? '<a class="rec" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span></a>' : '';
     return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
   }
   /* 2026-12-12 소율: 답은 '…' → 한 문단씩 글씨가 써지며 말풍선이 늘어나고, 다음 말풍선 전에 다시 '…' */
@@ -709,6 +732,9 @@
     $app.querySelectorAll('[data-dpay]').forEach(function(b){ b.onclick = function(){
       var qq = '꿈 · ' + b.dataset.dpay; track('view_paywall', { item:'dream' });
       sheetOpen('one', { title:'야화의 꿈 풀이', lead:'“' + esc(b.dataset.dpay.slice(0, 60)) + (b.dataset.dpay.length > 60 ? '…' : '') + '”<br>', cast:3, q:qq, cat:4 }); }; });
+    $app.querySelectorAll('[data-qpay]').forEach(function(b){ b.onclick = function(){
+      var ci = +b.dataset.qpay, qq = b.dataset.qq; track('view_paywall', { item:'chat_q', who:CAST[ci].id });
+      sheetOpen('one', { title:josa(CAST[ci].short, '이', '가') + ' 풀어 주는 이 질문', lead:'“' + esc(qq.slice(0, 60)) + (qq.length > 60 ? '…' : '') + '”<br>', cast:ci, q:qq, cat:chatCat(qq, ci), pname:'이 질문 풀이 하나', psub:'4장 · 되는 쪽 · 움직일 때 · 할 일' }); }; });
   }
   function nearBottom(){ return window.innerHeight + window.scrollY >= document.body.scrollHeight - 160; }
   function playTurn(t, ti){
@@ -763,8 +789,17 @@
       if (window.TXT && TXT.junk(q)){ toast('알아볼 수 있는 문장으로 적어 주세요'); return; }
       if (q.length > CQ_MAX) q = q.slice(0, CQ_MAX);
       document.getElementById('cq').value = '';
-      if (!chatLeft()){ arr.push({ who:i, q:q, a:['오늘 무료 질문은 다 쓰셨어요. 자정에 다시 열려요.', '더 깊이 궁금하다면 아래 풀이를 먼저 무료로 보세요. 리포트를 사면 질문 3번이 같이 들어 있어요.'], rec:true }); route(); scrollLog(); return; }
-      var me = getMe(), t = { who:i, q:q, wait:true }; arr.push(t); route(); scrollLog();
+      var me = getMe(), t = { who:i, q:q, wait:true }; arr.push(t);
+      if (!chatLeft(i)){
+        /* 두 번째부터: AI를 부르지 않고 잠긴 답. 야화는 꿈 얼굴 두 개(무료)까지 보여 주고 잠금 */
+        if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
+        if (!t.dream) t.lock = true;
+        t.a = QLOCK_SAY[i] || QLOCK_SAY[4]; track('view_paywall', { item:'chat2', who:c.id });
+        route(); scrollLog();
+        setTimeout(function(){ t.wait = false; t.shown = 0; var ti = arr.indexOf(t), b = $app.querySelector('.turn[data-ti="' + ti + '"]'); if (b){ b.outerHTML = renderTurn(t, ti); playTurn(t, ti); } else t.shown = t.a.length; }, 900);
+        return;
+      }
+      route(); scrollLog();
       if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
       var hist = arr.filter(function(x){ return x !== t && !x.wait && x.a; }).slice(-2).map(function(x){ return { q:x.q, a:x.a.join('\n\n') }; });
       fetch('/api/chat', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ q:q, topic:c.topic, who:c.id, name:me.name || '', hist:hist,
@@ -775,7 +810,7 @@
           else if (j && j.error === 'personal_info'){ t.a = ['전화번호나 주민번호 같은 건 빼고 다시 적어 주세요.']; }
           else if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
           else if (!j || !j.answer){ t.a = ['지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.']; }
-          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(); }
+          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)).slice(0, 6); t.rec = true; chatUse(i); chatPill(i); }
         })
         .catch(function(){ t.a = ['연결이 잠깐 끊겼어요. 다시 보내 주세요.']; })
         .then(function(){ if (!t.rec) t.dream = null; t.wait = false; t.shown = 0;
@@ -930,6 +965,7 @@
       '<section class="sec">' + h2('한 해 처방') +
         '<div class="trip"><span>지니면 좋은 색<br><b>' + E.color.split(',')[0] + '</b></span><span>방향<br><b>' + E.dir + '</b></span><span>하면 좋은 일<br><b>' + E.act.split(',')[0] + '</b></span></div>' +
         '<button type="button" class="btn ghost shr" data-act="share">내 토정비결 공유하기</button></section>' +
+      magoBox('tj') +
       '<section class="papercard" style="margin-top:22px"><small>내 여덟 글자로 본 2027년이 궁금하다면</small><b>토정비결은 괘로, 신년 사주는 내 사주로 봐요.<br>둘을 같이 보면 더 또렷해요.</b><a class="btn ink" href="#/r/y2027?s=1">느루 따라가기 · 신년 사주 무료</a></section>' +
       '<p class="note pad" style="margin-top:18px">토정비결은 음력 생년월일과 그해 간지로 괘를 짓는 전통 풀이예요. 풀이 글은 우니조아가 새로 썼고, 재미로 보는 참고용이에요.</p>' +
       '<div style="height:30px"></div></div>';
@@ -1122,11 +1158,11 @@
   }
   function sheetOpen(k, o){
     var P = plans(k); o = o || {}; if (!P.length && !o.q){ go('#/rep/' + k); return; }
-    if (o.q) P = (P.length ? P : [{ id:'one', price:V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:'이 꿈 풀이 하나', sub:'4장 · 맞아떨어지는 때 · 대처법' }; });
+    if (o.q) P = (P.length ? P : [{ id:'one', price:V2P.one }]).map(function(p){ return { id:p.id, price:p.price, name:o.pname || '이 꿈 풀이 하나', sub:o.psub || '4장 · 맞아떨어지는 때 · 대처법' }; });
     var sel = P[0].id, el = document.createElement('div'), CI = o.cast != null ? o.cast : (FL[k] || FL_DUO).cast;
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
-      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p><h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
+      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
       '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (FL[k] || FL_DUO).toc.length + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
@@ -1206,7 +1242,7 @@
         : '<p class="vault">보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서도 이 코드로 다시 열 수 있어요. 꼭 적어 두세요.</span></p>') : '') + '</section>' + elBars(r);
     var mc = k === 'y2027' || k === 'money' ? '<div class="sec" style="padding:8px 0 0">' + monthChart(r) + '</div>' : '';
     var body;
-    if (!D || D.wait) body = '<section class="sec"><div class="mread"><h1>' + c.short + '이 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 30초쯤 걸려요.</p></div></section>';
+    if (!D || D.wait) body = '<section class="sec"><div class="mread repwait"><h1>' + josa(c.short, '이', '가') + ' 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><ul>' + F.toc.slice(0, 4).map(function(t, i){ return '<li style="animation-delay:' + (.6 + i * 4) + 's">' + (i + 1) + '장 · ' + esc(t) + '</li>'; }).join('') + '</ul><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 20~40초쯤 걸려요. 다 쓰면 저장해 두니, 다음부터는 바로 열려요. 이 화면을 닫아도 결제는 그대로예요.</p></div></section>';
     else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="repretry">다시 불러오기</button></div></section>';
     else body = F.toc.map(function(t, i){ var ps = D.ch[i] || []; return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + ps.map(function(p){ return '<p>' + hl(esc(p)) + '</p>'; }).join('') + (i === (k === 'money' ? 2 : 1) && mc ? mc : '') + '</section>'; }).join('') +
       monthTodo(r) + nextRec(k) +
@@ -1252,8 +1288,16 @@
     var body = { code:ls('v2_vault'), key:k, birth:me, name:me.name || '' };
     if (ord) body.oid = ord.o;
     if (k === 'duo'){ var P = duoGet(); body.partner = P; body.pname = P && P.name; }
-    fetch('/api/report', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(j){
-      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', partner:'궁합 상대 생일을 다시 넣어 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+    /* 2026-12-12: 응답이 오래 걸리면(멈춘 것처럼 보임) 끊고, 서버 쪽 실패는 한 번 자동으로 다시 부른다 */
+    function call(n){
+      var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 170e3) : 0;
+      return fetch('/api/report', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal:ac ? ac.signal : undefined })
+        .then(function(r){ return r.json().catch(function(){ return { ok:false, err:'server' }; }); }, function(e){ return { ok:false, err:e && e.name === 'AbortError' ? 'timeout' : 'net' }; })
+        .then(function(j){ clearTimeout(tm); if (!(j && j.ok) && n < 1 && /^(ai|ai_format|server|net)$/.test(j && j.err)){ track('report_retry', { item:k, err:j.err }); return call(n + 1); } return j; });
+    }
+    call(0).then(function(j){
+      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', partner:'궁합 상대 생일을 다시 넣어 주세요.', timeout:'리포트를 쓰는 데 평소보다 오래 걸리고 있어요. 다시 불러오기를 눌러 주세요.', net:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      if (!(j && j.ok)) track('report_fail', { item:k, err:j && j.err });
     }).catch(function(){ REPC[RK] = { err:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }; }).then(function(){ if (location.hash.indexOf('#/rep/' + k) === 0) route(); });
   };
 
@@ -1498,6 +1542,80 @@
       return '<span class="col"><small>' + { hour:'시', day:'일', month:'월', year:'년' }[k] + '</small>' + cell(p && p.sh, p && p.sEl) + cell(p && p.bh, p && p.bEl) + '</span>';
     }).join('') + '</div>';
   }
+  /* ---------------- 2026-12-12 소율: 캐릭터마다 결제 앞 한마디 (무료 끝 cut · 결제 버튼 위 cta · 결제 시트 sheet) ----------------
+     말투는 캐릭터 그대로(천계신녀 해요체 · 적사도령 하오체 · 느루 반말 · 야화 구미호 · 우니조아 다정).
+     지키는 선: 거짓 기한('이 창이 사라지면'), 결제로 운명이 바뀐다는 말, 겁주기는 쓰지 않는다. 기한은 진짜(출시가 1/31)만 */
+  var PUSH = [
+    { cut:['여기까지가 별가루가 비춘 첫 장이에요. 나머지 장에 당신 흐름이 바뀌는 때가 적혀 있어요.', '당신의 기회는 오는 해가 정해져 있어요. 그해를 알고 싶다면 다음 장을 펼쳐요.', '같은 자리를 맴도는 이유, 다음 장에 적어 두었어요.'],
+      cta:['흐름을 바꿀 때를 알고 싶다면, 지금 펼쳐요.', '기회를 붙잡고 싶다면, 그해부터 알아야 해요.', '천 년을 이어 온 당신의 운, 끝까지 읽어 드릴게요.'],
+      sheet:['여덟 글자 전부, 하나도 빼지 않고 읽어 드릴게요.', '펼치는 순간부터 끝까지 제가 곁에서 읽어 드려요.'] },
+    { cut:['실은 여기까지만 보여 주겠소. 매듭이 어디서 풀리는지는 다음 장에 있소.', '그 사람과의 실, 당길 때와 놓을 때가 따로 있소.', '인연이 오는 해를 모르면, 와도 스쳐 지나가오.'],
+      cta:['그 인연을 붙잡고 싶다면, 매듭 짓는 법을 끝까지 보시오.', '더는 엇갈리고 싶지 않다면, 펼치시오.', '붉은 실 끝에 누가 있는지, 이제 보여 드리리다.'],
+      sheet:['매듭은 내가 지어 두겠소. 그대는 펼치기만 하시오.', '끝까지 읽으면 실이 어디로 이어지는지 보이오.'] },
+    { cut:['여기까지가 공짜야. 돈 들어오는 달은 다음 장에 있어.', '돈 새는 구멍, 계속 그대로 둘 거야?', '네 그릇 크기는 알았지? 언제 채워지는지는 따로야.'],
+      cta:['돈 붙는 때를 잡고 싶으면, 열어.', '더는 통장 보고 한숨 쉬고 싶지 않으면, 지금 봐.', '기회 오는 달 모르고 지나가면 그게 손해야. 열어 봐.'],
+      sheet:['달마다 할 일까지 다 적어 놨어.', '읽고 나면 뭘 해야 할지 딱 보여.'] },
+    { cut:['후후… 꿈은 여기까지만 비춰 줄게요.', '이 꿈이 맞아떨어지는 날이 있어요… 언제인지는 거울 속에.', '당신, 이 꿈이 왜 찾아왔는지 궁금하지 않아요…?'],
+      cta:['거울을 마저 닦아 볼까요… 당신 꿈의 끝이 보여요.', '후후… 알고 싶으면, 펼쳐요.', '같은 꿈에 또 휘둘리고 싶지 않다면… 지금이에요.'],
+      sheet:['거울 속 이야기, 하나도 빼지 않고 들려줄게요…', '펼치면 당신 꿈의 뜻이 끝까지 보여요… 후후.'] },
+    { cut:['여기까지가 무료예요! 진짜 중요한 건 다음 장에 있어요.', '우니가 숨겨 둔 페이지가 아직 남았어요.', '조아가 접어 둔 장, 펼쳐 볼래요?'],
+      cta:['오늘의 행운을 진짜로 붙잡고 싶다면, 열어 봐요!', '궁금한 거 참지 말아요. 지금 펼쳐요!', '끝까지 보면 조아가 다 알려 줄게요.'],
+      sheet:['끝까지 같이 봐요!', '보관 코드로 언제든 다시 볼 수 있어요.'] }];
+  function pushLine(ci, sit){ var L = (PUSH[ci] || PUSH[4])[sit]; return L[SHARE.seedHash(today() + '|' + ci + sit + location.hash) % L.length]; }
+  function pushHTML(ci, sit){ var c = CAST[ci] || CAST[4]; return '<div class="push p-' + sit + '" style="--acc:var(--c-' + c.id + ')">' + av(c) + '<p><small>' + esc(c.short) + '</small>' + esc(pushLine(ci, sit)) + '</p></div>'; }
+
+  /* ---------------- 이벤트 캐릭터 '마고할매' (이름은 제안) — 토정비결 · 평생 사주 ----------------
+     인트로: 촛불 · 향 연기 속에서 할매가 나와 대사를 친다(탭하면 다음 줄). 하루 한 번(v2_mago {key:날짜}), 언제든 건너뛰기.
+     말투는 거칠고 세게, 그래도 거짓 기한·협박은 없다. 그림이 오기 전엔 麻姑 엠블럼 → 그림이 오면 MG_IMG = true */
+  var MG_IMG = false;
+  function mgAv(big){ return '<span class="av mgav' + (big ? ' big' : '') + '">' + (MG_IMG ? img('v2-face-mago', '') : '<b aria-hidden="true">麻姑</b>') + '</span>'; }
+  function magoLines(key, me, r){
+    var nb = bare(callName(me), '야'), I = ILGAN[r.pillars.day.stem], P = ['year', 'month', 'day', 'hour'].map(function(k){ return r.pillars[k] ? r.pillars[k].hanja : ''; }).filter(Boolean);
+    if (key === 'tj'){ var T = tjCalc(r), S = TJ_SANG[T.sang], ord = T.months.slice().sort(function(a, b){ return b.sc - a.sc; });
+      return [{ t:'그래, 들어왔냐. 잘 왔다.' }, { t:nb + ', 2027년 괘를 뽑아 왔다.', big:T.no + '괘', fx:1 }, { t:'“' + S.head + '”… 이게 네 2027년이다.' },
+        { t:'좋은 달이 셋, 조심할 달이 둘이다. 하나는 ' + ord[0].m + '월이고.', big:mask('○월') + ' · ' + mask('○월'), fx:1 }, { t:'나머지는 지금 펼쳐 주마. 눈 크게 뜨고 끝까지 봐라.', end:'펼쳐 봐요' }]; }
+    return [{ t:'그래, 들어왔냐. 잘 왔다.' }, { t:nb + ', 여덟 글자를 들고 왔구먼. 어디 보자.', big:P.join(' '), fx:1 }, { t:I.t + '… ' + I.img + '로구나. ' + I.kw[0] + ', ' + I.kw[1] + '. 맞지?' },
+      { t:'네 인생에 문이 크게 한 번 열리는 해가 있다.', big:mask('○○세'), fx:1 }, { t:'그걸 모르고 지나가면 또 같은 자리를 맴돈다. 끝까지 따라와라.', end:'따라가기' }];
+  }
+  function showMago(key, cb){
+    var me = getMe(), r = calc(me); if (!r) return false;
+    var S = ls('v2_mago') || {}; if (S[key] === today() || document.querySelector('.mgov')) return false;
+    S[key] = today(); ls('v2_mago', S);
+    var L = magoLines(key, me, r), i = -1, el = document.createElement('div'), done = false;
+    el.className = 'mgov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마고할매');
+    var smoke = ''; for (var k = 0; k < 6; k++) smoke += '<i style="left:' + (18 + k * 13) + '%;--d:' + (k * .9).toFixed(1) + 's"></i>';
+    el.innerHTML = '<div class="mgbg" aria-hidden="true"><span class="smk">' + smoke + '</span><span class="cdl l"><i></i></span><span class="cdl r"><i></i></span></div>' +
+      '<button type="button" class="mgskip">건너뛰기</button>' +
+      '<div class="mgfig">' + (MG_IMG ? img('v2-mago', '마고할매') : mgAv(1)) + '</div><div class="mgbig" aria-live="polite"></div>' +
+      '<div class="mgbox"><small>마고할매</small><p class="mgt" aria-live="polite"></p><span class="mgnext" aria-hidden="true">▼</span><button type="button" class="btn mgend" hidden></button></div>';
+    document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_intro', { item:key });
+    var tp = el.querySelector('.mgt'), bg = el.querySelector('.mgbig'), endb = el.querySelector('.mgend'), typing = null;
+    function close(){ if (done) return; done = true; clearInterval(typing); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450); if (cb) cb(); }
+    function next(){
+      if (typing){ clearInterval(typing); typing = null; tp.textContent = L[i].t; if (L[i].end) showEnd(); return; }
+      if (i >= L.length - 1) return; i++; var o = L[i], n = 0;
+      bg.innerHTML = o.big ? '<b>' + o.big + '</b>' : ''; bg.classList.toggle('on', !!o.big);
+      if (o.fx && !RM){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); buzz([30, 40, 30]); }
+      endb.hidden = true; el.classList.toggle('last', !!o.end);
+      if (RM){ tp.textContent = o.t; if (o.end) showEnd(); return; }
+      tp.textContent = ''; typing = setInterval(function(){ n++; tp.textContent = o.t.slice(0, n); if (n >= o.t.length){ clearInterval(typing); typing = null; if (o.end) showEnd(); } }, 42);
+    }
+    function showEnd(){ endb.textContent = L[i].end; endb.hidden = false; endb.focus(); }
+    el.addEventListener('click', function(e){ if (e.target.closest('.mgskip') || e.target.closest('.mgend')) return; next(); });
+    el.querySelector('.mgskip').onclick = close; endb.onclick = close;
+    el.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); else if (e.key === 'Enter' || e.key === ' '){ if (!e.target.closest('button')){ e.preventDefault(); next(); } } });
+    setTimeout(next, RM ? 0 : 700); return true;
+  }
+  /* 할매 결제 상자: 토정비결 끝(→ 2027 신년 사주) · 평생 사주 무료 끝 */
+  function magoBox(key){
+    var tj = key === 'tj';
+    var L = tj ? ['괘는 한 해에 부는 바람이다. 그 바람에 네 돈이, 네 사람이 언제 움직이는지는 네 여덟 글자를 봐야 안다.', '돈 붙는 달, 사람 조심할 달, 이직 볼 달. 2027년 신년 사주에 다 짚어 놨다.']
+      : ['여기서 멈추면 네가 왜 늘 같은 선택을 하는지 끝내 모른다.', '대운 열 개, 문이 열리는 해, 맞는 일, 맞는 사람. 내가 하나도 빼놓지 않고 짚어 놨다.'];
+    var dl = tj && V2_LAUNCH ? '<p class="mgdl">출시가는 1월 31일까지다. 2월부터는 ' + won(V2P.after) + '이다.</p>' : '';
+    return '<section class="mgcard"><div class="mghd">' + mgAv() + '<span><small>오늘의 이벤트</small><b>마고할매가 왔다</b></span></div>' +
+      L.map(function(t){ return '<p class="mgl">' + esc(t) + '</p>'; }).join('') + '<p class="mgl hot">' + (tj ? '볼 테냐, 말 테냐.' : '볼 테냐?') + '</p>' + dl +
+      (tj ? '<button type="button" class="btn mgbuy" data-mgbuy="y2027">2027 신년 사주 열기 · ' + won(priceOf('y2027')) + '</button><a class="mgfree" href="#/r/y2027?s=1">무료 풀이 먼저 보기</a>' : '') + '</section>';
+  }
   V.flow = function(key, s){
     var F = FL[key], me = getMe(), r = calc(me), c = CAST[F.cast], A = fAns(key), n = esc(callName(me)), H = '#/r/' + key + '?s=';
     s = Math.max(0, Math.min(6, +s || 0));
@@ -1544,8 +1662,8 @@
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' + rankHTML(key, r) +
         F.half(r, m).filter(function(h){ return !(r && /돈이 들어오는 달|돈이 되는 일|맞는 일 1|가장 좋은 달|그 사람의 띠/.test(h[0])); }).map(function(h){ var op = h[2] || (key !== 'one' && owned(key)); return '<div class="hrow' + (op ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (op ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : op ? '열림' : '🔒') + '</em></div>'; }).join('') +
         (key !== 'one' && owned(key) ? '<a class="btn" href="#/rep/' + key + '">풀이 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML(key) +
-        '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
+        '<div class="freecut"><span>여기까지 무료</span></div>' + (key === 'life' ? magoBox('life') : pushHTML(F.cast, 'cut')) + '<p class="pitch">' + (PITCH[key] || '') + '</p>' + peekHTML(key, r, n, R.v[0]) + cutHTML(key) + dealHTML(key) +
+        pushHTML(F.cast, 'cta') + '<a class="btn" href="#" data-act="buy">' + (PROD[key].cta2 || '나머지 전부 읽기') + ' · ' + won(priceOf(key)) + '</a>' +
         '') +
         (key === 'one' && oneOrders().length ? '<a class="row" style="margin-top:18px" href="#/my"><span class="t"><b>지난 고민 풀이 ' + oneOrders().length + '개</b><small>보관함에서 다시 읽기</small></span><em>보기</em></a>' : '') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '1"><span class="t"><b>다른 질문으로 다시 보기</b><small>질문 3개부터 다시</small></span><em>다시</em></a>' +
@@ -1940,8 +2058,8 @@
       '<section class="mhalf"><h2>절반만 열어 둘게요</h2>' +
         [['서로를 채워 주는 기운', EL_K[weakEl(r)] + ' · ' + EL_K[weakEl(pr)], 1], ['두 사람이 가까워지는 해', '0000년'], ['자주 부딪히는 달', '○○월'], ['다툼이 생기는 말버릇', '○○○○○'], ['오래 가려면 지킬 것 하나', '○○○○ ○○']].map(function(h){ return '<div class="hrow' + (h[2] ? ' open' : '') + '"><small>' + h[0] + '</small><b>' + (h[2] ? h[1] : mask(h[1])) + '</b><em>' + (h[2] ? '무료' : '🔒') + '</em></div>'; }).join('') +
         (owned('duo') ? '<a class="btn" href="#/rep/duo">리포트 전체 읽기' + ARR + '</a>' :
-        '<div class="freecut"><span>여기까지 무료</span></div>' + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML('duo') +
-        '<a class="btn" href="#" data-act="buy">우리 둘의 궁합 전체 보기 · ' + won(V2P.rep) + '</a>') +
+        '<div class="freecut"><span>여기까지 무료</span></div>' + pushHTML(1, 'cut') + '<p class="pitch">' + PITCH.duo + '</p>' + peekHTML('duo', r, na, { pr:pr, nb:nb, s:R.s }) + cutHTML('duo') + dealHTML('duo') +
+        pushHTML(1, 'cta') + '<a class="btn" href="#" data-act="buy">우리 둘의 궁합 전체 보기 · ' + won(V2P.rep) + '</a>') +
         '<a class="row dash" style="margin-top:18px" href="' + H + '0"><span class="t"><b>다른 사람과 다시 보기</b><small>생일만 바꾸면 돼요</small></span><em>다시</em></a></section></div>';
   };
   V.duo.bind = function(s){
@@ -1999,7 +2117,7 @@
   MO.init = function(){
     var ticking = false;
     function onScroll(){ if (ticking) return; ticking = true; requestAnimationFrame(function(){ ticking = false; var y = window.scrollY || 0;
-      document.body.classList.toggle('scrolled', y > 24); if (!RM) document.documentElement.style.setProperty('--sy', Math.min(y, 700)); }); }
+      var sc = y > 24; if (sc !== document.body.classList.contains('scrolled')) document.body.classList.toggle('scrolled', sc); }); }
     window.addEventListener('scroll', onScroll, { passive:true });
     document.addEventListener('pointerdown', function(e){
       var t = e.target.closest && e.target.closest('.btn,.dbtn,.pastin,.ftabs button,#tab a,.opt,.plan,.care a,.quick a');
@@ -2023,8 +2141,29 @@
       setTimeout(function(){ h.querySelectorAll('.wl').forEach(function(w){ w.classList.add('done'); }); }, 1400 + lines.length * 320);
     });
   };
+  /* 2026-12-12 '사이트가 멈추고 버벅인다' 피드백: 화면 밖 효과는 멈추고, 느린 폰은 가벼운 모드로 */
+  var PERF = { io:null };
+  function perfInit(){
+    var de = document.documentElement, saved = null; try { saved = localStorage.getItem('v2_perf'); } catch(e){}
+    var weak = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 3) || (navigator.connection && navigator.connection.saveData);
+    if (saved === 'lite' || weak) de.setAttribute('data-perf', 'lite');
+    if (saved || RM) return;
+    /* 처음 3초 동안 실제 프레임을 재서 30fps 밑이면 가벼운 모드로 바꾸고 기억한다 */
+    var n = 0, t0 = 0;
+    function f(t){ if (!t0) t0 = t; n++; if (t - t0 < 3000) return requestAnimationFrame(f);
+      var fps = n / ((t - t0) / 1000); try { localStorage.setItem('v2_perf', fps < 30 ? 'lite' : 'full'); } catch(e){}
+      if (fps < 30){ de.setAttribute('data-perf', 'lite'); track('perf_lite', { fps:Math.round(fps) }); } }
+    setTimeout(function(){ if (!document.hidden) requestAnimationFrame(f); }, 1200);
+    var st = 0; window.addEventListener('scroll', function(){ if (!de.classList.contains('scrl')) de.classList.add('scrl'); clearTimeout(st); st = setTimeout(function(){ de.classList.remove('scrl'); }, 160); }, { passive:true });
+  }
+  function perfWatch(){
+    if (!window.IntersectionObserver) return;
+    if (PERF.io) PERF.io.disconnect();
+    PERF.io = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('zz', !e.isIntersecting); }); }, { rootMargin:'120px 0px' });
+    $app.querySelectorAll('.scr>section,.scr>div,.sec>*,.cast>a,.follow>*').forEach(function(el){ PERF.io.observe(el); });
+  }
   MO.after = function(){
-    MO.tab(); MO.write(); MO.type();
+    MO.tab(); MO.write(); MO.type(); perfWatch();
     if (RM || !window.IntersectionObserver) return;
     if (MO.io) MO.io.disconnect();
     MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
@@ -2108,7 +2247,10 @@
     $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (bind) bind();
-    if (prev !== location.hash && (name === 'tj' || (name === 'r' && XQ[arg] && xqDone(arg)))) showLD(name === 'tj' ? 'tj' : arg);
+    if (prev !== location.hash && name === 'tj'){ if (!showMago('tj')) showLD('tj'); }
+    else if (prev !== location.hash && name === 'r' && XQ[arg] && xqDone(arg)) showLD(arg);
+    if (prev !== location.hash && name === 'r' && arg === 'life' && !+params.s) showMago('life');
+    var mgb = $app.querySelector('[data-mgbuy]'); if (mgb) mgb.onclick = function(){ track('mago_buy', { item:mgb.dataset.mgbuy }); sheetOpen(mgb.dataset.mgbuy, { cast:2, say:'할매가 짚어 둔 2027년, 느루가 달마다 풀어 줄게.' }); };
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
     bindCommon(); bindVideos(); bindCast(); payBar();
     var tv = name === '' ? 'view_home' : name === 'lucky' ? 'click_lucky' : name === 'birth' ? 'birth_start' : name === 'cat' ? 'select_report' : (name === 'r' && (+params.s === 6 || (arg === 'duo' && +params.s === 2))) ? 'view_free_result' : name === 'r' && !+params.s ? 'select_report' : null;
@@ -2202,6 +2344,7 @@
     }; });
     $app.querySelectorAll('.vault [data-act=copycode]').forEach(function(b){ b.onclick = function(){ var t = ls('v2_vault'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('보관 코드를 복사했어요'); }); }; });
   }
+  perfInit();
   window.addEventListener('hashchange', route);
   /* 구매 흐름 측정(GA4): index.html 에 GA4 측정 ID(meta name=wj-ga4)가 있으면 gtag 로, 없으면 dataLayer 에만 쌓는다 */
   function track(ev, p){
