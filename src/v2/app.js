@@ -148,7 +148,7 @@
   function josa(w, a, b){ return w + (bat(w) ? a : b); }
   function ls(k, v){ try { if (v === undefined){ var s = localStorage.getItem(k); return s == null ? null : JSON.parse(s); } localStorage.setItem(k, JSON.stringify(v)); } catch(e){ return null; } }
   function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  var IMGV = '?v=1213d';  /* 그림을 같은 이름으로 바꿨을 때 휴대폰에 남은 옛 그림을 다시 받게 한다. 그림 바꾸면 숫자도 바꿀 것 */
+  var IMGV = '?v=1213e';  /* 그림을 같은 이름으로 바꿨을 때 휴대폰에 남은 옛 그림을 다시 받게 한다. 그림 바꾸면 숫자도 바꿀 것 */
   function img(name, alt, style){ return name ? '<img src="' + IMG + name + '.webp' + IMGV + '" alt="' + esc(alt || '') + '" loading="lazy"' + (style ? ' style="' + style + '"' : '') + '>' : ''; }
   /* 2026-12-09 소율: 캐릭터 영상화. 영상은 소리 없이 반복, 화면 밖이면 멈춤, 동작 줄이기 설정·실패 시 정지 그림 */
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -338,13 +338,12 @@
     function gtile(q){ var c = CAST[q[5]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[2] + '</span><i aria-hidden="true">' + ico(q[1]) + '</i><b>' + q[3] + '</b><small>' + q[4] + '</small><em>보기' + ARR + '</em></a>'; }
     var ujoa = '<section class="sec ujsec" aria-labelledby="dh"><div class="ujhd"><span class="ujfaces" aria-hidden="true">' + img('v2-face-unijoa', '') + '</span><div><h2 class="h2" id="dh">우니 · 조아의 오늘</h2><p>' + (me ? '매일 자정에 새로 챙겨 둬요. 여기까지는 언제나 무료예요.' : '생일 없이도 바로 해 볼 수 있어요.') + '</p></div></div>' +
       (me ? '' : '<div class="taste"><a href="#/draw" class="tfan"><span class="fanmini ill" aria-hidden="true">' + img('v2-fan-trio', '') + '</span><span><b>부채 뽑기</b><small>부채 하나 고르면 오늘의 한마디</small></span><em>바로 뽑기' + ARR + '</em></a>' +
-        '<a href="#/star" class="tstar"><i aria-hidden="true">' + ico('star') + '</i><span><b>오늘의 별자리</b><small>내 별자리만 고르면 돼요</small></span><em>고르기' + ARR + '</em></a></div>') +
+        '</div>') +   /* 별자리는 하단 탭으로 옮김(12-13 밤) */
       '<div class="daily">' + uni + joa + '</div>' +
       '<div class="care">' +
         '<a href="#/charm" class="c1"><i aria-hidden="true">' + ico('charm') + '</i><b>오늘 부적 뽑기</b><small>조아가 · 색 · 방향 · 숫자</small></a>' +
         '<a href="#/rit" class="c2"><i aria-hidden="true">' + ico('sun') + '</i><b>오늘의 개운법</b><small>우니가 · 세 가지만 해 보기</small></a>' +
-        (me ? '<a href="#/draw" class="c3 cfan"><span class="fanmini ill" aria-hidden="true">' + img('v2-fan-trio', '') + '</span><b>오늘의 부채 뽑기</b><small>하루 한 번 · 오늘의 한마디</small></a>' +
-          '<a href="#/star" class="c4"><i aria-hidden="true">' + ico('star') + '</i><b>오늘의 별자리</b><small>별을 이어 보는 오늘</small></a>' : '') + '</div>' +
+        (me ? '<a href="#/draw" class="c3 cfan cwide"><span class="fanmini ill" aria-hidden="true">' + img('v2-fan-trio', '') + '</span><b>오늘의 부채 뽑기</b><small>하루 한 번 · 오늘의 한마디</small></a>' : '') + '</div>' +
       '<a class="row tdayrow" href="#/tarot/one"><span class="fav sm cute" aria-hidden="true">' + img('v2-face-joa', '') + '</span><span class="t"><b>우니·조아의 오늘의 카드 한 장</b><small>직접 섞고 뽑는 타로 · 생일 없이 · 하루 1번 무료</small></span><em>뽑기</em></a>' +
       (L ? '<a class="lockline" href="#/r/life?s=1"><span class="t"><small>천계신녀가 이어서 알려 드려요</small><b>이 숫자의 기운이 가장 크게 열리는 해는 ' + mask('0000년') + '이에요</b></span><span class="lk" aria-hidden="true">' + ARR + '</span></a>' : '') + '</section>';
     var follow = '<section class="followsec" aria-labelledby="fh"><div class="fhead"><h1 id="fh">오늘의 부름</h1><p>' + hi + '</p></div>' +
@@ -402,7 +401,7 @@
   function dust(n, seed){ var h = ''; for (var i = 0; i < n; i++){ var a = (i * 37 + (seed || 7)) % 100; h += '<i style="--x:' + a + '%;--d:' + (i * .45 % 5).toFixed(2) + 's;--t:' + (4 + i % 4) + 's;--s:' + (2 + i % 3) + 'px;--w:' + ((i % 2 ? -1 : 1) * (6 + i % 18)) + 'px"></i>'; } return '<span class="gdust" aria-hidden="true">' + h + '</span>'; }
   /* 2026-12-13 소율: 전생 거울 배경을 '전생의 문' 그림처럼 — 대리석 아치 회랑 너머 보름달 · 안개 낀 산 · 물에 비친 달빛.
      GPT 배경 그림(v2-past-bg.webp)이 오면 PAST_IMG=true 로 바꾸면 그림이 위에 깔린다. 그 전엔 SVG로 같은 구도를 그린다 */
-  var PAST_IMG = false;
+  var PAST_IMG = true;
   function pastBG(){
     return '<div class="pastbg" aria-hidden="true">' + (PAST_IMG ? img('v2-past-bg', '') : '') +
       '<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><defs>' +
@@ -1069,7 +1068,7 @@
           tOrders().map(function(o){ return '<a class="row" href="#/tarot/rep?o=' + o.o + '"><span class="t"><b>세 장 타로 · “' + esc(o.q || '내 고민') + '”</b><small>5장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>' + (/^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이 · “' + esc(o.q.slice(4)) : '고민 하나 · “' + esc(o.q || '내 고민')) + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
-        : '<div class="soonbox" style="margin:0">아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
+        : '<div class="soonbox mtyv" style="margin:0">' + img('empty-vault', '') + '아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
       '<section class="sec">' + h2('보관 코드로 찾기') + '<div class="form" style="padding:0"><div><label for="code">보관 코드</label><input id="code" placeholder="예: WJ-7K3Q-M2PA" autocapitalize="characters" maxlength="12"></div><p class="err" id="cerr" role="alert"></p><button class="btn ghost" type="button" data-act="code">리포트 찾기</button></div></section>' + myMore() + foot() + '</div>';
   };
   /* 2026-12-13 소율: 예전 앱에 있던 로그인 · 데이터 초기화 같은 '내 계정' 메뉴를 마이페이지로 모음.
@@ -1082,7 +1081,7 @@
     var pass = CAST.filter(function(c){ return passOn(c.id); });
     return '<section class="sec">' + h2('구매 내역') +
         (od.length ? '<ul class="mylist">' + od.slice(0, 20).map(function(o){ return '<li><span><b>' + esc(onm(o)) + '</b><small>' + dt(o.at) + '</small></span><em>' + (o.amount ? won(o.amount) : '') + '</em></li>'; }).join('') + '</ul>'
-          : '<p class="mynone">아직 결제한 내역이 없어요. 결제하면 날짜와 금액이 여기 남아요.</p>') +
+          : '<p class="mynone mtyo">' + img('empty-orders', '') + '아직 결제한 내역이 없어요. 결제하면 날짜와 금액이 여기 남아요.</p>') +
         (pass.length ? '<ul class="mylist pass">' + pass.map(function(c){ return '<li><span><b>' + esc(c.short) + ' 대화 이용권</b><small>' + passLeftTxt(c.id) + '</small></span><a href="#/chat/' + CAST.indexOf(c) + '">대화하기</a></li>'; }).join('') + '</ul>' : '') +
       '</section>' +
       '<section class="sec">' + h2('계정') +
@@ -1434,6 +1433,9 @@
   /* 2026-12-13 소율: 일러스트 다시보기 — 캐릭터 그림 · 풀이 표지 · 부채를 크게 다시 보고, 본 스토리 연출은 다시 재생 */
   var GAL = [
     ['수호자', CAST.map(function(c){ return [c.img, c.name, c.epi]; })],
+    ['캐릭터 장면', [['scene-reader-pillars', '천계신녀', '여덟 글자를 펼치다'], ['scene-reader-twist', '천계신녀', '그런데…'], ['scene-dory-thread', '적사도령', '실을 더듬다'], ['scene-dory-twist', '적사도령', '매듭이 당겨질 때'], ['scene-neuru-coins', '느루', '돈 길을 읽다'], ['scene-neuru-twist', '느루', '갈라지는 물길'],
+      ['scene-yahwa-mirror', '야화', '꿈을 비추다'], ['scene-yahwa-twist', '야화', '거울이 일렁일 때'], ['scene-unijoa-letter', '우니 · 조아', '편지 배달'], ['scene-unijoa-pouch', '우니 · 조아', '복주머니 열기'], ['v2-mago', '마고할매', '살풀이 할매'], ['scene-mago-event', '마고할매', '출몰'], ['v2-mirinae', '미리내', '은하수 까치']]],
+    ['읽는 중', [['load-reader', '천계신녀', '별가루를 비추는 중'], ['load-dory', '적사도령', '매듭을 짓는 중'], ['load-neuru', '느루', '엽전을 세는 중'], ['load-yahwa', '야화', '거울에 숨을 불어 넣는 중']]],
     ['천계신녀', [['v2-reader', '천계신녀', '금빛 별가루 그릇을 든 신녀'], ['v2-reader-scroll', '평생 사주', '별이 새겨진 두루마리'], ['v2-reader-letter', '고민 하나', '봉인한 편지를 건네는 손'], ['v2-reader-tarot', '타로', '달 문 아래 카드 한 장'], ['v2-reader-spread', '타로 스프레드', '원으로 펼친 카드'], ['v2-star-ld', '별자리', '열두 별자리 바퀴'], ['v2-reader-coins', '복', '그릇에 쏟아지는 엽전'], ['v2-reader-kite', '2027 양띠 해', '붉은 양 연을 날리는 밤']]],
     ['풀이 표지', [['v2-life', '평생 사주', '펼친 서책과 금빛 성도'], ['v2-one', '고민 하나', '금실로 묶은 한지 편지'], ['v2-love', '연애운', '한 가닥 붉은 인연'], ['v2-duo', '두 사람 궁합', '두 실이 만나는 매듭'], ['v2-money', '재물운', '비취 거북 인장과 엽전 물길'], ['v2-2027', '2027 신년운세', '새벽 산등성이와 원형 달력'], ['v2-dream', '꿈해몽', '달빛 누각과 야화의 꼬리']]],
     ['부채', [['v2-fan-red', '홍매 부채', '분홍 한지에 핀 붉은 매화'], ['v2-fan-jade', '비취 부채', '비취 한지와 금빛 보름달'], ['v2-fan-nacre', '자개 부채', '연보랏빛 한지와 자개 초승달']]]
@@ -2230,7 +2232,7 @@
   /* ---------------- 이벤트 캐릭터 '마고할매' (이름은 제안) — 토정비결 · 평생 사주 ----------------
      인트로: 촛불 · 향 연기 속에서 할매가 나와 대사를 친다(탭하면 다음 줄). 하루 한 번(v2_mago {key:날짜}), 언제든 건너뛰기.
      말투는 거칠고 세게, 그래도 거짓 기한·협박은 없다. 그림이 오기 전엔 麻姑 엠블럼 → 그림이 오면 MG_IMG = true */
-  var MG_IMG = false;
+  var MG_IMG = true;   /* 12-13 Sunburst 그림 도착 */
   /* 2026-12-13 소율: '할매가 있다는 걸 홈에도' — 마고할매 = 이벤트 할머니. 토정비결과 평생 사주에 하루 한 번 나와
      숨은 달 · 숨은 해를 짚어 주고, 가끔(닫으면 2~6일 뒤) 이벤트로 출몰한다. 홈엔 소개 카드로 */
   function magoHome(){
@@ -2532,7 +2534,7 @@
   }
   function conDur(z){ var C = ZCON[ZOD.indexOf(z)] || ZCON[3]; return Math.max(.35 + C.s.length * .12, .5 + C.l.length * .16) + .5; }
   /* 별자리 안내 캐릭터 '미리내'(은하수 까치, 이름은 제안). GPT 그림이 오기 전까지는 금빛 엠블럼으로 둔다 → 그림이 오면 MR_IMG = true */
-  var MR_IMG = false;
+  var MR_IMG = true;
   function mrAv(big){ return '<span class="av mrav' + (big ? ' big' : '') + '">' + (MR_IMG ? img('v2-face-mirinae', '') : '<b aria-hidden="true">鵲</b>') + '</span>'; }
   V.star = function(zi, wait){
     var me = getMe(), r = calc(me), mine = r ? zOf(r.solar.m, r.solar.d) : null, z = zi != null && ZOD[+zi] ? ZOD[+zi] : mine || ZOD[3], T = zToday(z), dl = conDur(z);
@@ -2687,13 +2689,13 @@
   var LDT = {
     career:[2, ['네 여덟 글자에서 직장 자리부터 찾는 중이야', '재주 자리, 돈 자리… 하나씩 짚고 있어', '앞으로 5년, 움직일 해를 고르는 중']],
     reunion:[1, ['끊긴 실의 끝을 더듬는 중이오', '배우자 자리와 해마다 드는 글자를 맞대 보고 있소', '다시 당겨지는 해를 고르는 중이오']],
-    child:[0, ['태어난 시간의 기둥을 밝히는 중이에요', '자녀 자리에 별가루를 비추고 있어요', '앞으로 5년, 밝아지는 해를 고르는 중이에요'], 'v2-reader-scroll'],
+    child:[0, ['태어난 시간의 기둥을 밝히는 중이에요', '자녀 자리에 별가루를 비추고 있어요', '앞으로 5년, 밝아지는 해를 고르는 중이에요']],
     tj:[2, ['생년월일로 2027년 괘를 뽑는 중이야', '상괘 · 중괘 · 하괘를 맞추고 있어', '열두 달 괘풀이를 펼치는 중']]
   };
   function showLD(key, cb){
     var L = LDT[key]; if (!L || RM || document.querySelector('.ld')){ if (cb) cb(); return; }
     var c = CAST[L[0]], el = document.createElement('div');
-    el.className = 'ld'; c = L[2] ? { id:c.id, short:c.short, img:L[2], pos:'50% 30%' } : c; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
+    el.className = 'ld'; var LIMG = { reader:'load-reader', dory:'load-dory', neuru:'load-neuru', yahwa:'load-yahwa' }; c = { id:c.id, short:c.short, img:L[2] || LIMG[c.id] || c.img, pos:'50% 30%' };   /* 12-13 Sunburst 로딩 그림 */ el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
     el.innerHTML = '<div class="ldimg">' + img(c.img, '', 'object-position:' + c.pos) + '</div><div class="ldtx"><small>' + c.short + '</small>' +
       L[1].map(function(t, i){ return '<p style="--i:' + i + '">' + esc(t) + '</p>'; }).join('') + '<span class="ldbar"><i></i></span></div>';
     document.body.appendChild(el);
@@ -2729,7 +2731,9 @@
       '<g class="pkb" transform="translate(' + pk[0].toFixed(1) + ' ' + (pk[1] - 16).toFixed(1) + ')"><rect x="-44" y="-22" width="88" height="22" rx="11"/><text y="-6.5" text-anchor="middle">최고점 <tspan class="cnt" data-to="' + pts[mx].v + '">' + pts[mx].v + '</tspan>점</text></g></svg>';
   }
   function storyOK(key){ var S = ls('v2_story') || {}; return S[key] !== today(); }
-  var STORY_IMG = { life:'v2-reader-scroll', one:'v2-reader-letter' }; /* 천계신녀 장면 그림(12-13) */
+  var STORY_IMG = { one:'v2-reader-letter' }; /* 상품별로 꼭 맞는 그림이 있으면 우선 */
+  /* 12-13 Sunburst 장면(소율): 캐릭터마다 첫 장면 · '그런데…' 반전 장면. 반전(tw · stamp · lock)에서 그림이 바뀐다 */
+  var STORY_SCENE = { reader:['scene-reader-pillars', 'scene-reader-twist'], dory:['scene-dory-thread', 'scene-dory-twist'], neuru:['scene-neuru-coins', 'scene-neuru-twist'], yahwa:['scene-yahwa-mirror', 'scene-yahwa-twist'], unijoa:['scene-unijoa-letter', 'scene-unijoa-pouch'] };
   function storyPlay(key, force){
     var F = FL[key], me = getMe(), r = calc(me); if (!F || !r || (RM && !force) || !STORY_KEY[key] || document.querySelector('.stov,.mgov')) return false;
     var S = ls('v2_story') || {}; S[key] = today(); ls('v2_story', S);
@@ -2746,7 +2750,7 @@
     var el = document.createElement('div'); el.className = 'stov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', c.name + '의 이야기');
     el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
     var dots = ''; for (var i = 0; i < 26; i++) dots += '<i style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 100) + '%;--d:' + ((i % 9) * .4).toFixed(1) + 's"></i>';
-    el.innerHTML = '<div class="stbg" aria-hidden="true">' + img(STORY_IMG[key] || c.img, '', 'object-position:' + (STORY_IMG[key] ? '50% 30%' : (c.pos || '50% 30%'))) + '<span class="stvig"></span><span class="stdots">' + dots + '</span></div>' +
+    el.innerHTML = '<div class="stbg" aria-hidden="true">' + img(STORY_IMG[key] || (STORY_SCENE[c.id] || [c.img])[0], '', 'object-position:50% 30%') + (STORY_SCENE[c.id] ? '<span class="tw2">' + img(STORY_SCENE[c.id][1], '', 'object-position:50% 30%') + '</span>' : '') + '<span class="stvig"></span><span class="stdots">' + dots + '</span></div>' +
       '<button type="button" class="stskip">건너뛰기</button><div class="stprog" aria-hidden="true">' + SC.map(function(){ return '<i></i>'; }).join('') + '</div>' +
       '<div class="ststage"><div class="stpil" aria-hidden="true">' + pil + '</div><div class="stgw">' + storyGraph(pts, true) + '</div>' +
         '<div class="ststamp ' + R.v[1] + '"><small>' + c.short + '의 풀이</small><b>' + esc(R.v[0]) + '</b></div>' +
@@ -2786,7 +2790,7 @@
     var tj = key === 'tj', what = tj ? '2027년 열두 달' : '인생이 열리는 해', nb = bare(callName(me), '야');
     var price = tj ? V2P.tj : V2P.life;
     var el = document.createElement('div'); el.className = 'mgev'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마고할매 이벤트');
-    el.innerHTML = '<div class="mgevbg" data-mx></div><section class="mgevc"><span class="mgevrays" aria-hidden="true"></span>' + mgAv(1) +
+    el.innerHTML = '<div class="mgevbg" data-mx>' + img('scene-mago-event', '') + '</div><section class="mgevc"><span class="mgevrays" aria-hidden="true"></span>' + mgAv(1) +
       '<small class="mgevtag">오늘의 이벤트 · 마고할매 출몰</small>' +
       '<p class="l1">' + esc(nb) + ', 더 보고 싶어?</p><p class="l2">결제해야 너의 <b>' + what + '</b>' + (tj ? '을' : '를') + ' 볼 수 있다.</p>' +
       '<p class="l3">이 창이 사라지면, 언제 다시 나를 만날지 모른다.</p><p class="l4">지금 당장 결제해라.</p>' +
@@ -3062,7 +3066,7 @@
       var t0 = 0; function f(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900); e.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); } requestAnimationFrame(f); });
   };
   /* ---------------- 라우터 ---------------- */
-  var TABMAP = { '':0, cat:1, chat:2, tarot:3, my:4 };   /* 2026-12-13 소율 질문 → 하단 끝 = 마이(보관함), 별자리는 홈 '가볍게 즐기기' 타일 */  /* 2026-12-13 소율: 하단 = 홈·사주·물어보기·타로·별자리. 오늘 행운은 홈 매일 챙기기, 보관함은 위쪽 아이콘 */
+  var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   function route(){
     var h = location.hash.replace(/^#\/?/, ''), q = h.split('?'), parts = q[0].split('/'), name = parts[0] || '', arg = parts[1];
     var params = {}; (q[1] || '').split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) params[a[0]] = decodeURIComponent(a[1] || ''); });

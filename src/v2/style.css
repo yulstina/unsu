@@ -3205,3 +3205,16 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 .smb small{font-size:11px;color:var(--sub);margin-top:4px}
 .sample .peek .blur{filter:none!important}
 #bex[hidden]{display:none!important}
+/* 12-13 Sunburst 장면: 스토리 반전 그림 · 할매 출몰 배경 · 별자리 배경 · 빈 화면 */
+.stbg .tw2{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.stbg .tw2 img{animation:none}
+.stov[data-k=tw] .stbg .tw2,.stov[data-k=stamp] .stbg .tw2,.stov[data-k=lock] .stbg .tw2{opacity:1}
+.stov[data-k=tw] .stbg .tw2 img{filter:brightness(.8) saturate(1.05)}
+.mgevbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.mgevbg:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(5,3,10,.35),rgba(5,3,10,.85))}
+.starv{background:linear-gradient(rgba(12,8,22,.55),rgba(12,8,22,.9)),url(/img/v2-star-bg.webp?v=1213e) center top/cover no-repeat}
+.mtyv img,.mtyo img{display:block;width:120px;height:120px;object-fit:cover;border-radius:12px;margin:0 auto 10px;opacity:.9}
+.mynone.mtyo{text-align:center}
+
+/* 12-13 밤: 별자리는 하단 탭 → 매일 챙기기 부채 뽑기는 한 줄 전체 */
+.care .c3.cwide{grid-column:1/-1}
