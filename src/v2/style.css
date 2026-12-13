@@ -3128,3 +3128,33 @@ textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
 .slcharm p{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
 .slcharm .btn{min-height:48px}
 .charm .slrow{margin:18px 0 0}
+
+/* ===== 2026-12-13 소율: 별자리 로딩 = GPT 그림 + 도는 금빛 고리 + 흩날리는 머리카락·옷 + 한 줄씩 ===== */
+.zld2{background:#06040B;align-items:flex-end;overflow:hidden}
+.zld2 .zstage{position:absolute;left:50%;top:50%;width:max(100vw,56.25dvh);aspect-ratio:9/16;transform:translate(-50%,-50%)}
+.zld2 .zstage>img,.zld2 .zov{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zld2 .zstage>img{animation:zldIn 1.2s ease-out both}
+.zld2 .zstage:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,4,11,.5) 0%,rgba(6,4,11,.28) 30%,rgba(6,4,11,.45) 55%,rgba(6,4,11,.92) 76%,#06040B 88%)}
+.zld2 .zring{transform-box:view-box;transform-origin:489px 448px;animation:zSpin 26s linear infinite}
+.zld2 .zring.r2{animation-duration:18s;animation-direction:reverse}
+.zld2 .zpulse{transform-box:view-box;transform-origin:489px 448px;animation:zPulse 2.4s ease-in-out infinite alternate}
+.zld2 .ldtx{z-index:1}
+.zld2 small{color:#E9D9B0}
+.zld2 p{color:#F6EEDD;text-shadow:0 2px 12px rgba(0,0,0,.8);animation-delay:calc(.35s + var(--i) * 1s)}
+.zld2 .ldbar i{background:#F3CB72;animation-duration:3.3s}
+@keyframes zldIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes zPulse{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.zld2 *{animation:none!important}.zld2 p{opacity:1}}
+
+/* 2026-12-13 소율: 붙어 있는 박스 사이 간격, 뒤로가기 버튼과 제목 간격 */
+a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
+.back{gap:12px}
+.back>a{width:42px;height:42px;border-radius:12px}
+.back>a svg{width:22px;height:22px}
+/* 2026-12-13 성능: 스크롤마다 다시 그리는 카드 뒤 흐림(backdrop-filter)을 끄고 불투명한 바탕으로 */
+.lucky,.rep,.row,.worry,.luckbox,.verdict,.tease,.callbox,.opt,.who-tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rv{opacity:1!important;transform:none!important;filter:none!important}
+/* 12-13 천계신녀 새 그림: 타로 스프레드 */
+.tarotfig{margin:18px 0 0;border-radius:var(--r,4px);overflow:hidden;position:relative;aspect-ratio:4/5;background:#120c1a}
+.tarotfig img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+.tarotfig figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;font-size:14px;color:#f4ebdc;background:linear-gradient(transparent,rgba(10,6,16,.85))}
