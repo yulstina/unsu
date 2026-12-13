@@ -81,14 +81,14 @@
     child:{ title:'자녀운 · 아이는 언제 찾아올까', free:'자녀 자리가 밝아지는 해 · 어떤 부모일까', price:'무료', img:'v2-reader', href:'#/r/child' },
     career:{ title:'사주로 보는 커리어', free:'이직 · 합격 · 창업 시기, 맞는 일 순위', price:'무료', img:'v2-neuru', href:'#/r/career' },
     rank:{ title:'2027 내 운 순위', free:'재물 · 연애 · 건강, 친구랑 비교', price:'무료', href:'#/rank' },
-    sal:{ title:'내 사주에 이 살이 있을까', free:'도화살 · 홍염살 · 역마살 · 천을귀인', price:'무료', href:'#/sal/dohwa' },
+    sal:{ title:'마고할매의 살풀이', free:'공망 · 이별살 · 형살 · 도화 · 역마 · 귀인 한눈에', price:'무료', href:'#/sal' },
     today:{ title:'오늘 챙길 색 · 방향 · 할 일', free:'행운 숫자와 함께 매일 바뀌어요', price:'무료', href:'#/lucky' }
   };
   /* 가격은 여기 한 곳(V2P)과 서버 api/_lib/shop.js V2 를 같이 바꾼다 */
   /* 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'): 리포트 하나 12,900원, 1/31까지 출시가 9,900원 · 두 개 19,900 · 평생 19,900 · 고민 하나 2,900.
      전체 묶음(all)은 평생 사주가 열릴 때까지 0 = 숨김 */
   var V2_LAUNCH = Date.now() <= Date.UTC(2027, 0, 31, 14, 59, 59);
-  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, pass1:3900, pass7:9900 };
+  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, pass1:3900, pass7:9900 };
   function wonS(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   ['y2027', 'money', 'love', 'duo'].forEach(function(k){ PROD[k].price = wonS(V2P.rep); }); PROD.life.price = wonS(V2P.life); PROD.one.price = wonS(V2P.one);
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life', 'one'];
@@ -335,7 +335,7 @@
     }).join('');
     /* 2026-12-12 소율: '가볍게 보기'가 가볍지 않다 → 정말 가벼운 것(뽑기·별자리·순위·살)과 바로 묻는 것(꿈·고민·토정·커리어·재회·자녀)을 나눈다. 카드는 금테 + 캐릭터 얼굴로 누르고 싶게 */
     /* 12-12 07:38 소율: 카드 옆 캐릭터 얼굴은 빼고, 보기 버튼은 테두리만. 별자리는 따로 섹션 */
-    var LIGHT = [['#/rank', '順', '2027 운 순위', '친구랑 비교', 2], ['#/sal/cheoneul', '煞', '살과 귀인', '도화 · 역마 · 천을귀인', 1], ['#/past', '前', '전생 체험', '천 년 전의 나', 4]];
+    var LIGHT = [['#/rank', '順', '2027 운 순위', '친구랑 비교', 2], ['#/sal', '煞', '마고할매 살풀이', '공망 · 이별살 · 형살', 1], ['#/past', '前', '전생 체험', '천 년 전의 나', 4]];
     var ASK = [['#/chat/3', '夢', '꿈 물어보기', '하루 1번 무료', 3], ['#/r/career', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', '緣', '재회 궁합', '다시 이어질까', 1], ['#/r/child', '子', '자녀운', '아이는 언제 올까', 0], ['#/tj', '卦', '2027 토정비결', '무료 괘 · 상세 ' + wonS(V2P.tj), 2], ['#/day', '日', '중요한 날 잡기', '개업 · 이사 · 계약 · 고백', 2], ['#/r/one', '問', '고민 하나', '시기까지 · ' + wonS(V2P.one), 0]];
     function gtile(q){ var c = CAST[q[4]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[1] + '</span><i aria-hidden="true">' + q[1] + '</i><b>' + q[2] + '</b><small>' + q[3] + '</small><em>보기' + ARR + '</em></a>'; }
     var zMe = r ? zOf(r.solar.m, r.solar.d) : null, zH = zMe || ZOD[3], zHi = ZOD.indexOf(zH);
@@ -629,7 +629,7 @@
       '<a class="tease" href="#/r/y2027">' + img('v2-neuru', '') + '<span class="t"><small>느루가 이어서 봐요</small><b>재물이 가장 높은 달은 <span class="mask" aria-label="리포트에서 공개">○○월</span>이에요</b><span>2027 리포트에서 12달 모두 보기 · 무료 풀이부터</span></span></a><div style="height:30px"></div></div>';
   };
 
-  V.sal = function(key){
+  function salOld(key){
     if (!SAL[key]) key = 'cheoneul';
     var me = getMe(), r = calc(me); if (!r) return '';
     var S = SAL[key], c = CAST[S.who], R = salCheck(key, r), N = callName(me), p = PROD[S.prod];
@@ -642,12 +642,152 @@
     var board = '<section class="salboard" aria-label="내 사주의 살과 귀인 한눈에">' + [['반가운 별 · 귀인', SAL_KEYS.filter(function(k){ return SAL[k].gw; })], ['센 기운 · 살', SAL_KEYS.filter(function(k){ return !SAL[k].gw; })]].map(function(g){
       return '<div class="sbg"><small>' + g[0] + '</small><div class="sbr">' + g[1].map(function(k){ var h = salCheck(k, r).has.length;
         return '<a href="#/sal/' + k + '" class="sb' + (h ? ' has' : '') + (k === key ? ' cur' : '') + (SAL[k].gw ? ' gw' : '') + '"><b>' + SAL[k].hanja.slice(0, 2) + '</b><span>' + SAL[k].name + '</span><em>' + (h ? '있어요' : '없어요') + '</em></a>'; }).join('') + '</div></div>'; }).join('') + '</section>';
-    return '<div class="scr">' + back('내 사주의 살과 귀인') +
+    return '<div class="scr">' + back(SAL[key].name, '#/sal') +
       '<div class="chips" style="margin:0;padding-top:4px">' + SAL_KEYS.map(function(k){ return '<a class="chip' + (k === key ? ' on' : '') + '" href="#/sal/' + k + '">' + SAL[k].name + '</a>'; }).join('') + '</div>' + board +
       '<div class="salhead"><h1>' + S.name + ' ' + S.hanja + '</h1><p>' + S.desc + '</p></div>' +
       '<section class="verdict"><small>' + esc(N) + ' 사주 · ' + pstr + '</small>' + body + '</section>' +
       '<a class="tease" style="margin-top:20px" href="' + p.href + '">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>' + josa(c.name, '이', '가') + ' 이어서 봐요</small><b>' + S.next + '</b><span>' + p.title + ' · 무료 풀이부터</span></span></a>' +
       '<section class="sec" style="padding-top:24px"><h2 style="margin:0 0 8px;font-size:15px;color:var(--head)">' + S.name + '을 찾는 법</h2><p class="note" style="margin:0;line-height:1.8">' + S.how + '</p></section><div style="height:30px"></div></div>';
+  }
+
+  /* ================= 2026-12-13 소율 결정(카드 A): 마고할매 = 살풀이 할매 + 부적 =================
+     #/sal = '마고할매의 살풀이'. 엔진 원국으로 공망 · 이별살(고신·과숙) · 형살을 새로 판정하고, 예전 살(백호·괴강·도화·홍염·역마)까지 센 순서로 줄 세운다.
+     무료 = 한눈에 보기 + 가장 센 살 하나는 끝까지(rkRow 규칙: 1순위 통째로 무료). 4,900원(salp) = 나머지 살 상세 · 조심할 해 · 처방 · 살풀이 부적 이미지.
+     말은 할매답게 세게, 그래도 '~할 수밖에 없다' 같은 단정은 쓰지 않고 '이렇게 눌러 쓴다'는 처방으로 바꾼다(코디네이터 메모) */
+  var SALX = {
+    hyeong:{ name:'형살', hanja:'刑煞', short:'믿은 데서 새는 살',
+      desc:'부딪히고 깎이는 기운이에요. 믿었던 사람에게 뒤통수를 맞거나, 사기 · 소송 같은 법 문제, 쓰기도 전에 돈이 빠져나가는 일로 나타나기 쉬워요.',
+      rx:['보증 · 동업 · 말로만 한 약속은 피하고, 돈이 오가면 꼭 글로 남긴다.', '법 · 의료 · 군경 · 감사 · 품질 검사처럼 잘못을 바로잡는 일에 이 기운을 쓰면 오히려 무기가 된다.', '조심할 해엔 큰 계약 · 투자를 한 해 미루고, 들어온 돈은 바로 묶어 둔다.'],
+      mago:'칼은 남한테 휘두르면 살이고, 바로잡는 데 쓰면 업이다.' },
+    gongmang:{ name:'공망', hanja:'空亡', short:'채울 자리가 비어 있는 살',
+      desc:'필요한 기운이 들어가야 할 자리가 비어 있는 살이에요. 애쓴 만큼 손에 안 잡히고, 일이 뜻대로 안 굴러간다는 느낌이 자주 들어요.',
+      where:{ year:'어릴 적 집안 도움이 약하게 와서, 일찍부터 혼자 서야 했던 자리예요.', month:'부모 · 형제나 첫 직장이 기대만큼 받쳐 주지 않는 자리예요.', hour:'자녀와 노후 자리가 비어, 늦게까지 내 손으로 챙겨야 하는 자리예요.' },
+      rx:['가르치는 일 · 연구 · 상담 · 봉사처럼 남에게 내주는 일로 빈자리를 채운다.', '결과보다 과정에 점수를 매긴다. 기대를 반만 걸면 비어도 덜 아프다.', '공망이 드는 해엔 새로 벌이기보다 정리하고 배우는 쪽으로 간다.'],
+      mago:'빈자리는 억지로 채우려 들면 더 샌다. 남 주는 일로 채워라.' },
+    ibyeol:{ name:'이별살', hanja:'孤辰寡宿', short:'가까운 사람과 멀어지는 살',
+      desc:'고신 · 과숙이라고도 해요. 가까운 사람과 멀어지기 쉽고, 사람들 사이에 있어도 혼자인 것 같은 마음이 자주 들어요.',
+      rx:['인연은 서두르지 말고 천천히 맺는다. 일찍 맺은 인연이라면 서로 숨 쉴 틈을 꼭 둔다.', '각자 일과 시간이 있는 관계(각자 취미, 주말 부부처럼)가 오히려 오래 간다.', '상담 · 법률 · 간호 · 사회복지처럼 남의 이별과 아픔을 다루는 일로 이 기운을 눌러 쓴다.'],
+      mago:'혼자 있는 시간을 미워하지 마라. 그게 네 힘이다.' },
+    baekho:{ rx:['운전 · 운동 · 칼질처럼 다치기 쉬운 자리에선 한 번 더 확인한다.', '응급 · 운동 · 위기 대응처럼 센 기운을 쓰는 일에 힘을 싣는다.', '화가 났을 때 정하지 않는다. 큰 결정은 하루 미룬다.'], mago:'센 건 죄가 아니다. 다룰 줄 모르는 게 죄지.' },
+    goegang:{ rx:['고집은 일에 쓰고, 사람한테는 한 발 물러선다.', '한 분야를 끝까지 파는 전문직 · 리더 자리가 맞는다.', '가까운 사람 말은 한 번은 끝까지 듣고 답한다.'], mago:'우두머리는 혼자 서는 법부터 배워야 한다.' },
+    dohwa:{ rx:['사람이 몰릴 때 말을 아낀다. 소문은 말끝에서 난다.', '사람 앞에 서는 일(서비스 · 방송 · 영업)로 끼를 쓴다.', '연애는 남에게 알리기 전에 충분히 지켜본다.'], mago:'꽃이 피면 벌이 온다. 고르는 건 너다.' },
+    hongyeom:{ rx:['가까워지는 속도를 내가 정한다.', '꾸미고 보여 주는 일(디자인 · 뷰티 · 콘텐츠)로 매력을 쓴다.', '마음이 흔들릴 땐 밤에 연락하지 않는다.'], mago:'끌리는 대로 다 가면 남는 게 없다.' },
+    yeokma:{ rx:['한곳에 묶이면 답답해 병 난다. 일부러 움직일 일을 만든다.', '이동 · 출장 · 무역 · 여행과 닿은 일이 맞는다.', '이사 · 이직은 역마가 드는 해에 맞춰 한 번에 옮긴다.'], mago:'가만있으면 썩는다. 움직여라.' }
+  };
+  var SAL_RANK = ['hyeong', 'gongmang', 'ibyeol', 'baekho', 'goegang', 'yeokma', 'dohwa', 'hongyeom'];
+  var GOSIN = [2, 2, 5, 5, 5, 8, 8, 8, 11, 11, 11, 2], GWASUK = [10, 10, 1, 1, 1, 4, 4, 4, 7, 7, 7, 10];   /* 연지 방합 → 고신 · 과숙 */
+  function salName(k){ return SALX[k] && SALX[k].name || SAL[k].name; }
+  function salHanja(k){ return SALX[k] && SALX[k].hanja || SAL[k].hanja; }
+  function yrName(y){ return y + '년(' + TTI[((y - 4) % 12 + 12) % 12].replace('띠', '') + '해)'; }
+  /* 살 하나: 있는지(at: 자리), 세기(w), 앞으로 조심할 해(yrs) */
+  function salX(k, r){
+    var P = r.pillars, keys = ['year', 'month', 'day', 'hour'].filter(function(q){ return P[q]; }), y0 = new Date().getFullYear(), at = [], w = 0, trig = [];
+    if (k === 'gongmang'){
+      var d = P.day, g = [((d.br - d.stem) % 12 + 22) % 12, ((d.br - d.stem) % 12 + 23) % 12];
+      at = keys.filter(function(q){ return q !== 'day' && g.indexOf(P[q].br) > -1; }); w = at.length ? 2 + at.length : 0; trig = g;
+    } else if (k === 'ibyeol'){
+      var yb = P.year.br, t = [GOSIN[yb], GWASUK[yb]];
+      at = keys.filter(function(q){ return q !== 'year' && t.indexOf(P[q].br) > -1; }); w = at.length ? 3 : 0; trig = t;
+    } else if (k === 'hyeong'){
+      var B = keys.map(function(q){ return P[q].br; }), G = [[2, 5, 8], [1, 10, 7]];
+      G.forEach(function(gr){ var n = gr.filter(function(b){ return B.indexOf(b) > -1; }).length; if (n >= 2){ w = Math.max(w, n === 3 ? 5 : 4); trig = trig.concat(gr); at = at.concat(keys.filter(function(q){ return gr.indexOf(P[q].br) > -1; })); } });
+      if (B.indexOf(0) > -1 && B.indexOf(3) > -1){ w = Math.max(w, 3); trig = trig.concat([0, 3]); at = at.concat(keys.filter(function(q){ return P[q].br === 0 || P[q].br === 3; })); }
+      [4, 6, 9, 11].forEach(function(b){ var hit = keys.filter(function(q){ return P[q].br === b; }); if (hit.length >= 2){ w = Math.max(w, 2); trig.push(b); at = at.concat(hit); } });
+      at = at.filter(function(v, i, a){ return a.indexOf(v) === i; });
+      if (!w){ trig = { 2:[5, 8], 5:[2, 8], 8:[2, 5], 1:[10, 7], 10:[1, 7], 7:[1, 10], 0:[3], 3:[0] }[P.day.br] || [P.day.br]; }   /* 타고나진 않아도 해마다 드는 형 */
+    } else {
+      var R = salCheck(k, r); at = R.has; w = at.length ? ({ baekho:3, goegang:2, yeokma:1, dohwa:1, hongyeom:1 }[k] || 1) : 0;
+      if (k === 'baekho' || k === 'goegang'){ var L = k === 'baekho' ? BAEKHO : GOEGANG, yl = [];
+        for (var yy = y0; yy < y0 + 61 && yl.length < 2; yy++) if (L.indexOf(STEM_K[((yy - 4) % 10 + 10) % 10] + BR_K[((yy - 4) % 12 + 12) % 12]) > -1) yl.push(yy);
+        return { k:k, at:at, w:w, yrs:yl }; }
+      trig = k === 'hongyeom' ? [HONG[P.day.stem]] : [(k === 'dohwa' ? GRP_DOHWA : GRP_YEOKMA)[P.year.br % 4], (k === 'dohwa' ? GRP_DOHWA : GRP_YEOKMA)[P.day.br % 4]];
+    }
+    var yrs = []; for (var y = y0; y < y0 + 13 && yrs.length < 3; y++) if (trig.indexOf(((y - 4) % 12 + 12) % 12) > -1) yrs.push(y);
+    return { k:k, at:at, w:w, yrs:yrs };
+  }
+  function salAll(r){ return SAL_RANK.map(function(k){ return salX(k, r); }).sort(function(a, b){ return b.w - a.w || SAL_RANK.indexOf(a.k) - SAL_RANK.indexOf(b.k); }); }
+  function salWhere(o){ var S = SALX[o.k] || {};
+    return o.at.map(function(q){ return PIL_K[q]; }).join(', ') + '에 앉아 있어요.' + (S.where ? ' ' + o.at.map(function(q){ return S.where[q] || ''; }).join(' ') : ''); }
+  function salCard(o, open, nb){
+    var S = SALX[o.k] || {}, d = S.desc || SAL[o.k].desc;
+    return '<article class="slc' + (open ? ' open' : '') + '"><header><b class="slh" aria-hidden="true">' + salHanja(o.k).slice(0, 2) + '</b><span><small>' + (S.short || '타고난 살') + '</small><h3>' + salName(o.k) + '</h3></span><em>' + (o.w >= 4 ? '세게 낌' : o.w >= 2 ? '끼어 있음' : '살짝') + '</em></header>' +
+      '<p>' + d + '</p><p class="slw"><span>어디에</span>' + salWhere(o) + '</p>' +
+      (open ? '<div class="slrx"><small>할매 처방</small><ol>' + S.rx.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol></div>' +
+        (o.yrs.length ? '<p class="slw"><span>조심할 해</span>' + o.yrs.map(yrName).join(' · ') + '</p>' : '') +
+        '<p class="slmg">“' + esc(nb) + ', ' + S.mago + '”</p>' : '') + '</article>';
+  }
+  /* 오늘 부적 → 살이 센 사주면 할매의 살막이 부적으로 잇는다 */
+  function salmagiRow(r){ var t = salAll(r)[0]; if (!t || t.w < 2) return '';
+    return '<a class="magohome slrow" href="#/sal">' + mgAv() + '<span class="t"><small class="mhtag">마고할매</small><b>' + salName(t.k) + '이 낀 사주다</b><span>오늘 부적만으론 모자란다. 살막이 부적은 할매가 따로 써 주마.</span><em class="ol">살풀이 보기' + ARR + '</em></span></a>'; }
+  V.sal = function(key){
+    if (key && SAL[key] && !SALX[key]) return salOld(key);
+    if (key && SAL[key] && SALX[key] && !SALX[key].desc) return salOld(key);
+    var me = getMe(), r = calc(me); if (!r) return '';
+    var A = salAll(r), has = A.filter(function(o){ return o.w > 0; }), top = has[0], full = owned('salp'), nb = bare(callName(me), '야');
+    var hy = A.filter(function(o){ return o.k === 'hyeong'; })[0];
+    SHARE_LAST = { h:'sal', t:top ? '마고할매가 내 사주에서 ' + salName(top.k) + '부터 짚었어요. 당신 사주엔 무슨 살이 낄까요?' : '마고할매가 내 사주를 보고 살이 거의 없대요. 당신 사주는요?' };
+    var board = '<section class="salboard slb" aria-label="내 사주에 낀 살 한눈에"><div class="sbg"><small>마고할매가 푸는 살</small><div class="sbr">' + SAL_RANK.map(function(k){ var o = A.filter(function(x){ return x.k === k; })[0];
+        return '<span class="sb' + (o.w ? ' has' : '') + (o === top ? ' cur' : '') + '"><b>' + salHanja(k).slice(0, 2) + '</b><span>' + salName(k) + '</span><em>' + (o.w ? '있어' : '없어') + '</em></span>'; }).join('') + '</div></div>' +
+      '<div class="sbg"><small>반가운 별 · 귀인</small><div class="sbr">' + ['cheoneul', 'munchang'].map(function(k){ var h = salCheck(k, r).has.length;
+        return '<a href="#/sal/' + k + '" class="sb gw' + (h ? ' has' : '') + '"><b>' + SAL[k].hanja.slice(0, 2) + '</b><span>' + SAL[k].name + '</span><em>' + (h ? '있어요' : '없어요') + '</em></a>'; }).join('') + '</div></div></section>';
+    var intro = '<section class="mgcard slintro"><div class="mghd">' + mgAv() + '<span><small>마고할매의 살풀이</small><b>그래, 들어왔냐. 네 사주에 낀 살부터 보자.</b></span></div>' +
+      '<p class="mgl">' + (top ? esc(nb) + ', 네 여덟 글자에 살이 ' + has.length + '개 끼어 있다. 제일 센 건 <b>' + salName(top.k) + '</b>이다.' : esc(nb) + ', 타고난 사주엔 센 살이 거의 없구나. 그래도 해마다 들어오는 살은 있다.') + '</p>' +
+      '<p class="mgl">살은 없애는 게 아니다. 어디에 쓰느냐로 누르는 거다. 할매가 하나씩 짚어 주마.</p></section>';
+    var list = has.length ? '<section class="sec">' + h2('센 순서로 본 내 살') + '<section class="rkset">' + has.slice(0, 3).map(function(o, i){ return rkRow(i, salName(o.k) + ' ' + salHanja(o.k), (SALX[o.k] && SALX[o.k].short || '') + ' · ' + salWhere(o), i === 0 || full); }).join('') + '</section>' + (full ? '' : RK_NOTE.replace('풀이에서', '살풀이 상세에서')) + '</section>' : '';
+    var free = top ? '<section class="sec">' + h2('제일 센 살 · ' + salName(top.k)) + salCard(top, true, nb) + '</section>'
+      : '<section class="sec">' + h2('해마다 드는 형살') + '<article class="slc"><p>' + SALX.hyeong.desc + '</p><p class="slw"><span>조심할 해</span>' + (full ? hy.yrs.map(yrName).join(' · ') : mask('0000년') + ' · ' + mask('0000년')) + '</p></article></section>';
+    var rest = has.slice(1);
+    var paid = full ? (rest.length ? '<section class="sec">' + h2('나머지 살과 처방') + rest.map(function(o){ return salCard(o, true, nb); }).join('') + '</section>' : '') +
+        '<section class="sec">' + h2('살풀이 부적') + '<div class="slcharm"><span class="charm_slip slbu" aria-hidden="true"><img src="/img/charm-talisman.webp" alt="" width="150" height="223" loading="lazy" decoding="async"><span class="charm_glyph">' + (top ? salHanja(top.k).slice(0, 1) : '刑') + '</span></span>' +
+          '<div><b>' + esc(callName(me)) + '의 살막이 부적</b><p>' + (top ? salName(top.k) + '을 누르는 부적이다. ' + SALX[top.k] .rx[0] : '해마다 드는 형을 막는 부적이다. ' + SALX.hyeong.rx[0]) + '</p><button type="button" class="btn ghost" data-act="salimg">부적 이미지로 저장</button></div></div></section>'
+      : '<section class="sec tjlock sllock"><div class="freecut"><span>여기까지 무료</span></div>' +
+        (rest.length ? '<div class="tjpeek" aria-hidden="true">' + rest.slice(0, 3).map(function(o){ return '<div class="tjmc"><em>' + salName(o.k) + '</em><b>' + (SALX[o.k] && SALX[o.k].short || '타고난 살') + '</b><p>어디에 · 처방 세 가지 · 조심할 해</p></div>'; }).join('') + '</div>' : '') +
+        '<ol class="tjtoc free">' + [(rest.length ? '나머지 살 ' + rest.length + '개 상세 (어디에 · 어떻게 나타나나)' : '해마다 드는 형살과 조심할 해'), '살마다 조심할 해 (앞으로 12년)', '살마다 할매 처방 세 가지 (일 · 습관 · 사람)', '살막이 부적 이미지 (내 이름 · 내 살)'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+        '<section class="mgcard"><div class="mghd">' + mgAv() + '<span><small>마고할매</small><b>나머지도 볼 테냐</b></span></div>' +
+          '<p class="mgl">' + (rest.length ? '제일 센 놈은 짚어 줬다. 남은 ' + rest.length + '개가 언제 고개를 드는지는 아직 안 말했다.' : '타고난 살은 없어도, 해마다 들어오는 형은 피해 갈 수 없다. 언제 오는지 알아야 막지.') + '</p>' +
+          '<p class="mgl hot">결제해라. 살막이 부적까지 써 주마.</p><button type="button" class="btn mgbuy" data-salbuy data-act="buy">살풀이 상세 열기 · ' + won(V2P.salp) + '</button></section></section>';
+    return '<div class="scr salp">' + back('마고할매의 살풀이', '#/') + intro + board + list + free + paid +
+      (full ? '<section class="sec"><button type="button" class="btn ghost shr" data-act="share">내 살풀이 공유하기</button></section>' : '') +
+      '<a class="tease" style="margin-top:20px" href="#/charm"><span class="t"><small>매일 챙기기</small><b>오늘의 부적도 뽑아 봐요</b><span>색 · 방향 · 숫자, 매일 자정에 새로</span></span></a>' +
+      '<p class="note pad" style="margin-top:18px">살은 태어난 해 · 날의 글자로 찾는 전통 풀이예요. 정해진 운명이 아니라 조심할 쪽을 알려 주는 참고용이에요. 공망은 일주 순(旬), 이별살은 연지 방합, 형살은 삼형 · 상형 · 자형 기준이에요.</p><div style="height:30px"></div></div>';
+  };
+  function salSheet(){
+    var el = document.createElement('div'), price = V2P.salp, me = getMe(), r = calc(me), A = r ? salAll(r).filter(function(o){ return o.w > 0; }) : [];
+    track('view_paywall', { item:'salp' });
+    el.className = 'shwrap'; el.style.setProperty('--acc', '#E5C694');
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="slT"><span class="grab" aria-hidden="true"></span>' +
+      '<div class="pshd">' + mgAv() + '<p class="shsay">“' + esc(['살은 알면 누르고, 모르면 눌린다. 볼 테냐?', '언제 고개 드는지 다 적어 놨다. 아끼지 말고 봐라.', '살막이 부적은 할매가 직접 쓴다.'][SHARE.seedHash(today()) % 3]) + '”</p></div>' +
+      '<h2 id="slT">마고할매 살풀이 상세</h2><p class="shlead">' + (A.length ? '내 살 ' + A.length + '개 · ' : '') + '살마다 상세 · 조심할 해 · 할매 처방 · 살막이 부적</p>' +
+      '<ol class="tjtoc">' + ['살마다 어디에 앉았고 어떻게 나타나나', '살마다 조심할 해 (앞으로 12년)', '할매 처방 세 가지 (일 · 습관 · 사람)', '살막이 부적 이미지 저장'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+      '<div class="pbwrap">' + payBreak('마고할매 살풀이 상세', price, price, '한 번 결제 · 보관 코드로 다시 보기') + '</div>' +
+      '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
+      '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 살풀이 전부 보기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    go1.onclick = function(){ v2Pay('salp', 'one', go1, close, { back:'#/sal' }); };
+    setTimeout(function(){ go1.focus(); }, 30);
+  }
+  /* 살막이 부적 이미지: GPT 부적 그림(charm-talisman) 위에 살 글자 · 이름 · 처방 한 줄 */
+  function salImg(){
+    var me = getMe(), r = calc(me); if (!r) return; var top = salAll(r).filter(function(o){ return o.w > 0; })[0], k = top ? top.k : 'hyeong';
+    var im = new Image(); im.onload = function(){
+      var cv = document.createElement('canvas'), W = 1080, H = 1600, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+      x.fillStyle = '#110B18'; x.fillRect(0, 0, W, H);
+      var iw = 760, ih = iw * im.height / im.width; x.drawImage(im, (W - iw) / 2, 120, iw, ih);
+      x.textAlign = 'center'; x.fillStyle = '#8E2621'; x.font = '700 260px "Noto Serif KR", serif'; x.fillText(salHanja(k).slice(0, 1), W / 2, 120 + ih * .56);
+      x.fillStyle = '#F3CB72'; x.font = '700 54px Pretendard, sans-serif'; x.fillText(callName(me) + '의 살막이 부적', W / 2, 120 + ih + 110);
+      x.fillStyle = '#E8DCC6'; x.font = '400 36px Pretendard, sans-serif'; x.fillText(salName(k) + ' 누르기 · 마고할매', W / 2, 120 + ih + 170);
+      x.fillStyle = '#9C8FB0'; x.font = '400 28px Pretendard, sans-serif'; x.fillText('woonijoa.com', W / 2, H - 60);
+      var a = document.createElement('a'); a.download = 'woonijoa-salmagi.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+      toast('살막이 부적을 저장했어요'); track('save_salmagi', { k:k });
+    };
+    im.src = '/img/charm-talisman.webp';
+  }
+  V.sal.bind = function(){
+    var b = $app.querySelector('[data-salbuy]'); if (b) b.onclick = function(){ track('mago_buy', { item:'salp' }); salSheet(); };
+    $app.querySelectorAll('.salp [data-act=buy]').forEach(function(x){ x.onclick = function(e){ e.preventDefault(); salSheet(); }; });
+    var s = $app.querySelector('[data-act=salimg]'); if (s) s.onclick = salImg;
   };
 
   /* 물어보기: /api/chat (서버가 원국을 다시 계산, 키 없으면 규칙 답). 하루 1번 무료(이 기기 기준) */
@@ -908,7 +1048,7 @@
   function myMore(){
     var od = (ls('v2_orders') || []).slice().sort(function(a, b){ return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
     function onm(o){ var it = (o.items || [])[0] || ''; if (/^chat\./.test(it)){ var c = CAST.filter(function(x){ return x.id === it.slice(5); })[0]; return (c ? c.short : '캐릭터') + ' 대화 · ' + (o.plan === 'd7' ? '7일' : '하루') + ' 이용권'; }
-      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
+      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
     function dt(a){ var d = new Date(a || 0); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
     var pass = CAST.filter(function(c){ return passOn(c.id); });
     return '<section class="sec">' + h2('구매 내역') +
@@ -980,7 +1120,7 @@
         '</section>' +
       '</article>' +
       '<nav class="charm_links" aria-label="부적 관련 메뉴"><a href="#/rit">오늘의 개운법</a><a href="#/lucky">숫자 고른 이유</a><button type="button" data-act="share">공유하기</button></nav>' +
-      '<p class="charm_note">부적은 사주 오행을 바탕으로 매일 바뀌는 참고용 콘텐츠예요.</p></div>';
+      '<p class="charm_note">부적은 사주 오행을 바탕으로 매일 바뀌는 참고용 콘텐츠예요.</p>' + salmagiRow(r) + '</div>';
   };
   V.charm.bind = function(){
     var button = $app.querySelector('.charm_open');
@@ -1186,7 +1326,7 @@
       '<section class="tjhead"><small>음력 ' + L.y + '년 ' + L.m + '월 ' + L.d + '일 · 2027년 ' + T.age + '세</small>' +
         '<div class="tjno" aria-label="' + T.no + '괘"><b>' + T.no + '</b><span>괘</span></div>' +
         '<h1>' + esc(S.head) + '</h1><p class="tjg">' + esc(S.g) + '</p></section>' +
-      '<section class="callbox tjsay" style="--acc:var(--c-neuru)">' + av(CAST[2]) + '<div class="lines"><p>' + esc(nb) + ', 토정비결은 신년 사주랑 달라. 신년 사주는 네 여덟 글자랑 2027년 기운이 부딪히는 걸 보는 거고, 이건 음력 생일로 괘 하나를 지어서 그 괘 글로 한 해를 읽는 거야.</p></div></section>' +
+      '<section class="callbox tjsay" style="--acc:#E5C694">' + mgAv() + '<div class="lines"><p>' + esc(nb) + ', 토정비결은 신년 사주랑 다르다. 신년 사주는 네 여덟 글자랑 2027년 기운이 부딪히는 걸 보는 거고, 이건 음력 생일로 괘 하나를 지어서 그 괘 글로 한 해를 읽는 거다. 할매가 직접 뽑았다.</p></div></section>' +
       '<section class="sec">' + h2('한 해의 흐름') + '<p class="tjp">' + esc(S.d) + '</p></section>' +
       '<section class="sec">' + h2('상반기 · 하반기') +
         '<div class="tjhalf"><div><small>1~6월</small><b>' + esc(J.t) + '</b><p>' + esc(J.d) + '</p></div><div><small>7~12월</small><b>' + esc(H.t) + '</b><p>' + esc(H.d) + '</p></div></div></section>' +
@@ -1515,7 +1655,7 @@
       ]).then(function(a){
         var o = a[0];
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
-        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : '#/rep/' + k); }); }
+        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
         ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now() });
         if (pp) return window.PortOne.requestPayment({ storeId:pc.storeId, channelKey:pc.channelKey, paymentId:o.orderId, orderName:o.orderName, totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:'CARD', redirectUrl:location.origin + '/pay/success' })
@@ -1893,10 +2033,11 @@
      숨은 달 · 숨은 해를 짚어 주고, 가끔(닫으면 2~6일 뒤) 이벤트로 출몰한다. 홈엔 소개 카드로 */
   function magoHome(){
     var met = (ls('v2_mago') || {}).tj === today();
-    return '<section class="sec"><a class="magohome" href="#/tj">' + mgAv(1) +
-      '<span class="t"><small class="mhtag">오늘의 이벤트 할매</small><b>마고할매가 기다린다</b>' +
-      '<span>' + (met ? '오늘 이미 만났다. 열두 달 중 숨은 달은 아직 안 말했지.' : '“그래, 들어왔냐. 잘 왔다.” 토정비결 괘를 뽑아 주고, 열두 달 중 돈 붙는 달 · 사람 조심할 달을 짚어 준다.') + '</span>' +
-      '<em class="ol">할매 만나러 가기' + ARR + '</em></span></a></section>';
+    /* 2026-12-13 소율 결정(카드 A): 할매 = 살풀이 할매. 홈 카드는 #/sal 로, 토정비결은 할매가 같이 맡는다 */
+    return '<section class="sec"><a class="magohome" href="#/sal">' + mgAv(1) +
+      '<span class="t"><small class="mhtag">살풀이 할매</small><b>마고할매가 기다린다</b>' +
+      '<span>“그래, 들어왔냐. 네 사주에 낀 살부터 보자.” 공망 · 이별살 · 형살을 짚고, 살을 누르는 처방과 살막이 부적을 써 준다.' + (met ? '' : ' 2027 토정비결 괘도 할매가 뽑는다.') + '</span>' +
+      '<em class="ol">살풀이 받으러 가기' + ARR + '</em></span></a></section>';
   }
   function mgAv(big){ return '<span class="av mgav' + (big ? ' big' : '') + '">' + (MG_IMG ? img('v2-face-mago', '') : '<b aria-hidden="true">麻姑</b>') + '</span>'; }
   function magoLines(key, me, r){
@@ -2676,7 +2817,7 @@
     else if (name === 'birth') { html = V.birth(params.next, params.fresh); bind = function(){ V.birth.bind(params.next); }; }
     else if (name === 'lucky') { if (needMe('lucky')) return; html = V.lucky(); bind = function(){ fireNums($app.querySelector('.luckbox .nums')); }; }
     else if (name === 'rank') { if (needMe('rank')) return; html = V.rank(); }
-    else if (name === 'sal') { if (needMe('sal/' + (arg || 'cheoneul'))) return; html = V.sal(arg); }
+    else if (name === 'sal') { if (needMe(arg ? 'sal/' + arg : 'sal')) return; html = V.sal(arg); bind = V.sal.bind; }
     else if (name === 'chat') { html = V.chat(arg); bind = function(){ V.chat.bind(CHAT.who); }; }
     else if (name === 'my') html = V.my();
     else if (name === 'charm') { if (needMe('charm')) return; html = V.charm(); bind = V.charm.bind; }
@@ -2724,7 +2865,7 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'내 사주의 살과 귀인', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
+    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
     MO.after();
     }
   }
@@ -2734,7 +2875,7 @@
   function payBar(){
     var old = document.getElementById('paybar'); if (old) old.remove();
     document.body.classList.remove('has-paybar'); if (payIO){ payIO.disconnect(); payIO = null; }
-    var b = $app.querySelector('a[data-act=buy]') || $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
+    var b = $app.querySelector('a[data-act=buy]') || $app.querySelector('.mgbuy[data-act=buy]') || $app.querySelector('[data-act=buy]'); if (!b || !window.IntersectionObserver) return;
     var m = /([\d,]+원)/.exec(b.textContent), bar = document.createElement('div');
     bar.id = 'paybar'; bar.className = 'paybar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '리포트 열기');
     bar.innerHTML = '<span class="t"><small>여기까지 무료 · 나머지 전부</small><b>' + (m ? m[1] : '') + '</b></span><button type="button" class="btn">전체 열기' + ARR + '</button>';
@@ -2835,6 +2976,7 @@
       try { localStorage.removeItem('v2_pend'); } catch(e){}
       if (j && j.ok && P && P.k === 'chat' && j.items.indexOf(P.it) > -1){ track('purchase', { item:P.it, order:m[1] }); go(P.back || '#/chat/0'); setTimeout(function(){ toast('이용권이 시작됐어요. 지금부터 마음껏 물어보세요'); }, 500); }
       else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
+      else if (j && j.ok && P && P.k === 'salp' && j.items.indexOf('salp') > -1){ track('purchase', { item:'salp', order:m[1] }); go('#/sal'); }
       else if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }
     });

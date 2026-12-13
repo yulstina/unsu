@@ -3103,3 +3103,28 @@ textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
 @media (prefers-reduced-motion:reduce){.fanb .fwr .fimg,.fanone.open .fimg{animation:none}.fanone .fimg{transition:none}}
 .fanstage.picked .fanb.me[data-fan="0"]{transform:translateX(calc(100% + 6px))}
 .fanstage.picked .fanb.me[data-fan="2"]{transform:translateX(calc(-100% - 6px))}
+
+/* ===== 2026-12-13 소율 결정(카드 A): 마고할매의 살풀이 #/sal ===== */
+.salp .slintro{margin-top:8px}
+.salp .slintro .mgl b{color:#F3CB72}
+.slb .sb{cursor:default}
+.slc{margin:0 0 12px;padding:18px 18px 16px;border-radius:16px;border:1px solid rgba(242,163,163,.28);background:linear-gradient(170deg,rgba(242,163,163,.08),rgba(255,255,255,.02))}
+.slc header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.slc .slh{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;border:1.5px solid rgba(242,163,163,.6);color:#F2A3A3;font-family:var(--han,serif);font-size:22px;letter-spacing:-.04em}
+.slc header span{flex:1;min-width:0}.slc header small{display:block;font-size:12.5px;color:var(--mute)}
+.slc h3{margin:2px 0 0;font-family:var(--serif);font-size:20px;color:var(--head)}
+.slc header em{font-style:normal;font-size:12.5px;font-weight:800;color:#F2A3A3;padding:4px 10px;border-radius:99px;border:1px solid rgba(242,163,163,.45)}
+.slc>p{margin:0 0 10px;font-size:15px;line-height:1.7;color:var(--tx);word-break:keep-all}
+.slc .slw{font-size:14px;color:var(--sub)}.slc .slw span{display:inline-block;margin-right:8px;font-size:12.5px;font-weight:800;color:var(--gold3,#E5C694)}
+.slrx{margin:4px 0 12px;padding:14px 16px;border-radius:12px;background:rgba(var(--gold-rgb),.07);border:1px solid rgba(var(--gold-rgb),.25)}
+.slrx small{display:block;margin-bottom:6px;font-size:12.5px;font-weight:800;color:var(--gold)}
+.slrx ol{margin:0;padding-left:20px;display:grid;gap:6px}.slrx li{font-size:14.5px;line-height:1.6;color:var(--tx);word-break:keep-all}
+.slmg{margin:0;font-family:var(--serif);font-size:16px;line-height:1.6;color:#F3CB72;word-break:keep-all}
+.slcharm{display:flex;gap:16px;align-items:center;padding:16px;border-radius:16px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(var(--gold-rgb),.05)}
+.slcharm .slbu{flex:none;width:110px;display:grid;place-items:center}
+.slcharm .slbu img{grid-area:1/1;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.slcharm .slbu{position:relative}.slcharm .slbu .charm_glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8E2621;font:700 34px/1 var(--han,var(--serif))}
+.slcharm b{display:block;font-family:var(--serif);font-size:17px;color:var(--head);margin-bottom:6px}
+.slcharm p{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.slcharm .btn{min-height:48px}
+.charm .slrow{margin:18px 0 0}
