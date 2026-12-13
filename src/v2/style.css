@@ -2407,7 +2407,7 @@ html,body{overflow-x:clip}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   animation:gaSpin 3.2s linear infinite}
 @keyframes gaSpin{to{--ga:360deg}}
-@media (prefers-reduced-motion:reduce){.toc .plus li.glow:before{animation:none;background:#E5C694}}
+@media (prefers-reduced-motion:reduce){.toc .plus li.glow:before{animation-duration:9s}}   /* 12-13 소율: 테두리가 멈춰 보임 → 동작 줄이기 설정에서도 아주 천천히 돈다(작은 테두리라 어지럽지 않음) */
 /* 페이지 넘김: 조금 더 길고 부드러운 페이드 */
 #app.enter>.scr,html[data-dir=back] #app.enter>.scr{animation:in .45s cubic-bezier(.33,0,.2,1) both}
 ::view-transition-old(root),html[data-dir=back]::view-transition-old(root){animation:vtFadeOut .28s ease-out both}
@@ -2709,7 +2709,7 @@ html.scrl:after,html.scrl body:after,html.scrl .fx *,html.scrl .cast *{animation
 #tab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(var(--deep-rgb),.97)!important}
 .paybar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-perf=lite] .fx,html[data-perf=lite] .gdust,html[data-perf=lite] .sparkle,html[data-perf=lite] .dust{display:none!important}
-html[data-perf=lite] .fslide:before,html[data-perf=lite] .drawin:before,html[data-perf=lite] li.glow:before,html[data-perf=lite] .pastin:before,html[data-perf=lite] .pastin .ring,html[data-perf=lite] .mcover img,html[data-perf=lite] .arch img{animation:none!important}
+html[data-perf=lite] .fslide:before,html[data-perf=lite] .drawin:before,html[data-perf=lite] .pastin:before,html[data-perf=lite] .pastin .ring,html[data-perf=lite] .mcover img,html[data-perf=lite] .arch img{animation:none!important}
 /* 2026-12-12 22:24 소율: 물어보기 무료는 캐릭터마다 하루 1번 → 탭에 '무료' 꼬리표, 두 번째 질문은 잠긴 답 카드 */
 .who2 button{position:relative}
 .who2 .frb{position:absolute;top:0;right:calc(50% - 32px);padding:1px 6px;border-radius:999px;background:var(--gold-grad,#F3CB72);color:#2A1A08;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.5;box-shadow:0 0 0 2px #110B18}
@@ -3253,11 +3253,6 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 .ttisum{display:flex;gap:10px;align-items:baseline;margin:4px 0;font-size:15px;color:var(--head);font-weight:700}
 .ttisum span{flex:none;font-size:12px;font-weight:800;color:#1A1220;background:var(--gold-grad);padding:3px 8px;border-radius:999px}
 .ttisum.dn span{background:rgba(255,140,140,.85)}
-.ttig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ttig .tt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:48px;border-radius:14px;background:var(--card);border:1px solid rgba(var(--tx-rgb),.1);text-decoration:none;color:var(--tx)}
-.ttig .tt span{font-size:26px;line-height:1}.ttig .tt b{font-size:14px}.ttig .tt small{font-size:11.5px;color:var(--sub)}
-.ttig .tt.hap small,.ttig .tt.sam small{color:var(--gold);font-weight:700}.ttig .tt.chung small{color:#FF9C9C;font-weight:700}
-.ttig .tt[aria-current]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .ttid{padding:18px 16px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--gold-rgb),.35);margin:0 16px}
 .ttdh{display:flex;align-items:center;gap:12px}.ttbig{font-size:44px}.ttdh div{flex:1;min-width:0}
 .ttdh small{font-size:13px;color:var(--gold);font-weight:700}.ttdh h2{margin:2px 0;font-family:var(--serif);font-size:24px;color:var(--head)}.ttdh p{margin:0;font-size:12.5px;color:var(--sub)}
@@ -3271,3 +3266,79 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 .ttid .rxg span{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:rgba(var(--tx-rgb),.04);text-align:center}
 .ttid .rxg small{font-size:12px;color:var(--sub)}.ttid .rxg b{font-size:15px;color:var(--head)}
 .salp article.slc .slw span{margin-right:6px}
+/* 12-13 띠 고르기 다시: 타로 .tt 전역 규칙과 이름이 겹쳐 점선·스크롤 막힘 → .tg. 동그란 아이콘 줄 */
+.ttig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+.ttig .tg{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--tx);touch-action:manipulation}
+.ttig .tgi{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(var(--tx-rgb),.12)}
+.ttig .tg b{font-size:14px;font-weight:700;color:var(--head)}
+.ttig .tg small{font-size:12px;color:var(--sub);display:inline-flex;align-items:center;gap:4px}
+.ttig .tg small:before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(var(--tx-rgb),.3)}
+.ttig .r-hap small,.ttig .r-sam small{color:var(--gold);font-weight:700}.ttig .r-hap small:before,.ttig .r-sam small:before{background:var(--gold)}
+.ttig .r-chung small{color:#FF9C9C;font-weight:700}.ttig .r-chung small:before{background:#FF9C9C}
+.ttig .r-hap .tgi,.ttig .r-sam .tgi{box-shadow:inset 0 0 0 1.5px rgba(var(--gold-rgb),.7)}
+.ttig .tg[aria-current] .tgi{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(var(--gold-rgb),.4);background:rgba(var(--gold-rgb),.18)}
+.ttig .tg[aria-current] b{color:var(--gold)}
+/* 12-13 소율: 장면 연출(스토리 · 마고할매 인트로 · 로딩)이 떠 있는 동안 아래 결제 줄은 숨김 — 연출보다 결제가 먼저 보이지 않게 */
+body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.noscroll .paybar{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+.zz li.glow:before,.zz.glow:before{animation-play-state:running!important}
+/* 12-13 소율: 천계신녀 타로 그림 안 요소가 움직이게 — 달빛 숨쉬기 · 카드 반짝 · 촛불 일렁임 · 비단 흔들림 · 금가루 */
+.tarotarch,.tarotfig{position:relative;overflow:hidden}
+.tarotarch>img,.tarotfig>img{animation:tkb 26s ease-in-out infinite alternate;transform-origin:50% 40%}
+@keyframes tkb{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1%)}}
+.tmo{position:absolute;inset:0;pointer-events:none;z-index:1}
+.tmo i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.tmo .moon{left:48%;top:-4%;width:46%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,240,200,.55),rgba(255,230,170,.18) 45%,transparent 70%);animation:tbreath 6s ease-in-out infinite}
+.tmo .card{left:57%;top:24%;width:20%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,226,150,.9),rgba(255,210,120,.25) 40%,transparent 70%);animation:tflick 3.4s ease-in-out infinite}
+.tmo.sp .flame{left:38%;top:52%;width:20%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,214,130,.95),rgba(255,170,80,.35) 40%,transparent 70%);animation:tflame 1.6s ease-in-out infinite}
+.tmo.sp .c1,.tmo.sp .c2,.tmo.sp .c3,.tmo.sp .c4{width:12%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,220,150,.9),rgba(255,180,90,.25) 40%,transparent 70%);animation:tflame 1.9s ease-in-out infinite}
+.tmo.sp .c1{left:15%;top:1%}.tmo.sp .c2{left:66%;top:0}.tmo.sp .c3{left:8%;top:22%;animation-delay:-.7s}.tmo.sp .c4{left:79%;top:24%;animation-delay:-1.1s}
+.tmo.sp .veil{left:-20%;top:-10%;width:140%;height:60%;border-radius:0;mix-blend-mode:soft-light;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);animation:tveil 9s ease-in-out infinite}
+.tmo .gdust{position:absolute;inset:0}
+@keyframes tbreath{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes tflick{0%,100%{opacity:.25;transform:scale(.8)}45%{opacity:1;transform:scale(1.1)}60%{opacity:.6}}
+@keyframes tflame{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:1;transform:scale(1.12) translateY(-2%)}55%{opacity:.6;transform:scale(.94)}80%{opacity:.95;transform:scale(1.05)}}
+@keyframes tveil{0%,100%{transform:translateX(-15%)}50%{transform:translateX(15%)}}
+@media (prefers-reduced-motion:reduce){.tarotarch>img,.tarotfig>img,.tmo i{animation:none}}
+.tarotfig figcaption{z-index:2}
+.tarotarch .cap{z-index:3}
+
+/* 12-13 소율: 헤더에 '우니조아' 글씨가 안 보임(사파리에서 글자 그라디언트가 그림 옆에서 사라짐) → 글씨만, 금빛 단색 */
+.top .logo.ujlogo{background:none!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold);font-size:22px}
+
+/* 12-13 소율: 사주 화면에서 네모 그림이 아치 밖으로 비침(사파리: 움직이는 그림은 둥근 모서리 밖으로 새어 나옴) → 강제로 자르기 */
+.arch,.bigarch,.fslide .stage,.tarotarch,.chcard,.tarotfig,.cast .arch{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
+/* 12-13 소율: 전생 배경 그림(v2-past-bg)이 SVG 밑에 깔려 안 보였음 → 그림이 있으면 SVG 숨김 */
+.pastbg img~svg{display:none}
+.pastbg img{animation:pbDrift 30s ease-in-out infinite alternate}
+@keyframes pbDrift{from{transform:scale(1.02)}to{transform:scale(1.08) translateY(-1.5%)}}
+@media (prefers-reduced-motion:reduce){.pastbg img{animation:none}}
+/* 12-13 홈: 아이콘 빠른 메뉴 · 분야 탭 · 무료 사주 카드 · 새로 나온 풀이 */
+.qico{display:flex;gap:4px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qico::-webkit-scrollbar{display:none}
+.qico a{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--tx)}
+.qico i{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(var(--gold-rgb),.16),rgba(var(--gold-rgb),.04));box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.28);color:var(--gold)}
+.qico i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qico span{font-size:13px;font-weight:600;white-space:nowrap}
+.hcat{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none}
+.hcat::-webkit-scrollbar{display:none}
+.hcat button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(var(--tx-rgb),.16);background:transparent;color:var(--sub);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.hcat button[aria-selected=true]{color:#1A1220;background:var(--gold-grad);border-color:transparent}
+.hcl .hclh{font-size:18px;margin:0 0 10px;color:var(--head)}
+.hcl .row{margin-top:8px}
+#app.hcon .home3>section:not(.hcl):not(.hcatp),#app.hcon .home3>.followsec{display:none}
+.fsaju h2{margin:4px 0 12px;font-size:22px;font-family:var(--serif);color:var(--head)}.fsk{font-size:13px;font-weight:700;color:var(--gold)}
+.fscard{padding:18px;border-radius:18px;background:linear-gradient(170deg,#F6EEDF,#EADFCB);color:#2A2030;margin-bottom:12px}
+.fscard small{font-size:12px;color:#7A6A5C}.fscard b{display:block;margin:6px 0 12px;font-family:var(--serif);font-size:22px}
+.fscard p{margin:12px 0 0;font-size:14px;color:#5A4A52}
+.fsel{display:flex;gap:8px}.fsel span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fsel i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:16px;opacity:.55}
+.fsel .top i{opacity:1;box-shadow:0 0 0 2px #2A2030}
+.fsel .e0 i{background:#CFEBD9;color:#2E6B47}.fsel .e1 i{background:#F9D3D0;color:#A23A33}.fsel .e2 i{background:#F3E2B5;color:#8A6420}.fsel .e3 i{background:#E9E7EF;color:#55556A}.fsel .e4 i{background:#CFDDF5;color:#2D4E85}
+.fsel small{font-size:12px;color:#5A4A52}
+.newrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.newrow::-webkit-scrollbar{display:none}
+.nwc{flex:0 0 148px;text-decoration:none;color:var(--tx)}
+.nwi{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card)}
+.nwi img{width:100%;height:100%;object-fit:cover}
+.nwi em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:#1A1220;background:var(--gold-grad);padding:3px 8px;border-radius:999px}
+.nwc b{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--head)}
