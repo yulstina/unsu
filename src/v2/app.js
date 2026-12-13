@@ -934,33 +934,88 @@
 
   /* ---------------- 2026-12-11 소율: 예전 기능을 새 디자인으로 — 오늘 부적 뽑기 · 개운법 · 중요한 날 잡기 · 사주 저장 목록 ---------------- */
   var CHARM_NM = ['푸른 숲 부적', '붉은 해 부적', '누런 땅 부적', '흰 쇠 부적', '검은 물 부적'], EL_HAN = ['木', '火', '土', '金', '水'];
+  function charmSlip(el, width, height){
+    return '<span class="charm_slip" aria-hidden="true">' +
+      '<img src="/img/charm-talisman.webp" alt="" width="' + width + '" height="' + height + '" loading="lazy" decoding="async">' +
+      '<span class="charm_glyph">' + EL_HAN[el] + '</span></span>';
+  }
+
   V.charm = function(){
     var me = getMe(), r = calc(me); if (!r) return '';
     var D = letterOf(me, r), L = luck(me, r), on = ls('v2_charm') === today(), d = new Date(), E = EL_TEXT[r.yong];
+    var date = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     var top = back('오늘 부적', '#/');
-    if (!on) return '<div class="scr charm">' + top +
-      '<section class="cdraw"><p class="kick">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 하루 한 장</p><h1>오늘 나를 지켜 줄<br>부적을 뽑아 보세요</h1>' +
-      '<button type="button" class="env" data-act="draw" aria-label="부적 뽑기"><span class="seal" aria-hidden="true">符</span><span class="fl" aria-hidden="true"></span><i class="sp" aria-hidden="true"></i></button>' +
-      '<p class="tiny">봉투를 누르면 ' + esc(callName(me)) + ' 사주에 맞는 부적이 나와요. 자정에 새로 바뀌어요.</p></section></div>';
+    var screen = '<div class="scr charm" data-el="' + r.yong + '">' + top;
+    if (!on) {
+      var envelope = '<img src="/img/charm-envelope.webp" alt="" width="248" height="329" loading="lazy" decoding="async">';
+      return screen +
+        '<section class="charm_draw" aria-labelledby="charm_title">' +
+          '<header><p class="charm_date">' + date + ' · 하루 한 장</p><h1 id="charm_title">오늘의 부적을 열어 보세요</h1></header>' +
+          '<button type="button" class="charm_open" data-act="draw" aria-label="봉투를 열어 오늘의 부적 뽑기">' +
+            '<span class="charm_halo" aria-hidden="true"></span><span class="charm_ring" aria-hidden="true"></span>' +
+            '<span class="charm_envelope" aria-hidden="true"><span class="charm_closed">' + envelope + '</span>' +
+              '<span class="charm_inside"></span>' + charmSlip(r.yong, 158, 235) +
+              '<span class="charm_pocket">' + envelope + '</span><span class="charm_flap">' + envelope + '</span>' +
+            '</span>' +
+          '</button>' +
+          '<p class="charm_hint" role="status">봉투를 누르면 ' + esc(callName(me)) + '의 사주에 맞는 부적이 나와요.</p>' +
+        '</section></div>';
+    }
     var S = D ? D.scores : { w:60, l:60, j:60 };
-    function bar(t, v){ return '<div class="cb"><small>' + t + '</small><span><i style="--v:' + v + '%"></i></span><b>' + v + '</b></div>'; }
-    return '<div class="scr charm">' + top +
-      '<section class="cpaper" aria-labelledby="cpT"><span class="cstamp" aria-hidden="true">' + EL_HAN[r.yong] + '</span>' +
-        '<small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · ' + esc(callName(me)) + '</small><h1 id="cpT">' + CHARM_NM[r.yong] + '</h1>' +
-        '<p class="cline">' + (D ? esc(D.head) : '') + '</p>' +
-        '<div class="cbars">' + bar('재물', S.w) + bar('연애', S.l) + bar('일', S.j) + '</div>' +
-        '<dl class="cgrid"><div><dt>행운 색</dt><dd>' + esc(D ? D.tip.color : E.color.split(',')[0]) + '</dd></div><div><dt>방향</dt><dd>' + esc(E.dir) + '</dd></div>' +
-          '<div><dt>지닐 물건</dt><dd>' + esc(D ? D.tip.item : '') + '</dd></div><div><dt>먹으면 좋은 것</dt><dd>' + esc(D ? D.tip.food : '') + '</dd></div></dl>' +
-        (NUMS_ON ? '<div class="cnums"><small>오늘의 숫자</small>' + L.nums.map(function(o){ return '<b>' + o.n + '</b>'; }).join('') + '</div>' : '') +
-        '<p class="cwhy">' + EL_SHORT[r.yong] + ' 기운이 필요한 사주라, 오늘은 이 기운을 채우는 부적이 나왔어요.</p></section>' +
-      '<div class="trio pad" style="margin-top:16px"><a href="#/rit">오늘의 개운법</a><a href="#/lucky">숫자 고른 이유</a><a href="#" data-act="share">공유하기</a></div>' +
-      '<p class="tiny pad" style="margin-top:16px">부적은 사주 오행을 바탕으로 매일 바뀌는 참고용 콘텐츠예요.</p><div style="height:30px"></div></div>';
+    function score(label, value){
+      return '<li><span>' + label + '</span><meter min="0" max="100" value="' + value + '" aria-label="' + label + '"></meter><strong aria-hidden="true">' + value + '</strong></li>';
+    }
+    return screen +
+      '<article class="charm_result" aria-labelledby="cpT">' +
+        '<header class="charm_cover">' + charmSlip(r.yong, 128, 190) +
+          '<div><p class="charm_date">' + date + ' · ' + esc(callName(me)) + '</p>' +
+            '<h1 id="cpT" tabindex="-1">' + CHARM_NM[r.yong] + '</h1>' +
+            '<p class="charm_line">' + (D ? esc(D.head) : '') + '</p></div></header>' +
+        '<section class="charm_detail" aria-label="부적 풀이">' +
+          '<ul class="charm_scores" aria-label="오늘의 흐름">' + score('재물', S.w) + score('연애', S.l) + score('일', S.j) + '</ul>' +
+          '<dl class="charm_tiles"><div><dt>행운 색</dt><dd>' + esc(D ? D.tip.color : E.color.split(',')[0]) + '</dd></div><div><dt>방향</dt><dd>' + esc(E.dir) + '</dd></div>' +
+            '<div><dt>지닐 물건</dt><dd>' + esc(D ? D.tip.item : '') + '</dd></div><div><dt>먹으면 좋은 것</dt><dd>' + esc(D ? D.tip.food : '') + '</dd></div></dl>' +
+          (NUMS_ON ? '<div class="charm_numbers"><strong>오늘의 숫자</strong><ul>' + L.nums.map(function(o){ return '<li>' + o.n + '</li>'; }).join('') + '</ul></div>' : '') +
+          '<p class="charm_why">' + EL_SHORT[r.yong] + ' 기운이 필요한 사주라, 오늘은 이 기운을 채우는 부적이 나왔어요.</p>' +
+        '</section>' +
+      '</article>' +
+      '<nav class="charm_links" aria-label="부적 관련 메뉴"><a href="#/rit">오늘의 개운법</a><a href="#/lucky">숫자 고른 이유</a><button type="button" data-act="share">공유하기</button></nav>' +
+      '<p class="charm_note">부적은 사주 오행을 바탕으로 매일 바뀌는 참고용 콘텐츠예요.</p></div>';
   };
   V.charm.bind = function(){
-    fireNums($app.querySelector('.cnums'), 'b');
-    var b = $app.querySelector('[data-act=draw]'); if (!b) return;
-    b.onclick = function(){ if (b.classList.contains('go')) return; b.classList.add('go'); if (navigator.vibrate) navigator.vibrate(12);
-      setTimeout(function(){ ls('v2_charm', today()); track('draw_charm', {}); route(); window.scrollTo(0, 0); }, RM ? 0 : 1100); };
+    var button = $app.querySelector('.charm_open');
+    if (!button) return;
+    var slip = button.querySelector('.charm_slip');
+    var pane = button.closest('.charm_draw');
+    var hint = pane.querySelector('.charm_hint');
+    button.onclick = async function(){
+      if (button.disabled) return;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      hint.textContent = '봉투를 열고 있어요.';
+      var reduce = RM || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        await Promise.all(Array.from(button.querySelectorAll('img'), function(image){
+          return image.decode ? image.decode().catch(function(){}) : Promise.resolve();
+        }));
+      }
+      if (!button.isConnected) return;
+      if (!reduce) {
+        var completion = new Promise(function(resolve){
+          slip.addEventListener('animationend', resolve, { once:true });
+          setTimeout(resolve, 1350);
+        });
+        pane.setAttribute('data-opening', '');
+        await completion;
+      }
+      if (!button.isConnected) return;
+      ls('v2_charm', today());
+      track('draw_charm', {});
+      route();
+      window.scrollTo(0, 0);
+      var title = $app.querySelector('#cpT');
+      if (title) title.focus({ preventScroll:true });
+    };
   };
 
   function ritState(){ var s = ls('v2_rit') || {}; if (s.d !== today()){ s.d = today(); s.done = []; } s.days = s.days || []; return s; }
@@ -2213,11 +2268,11 @@
     var more = '<section class="sec">' + h2('이어서 가볍게') + '<a class="row" href="#/star"><span class="t"><b>오늘의 별자리</b><small>별을 이어서 보는 오늘의 운</small></span><em>보기</em></a><a class="row" href="#/charm"><span class="t"><b>오늘 부적 뽑기</b><small>색 · 방향 · 숫자</small></span><em>뽑기</em></a></section><div style="height:30px"></div>';
     if (f == null) return '<div class="scr drawv">' + back('오늘의 부채 뽑기', '#/') +
       '<section class="fanhd"><small>하루 한 번 · 무료</small><h1>마음 가는 부채를 골라요</h1><p>펼치면 오늘의 한마디가 나와요.<br>매일 자정에 새 부채로 바뀌어요.</p></section>' +
-      '<section class="fanstage" id="fanstage">' + FANS.map(function(F, i){ return '<button type="button" class="fanb" data-fan="' + i + '" aria-label="' + F.n + ' 부채 고르기" style="--t:' + [-12, 0, 12][i] + 'deg;--dl:' + (i * .8) + 's"><span class="fwr">' + fanSVG(i, 'd') + '</span><span class="fl">' + F.n + '</span></button>'; }).join('') + '</section>' + more + '</div>';
+      '<section class="fanstage" id="fanstage">' + FANS.map(function(F, i){ return '<button type="button" class="fanb" data-fan="' + i + '" aria-label="' + F.n + ' 부채 고르기" style="--t:' + [-12, 0, 12][i] + 'deg;--dl:' + (i * .8) + 's"><span class="fwr"><span class="fimg">' + img(FAN_IMG[i], '') + '</span></span><span class="fl">' + F.n + '</span></button>'; }).join('') + '</section>' + more + '</div>';
     var C = drawData(me, r, f), F = FANS[f];
     SHARE_LAST = { h:'draw', t:'오늘의 부채 뽑기: “' + C.msg + '” 당신도 부채 하나 골라 봐요.' };
     return '<div class="scr drawv">' + back('오늘의 부채 뽑기', '#/') +
-      '<section class="fanres"><div class="fanone">' + fanSVG(f, 'r') + '<span class="fanill" aria-hidden="true">' + img(FAN_IMG[f], '') + '</span></div>' +
+      '<section class="fanres"><div class="fanone" aria-hidden="true"><span class="fimg">' + img(FAN_IMG[f], '') + '</span></div>' +
         '<div class="slip" id="slip"><small>' + F.n + ' 부채 · 오늘의 한마디</small><p>' + esc(C.msg) + '</p><i class="fseal" aria-hidden="true">福</i></div></section>' +
       '<section class="sec"><dl class="fdl">' + C.rows.map(function(x){ return '<div><dt>' + x.t + '</dt><dd><b>' + x.big + '</b><span><em>' + esc(x.sub) + '</em>' + esc(x.txt) + '</span></dd></div>'; }).join('') + '</dl>' +
         '<button type="button" class="btn ghost shr" data-act="share" style="margin-top:16px">오늘의 한마디 공유하기</button><p class="tiny" style="text-align:center;margin-top:10px">내일 자정에 새 부채가 와요.</p></section>' + more + '</div>';
@@ -2229,10 +2284,10 @@
       st.classList.add('picked'); b.classList.add('me'); buzz(20); track('draw_fan', { i:i });
       ls('v2_draw', { d:today(), f:i });
       setTimeout(function(){ var y = window.scrollY; route(); window.scrollTo(0, y); }, RM ? 0 : 750); }; }); return; }
-    var fan = $app.querySelector('.fanone .fan'), slip = $app.querySelector('#slip'); if (!fan) return;
-    if (RM){ fan.classList.add('open'); $app.querySelector('.fanone').classList.add('ill'); slip.classList.add('on'); return; }
+    /* 2026-12-13 소율: 예전 벡터 부채 대신 GPT 부채 그림. 접힌 부채꼴에서 그림 그대로 활짝 펴진다 */
+    var fan = $app.querySelector('.fanone'), slip = $app.querySelector('#slip'); if (!fan) return;
+    if (RM){ fan.classList.add('open'); slip.classList.add('on'); return; }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ fan.classList.add('open'); }); });
-    setTimeout(function(){ $app.querySelector('.fanone').classList.add('ill'); }, 900);
     setTimeout(function(){ slip.classList.add('on'); var b = slip.getBoundingClientRect(); starBurst(b.left + b.width / 2, b.top + 20, 18, 110); buzz(25); }, 1050);
   };
   /* 2026-12-12 소율: 결과가 나올 땐 반드시 '열심히 읽는' 로딩. 테마마다 캐릭터 그림을 화면 가득, 멘트도 다르게 */
@@ -2669,7 +2724,7 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', rank:'2027 내 운 순위', sal:'내 사주의 살과 귀인', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
+    document.title = '우니조아 — ' + ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'내 사주의 살과 귀인', chat:'물어보기', my:'내 리포트', birth:'내 정보', past:'전생 체험' }[name] || '사주 리포트');
     MO.after();
     }
   }
