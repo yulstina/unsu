@@ -3218,3 +3218,56 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 
 /* 12-13 밤: 별자리는 하단 탭 → 매일 챙기기 부채 뽑기는 한 줄 전체 */
 .care .c3.cwide{grid-column:1/-1}
+
+/* 12-13 소율: 캐릭터 얼굴이 좁은 칸에서 타원으로 눌리지 않게 — 늘 동그랗게 */
+.av,.fav{flex:none;aspect-ratio:1/1}
+.tsay .av{width:44px;height:44px;opacity:1;border-color:var(--gold);align-self:flex-start}
+
+/* 12-13 소율(폰): 타로 그림 꾹 누르면 '이미지 저장' 메뉴가 뜸 → 막음 */
+.tarot2 img,.tarot2 [class*=card]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* 12-13 살풀이 보충: 십이신살 격자 · 삼재 쉽게 보기 */
+.ss12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.s12{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--card);border:1px solid rgba(var(--tx-rgb),.1);text-align:center;opacity:.6}
+.s12 b{font-family:var(--serif);font-size:18px;color:var(--sub)}.s12 span{font-size:13px;font-weight:700;color:var(--tx)}.s12 small{font-size:12px;color:var(--sub);line-height:1.3}
+.s12.has{opacity:1;border-color:rgba(var(--gold-rgb),.6)}.s12.has b{color:var(--gold)}.s12.has small{color:var(--gold);font-weight:700}
+.s12.good.has b{color:#9FE0C0}
+.smmore{margin-top:12px;border-top:1px solid rgba(var(--tx-rgb),.1);padding-top:10px}
+.smmore summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--gold);min-height:44px;display:flex;align-items:center}
+.smli{margin:6px 0 10px;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.7;color:var(--tx)}
+.smli b{display:block;color:var(--head)}
+/* 12-13 프리미엄 2027 신년운세 비교표 */
+.y27w{margin:20px 0;padding:22px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(var(--gold-rgb),.08),rgba(var(--gold-rgb),.02));border:1px solid rgba(var(--gold-rgb),.3)}
+.y27w h3{margin:0 0 14px;text-align:center;font-family:var(--serif);font-size:22px;line-height:1.4;color:var(--head)}
+.y27w h3 em{font-style:normal;color:var(--gold)}
+.y27t{border-radius:14px;overflow:hidden;border:1px solid rgba(var(--tx-rgb),.12)}
+.y27r{display:grid;grid-template-columns:2fr 3fr}
+.y27r>*{padding:12px 10px;font-size:14px;line-height:1.5;display:flex;align-items:center;justify-content:center;text-align:center}
+.y27r span{color:var(--sub);background:rgba(var(--tx-rgb),.03)}
+.y27r b{color:var(--head);background:rgba(var(--gold-rgb),.1);font-weight:700}
+.y27r.hd span{font-weight:700}.y27r.hd b{color:#1A1220;background:var(--gold-grad)}
+.y27w .y27h{margin:22px 0 10px;font-size:17px;text-align:left;font-family:inherit}
+.y27s{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0;font-size:14px;line-height:1.6}
+.y27s dt{font-weight:700;color:var(--head)}.y27s dd{margin:0;color:var(--tx)}
+/* 12-13 띠별 운세 */
+.ttihd h1{margin:6px 0 4px;font-family:var(--serif);font-size:26px;color:var(--head)}.ttihd>small{font-size:13px;color:var(--gold)}.ttihd>p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.ttisum{display:flex;gap:10px;align-items:baseline;margin:4px 0;font-size:15px;color:var(--head);font-weight:700}
+.ttisum span{flex:none;font-size:12px;font-weight:800;color:#1A1220;background:var(--gold-grad);padding:3px 8px;border-radius:999px}
+.ttisum.dn span{background:rgba(255,140,140,.85)}
+.ttig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ttig .tt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:48px;border-radius:14px;background:var(--card);border:1px solid rgba(var(--tx-rgb),.1);text-decoration:none;color:var(--tx)}
+.ttig .tt span{font-size:26px;line-height:1}.ttig .tt b{font-size:14px}.ttig .tt small{font-size:11.5px;color:var(--sub)}
+.ttig .tt.hap small,.ttig .tt.sam small{color:var(--gold);font-weight:700}.ttig .tt.chung small{color:#FF9C9C;font-weight:700}
+.ttig .tt[aria-current]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ttid{padding:18px 16px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--gold-rgb),.35);margin:0 16px}
+.ttdh{display:flex;align-items:center;gap:12px}.ttbig{font-size:44px}.ttdh div{flex:1;min-width:0}
+.ttdh small{font-size:13px;color:var(--gold);font-weight:700}.ttdh h2{margin:2px 0;font-family:var(--serif);font-size:24px;color:var(--head)}.ttdh p{margin:0;font-size:12.5px;color:var(--sub)}
+.ttdh em{font-style:normal;font-family:var(--serif);font-size:34px;color:var(--gold)}.ttdh em small{font-size:14px;color:var(--sub)}
+.ttxt{font-size:15px;line-height:1.75;color:var(--tx);margin:14px 0}
+.ttyr{margin:14px 0;display:grid;gap:6px}.ttyr b{font-size:15px;color:var(--head)}
+.ttyr p{margin:0;font-size:14px;line-height:1.6;color:var(--tx)}.ttyr p span{display:inline-block;min-width:68px;font-weight:700;color:var(--gold)}
+.ttid .slw{font-size:14px;line-height:1.7;margin:0;color:var(--tx)}
+.ttid .slw span{display:block;font-size:13px;font-weight:800;color:var(--gold)}
+.ttid .rxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.ttid .rxg span{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:rgba(var(--tx-rgb),.04);text-align:center}
+.ttid .rxg small{font-size:12px;color:var(--sub)}.ttid .rxg b{font-size:15px;color:var(--head)}
+.salp article.slc .slw span{margin-right:6px}
