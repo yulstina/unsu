@@ -160,3 +160,25 @@
 .tc.trv .tfa.img,.tmini.trv .tfa.img{transform:none}
 .tc.trv .tfa.img img,.tmini.trv .tfa.img img{transform:rotate(180deg)}
 .tdaybig .tpos,.tdaybig .tnm{text-align:left}
+/* 12-14 소율: 카카오 인앱(iOS)에선 -webkit-touch-callout이 안 먹어 꾹 누르면 이미지 저장 메뉴가 뜸 → 그림이 터치를 받지 않게(부모가 받음) */
+.tt img,.tfa img,.tbk img,.tarot2 img,.tcard img{pointer-events:none!important;-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+/* 긴 풀이 */
+.tlong{margin-top:26px;display:grid;gap:14px}
+.tlong section{padding:18px 18px 16px;border-radius:16px;background:rgba(var(--tx-rgb),.035);border:1px solid rgba(var(--gold-rgb),.2)}
+.tlong h3{margin:0 0 10px;font-size:16px;color:var(--gold);letter-spacing:-.01em}
+.tlong h3 small{display:block;font-size:12.5px;color:var(--sub);margin-bottom:4px;font-weight:500}
+.tlong .tlh{margin:0 0 2px;font-size:18px;color:var(--tx)}
+.tlong p{margin:0;font-size:15.5px;line-height:1.85;color:var(--tx);word-break:keep-all}
+.tlong p+p{margin-top:10px}
+.tlong .tc2{font-size:14.5px;color:var(--sub)}
+.tlong .tc2 b{color:var(--gold);margin-right:6px}
+.tlong dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}
+.tlong dt{font-size:13.5px;color:var(--gold);white-space:nowrap;padding-top:2px}
+.tlong dd{margin:0;font-size:15px;line-height:1.75;word-break:keep-all}
+/* 콘텐츠끼리 붙지 않게 */
+.tres{margin-top:28px}
+.tdaybig{margin-top:8px}
+.tsay{margin-top:22px}
+.tdo{margin-top:20px}
+.tnext{margin-top:26px}
+.tthread{margin-top:26px}
