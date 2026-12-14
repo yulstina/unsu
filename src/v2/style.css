@@ -3267,7 +3267,7 @@ a.row+a.row,.row+.row,.myrow+.myrow{margin-top:10px}
 .ttid .rxg small{font-size:12px;color:var(--sub)}.ttid .rxg b{font-size:15px;color:var(--head)}
 .salp article.slc .slw span{margin-right:6px}
 /* 12-13 띠 고르기 다시: 타로 .tt 전역 규칙과 이름이 겹쳐 점선·스크롤 막힘 → .tg. 동그란 아이콘 줄 */
-.ttig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+.ttig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 6px;margin-bottom:36px}
 .ttig .tg{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--tx);touch-action:manipulation}
 .ttig .tgi{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(var(--tx-rgb),.12)}
 .ttig .tg b{font-size:14px;font-weight:700;color:var(--head)}
@@ -3342,3 +3342,12 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .nwi img{width:100%;height:100%;object-fit:cover}
 .nwi em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:#1A1220;background:var(--gold-grad);padding:3px 8px;border-radius:999px}
 .nwc b{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--head)}
+/* 12-14 살과 귀인 보충: 귀인 12 · 살 8 */
+.sbr.s2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sbr.s2 .sb{cursor:default}
+.sbr.s2 .sb b{font-size:20px}
+#gw2{scroll-margin-top:70px}
+/* 콘텐츠끼리 붙지 않게(12-14 소율) */
+.slc+.slc{margin-top:14px}
+.salboard{gap:22px;margin-bottom:12px}
+.sbr.s2 .sb b.h4{font-size:15px;letter-spacing:-.04em}

@@ -872,6 +872,83 @@
       '<li><b>이사 · 결혼을 미룰 필요는 없어요</b> 삼재만 보고 큰일을 미루기보다, 위험한 달을 피해서 날을 고르는 쪽이 좋아요.</li></ul>' +
       (type ? '<p class="slw"><span>내 삼재</span><b>' + type + '</b> — ' + esc(nb) + ', ' + tline + '</p>' : '') + '</details>';
   }
+  /* ===== 12-14 소율: "살과 귀인 몇 개 없어서 신뢰 없어 보여" → 귀인 12가지 + 살 8가지 더(전통 신살표를 엔진 원국으로 판정, 설명은 우리 말로 새로 씀)
+     천간 0甲 1乙 2丙 3丁 4戊 5己 6庚 7辛 8壬 9癸 · 지지 0子 1丑 2寅 3卯 4辰 5巳 6午 7未 8申 9酉 10戌 11亥 ===== */
+  var GW2 = [
+    /* [키, 이름, 한자, 한 줄, 쉬운 뜻, 이렇게 쓰기, 찾는 법] */
+    ['cheoneul', '천을귀인', '天乙', '하늘이 보낸 도움', '막힐 때 손을 내밀어 주는 사람이 나타나는 별이에요. 귀인 중에 으뜸으로 쳐요. 큰 어려움이 와도 결국 길이 열리는 쪽으로 흘러가기 쉬워요.', '도움을 청하는 걸 부끄러워하지 마세요. 받은 도움은 꼭 갚으면 다음 귀인이 또 와요.', '태어난 날 첫 글자로 정한 지지가 네 기둥에 있으면'],
+    ['munchang', '문창귀인', '文昌', '글과 시험의 별', '머리로 하는 일, 글과 말, 시험과 자격증에 복이 붙어요. 배운 걸 정리해 남에게 전하는 힘이 좋아요.', '글을 쓰거나 가르치는 일을 곁에 두세요. 시험은 미루지 말고 보세요.', '태어난 날 첫 글자 기준'],
+    ['cheondeok', '천덕귀인', '天德', '하늘의 덕', '위험한 일이 와도 크게 다치지 않고 비켜 가게 돕는 별이에요. 마음 씀씀이가 넉넉해서 사람들이 믿고 따라요.', '남을 돕는 일, 봉사, 나눔을 하면 이 별이 더 밝아져요.', '태어난 달 글자로 정한 글자가 사주에 있으면'],
+    ['woldeok', '월덕귀인', '月德', '달의 덕', '천덕과 짝을 이루는 별이에요. 집안과 가까운 사람 사이에서 다툼이 커지지 않게 누그러뜨려 줘요. 둘 다 있으면 복이 겹쳐요.', '가족·동료 사이에서 중재하는 역할을 맡아 보세요. 덕을 쌓을수록 돌아와요.', '태어난 달의 띠 묶음 기준'],
+    ['hakdang', '학당귀인', '學堂', '배움의 집', '배우는 걸 좋아하고 빨리 익혀요. 공부와 연구, 전문 지식으로 이름을 얻기 쉬워요.', '평생 배울 거리 하나를 정해 두세요. 자격증·학위가 길을 넓혀 줘요.', '태어난 날 첫 글자가 힘을 얻기 시작하는 자리'],
+    ['geumyeo', '금여록', '金輿', '금수레', '금으로 만든 수레를 탄다는 뜻이에요. 생활이 넉넉해지고 좋은 배우자·동반자를 만나는 복으로 읽어요.', '사람 사이의 품위를 지키면 이 복이 오래가요. 차·집처럼 몸을 싣는 것도 아껴 쓰세요.', '태어난 날 첫 글자 기준'],
+    ['amrok', '암록', '暗祿', '숨은 녹봉', '드러나지 않게 들어오는 도움과 돈이에요. 남모르게 챙겨 주는 사람, 뜻밖의 수입이 생기기 쉬워요.', '받은 걸 티 내지 말고 조용히 갚으세요. 숨은 복은 조용할수록 커요.', '태어난 날 첫 글자 기준'],
+    ['geonrok', '건록', '建祿', '내 힘의 자리', '나를 뜻하는 글자가 가장 튼튼해지는 자리예요. 스스로 벌어 스스로 서는 힘, 자립심과 건강한 체력을 뜻해요.', '남에게 기대기보다 내 손으로 일구는 일이 잘 맞아요.', '태어난 날 첫 글자 기준'],
+    ['taegeuk', '태극귀인', '太極', '근원의 별', '처음과 끝을 꿰뚫는 별이에요. 생각이 깊고, 학문·종교·철학처럼 근본을 파고드는 일에 복이 있어요. 끝이 좋은 편이에요.', '한 가지를 오래 파고드세요. 시간이 쌓일수록 빛나요.', '태어난 날 첫 글자 기준'],
+    ['cheonju', '천주귀인', '天廚', '하늘의 부엌', '먹을 복, 베푸는 복이에요. 음식·요리·살림·사람 대접과 닿은 일에서 복이 들어와요.', '사람을 먹이고 대접하는 자리를 만들면 인복이 늘어요.', '태어난 날 첫 글자 기준'],
+    ['hongran', '홍란성', '紅鸞', '붉은 난새', '경사와 인연의 별이에요. 연애·결혼·좋은 소식과 닿아 있어요. 사람들에게 호감을 주는 밝은 기운이에요.', '좋은 소식은 나누세요. 소개 자리를 피하지 마세요.', '태어난 해의 띠 기준'],
+    ['cheonhui', '천희성', '天喜', '하늘의 기쁨', '홍란과 짝을 이루는 기쁨의 별이에요. 집안 경사, 출산, 축하할 일과 닿아 있어요.', '기쁜 일을 미루지 말고 챙기세요. 작은 축하가 큰 복을 불러요.', '태어난 해의 띠 기준']
+  ];
+  var SL2 = [
+    ['yangin', '양인살', '羊刃', '날 선 칼', '나를 뜻하는 글자의 힘이 넘쳐 칼날처럼 서 있는 모습이에요. 추진력·승부욕이 강하고 위기에 강하지만, 성급하면 다치거나 다투기 쉬워요.', '의료·군경·운동·기술처럼 칼을 다루는 일에 쓰면 무기가 돼요. 화났을 땐 결정을 하루 미루세요.', '태어난 날 첫 글자(양의 글자)의 다음 자리'],
+    ['gwimun', '귀문관살', '鬼門關', '예민한 문', '감각이 예민하고 직감이 뛰어나요. 남이 못 느끼는 걸 느끼지만, 그만큼 생각이 많고 잠을 설치기 쉬워요.', '예술·상담·연구처럼 감각을 쓰는 일이 맞아요. 잠과 휴식을 꼭 챙기세요.', '아래 줄 네 글자 중 子酉·丑午·寅未·卯申·辰亥·巳戌 짝'],
+    ['hyeonchim', '현침살', '懸針', '매달린 바늘', '바늘처럼 뾰족한 글자가 많은 사주예요. 손재주와 말솜씨가 날카롭고 꼼꼼해요. 말이 날카로워 상처를 주기도 해요.', '의료·디자인·편집·기술처럼 정밀한 일에 쓰세요. 말끝은 한 번 둥글게.', '甲·辛·卯·午·申 글자가 날 기둥에 있거나 두 개 넘게'],
+    ['goran', '고란살', '孤鸞', '외로운 난새', '혼자서도 잘 사는 독립적인 기운이에요. 연애에서 기대가 높아 마음에 차는 사람을 만나기까지 시간이 걸리기 쉬워요.', '서두르지 말고, 각자의 시간을 존중하는 사람을 고르세요.', '태어난 날이 갑인·을사·정사·무신·신해'],
+    ['eumyang', '음양차착살', '陰陽差錯', '엇갈린 짝', '마음과 때가 엇갈리기 쉬운 날에 태어났어요. 가까운 사이에서 생각이 어긋나거나 인연이 늦게 맞춰지는 편이에요.', '중요한 이야기는 짐작하지 말고 말로 확인하세요. 늦게 맞춘 인연이 더 오래가요.', '태어난 날이 정해진 12개 날 중 하나'],
+    ['cheonra', '천라지망', '天羅地網', '하늘 그물·땅 그물', '그물에 걸린 듯 일이 묶이기 쉬운 기운이에요. 대신 남을 살피고 돌보는 일(의료·법·종교·상담)에서는 큰 힘이 돼요.', '혼자 다 짊어지지 말고 서류·법 문제는 전문가에게 맡기세요.', '戌·亥가 함께(천라) 또는 辰·巳가 함께(지망)'],
+    ['geupgak', '급각살', '急脚', '급한 다리', '다리와 관절, 갑자기 넘어지는 일을 조심하라는 표시예요. 서두르다 생기는 사고로 읽어요.', '계단·운동·운전에서 한 박자 천천히. 다리 근력을 꾸준히 기르세요.', '태어난 계절로 정한 글자가 날·시에 있으면'],
+    ['tanghwa', '탕화살', '湯火', '끓는 물과 불', '뜨거운 것, 불, 화상과 감정의 폭발을 조심하라는 표시예요. 한번 불붙으면 끝까지 가는 열정이기도 해요.', '불·뜨거운 물을 다룰 땐 한 번 더 확인. 감정은 식힌 뒤에 말하세요.', '태어난 날 寅·午·丑과 짝 글자']
+  ];
+  function sal2Has(k, r){
+    var P = r.pillars, ks = ['year', 'month', 'day', 'hour'].filter(function(q){ return P[q]; }), ds = P.day.stem, db = P.day.br, mb = P.month.br, yb = P.year.br;
+    function br(list, ex){ return ks.filter(function(q){ return q !== ex && list.indexOf(P[q].br) > -1; }); }
+    function st(list, ex){ return ks.filter(function(q){ return q !== ex && list.indexOf(P[q].stem) > -1; }); }
+    switch (k){
+      case 'cheoneul': return salCheck('cheoneul', r).has;
+      case 'munchang': return salCheck('munchang', r).has;
+      case 'cheondeok': var T = [[5,'b'],[6,'s'],[3,'s'],[8,'b'],[8,'s'],[7,'s'],[11,'b'],[0,'s'],[9,'s'],[2,'b'],[2,'s'],[1,'s']][mb]; return T[1] === 's' ? st([T[0]]) : br([T[0]], 'month');
+      case 'woldeok': return st([[8, 6, 2, 0][mb % 4]]);
+      case 'hakdang': return br([[11,6,2,9,2,9,5,0,8,3][ds]]);
+      case 'geumyeo': return br([[4,5,7,8,7,8,10,11,1,2][ds]]);
+      case 'amrok': return br([[11,10,8,7,8,7,5,4,2,1][ds]]);
+      case 'geonrok': return br([[2,3,5,6,5,6,8,9,11,0][ds]]);
+      case 'taegeuk': return br([[0,6],[3,9],[4,10,1,7],[2,11],[5,8]][ds >> 1]);
+      case 'cheonju': return br([[5,6,5,6,8,9,11,0,2,3][ds]]);
+      case 'hongran': return br([(3 - yb + 12) % 12], 'year');
+      case 'cheonhui': return br([(9 - yb + 12) % 12], 'year');
+      case 'yangin': return ds % 2 ? [] : br([{ 0:3, 2:6, 4:6, 6:9, 8:0 }[ds]]);
+      case 'gwimun': var G = [[0,9],[1,6],[2,7],[3,8],[4,11],[5,10]], o = [];
+        for (var i = 0; i < ks.length; i++) for (var j = i + 1; j < ks.length; j++) G.forEach(function(g){ var a = P[ks[i]].br, b = P[ks[j]].br; if ((g[0] === a && g[1] === b) || (g[0] === b && g[1] === a)) o.push(ks[i], ks[j]); });
+        return o.filter(function(v, i, a){ return a.indexOf(v) === i; });
+      case 'hyeonchim': var hs = ks.filter(function(q){ return [0, 7].indexOf(P[q].stem) > -1 || [3, 6, 8].indexOf(P[q].br) > -1; }), n = 0;
+        ks.forEach(function(q){ if ([0, 7].indexOf(P[q].stem) > -1) n++; if ([3, 6, 8].indexOf(P[q].br) > -1) n++; });
+        return hs.indexOf('day') > -1 || n >= 2 ? hs : [];
+      case 'goran': return ['갑인', '을사', '정사', '무신', '신해'].indexOf(P.day.name) > -1 ? ['day'] : [];
+      case 'eumyang': return ['병자', '병오', '정축', '정미', '무인', '무신', '신묘', '신유', '임진', '임술', '계사', '계해'].indexOf(P.day.name) > -1 ? ['day'] : [];
+      case 'cheonra': var B = ks.map(function(q){ return P[q].br; });
+        return (B.indexOf(10) > -1 && B.indexOf(11) > -1) ? br([10, 11]) : (B.indexOf(4) > -1 && B.indexOf(5) > -1) ? br([4, 5]) : [];
+      case 'geupgak': return ks.filter(function(q){ return (q === 'day' || q === 'hour') && [[1,4],[1,4],[11,0],[11,0],[11,0],[3,7],[3,7],[3,7],[2,10],[2,10],[2,10],[1,4]][mb].indexOf(P[q].br) > -1; });
+      case 'tanghwa': var TG = { 2:[5, 8], 6:[4, 1], 1:[10, 7] }[db]; return TG ? (br(TG, 'day').length ? ['day'].concat(br(TG, 'day')) : []) : [];
+    }
+    return [];
+  }
+  var AREA_S = { year:'해', month:'달', day:'날', hour:'시' };
+  function sal2Sec(r, full, nb){
+    function row(L, gw){
+      var got = L.map(function(x){ return { x:x, at:sal2Has(x[0], r) }; }), yes = got.filter(function(o){ return o.at.length; }), paid = 0;
+      return '<div class="sbr s2">' + got.map(function(o){ return '<span class="sb' + (gw ? ' gw' : '') + (o.at.length ? ' has' : '') + '"><b' + (o.x[2].length > 2 ? ' class="h4"' : '') + '>' + o.x[2] + '</b><span>' + o.x[1] + '</span><em>' + (o.at.length ? '있어요' : '없어요') + '</em></span>'; }).join('') + '</div>' +
+        '<p class="slw" style="margin:12px 0 10px"><span>' + (gw ? '내게 있는 귀인' : '내게 있는 살') + '</span>' + (yes.length ? yes.length + '개 · ' + yes.map(function(o){ return o.x[1]; }).join(' · ') : '없어요') + '</p>' +
+        yes.map(function(o){ var x = o.x, open = gw || full || !paid++;
+          return '<article class="slc' + (open ? ' open' : '') + '"><header><b class="slh" aria-hidden="true">' + x[2].slice(0, 2) + '</b><span><small>' + x[3] + '</small><h3>' + x[1] + '</h3></span><em>' + o.at.map(function(q){ return AREA_S[q]; }).join(' · ') + '</em></header>' +
+            '<p>' + x[4] + '</p><p class="slw"><span>어디에</span>' + o.at.map(function(q){ return PIL_AREA[q]; }).join(' · ') + ' 쪽에서 드러나요.</p>' +
+            (open ? '<div class="slrx"><small>' + (gw ? '복을 키우는 법' : '이렇게 쓴다') + '</small><ol><li>' + x[5] + '</li></ol></div>' : '<p>' + mask('이 살을 누르고 쓰는 법') + '</p>') +
+            '<p class="tiny" style="margin:8px 0 0">찾는 법: ' + x[6] + '</p></article>'; }).join('');
+    }
+    return '<section class="sec" id="gw2">' + h2('반가운 별 · 귀인 12가지') +
+      '<p class="note" style="margin:0 0 12px">옛 명리책에서 복을 주는 별로 꼽은 열두 가지를 내 여덟 글자로 하나씩 대어 봤어요. 귀인은 하나만 있어도 든든하고, 없다고 복이 없는 건 아니에요. 귀인 풀이는 모두 무료예요.</p>' + row(GW2, 1) + '</section>' +
+      '<section class="sec">' + h2('그 밖의 살 8가지') +
+      '<p class="note" style="margin:0 0 12px">위에서 본 살 말고도 자주 이야기되는 살 여덟 가지를 더 봤어요. 살은 겁낼 것이 아니라 성질을 알고 쓰는 것이에요. ' + (full ? '' : '첫 번째는 무료, 나머지 쓰는 법은 살풀이 상세 안에 있어요.') + '</p>' + row(SL2, 0) + '</section>';
+  }
   V.sal = function(key){
     if (key && SAL[key] && !SALX[key]) return salOld(key);
     if (key && SAL[key] && SALX[key] && !SALX[key].desc) return salOld(key);
@@ -881,7 +958,7 @@
     SHARE_LAST = { h:'sal', t:top ? '마고할매가 내 사주에서 ' + salName(top.k) + '부터 짚었어요. 당신 사주엔 무슨 살이 낄까요?' : '마고할매가 내 사주를 보고 살이 거의 없대요. 당신 사주는요?' };
     var board = '<section class="salboard slb" aria-label="내 사주에 낀 살 한눈에"><div class="sbg"><small>마고할매가 푸는 살</small><div class="sbr">' + SAL_RANK.map(function(k){ var o = A.filter(function(x){ return x.k === k; })[0];
         return '<span class="sb' + (o.w ? ' has' : '') + (o === top ? ' cur' : '') + '"><b>' + salHanja(k).slice(0, 2) + '</b><span>' + salName(k) + '</span><em>' + (o.w ? '있어' : '없어') + '</em></span>'; }).join('') + '</div></div>' +
-      '<div class="sbg"><small>반가운 별 · 귀인</small><div class="sbr">' + ['cheoneul', 'munchang'].map(function(k){ var h = salCheck(k, r).has.length;
+      '<div class="sbg"><small>반가운 별 · 귀인 <button type="button" data-scroll="gw2" style="background:none;border:0;padding:4px 6px;font:inherit;color:var(--gold);margin-left:4px;cursor:pointer">12가지 모두 보기 ↓</button></small><div class="sbr">' + ['cheoneul', 'munchang'].map(function(k){ var h = salCheck(k, r).has.length;
         return '<a href="#/sal/' + k + '" class="sb gw' + (h ? ' has' : '') + '"><b>' + SAL[k].hanja.slice(0, 2) + '</b><span>' + SAL[k].name + '</span><em>' + (h ? '있어요' : '없어요') + '</em></a>'; }).join('') + '</div></div></section>';
     var intro = '<section class="mgcard slintro"><div class="mghd">' + mgAv() + '<span><small>마고할매의 살풀이</small><b>그래, 들어왔냐. 네 사주에 낀 살부터 보자.</b></span></div>' +
       '<p class="mgl">' + (top ? esc(nb) + ', 네 여덟 글자에 살이 ' + has.length + '개 끼어 있다. 제일 센 건 <b>' + salName(top.k) + '</b>이다.' : esc(nb) + ', 타고난 사주엔 센 살이 거의 없구나. 그래도 해마다 들어오는 살은 있다.') + '</p>' +
@@ -896,7 +973,7 @@
       '<p>' + (sm && sm.on ? esc(nb) + ', 2027년이 네 ' + sm.kind + '다. ' + { '들삼재':'들어오는 해라 일을 크게 벌이면 꼬인다.', '눌삼재':'눌러앉는 해라 몸과 돈이 같이 무겁다.', '날삼재':'나가는 해라 마지막에 방심하면 크게 샌다.' }[sm.kind] + ' 해 바뀌기 전에 막아라.'
         : esc(nb) + ', 2027년엔 삼재가 아니다. 네 삼재는 ' + (sm ? sm.yrs[0].y + '~' + sm.yrs[2].y + '년' : '') + '이다. 그래도 달마다 부딪히는 건 따로 있다.') + '</p>' +
       '<p class="slw"><span>2027 위험한 달</span>' + (dg.length ? (full ? dg.map(function(d){ return d.m; }).join(' · ') : dg.map(function(){ return mask('0월'); }).join(' · ')) + ' <small>(' + dg.length + '개)</small>' : '크게 부딪히는 달은 없다') + '</p>' +
-      (full && dg.length ? '<ul class="slrx">' + dg.map(function(d){ return '<li><b>' + d.m + '</b> ' + d.why + '. 큰 계약 · 이사 · 다툼은 이 달을 피해라.</li>'; }).join('') + '</ul>' : '') + samjaeMore(r, sm, nb) + '</article></section>' + hcSec(r, full, nb) + ss12Sec(r, full);
+      (full && dg.length ? '<ul class="slrx">' + dg.map(function(d){ return '<li><b>' + d.m + '</b> ' + d.why + '. 큰 계약 · 이사 · 다툼은 이 달을 피해라.</li>'; }).join('') + '</ul>' : '') + samjaeMore(r, sm, nb) + '</article></section>' + hcSec(r, full, nb) + ss12Sec(r, full) + sal2Sec(r, full, nb);
     var rest = has.slice(1);
     var paid = full ? (rest.length ? '<section class="sec">' + h2('나머지 살과 처방') + rest.map(function(o){ return salCard(o, true, nb); }).join('') + '</section>' : '') +
         '<section class="sec">' + h2('살풀이 부적') + '<div class="slcharm"><span class="charm_slip slbu" aria-hidden="true"><img src="/img/charm-talisman.webp" alt="" width="150" height="223" loading="lazy" decoding="async"><span class="charm_glyph">' + (top ? salHanja(top.k).slice(0, 1) : '刑') + '</span></span>' +
@@ -1677,11 +1754,23 @@
     return '<div class="scr tarot2 tplay">' + back('오늘의 카드 한 장', '#/tarot') + tPlayHead('우니·조아', '<b>오늘 하루</b>를 떠올려요') +
       '<section class="sec" style="padding-top:0"><div id="ttbox"></div><div class="tres" id="tres" hidden></div></section>' + foot() + '</div>';
   }
+  /* 카드 긴 풀이(12-14 소율: 해설이 너무 짧다) — 그림 이야기 · 오늘의 풀이 · 분야별 · 조심할 점 */
+  function tLong(D, x){
+    var L = D.L; if (!L) return '';
+    var U = x.rv ? D.r : D.u, F3 = ['연애 · 사람', '돈', '일 · 공부'];
+    return '<div class="tlong">' +
+      '<section><h3>그림 속 이야기</h3><p>' + esc(L.s) + '</p></section>' +
+      '<section><h3>' + (x.rv ? '거꾸로 선 ' : '') + D.n + '의 풀이</h3><p>' + esc(x.rv ? L.mr : L.m) + '</p></section>' +
+      '<section><h3>분야별로 보면</h3><dl>' + F3.map(function(f, k){ return '<dt>' + f + '</dt><dd>' + esc(U[k]) + '</dd>'; }).join('') + '<dt>지금 고민</dt><dd>' + esc(U[3]) + '</dd></dl></section>' +
+      '<section><h3>오늘 조심할 점</h3><p>' + esc(L.c) + '. ' + (x.rv ? '바로 섰을 때의 뜻(' + D.k + ')이 아직 숨어 있어요. 서두르지 않으면 그 힘을 다시 꺼낼 수 있어요.' : '이 카드가 거꾸로 서면 ‘' + D.rk + '’이 돼요. 좋은 기운도 지나치면 그쪽으로 기울 수 있어요.') + '</p></section>' +
+    '</div>';
+  }
   function tOneRes(x, stat){
     var D = WJT.DECK[x.i], c = CAST[4];
     SHARE_LAST = { h:'tarot', t:'우니조아 오늘의 카드: ' + D.n + '. “' + D.d + '” 당신의 카드도 뽑아 봐요.' };
     return '<div class="tdaybig">' + tMini(x, 'big') + '<div><small class="tpos">오늘의 카드' + (x.rv ? ' · 거꾸로' : '') + '</small><h2 class="tnm">' + D.n + '</h2><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? D.rk : D.k) + '</span></div></div>' +
       '<div class="tsay">' + av(c) + '<p class="shsay">' + esc(x.rv ? D.d.replace(/날이에요\./, '날이에요. 카드가 거꾸로 섰으니 서두르지만 않으면 돼요.') : D.d) + '</p></div>' +
+      tLong(D, x) +
       '<div class="tdo"><small>오늘 해 볼 일 하나</small>' + esc(D.a) + '</div>' +
       '<div class="tnext">' +
         '<a href="#/tarot"><span>고민이 있다면 세 장 질문 타로<small>천계신녀가 세 장을 이어 읽어요 · 무료</small></span><em>뽑기' + ARR + '</em></a>' +
@@ -1704,6 +1793,8 @@
         return '<div class="tcard">' + (stat ? tMini(x) : '') + '<small>' + (k + 1) + ' · ' + T.pos[k] + '</small><b>' + D.n + '</b><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? '거꾸로 · ' + D.rk : D.k) + '</span><p>' + esc(WJT.line(x, t)) + '</p></div>'; }).join('') + '</div>' +
       '<div class="tthread"><svg class="knot" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M50 10 Q100 -6 150 10 T250 10"/><circle cx="50" cy="10" r="3"/><circle cx="150" cy="10" r="3"/><circle cx="250" cy="10" r="3"/></svg>' +
         '<h3>세 장을 이어 읽으면</h3>' + F.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
+      '<div class="tlong t3"><h3 class="tlh">카드 한 장씩 자세히</h3>' + cards.map(function(x, k){ var D = WJT.DECK[x.i], L = D.L; if (!L) return '';
+        return '<section><h3><small>' + (k + 1) + ' · ' + T.pos[k] + '</small>' + D.n + (x.rv ? ' · 거꾸로' : '') + '</h3><p>' + esc(L.s) + '</p><p>' + esc(x.rv ? L.mr : L.m) + '</p><p class="tc2"><b>조심할 점</b> ' + esc(L.c) + '</p></section>'; }).join('') + '</div>' +
       '<div class="tsay">' + av(CAST[0]) + '<p class="shsay">여기까지가 카드가 먼저 건넨 말이에요. 세 장이 서로 무엇을 주고받는지, 카드 더미 맨 아래 숨어 있던 그림자 카드까지 펼쳐 드릴까요?</p></div>' +
       '<section class="qlock tlock" style="--acc:var(--c-reader)" aria-label="세 장 깊은 풀이 열기"><div class="dlock"><p class="qk"><small>세 장 깊은 풀이 · 5장</small>“' + esc(q || T.n) + '”</p><ol>' + TT_TOC.map(function(x, k){ return '<li><span class="n">' + (k + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
         '<button type="button" class="btn dpay" data-act="tpay" data-t="' + t + '">깊은 풀이 열기 · ' + wonS(V2P.tarot) + '</button><p class="tiny">한 번 결제하면 보관 코드로 언제든 다시 보기</p></div></section>' +
@@ -3219,6 +3310,7 @@
     last.addEventListener('animationend', un, { once:true });
     setTimeout(function(){ if (last.isConnected && getComputedStyle(last).opacity === '1') un(); }, 20000);
   }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-scroll]'); if (!b) return; var t = document.getElementById(b.getAttribute('data-scroll')); if (t){ e.preventDefault(); t.scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'start' }); } });
   document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tarot2 img,.tarot2 .tcard,.mirror')) e.preventDefault(); });
   MO.typeX = function(root){
     if (RM) return;
