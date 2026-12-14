@@ -3351,3 +3351,43 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .slc+.slc{margin-top:14px}
 .salboard{gap:22px;margin-bottom:12px}
 .sbr.s2 .sb b.h4{font-size:15px;letter-spacing:-.04em}
+
+/* ===== 12-15 소율 '홈 첫 화면 복잡 · 아이콘 헷갈림 · 그림이 뭔지 내려야 보임' → 홈 다시 짜기(home4) =====
+   첫 화면(390×844) = 헤더 · 한 줄 소개 · 주제 그림 카드 4장. 고르는 단계는 이것 하나. 콘텐츠 사이는 넉넉하게 */
+.home4>.sec{padding-top:52px}
+.home4 .h4hero{padding:14px 20px 0}
+.home4 .h4hero small{display:block;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--mute)}
+.home4 .h4hero h1{margin:8px 0 0;font-family:var(--serif);font-size:26px;line-height:1.38;font-weight:700;letter-spacing:-.01em;color:var(--head);word-break:keep-all}
+.home4 .h4hero p{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--sub);word-break:keep-all}
+.h4top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 16px 0}
+.h4t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:204px;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--tx);background:var(--card);isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
+.h4t>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.h4t:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 18%,rgba(var(--bg-rgb),.70) 52%,rgba(var(--bg-rgb),.96) 100%)}
+.h4t:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 42%,transparent)}
+.h4tx{display:flex;flex-direction:column;gap:3px;padding:0 14px}
+.h4tx small{font-size:13px;font-weight:700;color:var(--acc)}
+.h4tx b{font-family:var(--serif);font-size:20px;line-height:1.28;font-weight:700;color:var(--head)}
+.h4tx span{font-size:13px;line-height:1.4;color:var(--sub);word-break:keep-all}
+.h4go{display:flex;align-items:center;gap:4px;min-height:40px;padding:6px 14px 10px;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
+.h4go .arr{width:14px;height:14px}
+.h4t:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 우니·조아의 오늘: 위 카드와 붙지 않게 */
+.home4 .ujsec .ujhd{margin-bottom:16px}
+/* 매일 무료: 그림 + 이름 */
+.h4free{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 8px}
+.h4free a{display:flex;flex-direction:column;align-items:center;gap:9px;min-height:48px;text-decoration:none;color:var(--tx)}
+.h4free i{position:relative;display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:20px;overflow:hidden;font-style:normal;background:linear-gradient(160deg,#2B1E3B,#160E21);box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.32)}
+.h4free i img{width:100%;height:100%;object-fit:cover}
+.h4free .emo{font-size:32px;line-height:1}
+.h4free span{font-size:13px;font-weight:600;line-height:1.3;text-align:center;word-break:keep-all}
+@media (max-width:360px){.h4free i{width:54px;height:54px;border-radius:17px}.h4t{height:192px}.h4tx b{font-size:18px}.home4 .h4hero h1{font-size:23px}}
+/* 꿈 대화: 숫자는 무료 행운 숫자 화면으로 */
+.dflow .dnl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(var(--gold-rgb),.08);color:var(--head);font-size:14px;font-weight:600;text-decoration:none}
+.dflow .dnl .arr{width:15px;height:15px;color:var(--gold)}
+/* 사주 탭: 큰 아치 대신 낮은 그림 띠 → 고를 풀이가 첫 화면에 보이게 */
+.bigarch.catban{height:188px;margin:14px 16px 0;border-radius:22px}
+.bigarch.catban:after{background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 20%,rgba(var(--bg-rgb),.92) 100%)}
+.bigarch.catban .cap b{font-size:24px}
+.bigarch.catban .cap .epi{font-size:13px;color:var(--sub)}
+.catlg small{font-size:13px;font-weight:700;color:var(--gold)}
+.catlg .legend{margin:8px 0 0}

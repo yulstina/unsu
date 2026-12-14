@@ -2671,7 +2671,9 @@
   }
   /* 꿈 숫자 + 내 평생 숫자: 무료 결과·리포트 모두 같은 자리에 무료로 보인다 (유료 처방 카드 안에는 넣지 않음 — PG 안전) */
   function dreamNumsHTML(d){
-    if (!showNums()) return '';
+    /* 2026-12-15 소율: 번호를 만들어 '행운 숫자'로 보여 주는 건 전부 무료로(토스 약관: 번호 생성 서비스 유료 판매 금지).
+       꿈 풀이 리포트(유료) 안에는 숫자를 넣지 않는다. 예전 무료 해몽 기록에만 남김. 오늘의 숫자는 무료 홈·부적에서 */
+    if (!showNums() || !d || !d.free) return '';
     var dn = dreamNums(d), me = getMe(), life = lifeRow(me);
     var rows = [['꿈이 준 행운 숫자', dn, dn.map(function(o){ return esc(o.w); }).join(' · ')]];
     if (life) rows.push(life);
