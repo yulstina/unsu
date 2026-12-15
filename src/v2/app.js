@@ -317,6 +317,10 @@
         '<span class="h4tx"><small>' + esc(c.short) + '</small><b>' + o.t + '</b><span>' + o.s + '</span></span>' +
         '<em class="h4go">' + (f.k === 'dream' ? '하루 1번 무료' : '무료로 먼저') + ARR + '</em></a>'; }).join('') + '</nav>';
   }
+  /* 2026-12-15 소율: 달력으로 좋은 날 받는 '중요한 날 잡기'를 홈 첫 화면에 바로 보이게(전엔 맨 아래 '더 알아보기' 안에만 있었음) */
+  function dayCard(){
+    return '<a class="h4day" href="#/day" data-tv="day_home"><span class="dic" aria-hidden="true">' + ico('cal') + '</span><span class="t"><b>좋은 날 받기</b><small>개업 · 이사 · 계약 · 결혼, 달력에서 길일 고르기</small></span><em>달력 보기' + ARR + '</em></a>';
+  }
   /* 매일 무료: 아이콘 대신 그 화면에 실제로 나오는 그림 + 또렷한 이름 */
   var FREEG = [
     ['#/charm', 'charm-talisman', '오늘 부적', '50% 50%'],
@@ -363,7 +367,7 @@
       '<div class="daily">' + uni + joa + '</div></section>';
     return '<div class="scr home3 home4">' +
       '<header class="top"><span class="logo ujlogo">우니조아</span><nav class="hnav">' + (me ? '<a href="#/my" class="mebtn" aria-label="마이페이지 · ' + esc(me.name || '내 정보') + '">' + MYIC.replace(/^<a[^>]*>/, '<span class="myic">').replace(/<\/a>$/, '</span>') + '<span>' + esc((me.name || '마이').slice(0, 6)) + '</span></a>' : MYIC + '<a href="#/birth?next=" class="mebtn">시작하기</a>') + '</nav></header>' +
-      hero + topicGrid(me) + today4 +
+      hero + topicGrid(me) + dayCard() + today4 +
       '<section class="sec">' + h2('매일 무료로 가볍게') + freeGrid() + '</section>' +
       (me ? '' : freeSajuCard()) +
       newRow() +
