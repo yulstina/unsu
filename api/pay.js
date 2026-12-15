@@ -37,6 +37,7 @@ module.exports = async (req, res) => {
     if (a === 'webhook') return await webhook(req, res);
     if (a === 'v2order') return await v2order(req, res);
     if (a === 'vault') return await vault(req, res);
+    if (a === 'link') return await link(req, res);
     return S.send(res, 404, { ok: false });
   } catch (e) {
     console.error('pay', a, e.message);
@@ -104,16 +105,45 @@ async function v2order(req, res){
     cat = Math.max(0, Math.min(6, parseInt(b.cat, 10) || 0));
     if (q.length < 4 || TXT.junk(q)) return S.send(res, 400, { ok: false, err: 'q' });
   }
+  const uid = S.sessionUid(req) || null;
   let code = String(b.vault || '').toUpperCase();
-  if (!VAULT_RE.test(code)) code = newVault();
+  const pv = uid ? await userVault(uid) : null;   /* 로그인한 회원은 계정에 묶인 보관 코드를 이어 쓴다(기기마다 코드가 갈라지지 않게) */
+  if (pv) code = pv;
+  else if (!VAULT_RE.test(code)) code = newVault();
   else if (key !== 'one' && key !== 'tarot' && !P.pass) {   /* 대화 이용권은 기간제라 여러 번 살 수 있다(이어 붙임) */
     const had = await v2paidItems(code);
     if (P.items.every(k => had.items.includes(k))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
   const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
-  const uid = S.sessionUid(req) || null;
   await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : { vault: code } } });
   return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P.amount, orderName: '우니조아 ' + P.name, customerKey: 'wjg_' + S.sha(code).slice(0, 32), vault: code });
+}
+/* 로그인 회원의 보관 코드: 이 계정으로 결제한 개편판 주문 중 가장 먼저 만든 코드 */
+async function userVault(uid){
+  const rows = await S.db('orders?user_id=eq.' + uid + '&pack=like.v2:*&select=raw->>vault&order=created_at.asc&limit=20');
+  const r = (Array.isArray(rows) ? rows : []).find(o => o && VAULT_RE.test(String(o.vault || '')));
+  return r ? r.vault : null;
+}
+/* POST /api/pay?a=link { vault? } (로그인 필요) — 로그인 직후 한 번: 이 기기의 보관 코드로 결제한 주문을 계정에 묶고,
+   계정의 대표 보관 코드를 돌려준다(새 기기에서 로그인하면 코드를 몰라도 결제한 풀이가 열린다).
+   다른 회원 계정에 이미 묶인 주문은 건드리지 않는다. 본문(raw.rep)은 그대로 두고 raw.vault 만 대표 코드로 맞춘다 */
+async function link(req, res){
+  if (req.method !== 'POST' || !S.sameOrigin(req)) return S.send(res, 405, { ok: false });
+  if (!S.CONF.db) return S.send(res, 503, { ok: false, err: 'off' });
+  const uid = S.sessionUid(req); if (!uid) return S.send(res, 401, { ok: false, err: 'login' });
+  const b = await S.body(req);
+  const local = String(b.vault || '').toUpperCase();
+  let primary = await userVault(uid);
+  if (VAULT_RE.test(local) && local !== primary){
+    const rows = await S.db('orders?pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(local) + '&select=order_id,user_id,raw&limit=100');
+    const mine = (Array.isArray(rows) ? rows : []).filter(o => !o.user_id || o.user_id === uid);
+    if (!primary && mine.length) primary = local;
+    if (primary) for (const o of mine){
+      await S.db('orders?order_id=eq.' + o.order_id + '&user_id=' + (o.user_id ? 'eq.' + uid : 'is.null'), { method: 'PATCH', prefer: 'return=minimal',
+        body: { user_id: uid, raw: Object.assign({}, o.raw || {}, { vault: primary }) } });
+    }
+  }
+  return S.send(res, 200, { ok: true, vault: primary });
 }
 /* GET /api/pay?a=vault&code=WJ-XXXX-XXXX → 그 코드로 결제한 리포트 목록. 코드 대입을 막으려고 IP당 1분 20번 */
 const vhits = new Map();

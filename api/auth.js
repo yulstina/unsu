@@ -17,6 +17,15 @@ const S = require('./_lib/srv');
 
 const SIGNUP_COINS = 500;
 
+/* 2026-12-15 새 우니조아(개편판)에서 시작한 로그인은 /?v2login=… 로, 예전 앱은 그대로 /?login=… 로 돌려보낸다.
+   시작 주소에 ?r=v2 가 붙으면 10분짜리 쿠키 wj_ret=v2 를 남기고, 돌아올 때 읽고 지운다 */
+function LP(req, res){
+  const v2 = S.readCookies(req).wj_ret === 'v2';
+  if (res) S.addCookie(res, S.cookie(req, 'wj_ret', '', 0));
+  return v2 ? '/?v2login=' : '/?login=';
+}
+function retCookie(req, res){ S.addCookie(res, S.cookie(req, 'wj_ret', (req.query && req.query.r) === 'v2' ? 'v2' : '', (req.query && req.query.r) === 'v2' ? 600 : 0)); }
+
 module.exports = async (req, res) => {
   const a = (req.query && req.query.a) || '';
   try {
@@ -36,16 +45,17 @@ module.exports = async (req, res) => {
   } catch (e) {
     console.error('auth', e && e.message);
     if (a === 'email' || a === 'verify') return S.send(res, 500, { ok: false, err: 'server' });
-    return S.redirect(res, '/?login=error');
+    return S.redirect(res, LP(req, res) + 'error');
   }
 };
 
 function redirectUri(req){ return S.origin(req) + '/auth/kakao/callback'; }
 
 function start(req, res){
-  if (!S.CONF.kakao) return S.redirect(res, '/?login=off');
+  if (!S.CONF.kakao) return S.redirect(res, ((req.query && req.query.r) === 'v2' ? '/?v2login=' : '/?login=') + 'off');
   const state = crypto.randomBytes(16).toString('base64url');
   S.addCookie(res, S.cookie(req, 'wj_st', state, 600));
+  retCookie(req, res);
   const q = new URLSearchParams({ client_id: process.env.KAKAO_REST_KEY, redirect_uri: redirectUri(req), response_type: 'code', state });
   return S.redirect(res, 'https://kauth.kakao.com/oauth/authorize?' + q);
 }
@@ -54,20 +64,20 @@ async function callback(req, res){
   const q = req.query || {};
   const st = S.readCookies(req).wj_st;
   S.addCookie(res, S.cookie(req, 'wj_st', '', 0));
-  if (q.error) return S.redirect(res, '/?login=cancel');
-  if (!q.code || !st || st !== q.state) return S.redirect(res, '/?login=error');
+  if (q.error) return S.redirect(res, LP(req, res) + 'cancel');
+  if (!q.code || !st || st !== q.state) return S.redirect(res, LP(req, res) + 'error');
 
   /* 1) 코드 → 토큰 */
   const form = new URLSearchParams({ grant_type: 'authorization_code', client_id: process.env.KAKAO_REST_KEY, redirect_uri: redirectUri(req), code: q.code });
   if (process.env.KAKAO_CLIENT_SECRET) form.set('client_secret', process.env.KAKAO_CLIENT_SECRET);
   const tr = await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: form });
   const tok = await tr.json();
-  if (!tr.ok || !tok.access_token){ console.error('kakao token', tr.status, tok && tok.error_code); return S.redirect(res, '/?login=error'); }
+  if (!tr.ok || !tok.access_token){ console.error('kakao token', tr.status, tok && tok.error_code); return S.redirect(res, LP(req, res) + 'error'); }
 
   /* 2) 사용자 정보 (닉네임만 — 이메일 등은 받지 않는다) */
   const ur = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
-  if (!ur.ok || !me.id){ console.error('kakao me', ur.status); return S.redirect(res, '/?login=error'); }
+  if (!ur.ok || !me.id){ console.error('kakao me', ur.status); return S.redirect(res, LP(req, res) + 'error'); }
   const pid = String(me.id);
   const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || (me.properties && me.properties.nickname) || '').slice(0, 30) || null;
 
@@ -88,7 +98,7 @@ async function finish(req, res, provider, pid, nick, json){
     await S.db('users?id=eq.' + user.id, { method: 'PATCH', body: { nick, last_login_at: new Date().toISOString() }, prefer: 'return=minimal' });
   }
   S.setSession(req, res, user.id);
-  const url = '/?login=' + provider + (isNew ? '&new=1' : '');
+  const url = LP(req, res) + provider + (isNew ? '&new=1' : '');
   return json ? S.send(res, 200, { ok: true, url }) : S.redirect(res, url);
 }
 
@@ -96,9 +106,10 @@ async function finish(req, res, provider, pid, nick, json){
 function gRedirectUri(req){ return S.origin(req) + '/auth/google/callback'; }
 
 function startGoogle(req, res){
-  if (!S.CONF.google) return S.redirect(res, '/?login=off');
+  if (!S.CONF.google) return S.redirect(res, ((req.query && req.query.r) === 'v2' ? '/?v2login=' : '/?login=') + 'off');
   const state = crypto.randomBytes(16).toString('base64url');
   S.addCookie(res, S.cookie(req, 'wj_st', state, 600));
+  retCookie(req, res);
   const q = new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: gRedirectUri(req), response_type: 'code', scope: 'openid profile', state, prompt: 'select_account' });
   return S.redirect(res, 'https://accounts.google.com/o/oauth2/v2/auth?' + q);
 }
@@ -107,16 +118,16 @@ async function callbackGoogle(req, res){
   const q = req.query || {};
   const st = S.readCookies(req).wj_st;
   S.addCookie(res, S.cookie(req, 'wj_st', '', 0));
-  if (q.error) return S.redirect(res, '/?login=cancel');
-  if (!q.code || !st || st !== q.state) return S.redirect(res, '/?login=error');
+  if (q.error) return S.redirect(res, LP(req, res) + 'cancel');
+  if (!q.code || !st || st !== q.state) return S.redirect(res, LP(req, res) + 'error');
   const form = new URLSearchParams({ grant_type: 'authorization_code', client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET, redirect_uri: gRedirectUri(req), code: q.code });
   const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
   const tok = await tr.json();
-  if (!tr.ok || !tok.access_token){ console.error('google token', tr.status, tok && tok.error); return S.redirect(res, '/?login=error'); }
+  if (!tr.ok || !tok.access_token){ console.error('google token', tr.status, tok && tok.error); return S.redirect(res, LP(req, res) + 'error'); }
   /* 이름만 쓴다 — 이메일은 요청하지도 저장하지도 않는다 */
   const ur = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
-  if (!ur.ok || !me.sub){ console.error('google me', ur.status); return S.redirect(res, '/?login=error'); }
+  if (!ur.ok || !me.sub){ console.error('google me', ur.status); return S.redirect(res, LP(req, res) + 'error'); }
   const nick = String(me.name || me.given_name || '').slice(0, 30) || null;
   return await finish(req, res, 'google', String(me.sub), nick);
 }
@@ -125,9 +136,10 @@ async function callbackGoogle(req, res){
 function nRedirectUri(req){ return S.origin(req) + '/auth/naver/callback'; }
 
 function startNaver(req, res){
-  if (!S.CONF.naver) return S.redirect(res, '/?login=off');
+  if (!S.CONF.naver) return S.redirect(res, ((req.query && req.query.r) === 'v2' ? '/?v2login=' : '/?login=') + 'off');
   const state = crypto.randomBytes(16).toString('base64url');
   S.addCookie(res, S.cookie(req, 'wj_st', state, 600));
+  retCookie(req, res);
   const q = new URLSearchParams({ response_type: 'code', client_id: process.env.NAVER_CLIENT_ID, redirect_uri: nRedirectUri(req), state });
   return S.redirect(res, 'https://nid.naver.com/oauth2.0/authorize?' + q);
 }
@@ -136,17 +148,17 @@ async function callbackNaver(req, res){
   const q = req.query || {};
   const st = S.readCookies(req).wj_st;
   S.addCookie(res, S.cookie(req, 'wj_st', '', 0));
-  if (q.error) return S.redirect(res, '/?login=cancel');
-  if (!q.code || !st || st !== q.state) return S.redirect(res, '/?login=error');
+  if (q.error) return S.redirect(res, LP(req, res) + 'cancel');
+  if (!q.code || !st || st !== q.state) return S.redirect(res, LP(req, res) + 'error');
   const form = new URLSearchParams({ grant_type: 'authorization_code', client_id: process.env.NAVER_CLIENT_ID, client_secret: process.env.NAVER_CLIENT_SECRET, code: q.code, state: q.state });
   const tr = await fetch('https://nid.naver.com/oauth2.0/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: form });
   const tok = await tr.json();
-  if (!tr.ok || !tok.access_token){ console.error('naver token', tr.status, tok && tok.error); return S.redirect(res, '/?login=error'); }
+  if (!tr.ok || !tok.access_token){ console.error('naver token', tr.status, tok && tok.error); return S.redirect(res, LP(req, res) + 'error'); }
   /* 별명만 쓴다 — 개발자센터 '제공 정보'에서 별명(선택)만 체크한다 */
   const ur = await fetch('https://openapi.naver.com/v1/nid/me', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
   const r = me && me.response;
-  if (!ur.ok || !r || !r.id){ console.error('naver me', ur.status, me && me.resultcode); return S.redirect(res, '/?login=error'); }
+  if (!ur.ok || !r || !r.id){ console.error('naver me', ur.status, me && me.resultcode); return S.redirect(res, LP(req, res) + 'error'); }
   const nick = String(r.nickname || '').slice(0, 30) || null;
   return await finish(req, res, 'naver', String(r.id), nick);
 }
