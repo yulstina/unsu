@@ -590,13 +590,14 @@
   /* 12-13 UI/UX 피드백 2번: 기본값(여성 · 1990-01-01 · 09시)이 채워져 있어 그대로 누르면 틀린 사주가 나온다 → 빈 값으로 시작, 시간은 시진(12개) 고르기 · '몰라요' · 정확한 시각 */
   var SIJIN = [['자시', '23:30~01:29', 0, 50], ['축시', '01:30~03:29', 2, 30], ['인시', '03:30~05:29', 4, 30], ['묘시', '05:30~07:29', 6, 30], ['진시', '07:30~09:29', 8, 30], ['사시', '09:30~11:29', 10, 30],
     ['오시', '11:30~13:29', 12, 30], ['미시', '13:30~15:29', 14, 30], ['신시', '15:30~17:29', 16, 30], ['유시', '17:30~19:29', 18, 30], ['술시', '19:30~21:29', 20, 30], ['해시', '21:30~23:29', 22, 30]];
-  V.birth = function(next, fresh){
-    var me = (!fresh && getMe()) || { cal:'solar' };
+  V.birth = function(next, fresh, edit){
+    var ed = edit != null && edit !== '' ? people()[+edit] : null;
+    var me = ed || (!fresh && getMe()) || { cal:'solar' };
     var y = new Date().getFullYear(), tm = !me.y ? '' : me.sj != null ? String(me.sj) : me.unknown || me.hour == null ? 'unk' : 'exact';
     function opts(a, b, sel, pad, u, ph){ var s = '<option value=""' + (sel == null ? ' selected' : '') + ' disabled>' + ph + '</option>'; for (var i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (pad && i < 10 ? '0' + i : i) + (u || '') + '</option>'; return s; }
     function yopts(sel){ var s = '<option value=""' + (sel == null ? ' selected' : '') + ' disabled>년도</option>'; for (var i = y; i >= 1930; i--) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + i + '년</option>'; return s; }
-    return '<div class="scr">' + back(fresh ? '새 사람 사주 넣기' : '내 정보', fresh ? '#/people' : '#/') + '<form class="form bform" id="bf" novalidate>' +
-      (fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
+    return '<div class="scr">' + back(ed ? '사주 수정' : fresh ? '새 사람 사주 넣기' : '내 정보', ed || fresh ? '#/people' : next === 'my' ? '#/my' : '#/') + '<form class="form bform" id="bf" novalidate>' +
+      (ed ? '<h1>바꿀 내용만<br>고쳐 주세요.</h1>' : fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
       '<div><label for="nm">이름 또는 별명 (선택)</label><input id="nm" maxlength="12" autocomplete="nickname" value="' + esc(me.name || '') + '" placeholder="예: 운수"></div>' +
       '<div class="segrow"><div><span class="sr" id="gl">성별</span><div class="seg" role="group" aria-labelledby="gl"><button type="button" data-g="F" aria-pressed="' + (me.gender === 'F') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (me.gender === 'M') + '">남성</button></div></div>' +
       '<div><span class="sr" id="cl">양력 음력</span><div class="seg" role="group" aria-labelledby="cl"><button type="button" data-c="solar" aria-pressed="' + (me.cal !== 'lunar') + '">양력</button><button type="button" data-c="lunar" aria-pressed="' + (me.cal === 'lunar') + '">음력</button></div>' +
@@ -608,10 +609,10 @@
         '<div class="two" id="bex"' + (tm === 'exact' ? '' : ' hidden') + ' style="margin-top:8px"><select id="bh" aria-label="시">' + opts(0, 23, tm === 'exact' ? me.hour : null, 1, '시', '시') + '</select><select id="bi" aria-label="분">' + opts(0, 59, tm === 'exact' ? (me.minute || 0) : null, 1, '분', '분') + '</select></div>' +
         '<p class="tiny" style="margin:6px 0 0">시진은 두 시간 단위예요. 대략만 알아도 괜찮아요.</p></div>' +
       '<p class="err" id="er" role="alert"></p>' +
-      '<button class="btn" type="submit">' + (next === 'lucky' ? '내 행운 숫자 받기' : '저장하고 계속하기') + '</button>' +
+      '<button class="btn" type="submit">' + (ed ? '수정 저장' : next === 'lucky' ? '내 행운 숫자 받기' : '저장하고 계속하기') + '</button>' +
       '<p class="tiny">생년월일은 이 기기에만 저장돼요. 결제한 리포트는 보관 코드로 다른 기기에서도 열 수 있어요.</p></form></div>';
   };
-  V.birth.bind = function(next){
+  V.birth.bind = function(next, edit, fresh){
     var f = document.getElementById('bf');
     f.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-g]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }; });
     f.querySelectorAll('[data-c]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-c]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); document.getElementById('leapw').style.display = b.dataset.c === 'lunar' ? '' : 'none'; }; });
@@ -631,7 +632,13 @@
       if (me.cal !== 'lunar') me.leap = false;
       var r = MS.calc({ y:me.y, m:me.m, d:me.d, cal:me.cal, leap:me.leap, hour:me.hour, minute:me.minute, unknownTime:me.unknown, gender:me.gender, lonCorr:true, lon:127 });
       if (r.error){ er.textContent = r.error; return; }
-      ls('v2_me', me); CALC.key = null; track('birth_complete');
+      var L = people(), ei = edit != null && edit !== '' ? +edit : -1, cur = getMe();
+      if (ei > -1 && L[ei]){ var wasCur = cur && pKey(L[ei]) === pKey(cur); L[ei] = me; ls('v2_people', L); if (wasCur) ls('v2_me', me); toast('수정했어요'); }
+      else {
+        if (cur && !fresh){ var k0 = pKey(cur), i0 = -1; L.forEach(function(x, j){ if (i0 < 0 && pKey(x) === k0) i0 = j; }); if (i0 > -1){ L[i0] = me; ls('v2_people', L); } }
+        ls('v2_me', me);
+      }
+      CALC.key = null; track('birth_complete');
       go('#/' + (next || ''));
     };
   };
@@ -1251,7 +1258,7 @@
     var me = getMe(), r = calc(me), own = (ls('v2_owned') || []).filter(function(k){ return PROD[k]; }), code = ls('v2_vault');
     return '<div class="scr mypage">' + '<header class="top tight"><span class="logo">마이페이지</span></header>' +
       '<section class="sec" style="padding-top:8px">' + h2('내 정보') +
-        (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + (me.unknown ? '시간 모름' : me.hour + '시' + (me.minute ? ' ' + me.minute + '분' : '')) + '</small></span><em>고치기</em></a>'
+        (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + tmTxt(me) + '</small></span><em>수정</em></a>'
           : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
         '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
       '<section class="sec">' + h2('내 리포트') + (own.length || tOrders().length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
@@ -1594,6 +1601,13 @@
       var d = $app.querySelector('.tkcal'); if (d) d.scrollIntoView({ block:'start', behavior:RM ? 'auto' : 'smooth' }); }; });
   };
 
+  /* 2026-12-15 소율: 시간은 정확한 시각을 안 적었으면 '축시'처럼 시진 이름만 보인다(축시를 골랐는데 2시 30분으로 보이던 것) */
+  function tmTxt(p){
+    if (!p || p.unknown || p.hour == null) return '시간 모름';
+    var i = p.sj != null && /^\d+$/.test(String(p.sj)) ? +p.sj : -1;
+    if (i < 0 && p.sj == null){ for (var k = 0; k < SIJIN.length; k++) if (SIJIN[k][2] === p.hour && SIJIN[k][3] === p.minute) i = k; }
+    return i > -1 && SIJIN[i] ? SIJIN[i][0] : ('0' + p.hour).slice(-2) + ':' + ('0' + (p.minute || 0)).slice(-2);
+  }
   function pKey(p){ return [p.name || '', p.y, p.m, p.d, p.unknown ? 'u' : p.hour + ':' + p.minute, p.gender, p.cal].join('|'); }
   /* 오른쪽 위 마이페이지 아이콘(홈 · 사주 · 타로 · 별자리 공통) */
   /* 12-13 소율: 물어보기는 사주 메뉴와 다른 그림으로(같은 캐릭터라도 '대화하는 장면') — 사주 = 대표 그림, 물어보기 = 장면 그림 */
@@ -1603,17 +1617,20 @@
   function keepMe(){ var me = getMe(); if (!me) return; var L = people(), k = pKey(me); if (!L.some(function(p){ return pKey(p) === k; })){ L.unshift(me); ls('v2_people', L.slice(0, 20)); } }
   V.people = function(){
     keepMe(); var me = getMe(), mk = me ? pKey(me) : '', L = people();
-    function line(p){ return (p.gender === 'M' ? '남' : '여') + ' · ' + p.y + '.' + p.m + '.' + p.d + (p.cal === 'lunar' ? ' 음력' : '') + (p.unknown ? ' · 시간 모름' : ' · ' + ('0' + p.hour).slice(-2) + ':' + ('0' + p.minute).slice(-2)); }
+    function line(p){ return (p.gender === 'M' ? '남' : '여') + ' · ' + p.y + '.' + p.m + '.' + p.d + (p.cal === 'lunar' ? ' 음력' : '') + ' · ' + tmTxt(p); }
     return '<div class="scr ppl">' + back('저장한 사주', '#/my') +
       '<section class="sec" style="padding-top:6px"><p class="tiny" style="margin:0 0 14px">가족·친구 사주를 저장해 두고, 누르면 그 사람 사주로 모든 풀이를 볼 수 있어요. 이 기기에만 저장돼요.</p>' +
         L.map(function(p, i){ var cur = pKey(p) === mk, r = calc(p);
           return '<div class="prow' + (cur ? ' cur' : '') + '"><button type="button" class="pmain" data-pick="' + i + '"><span class="pch" aria-hidden="true">' + (r ? r.pillars.day.sh || '' : '') + '</span><span class="t"><b>' + esc(p.name || '이름 없음') + (cur ? ' <i>지금 보는 사주</i>' : '') + '</b><small>' + line(p) + (r ? ' · ' + r.pillars.day.name + ' 일주' : '') + '</small></span></button>' +
-            (cur ? '' : '<button type="button" class="pdel" data-del="' + i + '" aria-label="' + esc(p.name || '이 사주') + ' 지우기">지우기</button>') + '</div>'; }).join('') +
+            '<div class="pbtns">' + (cur ? '' : '<button type="button" class="pgh" data-duo="' + i + '">이 사람과 궁합 보기</button>') + '<button type="button" class="ped" data-edit="' + i + '">수정</button>' +
+            (cur ? '' : '<button type="button" class="pdel" data-del="' + i + '" aria-label="' + esc(p.name || '이 사주') + ' 지우기">지우기</button>') + '</div></div>'; }).join('') +
         '<button type="button" class="btn" data-act="addp" style="margin-top:16px">+ 새 사람 사주 넣기</button></section>' +
-      '<section class="sec"><a class="row" href="#/r/duo"><span class="t"><b>저장한 사람과 궁합 보기</b><small>적사도령이 두 사람의 붉은 실을 읽어요</small></span><em>보기</em></a></section><div style="height:30px"></div></div>';
+      '<section class="sec"><a class="row" href="#/r/duo"><span class="t"><b>궁합 보기</b><small>저장한 사람을 골라 바로 볼 수 있어요</small></span><em>보기</em></a></section><div style="height:30px"></div></div>';
   };
   V.people.bind = function(){
     $app.querySelectorAll('[data-pick]').forEach(function(b){ b.onclick = function(){ var p = people()[+b.dataset.pick]; if (!p) return; ls('v2_me', p); toast((p.name || '이 사람') + ' 사주로 바꿨어요'); go('#/'); }; });
+    $app.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ go('#/birth?edit=' + b.dataset.edit + '&next=people'); }; });
+    $app.querySelectorAll('[data-duo]').forEach(function(b){ b.onclick = function(){ var p = people()[+b.dataset.duo]; if (!p) return; ls('v2_duo', duoOf(p)); go('#/r/duo?s=1'); }; });
     $app.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){
       if (!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent = '한 번 더 누르면 지워요'; setTimeout(function(){ b.classList.remove('arm'); b.textContent = '지우기'; }, 2600); return; }
       var L = people(); L.splice(+b.dataset.del, 1); ls('v2_people', L); route(); }; });
@@ -2642,7 +2659,8 @@
      점수는 두 사람 일주(일간·일지)와 오행 보완만으로 계산한다. 근거를 모두 보여 주고, 가린 값은 결제 후 공개 */
   var STEM_HAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
   function duoGet(){ return ls('v2_duo'); }
-  function duoCalc(p){ if (!p) return null; var r = MS.calc({ y:p.y, m:p.m, d:p.d, cal:p.cal, leap:false, hour:p.unknown ? null : p.hour, minute:0, unknownTime:p.unknown, gender:p.gender, lonCorr:true, lon:127 }); return r.error ? null : r; }
+  function duoOf(p){ return { name:p.name || '', gender:p.gender, cal:p.cal, leap:!!p.leap, y:p.y, m:p.m, d:p.d, unknown:!!p.unknown, hour:p.unknown ? null : p.hour, minute:p.unknown ? null : p.minute }; }
+  function duoCalc(p){ if (!p) return null; var r = MS.calc({ y:p.y, m:p.m, d:p.d, cal:p.cal, leap:!!p.leap, hour:p.unknown ? null : p.hour, minute:0, unknownTime:p.unknown, gender:p.gender, lonCorr:true, lon:127 }); return r.error ? null : r; }
   function duoScore(a, b, na, nb){
     var A = a.pillars.day, B = b.pillars.day, s = 60, why = [], ea = a.dEl, eb = b.dEl;
     if (A.stem !== B.stem && A.stem % 5 === B.stem % 5){ s += 12; why.push('두 사람 대표 글자 ' + STEM_HAN[A.stem] + '·' + STEM_HAN[B.stem] + '이 서로 끌리는 짝(合)이에요. 처음부터 끌리는 힘이 있어요.'); }
@@ -3168,6 +3186,11 @@
       function opts(a, b, sel, u){ var o = ''; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (u === '년' || i >= 10 ? i : '0' + i) + (u || '') + '</option>'; return o; }
       return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img('v2-dory', c.name, 'object-position:' + c.pos) + fx('dory') + '<span class="cap"><small>궁합 풀이 · 무료로 먼저</small><b>우리 둘 궁합</b></span></section>' +
         '<section class="callbox">' + av(c) + '<div class="lines"><p class="cl" style="animation-delay:.2s">' + esc(bare(N, '그대')) + ', 두 사람 사이에 걸린 붉은 실을 보겠소.</p><p class="cl" style="animation-delay:.9s">그 사람 생일만 알려 주시오. 점수와 근거까지 바로 보여 드리리다.</p></div></section>' +
+        (function(){
+          var mk = pKey(me), L = people(), h = '';
+          L.forEach(function(q, i){ if (pKey(q) === mk) return; h += '<button type="button" data-dpk="' + i + '"><b>' + esc(q.name || '이름 없음') + '</b><small>' + q.y + '.' + q.m + '.' + q.d + ' · ' + tmTxt(q) + '</small></button>'; });
+          return h ? '<section class="duopick"><h2>저장한 사람에서 고르기</h2><div class="dpk">' + h + '</div><p class="tiny">누르면 바로 궁합을 봐요. 새 사람이면 아래에 적어 주세요.</p></section>' : '';
+        })() +
         '<form class="form duoform" id="df" novalidate><h2>그 사람 생일</h2>' +
         '<div><label for="dn">이름 또는 별명 (선택)</label><input id="dn" maxlength="12" value="' + esc(p.name || '') + '" placeholder="예: 그 사람"></div>' +
         '<div class="seg" role="group" aria-label="그 사람 성별"><button type="button" data-g="F" aria-pressed="' + (p.gender === 'F') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (p.gender === 'M') + '">남성</button></div>' +
@@ -3202,6 +3225,7 @@
   V.duo.bind = function(s){
     s = +s || 0;
     var sc0 = $app.querySelector('.scr'); if (sc0) sc0.style.setProperty('--acc', 'var(--c-dory)');
+    $app.querySelectorAll('[data-dpk]').forEach(function(b){ b.onclick = function(){ var q = people()[+b.dataset.dpk]; if (!q) return; ls('v2_duo', duoOf(q)); go('#/r/duo?s=1'); }; });
     var f = document.getElementById('df');
     if (f){
       f.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ f.querySelectorAll('[data-g]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }; });
@@ -3212,6 +3236,7 @@
         var p = { name:document.getElementById('dn').value.trim().slice(0, 12), gender:f.querySelector('[data-g][aria-pressed=true]').dataset.g, cal:f.querySelector('[data-c][aria-pressed=true]').dataset.c,
           y:+document.getElementById('dy').value, m:+document.getElementById('dm').value, d:+document.getElementById('dd').value, unknown:u.checked, hour:u.checked ? null : +document.getElementById('dh').value, minute:u.checked ? null : +document.getElementById('di').value };
         if (!duoCalc(p)){ document.getElementById('der').textContent = '날짜를 다시 확인해 주세요.'; return; }
+        p.sj = p.unknown ? 'unk' : 'exact'; var PL = people(), pk = pKey(p); if (!PL.some(function(x){ return pKey(x) === pk; })){ PL.unshift(p); ls('v2_people', PL.slice(0, 20)); }
         ls('v2_duo', p); go('#/r/duo?s=1');
       };
     }
@@ -3390,7 +3415,7 @@
     var html = '', bind = null;
     if (name === '') { html = V.home(); bind = V.home.bind; }
     else if (name === 'cat') html = V.cat(arg);
-    else if (name === 'birth') { html = V.birth(params.next, params.fresh); bind = function(){ V.birth.bind(params.next); }; }
+    else if (name === 'birth') { html = V.birth(params.next, params.fresh, params.edit); bind = function(){ V.birth.bind(params.next, params.edit, params.fresh); }; }
     else if (name === 'lucky') { if (needMe('lucky')) return; html = V.lucky(); bind = function(){ fireNums($app.querySelector('.luckbox .nums')); }; }
     else if (name === 'rank') { if (needMe('rank')) return; html = V.rank(); }
     else if (name === 'sal') { if (needMe(arg ? 'sal/' + arg : 'sal')) return; html = V.sal(arg); bind = V.sal.bind; }
