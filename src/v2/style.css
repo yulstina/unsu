@@ -3445,3 +3445,9 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .dpk button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.4);background:rgba(var(--gold-rgb),.07);color:var(--head);font:inherit;text-align:left;cursor:pointer}
 .dpk button b{font-size:15px}.dpk button small{font-size:12px;color:var(--sub)}
 .duopick .tiny{margin:10px 0 0}
+
+/* 2026-12-15 소율: 레이지 로딩처럼 — 늦게 뜨는 이미지 페이드인, 탭·칩 전환 시 본문 페이드 */
+img.lz{opacity:0}
+.scr.swapin{animation:swin .32s cubic-bezier(.22,.61,.36,1) both}
+@keyframes swin{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){img.lz{opacity:1}.scr.swapin{animation:none}}

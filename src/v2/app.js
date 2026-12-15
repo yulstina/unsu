@@ -360,7 +360,7 @@
     var MORE = [['#/r/one', 'ask', '問', '고민 하나', '되는지 · 언제인지 · ' + wonS(V2P.one), 0], ['#/r/duo', 'knot', '合', '두 사람 궁합', '생일 둘로 보는 우리 사이', 1], ['#/r/career', 'brief', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', 'knot', '緣', '재회 궁합', '다시 이어질까', 1],
       ['#/r/child', 'baby', '子', '자녀운', '아이는 언제 올까', 0], ['#/day', 'cal', '日', '중요한 날 잡기', '개업 · 이사 · 계약', 2], ['#/rank', 'bars', '順', '2027 운 순위', '친구랑 비교', 2], ['#/lucky', 'star', '數', '오늘의 행운 숫자', '무료 · 매일 자정에 새로', 4]];
     function gtile(q){ var c = CAST[q[5]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[2] + '</span><i aria-hidden="true">' + ico(q[1]) + '</i><b>' + q[3] + '</b><small>' + q[4] + '</small><em>보기' + ARR + '</em></a>'; }
-    var hero = '<section class="h4hero"><small>' + dlabel + '</small>' +
+    var hero = '<section class="h4hero">' +
       '<h1>' + (me ? esc(callName(me)) + ',<br>무엇이 궁금하세요?' : '생년월일 하나로 보는<br>내 사주 · 오늘 운세') + '</h1>' +
       '<p>' + (me ? '고르면 그 풀이꾼이 무료 풀이부터 들려줘요.' : '궁금한 것을 고르면 무료 풀이부터 바로 시작해요.') + '</p></section>';
     var today4 = '<section class="sec ujsec" aria-labelledby="dh"><div class="ujhd"><span class="ujfaces" aria-hidden="true">' + img('v2-face-unijoa', '') + '</span><div><h2 class="h2" id="dh">우니 · 조아의 오늘</h2><p>매일 자정에 새로 챙겨 둬요. 언제나 무료예요.</p></div></div>' +
@@ -3335,9 +3335,9 @@
       var vh = window.innerHeight || 800, t = 0;
       if (MO.fio) MO.fio.disconnect();
       MO.fio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting || e.boundingClientRect.top < 0){ e.target.classList.add('fdin'); MO.fio.unobserve(e.target); } }); }, { threshold:.04, rootMargin:'0px 0px -4% 0px' });
-      $app.querySelectorAll('.scr>section,.scr>.sec,.sec>.row,.sec>.pastin,.chap,.peek').forEach(function(el){
+      $app.querySelectorAll('.scr>section,.scr>.sec,.sec>.row,.sec>.pastin,.chap,.peek,.h4free>a,.shelf>.book,.gq>*,.daily>*,.quick>*,.pgrid>*,.plans>*,.prow,.mgitems>*').forEach(function(el){
         if (el.closest('.fd') || el.closest('.lines') || el.getBoundingClientRect().top < vh * .92) return;
-        el.classList.add('fd'); el.style.setProperty('--fdd', Math.min(t++ % 3, 2) * .06 + 's'); MO.fio.observe(el); });
+        el.classList.add('fd'); el.style.setProperty('--fdd', (el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) % 4 : 0) * .06 + 's'); t++; MO.fio.observe(el); });
       setTimeout(function(){ $app.querySelectorAll('.fd:not(.fdin)').forEach(function(el){ if (el.getBoundingClientRect().top < (window.innerHeight || 800)) el.classList.add('fdin'); }); }, 1500);   /* 안전장치: 관찰이 놓친 블록 */
     })();
     /* 2026-12-13 소율 '원활하지 못하다' 피드백: 기존 이동·흐림 등장 효과(.rv)는 계속 끈다 */
@@ -3352,7 +3352,7 @@
   /* 캐릭터 말 글씨 쓰기: 한 글자씩 차례로 써진다(줄이 이어서). 흐린 자물쇠 칸은 한 덩어리 (2026-12-12 소율) */
   /* 2026-12-13 소율: 캐릭터 말과 질문 글이 나올 때 만화 대사처럼 한 글자씩 써지게(위아래 움직임 없이 글자만 차례로 켜짐).
      따라가기 질문 · 맞히기 · 결과의 캐릭터 한마디 · 결제 멘트 · 시트 대사 공통 */
-  var TWX = '.mq h1,.mq .big,.mres .echo,.tsk>p,.push>p,.shsay,.tjsay p,.stamp b';
+  var TWX = '.h4hero h1,.mq h1,.mq .big,.mres .echo,.tsk>p,.push>p,.shsay,.tjsay p,.stamp b';
   /* 12-13 소율(폰): 글씨 써지는 효과 중 스크롤이 덜컥거림 → 글자마다 만든 span을 다 써진 뒤 글자로 되돌린다 */
   function chDone(el){
     var spans = el.querySelectorAll('span.ch:not(.mask):not(.blur)'), last = spans[spans.length - 1]; if (!last) return;
@@ -3407,6 +3407,25 @@
     Array.prototype.forEach.call(list, function(e){ if (e.dataset.cn) return; var v = parseInt(e.textContent, 10); if (isNaN(v)) return; e.dataset.cn = 1;
       var t0 = 0; function f(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900); e.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); } requestAnimationFrame(f); });
   };
+  /* 2026-12-15 소율: 탭 바뀔 때 · 이미지가 늦게 뜰 때도 레이지 로딩처럼 서서히 나타나게 —
+     ① 아직 안 불러온 이미지는 투명으로 시작해 불러오면 페이드인(4초 안전장치)  ② 화면 전환(route) 밖에서 화면 본문이 통째로 바뀌는 탭·칩 전환은 부드럽게 페이드 */
+  (function(){
+    if (RM || !window.MutationObserver) return;
+    function lz(im){
+      if (im.complete || im.classList.contains('lz') || im.classList.contains('lzin')) return;
+      im.classList.add('lz');
+      function done(){ if (!im.classList.contains('lz')) return; im.classList.remove('lz'); im.classList.add('lzin'); try { im.animate([{ opacity:0 }, { opacity:1 }], { duration:500, easing:'ease-out' }); } catch(e){} }
+      im.addEventListener('load', done, { once:true }); im.addEventListener('error', done, { once:true }); setTimeout(done, 4000);
+    }
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        Array.prototype.forEach.call(m.addedNodes, function(n){
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'IMG') lz(n); else if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('img'), lz);
+        });
+      });
+    }).observe(document.body, { childList:true, subtree:true });
+  })();
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   function route(){
@@ -3451,6 +3470,7 @@
     apply();
     function apply(){
     $app.innerHTML = html;
+    if (!moving && prev){ var sc0 = $app.querySelector('.scr'); if (sc0) sc0.classList.add('swapin'); }   /* 같은 주소 안에서 탭·칩이 바뀌어 화면이 다시 그려질 때도 부드럽게 */
     if (moving && (noVT || !document.startViewTransition)){ $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
     $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
