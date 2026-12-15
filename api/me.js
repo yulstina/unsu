@@ -16,7 +16,7 @@ function cfg(){
     login: { kakao: S.CONF.kakao, google: S.CONF.google, naver: S.CONF.naver, email: S.CONF.email },
     coupon: couponOn() ? { name: COUPON.name, rate: COUPON.rate, until: COUPON.until } : null,
     event: eventOn() ? { id: 'bok2027', from: EVENT.from, to: EVENT.to } : null,
-    pay: { on: S.CONF.pay, provider: S.CONF.pay ? S.CONF.provider : null,
+    pay: { on: S.CONF.pay, old: S.CONF.oldSale,   /* old: 예전 앱(/old/) 판매 여부 */ provider: S.CONF.pay ? S.CONF.provider : null,
            clientKey: S.CONF.pay && S.CONF.provider === 'toss' ? ck : null,
            storeId: S.CONF.pay && S.CONF.provider === 'portone' ? process.env.PORTONE_STORE_ID : null,
            channelKey: S.CONF.pay && S.CONF.provider === 'portone' ? process.env.PORTONE_CHANNEL_KEY : null,

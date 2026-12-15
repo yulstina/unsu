@@ -555,7 +555,7 @@
       '<span class="t">' + (p.hook ? '<i class="hk">' + p.hook + '</i>' : '') + '<b>' + p.title + '</b><small>무료로 먼저: ' + p.free + '</small><span class="m"><span>' + (p.meta ? p.meta + ' · ' : '') + p.price + '</span>' +
       (SOON[k] ? '<em class="soontag">곧 열려요</em>' : '<em class="cta">' + (p.cta || '무료 풀이') + ' ' + ARR + '</em>') + '</span></span></' + tag + '>';
   }
-  function foot(){ return '<footer class="foot">실로(SYLO) · 대표 홍소율 · 사업자등록번호 471-06-03822<br>운세와 행운 숫자는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠예요.<br><a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/refund">환불 규정</a></footer>'; }
+  function foot(){ return '<footer class="foot">실로(SYLO) · 대표 홍소율 · 사업자등록번호 471-06-03822<br>운세와 행운 숫자는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠예요.<br>리포트 본문과 물어보기 답은 생성형 AI(Anthropic Claude)가 사주 계산값을 바탕으로 써요.<br><a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/refund">환불 규정</a></footer>'; }
 
   V.cat = function(i){
     i = Math.max(0, Math.min(CAST.length - 1, +i || 0));
@@ -1081,7 +1081,7 @@
         return '<button type="button" role="tab" data-who="' + j + '" aria-selected="' + (j === i) + '"><span class="fav' + (x.cute ? ' cute' : '') + '">' + img('v2-face-' + x.id, '') + '</span><span class="nm">' + x.short + '</span>' + (passOn(x.id) ? '<i class="frb ps">이용권</i>' : chatLeft(j) ? '<i class="frb">무료</i>' : '') + '</button>'; }).join('') + '</div>' +
       '<section class="chcard" style="--acc:var(--c-' + c.id + ')">' + img(CHAT_IMG[c.id] || c.img, '', 'object-position:50% 30%') + '<span class="fav big' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><span class="t"><b>' + c.name + '</b><small>' + c.epi + '</small><span class="tags">' +
         c.area.split(' · ').map(function(a){ return '<i>' + a + '</i>'; }).join('') + '</span></span></section>' +
-      '<div class="log2" id="log">' + mine +
+      '<div class="log2" id="log">' + mine + '<p class="ainote">답은 생성형 AI가 내 사주로 써요 · 재미와 참고용이에요</p>' +
         '<div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span><p class="bub">' + esc(c.hello.replace('{n}', N)) + '</p></div></div>' +
         (turns.length ? '' : c.id === 'yahwa' ? dreamPick() : '<div class="sugg"><p>이렇게 물어보세요</p>' + c.chips.map(function(q){ return '<button type="button" data-q="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div>') +
         turns.map(function(t, ti){ return renderTurn(t, ti); }).join('') + '</div>' +
@@ -2003,7 +2003,7 @@
       '<div class="pbwrap">' + brk() + '</div>' +
       '<p class="pmeth"><span class="card" aria-hidden="true"></span><span class="mt">카드 · 간편결제</span><small>다음 화면에서 선택</small></p>' +
       '<button type="button" class="btn paygo" data-go>' + won(V2P.pass7) + ' 결제하고 계속 대화하기</button>' +
-      '<p class="tiny" style="text-align:center;margin:10px 0 0">‘결제하기’를 누르면 위 금액이 한 번 결제돼요. 자동으로 다시 결제되지 않아요.<br>로그인 없이 보관 코드로 다른 기기에서도 이어 써요 · 쓰기 시작한 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">‘결제하기’를 누르면 위 금액이 한 번 결제돼요. 자동으로 다시 결제되지 않아요.<br>로그인 없이 보관 코드로 다른 기기에서도 이어 써요<br>하루 이용권은 쓰기 시작한 뒤 환불이 어려워요(7일 이용권은 남은 기간만큼 환불) · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
     var close = sheetUX(el), go1 = el.querySelector('[data-go]');
     el.querySelectorAll('[data-pp]').forEach(function(b){ b.onclick = function(){
@@ -2106,7 +2106,7 @@
     var body;
     if (!D || D.wait) body = '<section class="sec"><div class="mread repwait"><h1>' + josa(c.short, '이', '가') + ' 리포트를 쓰는 중이에요…</h1><div class="bar"><i></i></div><ul>' + F.toc.slice(0, 4).map(function(t, i){ return '<li style="animation-delay:' + (.6 + i * 4) + 's">' + (i + 1) + '장 · ' + esc(t) + '</li>'; }).join('') + '</ul><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 20~40초쯤 걸려요. 다 쓰면 저장해 두니, 다음부터는 바로 열려요. 이 화면을 닫아도 결제는 그대로예요.</p></div></section>';
     else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="repretry">다시 불러오기</button></div></section>';
-    else body = F.toc.map(function(t, i){ var ps = D.ch[i] || []; return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + ps.map(function(p){ return '<p>' + hl(esc(p)) + '</p>'; }).join('') + (i === (k === 'money' ? 2 : 1) && mc ? mc : '') + '</section>'; }).join('') +
+    else body = '<p class="ainote">이 리포트 본문은 생성형 AI가 내 사주 계산값으로 쓴 글이에요</p>' + F.toc.map(function(t, i){ var ps = D.ch[i] || []; return '<section class="chap"><span class="no">' + (i + 1) + '장</span><h2>' + t + '</h2>' + ps.map(function(p){ return '<p>' + hl(esc(p)) + '</p>'; }).join('') + (i === (k === 'money' ? 2 : 1) && mc ? mc : '') + '</section>'; }).join('') +
       monthTodo(r) + nextRec(k) +
       '<section class="sec"><a class="btn" href="#/chat/' + F.cast + '">' + c.short + '에게 더 물어보기</a><p class="tiny" style="margin-top:10px">명리 해석은 흐름을 읽는 참고 자료예요. 중요한 결정은 여러 사정을 함께 살펴 주세요.</p></section>';
     return '<div class="scr repv">' + top + head + body + '</div>';

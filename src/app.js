@@ -1598,7 +1598,7 @@
       '<p class="body-text">' + (o.cost ? '엽전이 ' + Math.max(1, o.cost - coins).toLocaleString() + '닢 모자라요 (보유 ' + coins.toLocaleString() + '닢).<br>이 콘텐츠만 바로 결제하면 지금 열려요.' : '결제하면 바로 열리는 디지털 콘텐츠예요.') + '</p>' +
       W.price +
       '<button class="btn-primary btn-block" id="buyGo"' + (W.dis || NS ? ' disabled' : '') + '>' + (NS ? '예시 모드에서는 결제할 수 없어요' : W.btn) + '</button>' +
-      '<p class="helper" style="text-align:center;margin:8px 0 14px">' + (W.st === 'off' ? '카드 결제를 연결하고 있어요. 그동안은 출석·우니 꾹 뽑기로 엽전을 모아 열 수 있어요.' : W.note + '결제 즉시 열리는 디지털 콘텐츠예요.') + '</p>' +
+      '<p class="helper" style="text-align:center;margin:8px 0 14px">' + (W.st === 'off' ? (SRV.cfg && SRV.cfg.pay && SRV.cfg.pay.old === false ? '예전 화면에서는 새 결제를 받지 않아요. 새 우니조아(woonijoa.com)에서 볼 수 있어요. 엽전으로는 계속 열 수 있어요.' : '카드 결제를 연결하고 있어요. 그동안은 출석·우니 꾹 뽑기로 엽전을 모아 열 수 있어요.') : W.note + '결제 즉시 열리는 디지털 콘텐츠예요.') + '</p>' +
       passLinkHTML() +
       (o.cost ? '<button class="btn-ghost btn-block" id="buyEarn" style="margin-top:8px">엽전 무료로 모으기</button>' : '') + '<button class="text-btn" data-close>닫기</button></div>');
     $('buyGo').onclick = function(){ if (NS){ toast('예시 모드에서는 결제할 수 없어요'); return; } if (!payReady()) return; startCharge({ item:o.item, rs:o.rs }, this); };
@@ -4478,7 +4478,7 @@
   function payReady(){ return !!(srvUser() && payOpen()); }
   /* 2026-11-24 피드백3 P0-1: 판매 여부 · 결제 가능 · 로그인 · 할인 자격을 따로 본다.
      payOpen = 운영 결제창이 열려 있음(로그인과 무관) / payChecking = 서버 설정을 아직 못 받음(가격·버튼을 확정하지 않는다) */
-  function payOpen(){ return !!(SRV.cfg && SRV.cfg.pay && SRV.cfg.pay.on); }
+  function payOpen(){ return !!(SRV.cfg && SRV.cfg.pay && SRV.cfg.pay.on && SRV.cfg.pay.old !== false); }   /* 2026-12-15: 실결제 전환 뒤 예전 앱 판매 닫힘(서버 srv.js oldSale) */
   function payChecking(){ return !NS && !SRV.ready; }
   /* 원화 가격 줄 + 주 버튼 글자 + 안내 한 줄. 게스트는 첫 결제 자격을 모르니 '첫 결제 대상이면 N원 · 일반 M원' */
   function wonBlock(w0, cp, guest){

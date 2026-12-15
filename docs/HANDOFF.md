@@ -330,6 +330,8 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - 토스 **결제창(API 개별 연동)**. 키는 `test_ck_`/`test_sk_`(지금) 또는 `live_…`. **결제위젯 키(`gck`) 아님.**
 - 서버가 금액을 정해 주문 생성(브라우저 금액은 안 믿음) → 결제창 → `/pay/success`에서 금액 대조 → 토스 승인 → 기록.
 - 결제 켜짐 판단은 `api/_lib/srv.js` `CONF.pay` 한 곳: 키 있음 + `PAY_OFF≠1` + (테스트 키, 또는 라이브 키 + `PAY_LIVE=1` + 2026-12-04 이후).
+- 예전 앱(/old/) 결제(`a=order`)는 `CONF.oldSale`: 테스트 결제일 때만 열리고, 실결제로 바뀌면 자동으로 닫힘(화면엔 "예전 화면에서는 새 결제를 받지 않아요"). 다시 열려면 `OLD_SALE=1`. 개편판(`a=v2order`)은 영향 없음.
+- 화면 AI 고지(AI 기본법 2026-01-22): 개편판 하단 foot()·물어보기·리포트 본문 위 `.ainote` 한 줄. 새 AI 화면을 만들면 같은 줄을 넣을 것.
 - 웹훅 `https://woonijoa.com/api/pay?a=webhook`(이벤트 `PAYMENT_STATUS_CHANGED`): 토스에 다시 조회해 취소된 건만 주문을 `refunded`로.
 - 주문 번호: 예전 앱 `wj…`, 개편판 `wjv…`(pack `v2:<plan>:<items>`, `raw.vault` = 보관 코드).
 - 결제사 경과: 토스 퀵오픈 1차 거절(사유 "로또 등 번호 추천") → 번호 기능 제거·원화 단건으로 재설계 → 2026-11-28 퀵오픈 적용 완료. 포트원 코드(`PORTONE_*`)도 남아 있지만 지금은 안 씀.
