@@ -3456,3 +3456,9 @@ img.lz{opacity:0}
 .daily .dcard .dt{align-items:center;text-align:center}
 .daily .dcard .nums{justify-content:center}
 .daily .dcard .dbtn{align-self:stretch}
+
+/* 2026-12-15 중요한 날 잡기: 무료 = 이번 달 + 베스트 1개, 모두 보기 4,900원 */
+.tklock{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid rgba(229,198,148,.45);background:rgba(229,198,148,.08);color:inherit;font:inherit;cursor:pointer}
+.tklock .t{flex:1;display:flex;flex-direction:column;gap:3px}.tklock .t b{font-size:15px}.tklock .t small{font-size:12px;opacity:.75;line-height:1.4}
+.tklock em{font-style:normal;font-weight:700;color:#E5C694;white-space:nowrap}
+.tkd .hr.lkd{opacity:.7;cursor:pointer}

@@ -88,7 +88,7 @@
   /* 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'): 리포트 하나 12,900원, 1/31까지 출시가 9,900원 · 두 개 19,900 · 평생 19,900 · 고민 하나 2,900.
      전체 묶음(all)은 평생 사주가 열릴 때까지 0 = 숨김 */
   var V2_LAUNCH = Date.now() <= Date.UTC(2027, 0, 31, 14, 59, 59);
-  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, tarot:2900, pass1:3900, pass7:9900 };
+  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, dayp:4900, tarot:2900, pass1:3900, pass7:9900 };
   function wonS(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   ['y2027', 'money', 'love', 'duo'].forEach(function(k){ PROD[k].price = wonS(V2P.rep); }); PROD.life.price = wonS(V2P.life); PROD.one.price = wonS(V2P.one); PROD.sal.price = '1순위 무료 · 상세 ' + wonS(V2P.salp);
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life', 'one'];
@@ -1273,7 +1273,7 @@
   function myMore(){
     var od = (ls('v2_orders') || []).slice().sort(function(a, b){ return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
     function onm(o){ var it = (o.items || [])[0] || ''; if (/^chat\./.test(it)){ var c = CAST.filter(function(x){ return x.id === it.slice(5); })[0]; return (c ? c.short : '캐릭터') + ' 대화 · ' + (o.plan === 'd7' ? '7일' : '하루') + ' 이용권'; }
-      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
+      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'dayp') return '중요한 날 잡기 · 모두 보기'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
     function dt(a){ var d = new Date(a || 0); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
     var pass = CAST.filter(function(c){ return passOn(c.id); });
     return '<section class="sec">' + h2('구매 내역') +
@@ -1577,23 +1577,41 @@
     M.days.forEach(function(o){ var dd = o.date.getDate(), sel = DAYV.sel === o.key;
       cells += '<button type="button" class="dc' + (o.tier ? ' ' + o.tier : '') + (o.past ? ' gone' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
     var pick = M.days.filter(function(o){ return o.key === DAYV.sel; })[0] || M.best;
-    var best = Y.best.slice(0, 3);
+    var full = owned('dayp'), best = Y.best.slice(0, full ? 5 : 1);
     return '<div class="scr taek">' + back('중요한 날 잡기', '#/') +
       '<section class="sec" style="padding-top:6px"><h1 class="tkh">' + esc(callName(me)) + '에게 좋은 날을<br>사주로 골라 드려요</h1>' +
         '<div class="tkp" role="tablist" aria-label="무슨 일">' + TAEKIL.ORDER.map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div></section>' +
-      '<section class="sec tkbest">' + h2('1년 중 ' + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
-      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
+      '<section class="sec tkbest">' + h2((full ? '1년 중 ' : '이번 달 ') + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
+      (full ? '' : '<section class="sec"><button type="button" class="tklock" data-daybuy><span class="lk" aria-hidden="true">🔒</span><span class="t"><b>1년 전체 · 모든 목적 베스트 5일</b><small>개업 · 계약 · 이사 · 면접 · 고백, 좋은 시간대와 피할 이유까지</small></span><em>' + wonS(V2P.dayp) + '</em></button></section>') +
+      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (full && DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
         '<div class="tkcal"><div class="wk">' + WK.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="grid">' + cells + '</div></div>' +
         '<p class="tklg"><span class="g"></span>좋은 날 ' + M.good + '일<span class="b"></span>피할 날 ' + M.bad + '일</p>' +
         (pick ? '<article class="tkd ' + pick.tier + '"><div class="tt"><b>' + (pick.date.getMonth() + 1) + '월 ' + pick.date.getDate() + '일 (' + WK[pick.date.getDay()] + ') · ' + pick.pillar.name + '일</b><em>' + pick.score + '점</em></div>' +
-          (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, 3).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-          (pick.warn.length ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-          (pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
+          (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, full ? 3 : 1).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (pick.warn.length && full ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (!full ? '<p class="hr lkd" data-daybuy>🔒 좋은 시간 · 피할 이유는 모두 보기에서 열려요</p>' : '') + (full && pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
       '</section><p class="tiny pad">날마다 그날의 기운이 내가 태어난 날 글자와 어떻게 만나는지로 매긴 점수예요. 같은 사람·같은 일이면 언제 봐도 같아요.</p><div style="height:30px"></div></div>';
   };
+  function daySheet(){
+    var el = document.createElement('div'), price = V2P.dayp;
+    track('view_paywall', { item:'dayp' });
+    el.className = 'shwrap'; el.style.setProperty('--acc', '#E5C694');
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="dyT"><span class="grab" aria-hidden="true"></span>' +
+      '<h2 id="dyT">중요한 날 잡기 · 모두 보기</h2><p class="shlead">내 사주로 고른 앞으로 1년의 좋은 날, 목적 가리지 않고 전부</p>' +
+      '<ol class="tjtoc">' + ['개업 · 계약 · 이사 · 면접 · 고백, 모든 목적 열기', '앞으로 12개월 달력 전체', '목적마다 1년 베스트 5일', '날마다 좋은 시간대', '피해야 할 날과 이유'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+      '<div class="pbwrap">' + payBreak('중요한 날 잡기 모두 보기', price, price, '한 번 결제 · 목적 제한 없이 · 보관 코드로 다시 보기') + '</div>' +
+      '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
+      '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 모두 보기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    go1.onclick = function(){ v2Pay('dayp', 'one', go1, close, { back:'#/day' }); };
+    setTimeout(function(){ go1.focus(); }, 30);
+  }
   V.day.bind = function(){
     function re(){ var y = window.scrollY; route(); window.scrollTo(0, y); }
     $app.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ DAYV.p = b.dataset.tp; DAYV.sel = null; re(); track('select_day_purpose', { p:DAYV.p }); }; });
+    $app.querySelectorAll('[data-daybuy]').forEach(function(b){ b.onclick = function(){ track('day_buy_tap'); daySheet(); }; });
     $app.querySelectorAll('[data-mm]').forEach(function(b){ b.onclick = function(){ DAYV.m += +b.dataset.mm; DAYV.sel = null; re(); }; });
     $app.querySelectorAll('[data-day]').forEach(function(b){ b.onclick = function(){ DAYV.sel = b.dataset.day; re(); var d = $app.querySelector('.tkd'); if (d) d.scrollIntoView({ block:'nearest', behavior:RM ? 'auto' : 'smooth' }); }; });
     $app.querySelectorAll('[data-jump]').forEach(function(b){ b.onclick = function(){
@@ -2091,7 +2109,7 @@
         var o = a[0];
         if (o && o.err === 'tc'){ reset(); close(); toast('카드를 다시 뽑아 주세요'); return; }
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
-        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : '#/rep/' + k); }); }
+        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : k === 'dayp' ? '#/day' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
         ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now() });
         if (pp) return window.PortOne.requestPayment({ storeId:pc.storeId, channelKey:pc.channelKey, paymentId:o.orderId, orderName:o.orderName, totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:'CARD', redirectUrl:location.origin + '/pay/success' })
@@ -3605,6 +3623,7 @@
       else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
       else if (j && j.ok && P && P.k === 'tarot' && j.items.indexOf('tarot') > -1){ track('purchase', { item:'tarot', order:m[1] }); go('#/tarot/rep?o=' + m[1] + '&new=1'); }
       else if (j && j.ok && P && P.k === 'salp' && j.items.indexOf('salp') > -1){ track('purchase', { item:'salp', order:m[1] }); go('#/sal'); }
+      else if (j && j.ok && P && P.k === 'dayp' && j.items.indexOf('dayp') > -1){ track('purchase', { item:'dayp', order:m[1] }); go('#/day'); setTimeout(function(){ toast('모든 목적의 1년 좋은 날이 열렸어요'); }, 400); }
       else if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }
     });
