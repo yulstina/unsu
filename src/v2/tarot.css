@@ -126,7 +126,8 @@
 .tnext a,.tnext button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:12px 16px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(255,255,255,.03);color:var(--tx);text-decoration:none;font-size:15px;text-align:left}
 .tnext a span,.tnext button span{display:block}
 .tnext small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
-.tnext em{flex:none;font-style:normal;font-size:13px;color:var(--gold3)}
+.tnext em{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px 8px 14px;border-radius:999px;background:rgba(var(--gold-rgb),.12);font-style:normal;font-size:13px;font-weight:700;line-height:1;color:var(--gold3)}
+.tnext em .arr{width:15px;height:15px}
 .tqchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tqchips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(255,255,255,.03);color:var(--tx);font-size:14px}
 .tshadow{margin-top:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
