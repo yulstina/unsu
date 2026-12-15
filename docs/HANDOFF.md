@@ -264,6 +264,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - 지금 슬롯: 캐릭터 대표 `v2-reader·dory·neuru·yahwa·uni·joa` · 얼굴 `v2-face-*` · 표지 `v2-life·one·love·duo·money·2027·dream` · 부채 `v2-fan-jade·nacre·red·trio` · 부적 `charm-envelope`·`charm-talisman` · 천계신녀 장면 `v2-reader-scroll`(평생 사주 스토리)·`v2-reader-letter`(고민 하나 스토리)·`v2-reader-tarot`·`v2-reader-spread`(타로 화면)·`v2-reader-coins`·`v2-reader-kite`(다시 보기)·`v2-star-ld`(별자리 로딩) · 영상 `v2-hero`(`v2-tarot`는 이제 안 씀).
 - 원본 PNG·프롬프트 기록: 프로젝트 파일 `design/gpt-1211/`(README에 슬롯 대응표), `design/gpt-1213/`.
 - 앱 아이콘·OG 그림 원본은 `scripts/assets/og-source.png`(소율 제공, `scripts/og.js`로 덮어쓰지 말 것).
+- 12-15 브랜드 교체: 앱 아이콘 원본 `docs/brand/woonijoa-app-icon-v3.png`(우니 하나·복주머니), 파비콘 원본 `docs/brand/woonijoa-favicon-v3.png`(우니 얼굴), OG = `scripts/assets/og-source.png` = `public/og.jpg`(1200×630, 제목은 그림 밖에서 고운바탕으로 얹음). 아이콘을 바꾸면 PIL로 `public/icons/`(icon-512·192·apple-touch-icon 180·favicon-32·64)를 직접 만들고 빌드. 아이콘·OG 주소에 `?v=해시`가 자동으로 붙음(`scripts/build.js` FAV·ICV).
 
 ---
 
