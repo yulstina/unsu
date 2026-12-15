@@ -130,7 +130,7 @@ async function vault(req, res){
 
 async function order(req, res){
   if (req.method !== 'POST' || !S.sameOrigin(req)) return S.send(res, 405, { ok: false });
-  if (!S.CONF.pay) return S.send(res, 503, { ok: false, err: 'off' });   /* 화면의 '준비 중'과 같은 스위치 */
+  if (!S.CONF.oldSale) return S.send(res, 503, { ok: false, err: 'off' });   /* 예전 앱 주문. 화면의 '준비 중'(me.js pay.on)과 같은 스위치 — 실결제로 바뀌면 닫힘(srv.js oldSale) */
   const uid = S.sessionUid(req); if (!uid) return S.send(res, 401, { ok: false, err: 'login' });
   const b = await S.body(req);
   const id = 'wj' + Date.now().toString(36) + crypto.randomBytes(6).toString('hex');

@@ -34,6 +34,9 @@ const CONF = {
   get portone(){ return this.db && E.PAY_PROVIDER !== 'toss' && !!(E.PORTONE_STORE_ID && E.PORTONE_CHANNEL_KEY && E.PORTONE_API_SECRET); },
   get provider(){ return this.portone ? 'portone' : this.toss ? 'toss' : null; },
   get payTest(){ return this.portone ? E.PORTONE_TEST === '1' : /^test_/.test(E.TOSS_CLIENT_KEY || ''); },
+  /* 2026-12-15 소율: 예전 앱(/old/)의 결제(api/pay.js a=order)는 테스트 결제일 때만 연다.
+     실결제(PAY_LIVE=1)로 바꾸면 예전 앱 판매는 자동으로 닫힌다. 다시 열려면 OLD_SALE=1. 개편판(a=v2order)은 상관없음 */
+  get oldSale(){ return this.pay && (this.payTest || E.OLD_SALE === '1'); },
   get pay(){
     if (!this.provider || E.PAY_OFF === '1') return false;
     if (this.payTest) return true;

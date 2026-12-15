@@ -3394,3 +3394,6 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .bigarch.catban .cap .epi{font-size:13px;color:var(--sub)}
 .catlg small{font-size:13px;font-weight:700;color:var(--gold)}
 .catlg .legend{margin:8px 0 0}
+
+/* 2026-12-15 AI 기본법(2026-01-22 시행) 생성형 AI 고지 한 줄 */
+.ainote{margin:6px auto 10px;max-width:440px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center}
