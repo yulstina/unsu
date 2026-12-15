@@ -19,6 +19,8 @@ const OUT = path.join(ROOT, 'public');
 const SITE = 'https://woonijoa.com';
 /* og.jpg가 바뀌면 주소도 바뀌게(?v=해시): 카톡·SNS가 예전 미리보기를 캐시해 두는 문제 방지 */
 const OG = SITE + '/og.jpg?v=' + ver(fs.readFileSync(path.join(__dirname, '..', 'public', 'og.jpg')));
+/* 아이콘도 바뀌면 주소가 바뀌게(브라우저 탭·홈 화면 아이콘 캐시 방지) */
+const FAV = ver(fs.readFileSync(path.join(OUT, 'icons', 'favicon-32.png'))), ICV = ver(fs.readFileSync(path.join(OUT, 'icons', 'icon-512.png')));
 
 (async () => {
   ['css', 'js', 'icons', 'img'].forEach(d => fs.mkdirSync(path.join(OUT, d), { recursive: true }));
@@ -71,9 +73,9 @@ const OG = SITE + '/og.jpg?v=' + ver(fs.readFileSync(path.join(__dirname, '..', 
 <meta name="twitter:title" content="우니조아 — 매일 열어보는 나만의 행운 부적">
 <meta name="twitter:description" content="만세력 사주 풀이 · 오늘의 운세 · 궁합 · 꿈해몽 · 행운 부적">
 <meta name="twitter:image" content="${OG}">
-<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
+<link rel="icon" href="/icons/icon-192.png?v=${ICV}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=${ICV}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -104,7 +106,7 @@ ${markupMin}
   fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
     name:'우니조아 — 고민 하나, 날짜까지 읽어 드려요', short_name:'우니조아', lang:'ko', start_url:'/', scope:'/', display:'standalone',
     background_color:'#0d0b1e', theme_color:'#0d0b1e',
-    icons:[{ src:'/icons/icon-192.png', sizes:'192x192', type:'image/png' }, { src:'/icons/icon-512.png', sizes:'512x512', type:'image/png' }]
+    icons:[{ src:'/icons/icon-192.png?v=' + ICV, sizes:'192x192', type:'image/png' }, { src:'/icons/icon-512.png?v=' + ICV, sizes:'512x512', type:'image/png' }]
   }));
   /* 정적 약관 페이지 /terms /privacy /refund — PG·통신판매업 심사, 카카오 콘솔에 넣을 주소. 내용은 src/legal.js 하나에서 */
   delete require.cache[require.resolve('../src/legal.js')];
@@ -115,7 +117,7 @@ ${markupMin}
     return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${d.title} — 우니조아</title><link rel="canonical" href="${SITE}/${slug}"><meta name="robots" content="index,follow"><meta name="theme-color" content="#0d0b1e">
-<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:dark}body{margin:0;background:#0d0b1e;color:#c9c6e0;font:15px/1.75 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all}
@@ -170,10 +172,10 @@ ${d.html()}
 <meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ${SEO.homeHead()}
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=${ICV}">
 <meta name="theme-color" content="#110B18">
 <script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
-<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"><link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2">
 <link rel="stylesheet" href="/v2/v2.css?v=${ver(v2css)}">

@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SITE = 'https://woonijoa.com';
+const FAV = require('crypto').createHash('md5').update(fs.readFileSync(path.join(__dirname, '..', 'public', 'icons', 'favicon-32.png'))).digest('hex').slice(0, 8);
 const UPDATED = '2026-12-13';   /* 글을 고치면 날짜도 바꿀 것(dateModified · sitemap lastmod) */
 const PRICE = { rep: 9900, repAfter: 12900, life: 19900, one: 2900, tj: 4900, salp: 4900, pass1: 3900, pass7: 9900 };
 const won = n => n.toLocaleString('ko-KR') + '원';
@@ -168,7 +169,7 @@ function head(title, desc, url, kw, extraLD){
 <meta property="og:type" content="article"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#110B18"><link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<meta name="theme-color" content="#110B18"><link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>${CSS}</style>
 ${jsonld({ '@context': 'https://schema.org', '@graph': [ORG].concat(extraLD) })}
