@@ -230,7 +230,8 @@ ${jsonld({ '@context': 'https://schema.org', '@graph': graph })}`;
 
 /* JS 가 뜨기 전 #app 안에 보이는 첫 화면(크롤러와 사람이 같은 내용을 본다). 앱이 뜨면 바로 바뀐다 */
 function homeStatic(){
-  return `<div class="pre" style="max-width:480px;margin:0 auto;padding:56px 22px 120px;color:#E9E1F2;line-height:1.7">
+  /* 검색엔진용 글. JS가 켜진 브라우저에선 앱이 그려지기 전 잠깐 번쩍이지 않게 화면 밖으로 숨김(글은 HTML에 그대로 남음) */
+  return `<script>document.documentElement.classList.add('js')</script><style>html.js .seo-pre{position:absolute!important;width:1px;height:1px;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style><div class="pre seo-pre" style="max-width:480px;margin:0 auto;padding:56px 22px 120px;color:#E9E1F2;line-height:1.7">
 <h1 style="font-family:'Gowun Batang',serif;color:#FFF3D6;font-size:26px;margin:0 0 10px">우니조아 — 운명을 읽고, 매일의 행운을 만나다</h1>
 <p>생년월일로 보는 무료 사주풀이, 2027 신년운세, 토정비결, 궁합, 꿈해몽, 오늘의 부적까지. 여섯 수호자가 내 여덟 글자를 근거와 함께 읽어 드려요.</p>
 <ul style="padding-left:18px">${GUIDES.map(g => `<li><a style="color:#F3CB72" href="/guide/${g.slug}/">${esc(g.title)}</a></li>`).join('')}</ul>
