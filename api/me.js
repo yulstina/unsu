@@ -13,7 +13,7 @@ function cfg(){
   const ck = process.env.TOSS_CLIENT_KEY || '';
   return {
     on: S.CONF.db,
-    login: { kakao: S.CONF.kakao, google: S.CONF.google, naver: S.CONF.naver, email: S.CONF.email },
+    login: { kakao: S.CONF.kakao, google: S.CONF.google, naver: S.CONF.naver, email: S.CONF.email, naverOpen: S.CONF.naver && process.env.NAVER_OPEN === '1' },   /* naverOpen: 네이버 검수 승인 뒤 NAVER_OPEN=1 을 넣어야 새 우니조아에 버튼이 보인다 */
     coupon: couponOn() ? { name: COUPON.name, rate: COUPON.rate, until: COUPON.until } : null,
     event: eventOn() ? { id: 'bok2027', from: EVENT.from, to: EVENT.to } : null,
     pay: { on: S.CONF.pay, old: S.CONF.oldSale,   /* old: 예전 앱(/old/) 판매 여부 */ provider: S.CONF.pay ? S.CONF.provider : null,

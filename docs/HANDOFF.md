@@ -332,6 +332,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - 결제 켜짐 판단은 `api/_lib/srv.js` `CONF.pay` 한 곳: 키 있음 + `PAY_OFF≠1` + (테스트 키, 또는 라이브 키 + `PAY_LIVE=1` + 2026-12-04 이후).
 - 예전 앱(/old/) 결제(`a=order`)는 `CONF.oldSale`: 테스트 결제일 때만 열리고, 실결제로 바뀌면 자동으로 닫힘(화면엔 "예전 화면에서는 새 결제를 받지 않아요"). 다시 열려면 `OLD_SALE=1`. 개편판(`a=v2order`)은 영향 없음.
 - 화면 AI 고지(AI 기본법 2026-01-22): 개편판 하단 foot()·물어보기·리포트 본문 위 `.ainote` 한 줄. 새 AI 화면을 만들면 같은 줄을 넣을 것.
+- 로그인(2026-12-15): 새 우니조아 마이 › 계정에 카카오·네이버·구글 버튼(`/auth/<provider>?r=v2` → 돌아올 때 `/?v2login=…`, 쿠키 `wj_ret=v2`, `api/auth.js` LP()). 로그인 없이 결제·열람은 그대로. 로그인하면 `api/pay.js a=link`가 이 기기의 보관 코드로 결제한 주문을 계정(user_id)에 묶고 대표 코드로 맞춤(다른 회원 주문은 안 건드림). 로그인한 회원의 새 결제는 계정 대표 코드를 이어 씀(`userVault`). 네이버 버튼은 검수 승인 뒤 환경변수 `NAVER_OPEN=1`을 넣어야 보임(`cfg.login.naverOpen`).
 - 웹훅 `https://woonijoa.com/api/pay?a=webhook`(이벤트 `PAYMENT_STATUS_CHANGED`): 토스에 다시 조회해 취소된 건만 주문을 `refunded`로.
 - 주문 번호: 예전 앱 `wj…`, 개편판 `wjv…`(pack `v2:<plan>:<items>`, `raw.vault` = 보관 코드).
 - 결제사 경과: 토스 퀵오픈 1차 거절(사유 "로또 등 번호 추천") → 번호 기능 제거·원화 단건으로 재설계 → 2026-11-28 퀵오픈 적용 완료. 포트원 코드(`PORTONE_*`)도 남아 있지만 지금은 안 씀.

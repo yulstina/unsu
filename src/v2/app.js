@@ -1271,7 +1271,7 @@
         (pass.length ? '<ul class="mylist pass">' + pass.map(function(c){ return '<li><span><b>' + esc(c.short) + ' 대화 이용권</b><small>' + passLeftTxt(c.id) + '</small></span><a href="#/chat/' + CAST.indexOf(c) + '">대화하기</a></li>'; }).join('') + '</ul>' : '') +
       '</section>' +
       '<section class="sec">' + h2('계정') +
-        '<div class="myrow"><span><b>로그인</b><small>카카오 · 구글 로그인은 준비 중이에요. 지금은 로그인 없이 쓰고, 결제한 풀이는 보관 코드로 어느 기기에서든 열려요.</small></span><em class="soontag">준비 중</em></div>' +
+        '<div id="acctbox" class="acct"><p class="tiny">불러오는 중이에요…</p></div>' +
       '</section>' +
       '<section class="sec">' + h2('도움말') +
         '<a class="myrow" href="mailto:woonijoa-support@googlegroups.com"><span><b>고객센터</b><small>woonijoa-support@googlegroups.com</small></span>' + ARR + '</a>' +
@@ -2079,6 +2079,41 @@
           successUrl:location.origin + '/pay/success', failUrl:location.origin + '/?v2pay=fail', card:{ flowMode:'DEFAULT' } }).then(reset, function(e){ reset(); if (!e || e.code !== 'USER_CANCEL') toast('결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
       });
     }).catch(function(){ reset(); toast('결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+  }
+  /* ===== 2026-12-15 로그인(카카오·네이버·구글): 로그인 없이 결제·열람은 그대로 되고, 로그인하면 결제한 풀이가 계정에 묶여
+     기기를 바꿔도 보관 코드 없이 이어진다(서버 api/pay.js a=link). 로그인 시작 주소 /auth/<provider>?r=v2 → 돌아올 땐 /?v2login=<provider> ===== */
+  var ACCT = null;
+  var PROV_KO = { kakao:'카카오', google:'구글', naver:'네이버', email:'이메일' };
+  function acctLoad(force){
+    if (ACCT && !force) return Promise.resolve(ACCT);
+    return fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){ ACCT = { login:(j && j.cfg && j.cfg.login) || {}, user:(j && j.user) || null }; return ACCT; }).catch(function(){ ACCT = { login:{}, user:null }; return ACCT; });
+  }
+  function acctInit(){
+    var box = document.getElementById('acctbox'); if (!box) return;
+    acctLoad().then(function(A){
+      box = document.getElementById('acctbox'); if (!box) return;
+      var L = A.login || {};
+      if (A.user){
+        box.innerHTML = '<div class="myrow"><span><b>' + esc(A.user.nick || '회원') + ' 님</b><small>' + (PROV_KO[A.user.provider] || '') + ' 계정으로 로그인 중이에요. 결제한 풀이가 이 계정에 묶여서, 다른 기기에서 같은 계정으로 로그인하면 보관 코드 없이 이어 볼 수 있어요.</small></span></div>' +
+          '<button type="button" class="btn ghost" data-act="logout" style="margin-top:10px">로그아웃</button>';
+        box.querySelector('[data-act=logout]').onclick = function(){
+          fetch('/api/auth?a=logout', { method:'POST', credentials:'same-origin' }).then(function(){ ACCT = null; toast('로그아웃했어요'); route(); });
+        };
+        return;
+      }
+      var list = [['kakao', '카카오로 시작하기'], ['naver', '네이버로 시작하기'], ['google', 'Google로 시작하기']].filter(function(x){ return x[0] === 'naver' ? L.naverOpen : L[x[0]]; });
+      if (!list.length){ box.innerHTML = '<div class="myrow"><span><b>로그인</b><small>로그인은 곧 열려요. 지금은 로그인 없이 쓰고, 결제한 풀이는 보관 코드로 어느 기기에서든 열려요.</small></span><em class="soontag">준비 중</em></div>'; return; }
+      box.innerHTML = '<p class="tiny" style="margin:0 0 10px">로그인하지 않아도 결제하고 볼 수 있어요. 로그인하면 기기를 바꿔도 결제한 풀이가 이어져요.</p>' +
+        '<div class="lgs">' + list.map(function(x){ return '<a class="lgbtn ' + x[0] + '" href="/auth/' + x[0] + '?r=v2" data-lg="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>';
+      box.querySelectorAll('[data-lg]').forEach(function(a){ a.onclick = function(){ try { sessionStorage.setItem('v2_loginback', location.hash || '#/my'); } catch(e){} track('login_start', { p:a.dataset.lg }); }; });
+    });
+  }
+  /* 로그인 직후(또는 로그인한 채 보관 코드가 없는 기기): 이 기기의 코드를 계정에 묶고 계정의 대표 코드로 맞춘 뒤 결제 내역을 다시 불러온다 */
+  function acctLink(){
+    return fetch('/api/pay?a=link', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ vault:ls('v2_vault') || '' }) })
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (j && j.ok && j.vault){ ls('v2_vault', j.vault); return vaultSync(j.vault); }
+        return null; }).catch(function(){ return null; });
   }
   function vaultSync(code){
     code = code || ls('v2_vault'); if (!code) return Promise.resolve(null);
@@ -3477,6 +3512,7 @@
       toast(vc ? '지웠어요. 보관 코드 ' + vc + '로 다시 불러올 수 있어요' : '이 기기 데이터를 지웠어요'); go('#/');
     }; });
     $app.querySelectorAll('[data-act=kakao]').forEach(function(b){ b.onclick = function(){ track('kakao_channel'); }; });
+    if (document.getElementById('acctbox')) acctInit();
     $app.querySelectorAll('[data-act=code]').forEach(function(b){ b.onclick = function(){
       var v = (document.getElementById('code').value || '').toUpperCase().replace(/\s/g, ''), er = document.getElementById('cerr');
       if (/^WJ[A-Z2-9]{8}$/.test(v)) v = 'WJ-' + v.slice(2, 6) + '-' + v.slice(6);
@@ -3513,7 +3549,21 @@
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }
     });
   })();
-  if (ls('v2_vault') && !/v2paid/.test(location.search)) vaultSync();
+  /* 로그인 창에서 돌아왔을 때: /?v2login=kakao|google|naver (취소 cancel · 실패 error · 꺼짐 off) */
+  (function(){
+    var m = /[?&]v2login=(\w+)/.exec(location.search); if (!m) return;
+    var back = '#/my'; try { back = sessionStorage.getItem('v2_loginback') || '#/my'; sessionStorage.removeItem('v2_loginback'); } catch(e){}
+    history.replaceState(null, '', location.pathname + back);
+    var pv = m[1];
+    if (pv === 'cancel'){ setTimeout(function(){ toast('로그인을 취소했어요'); }, 400); return; }
+    if (pv === 'error' || pv === 'off'){ setTimeout(function(){ toast('로그인하지 못했어요. 잠시 뒤 다시 해 보세요'); }, 400); return; }
+    ACCT = null;
+    acctLink().then(function(j){
+      track('login_done', { p:pv }); route();
+      setTimeout(function(){ toast((PROV_KO[pv] || '') + ' 로그인했어요' + (j && j.items && j.items.length ? ' · 결제한 풀이 ' + j.items.length + '개를 불러왔어요' : '')); }, 400);
+    });
+  })();
+  if (ls('v2_vault') && !/v2paid|v2login/.test(location.search)) vaultSync();
   /* 재방문 측정(PM 리뷰 §15): 마지막 방문 날과 오늘이 다르면 return_visit(며칠 만인지). 날짜만 이 기기에 저장 */
   (function(){
     var t = new Date(), d = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(), L = ls('v2_last');
@@ -3524,6 +3574,7 @@
   /* 서버 설정: 행운 숫자 켜짐 여부(LUCKY_NUMS) */
   fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){
     if (j && j.cfg && j.cfg.nums === false){ NUMS_ON = false; route(); }
+    if (j && j.user && !ls('v2_vault') && !/v2login/.test(location.search)) acctLink().then(function(x){ if (x && x.items && x.items.length) route(); });
   }).catch(function(){});
   /* 가로 줄(캐릭터·칩·물어보기 상대): PC에서도 마우스로 끌어 넘기기. 터치는 브라우저 기본 스크롤 */
   (function(){

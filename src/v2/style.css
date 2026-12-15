@@ -3397,3 +3397,11 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 
 /* 2026-12-15 AI 기본법(2026-01-22 시행) 생성형 AI 고지 한 줄 */
 .ainote{margin:6px auto 10px;max-width:440px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center}
+
+/* 2026-12-15 로그인 버튼(마이 › 계정). 각 사의 브랜드 색 */
+.lgs{display:grid;gap:10px}
+.lgbtn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 16px;border-radius:14px;font-size:15px;font-weight:700;text-decoration:none;border:1px solid transparent}
+.lgbtn.kakao{background:#FEE500;color:#191919}
+.lgbtn.naver{background:#03C75A;color:#fff}
+.lgbtn.google{background:#fff;color:#1f1f1f;border-color:#dadce0}
+.acct .btn.ghost{width:100%}
