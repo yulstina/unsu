@@ -2753,7 +2753,7 @@
       '<section class="sec"><h1 class="zpickh">내 별자리를 골라 주세요</h1><p class="note" style="margin:0 0 14px">생일을 넣지 않아도 바로 볼 수 있어요.</p><div class="zgrid">' +
       ZOD.map(function(x, i){ return '<a href="#/star?z=' + i + '"><span aria-hidden="true">' + x.g + '</span><b>' + x.n + '</b><small>' + x.s[0] + '.' + x.s[1] + '~' + x.e[0] + '.' + x.e[1] + '</small></a>'; }).join('') + '</div></section><div style="height:30px"></div></div>';
     SHARE_LAST = { h:'star', t:'오늘의 ' + z.n + ' 운세 ' + T.sc + '점. “' + T.line + '” 당신 별자리도 봐요.' };
-    return '<div class="scr starv' + (wait ? ' wait' : '') + '" style="--acc:#B9C8FF;--dl:' + (wait ? dl : .15).toFixed(2) + 's">' + backMy('오늘의 별자리', '#/') +
+    return '<div class="scr starv' + (wait ? ' wait' : '') + '" style="--acc:#B9C8FF;--dl:' + (wait ? Math.min(dl * .3, .6) : .15).toFixed(2) + 's">' + backMy('오늘의 별자리', '#/') +
       '<section class="zsky2"><div class="zcv">' + conSVG(z, 'big') + '</div><span class="zg" aria-hidden="true">' + z.g + '</span>' +
         '<small>' + (z === mine ? '내 별자리 · ' : '') + ZELK[z.el] + '의 별자리 · ' + z.s[0] + '.' + z.s[1] + '~' + z.e[0] + '.' + z.e[1] + '</small><h1>' + z.n + '</h1>' +
         (window.ZODIAC_TRAITS && ZODIAC_TRAITS[z.n] ? '<p class="ztags">' + ZODIAC_TRAITS[z.n].map(function(t){ return '<i>#' + t + '</i>'; }).join('') + '</p>' : '') + '</section>' +
@@ -2800,7 +2800,7 @@
       '</svg></div>' +
       '<div class="ldtx"><small>천계신녀 · 별을 읽는 중</small>' + ['은하수에서 ' + z.n + '를 찾는 중이에요', '흩어진 별을 하나씩 짚고 있어요', '오늘의 별빛을 이어 드릴게요'].map(function(t, i){ return '<p style="--i:' + i + '">' + esc(t) + '</p>'; }).join('') + '<span class="ldbar"><i></i></span></div>';
     document.body.appendChild(el);
-    setTimeout(function(){ cb(); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }, 3400);
+    setTimeout(function(){ cb(); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }, 2200);   /* 12-15 소율: 결과가 너무 늦음 → 3.4초 → 2.2초 */
   }
   /* 결과가 열릴 때 별이 위에서 쏟아진다 */
   function starRain(n){

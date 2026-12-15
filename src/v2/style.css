@@ -446,6 +446,8 @@ a.rep,a.row,.worry,a.item,.tease,.trio a,.opt,.cast a,.paperban,.lockline{transi
 a.rep:active,a.row:active,.worry:active,a.item:active,.tease:active,.trio a:active,.opt:active,.cast a:active,.paperban:active,.lockline:active{transform:scale(.975)}
 a.rep:hover,a.row:hover,.worry:hover,a.item:hover,.tease:hover,.trio a:hover{border-color:var(--stroke2);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))}
 .arr{flex:none}
+/* 글자 + 화살표가 붙은 버튼 글: 세로 가운데 맞추고 사이 띄우기(12-15 소율) */
+em:has(>svg.arr){display:inline-flex;align-items:center;gap:6px}
 .cta{display:inline-flex;align-items:center;gap:4px;padding:6px 10px 6px 12px;border-radius:999px;background:rgba(246,223,164,.15);color:var(--gold3);font-size:12.5px;font-weight:700;font-style:normal;white-space:nowrap}
 .cta .arr{width:14px;height:14px}
 .soontag{display:inline-flex;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute)!important;font-size:12px!important;font-weight:600!important;font-style:normal}
@@ -2611,7 +2613,7 @@ html,body{overflow-x:clip}
 .starv .zsky2 .zg{display:block;font-size:22px;color:var(--gold);font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2',var(--sans);font-variant-emoji:text}
 .starv .zsky2 small{font-size:12.5px;color:#C9D6FF}
 .starv .zsky2 h1{margin:4px 0 8px;font-family:var(--serif);font-size:28px;color:var(--head)}
-.starv .zres{opacity:0;animation:in .6s ease-out var(--dl) forwards}
+.starv .zres{opacity:0;animation:in .5s ease-out var(--dl) forwards}
 .starv.wait *{animation-play-state:paused!important}
 .starv .tsk{align-items:center}
 /* 별자리 로딩 */
@@ -3141,7 +3143,8 @@ textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
 .zld2 .ldtx{z-index:1}
 .zld2 small{color:#E9D9B0}
 .zld2 p{color:#F6EEDD;text-shadow:0 2px 12px rgba(0,0,0,.8);animation-delay:calc(.35s + var(--i) * 1s)}
-.zld2 .ldbar i{background:#F3CB72;animation-duration:3.3s}
+.zld2 .ldbar i{background:#F3CB72;animation-duration:2.1s}
+.zld2 p{animation-delay:calc(.15s + var(--i) * .55s)}
 @keyframes zldIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @keyframes zPulse{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.zld2 *{animation:none!important}.zld2 p{opacity:1}}
