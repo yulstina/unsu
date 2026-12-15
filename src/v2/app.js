@@ -88,7 +88,7 @@
   /* 2026-12-09 소율 결정(PM 리뷰 카드 '리뷰대로 낮추기'): 리포트 하나 12,900원, 1/31까지 출시가 9,900원 · 두 개 19,900 · 평생 19,900 · 고민 하나 2,900.
      전체 묶음(all)은 평생 사주가 열릴 때까지 0 = 숨김 */
   var V2_LAUNCH = Date.now() <= Date.UTC(2027, 0, 31, 14, 59, 59);
-  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, tarot:2900, pass1:3900, pass7:9900 };
+  var V2P = { rep:V2_LAUNCH ? 9900 : 12900, after:12900, two:19900, all:0, life:19900, one:2900, tj:4900, salp:4900, dayp:4900, tarot:2900, pass1:3900, pass7:9900 };
   function wonS(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
   ['y2027', 'money', 'love', 'duo'].forEach(function(k){ PROD[k].price = wonS(V2P.rep); }); PROD.life.price = wonS(V2P.life); PROD.one.price = wonS(V2P.one); PROD.sal.price = '1순위 무료 · 상세 ' + wonS(V2P.salp);
   var HOME_REPORTS = ['y2027', 'money', 'love', 'duo', 'life', 'one'];
@@ -360,7 +360,7 @@
     var MORE = [['#/r/one', 'ask', '問', '고민 하나', '되는지 · 언제인지 · ' + wonS(V2P.one), 0], ['#/r/duo', 'knot', '合', '두 사람 궁합', '생일 둘로 보는 우리 사이', 1], ['#/r/career', 'brief', '職', '커리어 시기', '이직 · 합격 · 창업', 2], ['#/r/reunion', 'knot', '緣', '재회 궁합', '다시 이어질까', 1],
       ['#/r/child', 'baby', '子', '자녀운', '아이는 언제 올까', 0], ['#/day', 'cal', '日', '중요한 날 잡기', '개업 · 이사 · 계약', 2], ['#/rank', 'bars', '順', '2027 운 순위', '친구랑 비교', 2], ['#/lucky', 'star', '數', '오늘의 행운 숫자', '무료 · 매일 자정에 새로', 4]];
     function gtile(q){ var c = CAST[q[5]]; return '<a href="' + q[0] + '" class="gt" style="--acc:var(--c-' + c.id + ')"><span class="wm" aria-hidden="true">' + q[2] + '</span><i aria-hidden="true">' + ico(q[1]) + '</i><b>' + q[3] + '</b><small>' + q[4] + '</small><em>보기' + ARR + '</em></a>'; }
-    var hero = '<section class="h4hero"><small>' + dlabel + '</small>' +
+    var hero = '<section class="h4hero">' +
       '<h1>' + (me ? esc(callName(me)) + ',<br>무엇이 궁금하세요?' : '생년월일 하나로 보는<br>내 사주 · 오늘 운세') + '</h1>' +
       '<p>' + (me ? '고르면 그 풀이꾼이 무료 풀이부터 들려줘요.' : '궁금한 것을 고르면 무료 풀이부터 바로 시작해요.') + '</p></section>';
     var today4 = '<section class="sec ujsec" aria-labelledby="dh"><div class="ujhd"><span class="ujfaces" aria-hidden="true">' + img('v2-face-unijoa', '') + '</span><div><h2 class="h2" id="dh">우니 · 조아의 오늘</h2><p>매일 자정에 새로 챙겨 둬요. 언제나 무료예요.</p></div></div>' +
@@ -1273,7 +1273,7 @@
   function myMore(){
     var od = (ls('v2_orders') || []).slice().sort(function(a, b){ return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
     function onm(o){ var it = (o.items || [])[0] || ''; if (/^chat\./.test(it)){ var c = CAST.filter(function(x){ return x.id === it.slice(5); })[0]; return (c ? c.short : '캐릭터') + ' 대화 · ' + (o.plan === 'd7' ? '7일' : '하루') + ' 이용권'; }
-      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
+      if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'dayp') return '중요한 날 잡기 · 모두 보기'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
     function dt(a){ var d = new Date(a || 0); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
     var pass = CAST.filter(function(c){ return passOn(c.id); });
     return '<section class="sec">' + h2('구매 내역') +
@@ -1577,23 +1577,41 @@
     M.days.forEach(function(o){ var dd = o.date.getDate(), sel = DAYV.sel === o.key;
       cells += '<button type="button" class="dc' + (o.tier ? ' ' + o.tier : '') + (o.past ? ' gone' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
     var pick = M.days.filter(function(o){ return o.key === DAYV.sel; })[0] || M.best;
-    var best = Y.best.slice(0, 3);
+    var full = owned('dayp'), best = Y.best.slice(0, full ? 5 : 1);
     return '<div class="scr taek">' + back('중요한 날 잡기', '#/') +
       '<section class="sec" style="padding-top:6px"><h1 class="tkh">' + esc(callName(me)) + '에게 좋은 날을<br>사주로 골라 드려요</h1>' +
         '<div class="tkp" role="tablist" aria-label="무슨 일">' + TAEKIL.ORDER.map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div></section>' +
-      '<section class="sec tkbest">' + h2('1년 중 ' + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
-      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
+      '<section class="sec tkbest">' + h2((full ? '1년 중 ' : '이번 달 ') + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
+      (full ? '' : '<section class="sec"><button type="button" class="tklock" data-daybuy><span class="lk" aria-hidden="true">🔒</span><span class="t"><b>1년 전체 · 모든 목적 베스트 5일</b><small>개업 · 계약 · 이사 · 면접 · 고백, 좋은 시간대와 피할 이유까지</small></span><em>' + wonS(V2P.dayp) + '</em></button></section>') +
+      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (full && DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
         '<div class="tkcal"><div class="wk">' + WK.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="grid">' + cells + '</div></div>' +
         '<p class="tklg"><span class="g"></span>좋은 날 ' + M.good + '일<span class="b"></span>피할 날 ' + M.bad + '일</p>' +
         (pick ? '<article class="tkd ' + pick.tier + '"><div class="tt"><b>' + (pick.date.getMonth() + 1) + '월 ' + pick.date.getDate() + '일 (' + WK[pick.date.getDay()] + ') · ' + pick.pillar.name + '일</b><em>' + pick.score + '점</em></div>' +
-          (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, 3).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-          (pick.warn.length ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-          (pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
+          (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, full ? 3 : 1).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (pick.warn.length && full ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+          (!full ? '<p class="hr lkd" data-daybuy>🔒 좋은 시간 · 피할 이유는 모두 보기에서 열려요</p>' : '') + (full && pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
       '</section><p class="tiny pad">날마다 그날의 기운이 내가 태어난 날 글자와 어떻게 만나는지로 매긴 점수예요. 같은 사람·같은 일이면 언제 봐도 같아요.</p><div style="height:30px"></div></div>';
   };
+  function daySheet(){
+    var el = document.createElement('div'), price = V2P.dayp;
+    track('view_paywall', { item:'dayp' });
+    el.className = 'shwrap'; el.style.setProperty('--acc', '#E5C694');
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="dyT"><span class="grab" aria-hidden="true"></span>' +
+      '<h2 id="dyT">중요한 날 잡기 · 모두 보기</h2><p class="shlead">내 사주로 고른 앞으로 1년의 좋은 날, 목적 가리지 않고 전부</p>' +
+      '<ol class="tjtoc">' + ['개업 · 계약 · 이사 · 면접 · 고백, 모든 목적 열기', '앞으로 12개월 달력 전체', '목적마다 1년 베스트 5일', '날마다 좋은 시간대', '피해야 할 날과 이유'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+      '<div class="pbwrap">' + payBreak('중요한 날 잡기 모두 보기', price, price, '한 번 결제 · 목적 제한 없이 · 보관 코드로 다시 보기') + '</div>' +
+      '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
+      '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 모두 보기</button>' +
+      '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
+      '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    go1.onclick = function(){ v2Pay('dayp', 'one', go1, close, { back:'#/day' }); };
+    setTimeout(function(){ go1.focus(); }, 30);
+  }
   V.day.bind = function(){
     function re(){ var y = window.scrollY; route(); window.scrollTo(0, y); }
     $app.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ DAYV.p = b.dataset.tp; DAYV.sel = null; re(); track('select_day_purpose', { p:DAYV.p }); }; });
+    $app.querySelectorAll('[data-daybuy]').forEach(function(b){ b.onclick = function(){ track('day_buy_tap'); daySheet(); }; });
     $app.querySelectorAll('[data-mm]').forEach(function(b){ b.onclick = function(){ DAYV.m += +b.dataset.mm; DAYV.sel = null; re(); }; });
     $app.querySelectorAll('[data-day]').forEach(function(b){ b.onclick = function(){ DAYV.sel = b.dataset.day; re(); var d = $app.querySelector('.tkd'); if (d) d.scrollIntoView({ block:'nearest', behavior:RM ? 'auto' : 'smooth' }); }; });
     $app.querySelectorAll('[data-jump]').forEach(function(b){ b.onclick = function(){
@@ -2091,7 +2109,7 @@
         var o = a[0];
         if (o && o.err === 'tc'){ reset(); close(); toast('카드를 다시 뽑아 주세요'); return; }
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
-        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : '#/rep/' + k); }); }
+        if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : k === 'dayp' ? '#/day' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
         ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now() });
         if (pp) return window.PortOne.requestPayment({ storeId:pc.storeId, channelKey:pc.channelKey, paymentId:o.orderId, orderName:o.orderName, totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:'CARD', redirectUrl:location.origin + '/pay/success' })
@@ -3335,9 +3353,9 @@
       var vh = window.innerHeight || 800, t = 0;
       if (MO.fio) MO.fio.disconnect();
       MO.fio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting || e.boundingClientRect.top < 0){ e.target.classList.add('fdin'); MO.fio.unobserve(e.target); } }); }, { threshold:.04, rootMargin:'0px 0px -4% 0px' });
-      $app.querySelectorAll('.scr>section,.scr>.sec,.sec>.row,.sec>.pastin,.chap,.peek').forEach(function(el){
+      $app.querySelectorAll('.scr>section,.scr>.sec,.sec>.row,.sec>.pastin,.chap,.peek,.h4free>a,.shelf>.book,.gq>*,.daily>*,.quick>*,.pgrid>*,.plans>*,.prow,.mgitems>*').forEach(function(el){
         if (el.closest('.fd') || el.closest('.lines') || el.getBoundingClientRect().top < vh * .92) return;
-        el.classList.add('fd'); el.style.setProperty('--fdd', Math.min(t++ % 3, 2) * .06 + 's'); MO.fio.observe(el); });
+        el.classList.add('fd'); el.style.setProperty('--fdd', (el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) % 4 : 0) * .06 + 's'); t++; MO.fio.observe(el); });
       setTimeout(function(){ $app.querySelectorAll('.fd:not(.fdin)').forEach(function(el){ if (el.getBoundingClientRect().top < (window.innerHeight || 800)) el.classList.add('fdin'); }); }, 1500);   /* 안전장치: 관찰이 놓친 블록 */
     })();
     /* 2026-12-13 소율 '원활하지 못하다' 피드백: 기존 이동·흐림 등장 효과(.rv)는 계속 끈다 */
@@ -3352,7 +3370,7 @@
   /* 캐릭터 말 글씨 쓰기: 한 글자씩 차례로 써진다(줄이 이어서). 흐린 자물쇠 칸은 한 덩어리 (2026-12-12 소율) */
   /* 2026-12-13 소율: 캐릭터 말과 질문 글이 나올 때 만화 대사처럼 한 글자씩 써지게(위아래 움직임 없이 글자만 차례로 켜짐).
      따라가기 질문 · 맞히기 · 결과의 캐릭터 한마디 · 결제 멘트 · 시트 대사 공통 */
-  var TWX = '.mq h1,.mq .big,.mres .echo,.tsk>p,.push>p,.shsay,.tjsay p,.stamp b';
+  var TWX = '.h4hero h1,.mq h1,.mq .big,.mres .echo,.tsk>p,.push>p,.shsay,.tjsay p,.stamp b';
   /* 12-13 소율(폰): 글씨 써지는 효과 중 스크롤이 덜컥거림 → 글자마다 만든 span을 다 써진 뒤 글자로 되돌린다 */
   function chDone(el){
     var spans = el.querySelectorAll('span.ch:not(.mask):not(.blur)'), last = spans[spans.length - 1]; if (!last) return;
@@ -3407,6 +3425,25 @@
     Array.prototype.forEach.call(list, function(e){ if (e.dataset.cn) return; var v = parseInt(e.textContent, 10); if (isNaN(v)) return; e.dataset.cn = 1;
       var t0 = 0; function f(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900); e.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); } requestAnimationFrame(f); });
   };
+  /* 2026-12-15 소율: 탭 바뀔 때 · 이미지가 늦게 뜰 때도 레이지 로딩처럼 서서히 나타나게 —
+     ① 아직 안 불러온 이미지는 투명으로 시작해 불러오면 페이드인(4초 안전장치)  ② 화면 전환(route) 밖에서 화면 본문이 통째로 바뀌는 탭·칩 전환은 부드럽게 페이드 */
+  (function(){
+    if (RM || !window.MutationObserver) return;
+    function lz(im){
+      if (im.complete || im.classList.contains('lz') || im.classList.contains('lzin')) return;
+      im.classList.add('lz');
+      function done(){ if (!im.classList.contains('lz')) return; im.classList.remove('lz'); im.classList.add('lzin'); try { im.animate([{ opacity:0 }, { opacity:1 }], { duration:500, easing:'ease-out' }); } catch(e){} }
+      im.addEventListener('load', done, { once:true }); im.addEventListener('error', done, { once:true }); setTimeout(done, 4000);
+    }
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        Array.prototype.forEach.call(m.addedNodes, function(n){
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'IMG') lz(n); else if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('img'), lz);
+        });
+      });
+    }).observe(document.body, { childList:true, subtree:true });
+  })();
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   function route(){
@@ -3451,6 +3488,7 @@
     apply();
     function apply(){
     $app.innerHTML = html;
+    if (!moving && prev){ var sc0 = $app.querySelector('.scr'); if (sc0) sc0.classList.add('swapin'); }   /* 같은 주소 안에서 탭·칩이 바뀌어 화면이 다시 그려질 때도 부드럽게 */
     if (moving && (noVT || !document.startViewTransition)){ $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
     $app.classList.toggle('notab', name === 'birth' || name === 'chat'); $app.classList.toggle('chatmode', name === 'chat');
     Array.prototype.forEach.call($tab.querySelectorAll('a'), function(a, i){ if (i === TABMAP[name]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -3585,6 +3623,7 @@
       else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
       else if (j && j.ok && P && P.k === 'tarot' && j.items.indexOf('tarot') > -1){ track('purchase', { item:'tarot', order:m[1] }); go('#/tarot/rep?o=' + m[1] + '&new=1'); }
       else if (j && j.ok && P && P.k === 'salp' && j.items.indexOf('salp') > -1){ track('purchase', { item:'salp', order:m[1] }); go('#/sal'); }
+      else if (j && j.ok && P && P.k === 'dayp' && j.items.indexOf('dayp') > -1){ track('purchase', { item:'dayp', order:m[1] }); go('#/day'); setTimeout(function(){ toast('모든 목적의 1년 좋은 날이 열렸어요'); }, 400); }
       else if (j && j.ok && P && j.items.indexOf(P.k) > -1){ track('purchase', { item:P.k, order:m[1] }); go('#/rep/' + P.k + (P.k === 'one' ? '?o=' + m[1] + '&new=1' : '?new=1')); }
       else { go('#/my'); setTimeout(function(){ toast('결제를 확인하는 중이에요. 잠시 뒤 보관함에서 열어 주세요'); }, 400); }
     });

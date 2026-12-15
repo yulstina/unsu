@@ -85,15 +85,16 @@ const SPEND_MAX = 5000;
    전체 묶음은 평생 사주가 열릴 때까지 팔지 않는다(all: 0). 화면 src/v2/app.js 의 V2P 와 같이 바꾼다 */
 const V2_END = Date.parse('2027-01-31T23:59:59+09:00');
 const V2_LIVE = ['y2027', 'money', 'love', 'duo'];   /* 지금 파는 리포트 */
-const V2_NAMES = { y2027: '2027 신년운세 리포트', money: '재물운 리포트', love: '인연 리포트', duo: '우리 둘 궁합 리포트', life: '평생 사주 리포트', one: '고민 하나 상세 풀이', tj: '2027 토정비결 상세', salp: '마고할매 살풀이 상세', tarot: '세 장 타로 깊은 풀이' };
+const V2_NAMES = { y2027: '2027 신년운세 리포트', money: '재물운 리포트', love: '인연 리포트', duo: '우리 둘 궁합 리포트', life: '평생 사주 리포트', one: '고민 하나 상세 풀이', tj: '2027 토정비결 상세', salp: '마고할매 살풀이 상세', dayp: '중요한 날 잡기 모두 보기', tarot: '세 장 타로 깊은 풀이' };
 /* 2026-12-13 소율 결정: 토정비결 상세 4,900원(단품), 캐릭터 대화 이용권 = 캐릭터별 하루(24시간) 3,900원 · 7일 9,900원.
    이용권은 기간제라 같은 캐릭터를 또 사면 끝나는 때부터 이어 붙인다(화면 src/v2/app.js passUntil). 30일권은 토스 '선결제' 확인 뒤 */
 const V2_CAST = { reader: '천계신녀', dory: '적사도령', neuru: '느루', yahwa: '야화', unijoa: '우니·조아' };
 const V2_PASS = { d1: { days: 1, name: '하루 이용권' }, d7: { days: 7, name: '7일 이용권' } };
-function v2Price(){ const L = Date.now() <= V2_END; return { rep: L ? 9900 : 12900, two: 19900, all: 0, life: 19900, one: 2900, tj: 4900, salp: 4900, tarot: 2900, d1: 3900, d7: 9900 }; }
+function v2Price(){ const L = Date.now() <= V2_END; return { rep: L ? 9900 : 12900, two: 19900, all: 0, life: 19900, one: 2900, tj: 4900, salp: 4900, dayp: 4900, tarot: 2900, d1: 3900, d7: 9900 }; }
 function v2Plan(key, plan, who){
   if (key === 'tj') return plan === 'one' ? { items: ['tj'], amount: v2Price().tj, name: V2_NAMES.tj } : null;
   /* 2026-12-13 소율 결정(카드 A): 마고할매 = 살풀이 할매. 가장 센 살 하나는 무료, 나머지 살 상세 · 조심할 해 · 처방 · 살풀이 부적 4,900원 단품 */
+  if (key === 'dayp') return plan === 'one' ? { items: ['dayp'], amount: v2Price().dayp, name: V2_NAMES.dayp } : null;
   if (key === 'salp') return plan === 'one' ? { items: ['salp'], amount: v2Price().salp, name: V2_NAMES.salp } : null;
   /* 2026-12-13 소율 결정(카드 A): 세 장 타로 깊은 풀이 2,900원. 뽑을 때마다 따로 결제(고민 하나처럼). 화면 src/v2/app.js V2P.tarot */
   if (key === 'tarot') return plan === 'one' ? { items: ['tarot'], amount: v2Price().tarot, name: V2_NAMES.tarot } : null;
