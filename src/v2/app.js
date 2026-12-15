@@ -3300,7 +3300,18 @@
     if (RM || !window.IntersectionObserver) return;
     if (MO.io) MO.io.disconnect();
     MO.io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); MO.io.unobserve(e.target); MO.count(e.target); } }); }, { threshold:.01, rootMargin:'0px 0px -6% 0px' });
-    /* 2026-12-13 소율 '원활하지 못하다' 피드백: 스크롤해야 나타나는 등장 효과(.rv)를 끈다 — 느린 폰에서 빈 화면처럼 보였음 */
+    /* 2026-12-15 소율: 스크롤하면 부드럽게 나타나게. 12-12(움직임 어지러움)·12-13(빈 화면처럼 보임) 피드백을 지키려고
+       투명도만 바꾸고(위아래 이동·흐림 없음), 처음 화면에 보이는 블록은 건드리지 않고, 화면 아래 블록만 들어올 때 켠다 */
+    (function(){
+      var vh = window.innerHeight || 800, t = 0;
+      if (MO.fio) MO.fio.disconnect();
+      MO.fio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting || e.boundingClientRect.top < 0){ e.target.classList.add('fdin'); MO.fio.unobserve(e.target); } }); }, { threshold:.04, rootMargin:'0px 0px -4% 0px' });
+      $app.querySelectorAll('.scr>section,.scr>.sec,.sec>.row,.sec>.pastin,.chap,.peek').forEach(function(el){
+        if (el.closest('.fd') || el.closest('.lines') || el.getBoundingClientRect().top < vh * .92) return;
+        el.classList.add('fd'); el.style.setProperty('--fdd', Math.min(t++ % 3, 2) * .06 + 's'); MO.fio.observe(el); });
+      setTimeout(function(){ $app.querySelectorAll('.fd:not(.fdin)').forEach(function(el){ if (el.getBoundingClientRect().top < (window.innerHeight || 800)) el.classList.add('fdin'); }); }, 1500);   /* 안전장치: 관찰이 놓친 블록 */
+    })();
+    /* 2026-12-13 소율 '원활하지 못하다' 피드백: 기존 이동·흐림 등장 효과(.rv)는 계속 끈다 */
     return;
     var groups = '.daily,.care,.quick,.cast,.pgrid,.plans,.toc ol,.rank,.elbars';
     $app.querySelectorAll(groups).forEach(function(g){ Array.prototype.forEach.call(g.children, function(c, i){ c.classList.add('rv'); c.style.setProperty('--rd', (i % 6) * .07 + 's'); MO.io.observe(c); }); });

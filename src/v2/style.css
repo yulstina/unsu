@@ -3405,3 +3405,11 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .lgbtn.naver{background:#03C75A;color:#fff}
 .lgbtn.google{background:#fff;color:#1f1f1f;border-color:#dadce0}
 .acct .btn.ghost{width:100%}
+
+/* 2026-12-15 소율: 페이지·스크롤 등장을 더 부드럽게 — 투명도만(이동·흐림 없음, 12-12·12-13 피드백 유지) */
+#app.enter>.scr,html[data-dir=back] #app.enter>.scr{animation:in .5s cubic-bezier(.22,.61,.36,1) both}
+::view-transition-old(root),html[data-dir=back]::view-transition-old(root){animation:vtFadeOut .24s ease-out both}
+::view-transition-new(root),html[data-dir=back]::view-transition-new(root){animation:vtFadeIn .48s cubic-bezier(.22,.61,.36,1) both}
+.fd{opacity:0}
+.fd.fdin{opacity:1;transition:opacity .7s cubic-bezier(.22,.61,.36,1) var(--fdd,0s)}
+@media (prefers-reduced-motion:reduce){.fd{opacity:1}.fd.fdin{transition:none}}
