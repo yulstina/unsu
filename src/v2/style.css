@@ -3451,3 +3451,8 @@ img.lz{opacity:0}
 .scr.swapin{animation:swin .32s cubic-bezier(.22,.61,.36,1) both}
 @keyframes swin{from{opacity:.35}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){img.lz{opacity:1}.scr.swapin{animation:none}}
+
+/* 2026-12-15 소율: 홈 '우니 · 조아의 오늘' 두 카드 글자·숫자·버튼 가운데 정렬 */
+.daily .dcard .dt{align-items:center;text-align:center}
+.daily .dcard .nums{justify-content:center}
+.daily .dcard .dbtn{align-self:stretch}
