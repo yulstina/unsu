@@ -289,7 +289,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 **상품 키·플랜**: `y2027` `money` `love` `duo` `life` `one` `tj` `salp` `tarot` `chat`(+ who = reader·dory·neuru·yahwa·unijoa). 플랜 `one` `two` `all`(숨김) `d1` `d7`.
 
 **localStorage 키(바꾸면 산 리포트·이용권이 안 보임)**
-`v2_vault` `v2_owned` `v2_orders` `v2_pend` `v2_me` `v2_people` `v2_duo` `v2_chat` `v2_last` `v2_money` `v2_f_*` `v2_x_*` `v2_charm` `v2_rit` `v2_draw` `v2_letter` `v2_pouch` `v2_story` `v2_mago` `v2_mgev` `v2_tarot`(오늘의 한 장·주제별 세 장) `v2_tsnd`(타로 소리 켬) (+ 예전 앱 연동 `unsu_me` `unsu_list`)
+`v2_vault` `v2_owned` `v2_orders` `v2_pend` `v2_me` `v2_people` `v2_duo` `v2_chat` `v2_last` `v2_money` `v2_f_*` `v2_x_*` `v2_charm` `v2_rit` `v2_draw` `v2_letter` `v2_pouch` `v2_story`(키 = `주제|내 사주 pKey`, 궁합은 `duo|나|상대`, 값 = 본 날짜) `v2_mago` `v2_mgev` `v2_tarot`(오늘의 한 장·주제별 세 장) `v2_tsnd`(타로 소리 켬) (+ 예전 앱 연동 `unsu_me` `unsu_list`)
 
 **GA4 이벤트 이름(바꾸면 분석이 끊김)**
 `birth_complete` `select_report` `view_paywall` `begin_checkout` `purchase` `report_open` `report_fail` `report_retry` `share_result` `kakao_channel` `return_visit` `click_lucky` `draw_charm` `draw_fan` `select_day_purpose` `select_dream_cat` `view_past_life` `past_life_unlock` `story_play` `mago_intro` `mago_event` `mago_event_pay` `mago_buy` `tarot_draw` `perf_lite` (+ `data-tv` 속성)
@@ -467,3 +467,11 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | 서버 이전·출시 체크리스트(구글 시트) | https://docs.google.com/spreadsheets/d/1uY88gmXNwXDKESFGph3lR-gyo723NwgCELLewZDndyQ/edit |
 | PM 리뷰 대조 계획 | https://claude.ai/artifact/Ep2cY4rvFREkUut6sEqLVg |
 | Codex 공식 안내 | https://developers.openai.com/codex/cloud · https://developers.openai.com/codex/cloud/environments |
+
+---
+
+## 2026-12-17 인트로 · 뒤로가기 규칙 (PR: 궁합·다른 사주 인트로와 뒤로가기)
+- 운명 극장 인트로(`storyPlay`)는 **사람마다 하루 한 번**(`storyId`). 궁합(`#/r/duo?s=2`)에도 적사도령 인트로가 나와요(그래프 = 두 사람 2027~2034 여덟 해 `duoYears`).
+- 결과 화면 오른쪽 위 `인트로` 아이콘(`replayBtn` → `data-replay`)으로 언제든 다시 재생.
+- 잠긴 그래프(`storyGraph(pts, true)`)는 월·나이 눈금과 작은 점을 그리지 않아요. 잠금 카드(`STORY_KEY`)엔 그래프로 짐작할 수 없고 결과 화면에서도 진짜 잠긴 값만 둬요.
+- 뒤로가기: 화면 가득 덮는 인트로는 `ovPush`로 같은 주소 한 칸을 쌓아, 브라우저·폰 뒤로 = 전 장면(첫 장면이면 인트로를 닫고 전 화면). 버튼으로 닫을 땐 `ovDone`. 왼쪽 위 화살표(`data-hback`)는 앱 안에서 온 길이 있으면 `history.back()`.

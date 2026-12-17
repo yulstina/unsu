@@ -3462,3 +3462,9 @@ img.lz{opacity:0}
 .tklock .t{flex:1;display:flex;flex-direction:column;gap:3px}.tklock .t b{font-size:15px}.tklock .t small{font-size:12px;opacity:.75;line-height:1.4}
 .tklock em{font-style:normal;font-weight:700;color:#E5C694;white-space:nowrap}
 .tkd .hr.lkd{opacity:.7;cursor:pointer}
+
+/* ===== 2026-12-17 소율: 결과 화면 오른쪽 위 '인트로 다시 보기' 아이콘 ===== */
+.back .stre{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;height:48px;padding:0 6px;border:0;border-radius:12px;background:transparent;color:var(--head);cursor:pointer;font:inherit}
+.back .stre small{font-size:10px;font-weight:700;line-height:1;color:var(--acc,#F3CB72)}
+.back .stre:hover{background:rgba(var(--tx-rgb),.05)}
+.back .stre:focus-visible{outline:2px solid var(--acc,#F3CB72);outline-offset:2px}
