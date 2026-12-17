@@ -195,7 +195,11 @@
   /* 아바타는 얼굴만 잘라 둔 그림(v2-face-<id>.webp)을 쓴다 */
   function av(c){ return '<span class="av' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span>'; }
   function h2(t){ return '<div class="h2row"><h2>' + t + '</h2><span class="dia" aria-hidden="true">◆</span></div>'; }
-  function back(t, to){ return '<div class="back"><a href="' + (to || '#/') + '" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>' + t + '</span></div>'; }
+  /* 2026-12-17 소율: 뒤로 = 바로 전 단계. 화살표는 앱 안에서 온 길이 있으면 브라우저 뒤로와 똑같이(history.back), 처음 연 화면이면 href 로.
+     extra = 오른쪽 위 아이콘(예: 인트로 다시 보기) */
+  function back(t, to, extra){ return '<div class="back"><a href="' + (to || '#/') + '" aria-label="뒤로" data-hback><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>' + t + '</span>' + (extra || '') + '</div>'; }
+  var REPLAY_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M10.2 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg>';
+  function replayBtn(k){ return '<button type="button" class="stre" data-replay="' + k + '" aria-label="인트로 다시 보기" title="인트로 다시 보기">' + REPLAY_IC + '<small>인트로</small></button>'; }
   function backMy(t, to){ return back(t, to).replace(/<\/div>$/, '<nav class="hnav bkmy">' + MYIC + '</nav></div>'); }
   /* 하단 탭 화면(사주 · 타로 · 별자리) 머리: 뒤로가기 대신 제목 + 마이페이지 */
   function tabTop(t){ return '<header class="top tight"><span class="logo">' + t + '</span><nav class="hnav">' + MYIC + '</nav></header>'; }
@@ -1668,14 +1672,14 @@
     ['부채', [['v2-fan-red', '홍매 부채', '분홍 한지에 핀 붉은 매화'], ['v2-fan-jade', '비취 부채', '비취 한지와 금빛 보름달'], ['v2-fan-nacre', '자개 부채', '연보랏빛 한지와 자개 초승달']]]
   ];
   V.gallery = function(){
-    var seen = ls('v2_story') || {}, keys = Object.keys(STORY_KEY).filter(function(k){ return seen[k] && FL[k]; });
+    var seen = Object.keys(ls('v2_story') || {}).map(function(x){ return x.split('|')[0]; }), keys = Object.keys(STORY_KEY).filter(function(k){ return seen.indexOf(k) > -1 && (FL[k] || (k === 'duo' && duoCalc(duoGet()))); });
     return '<div class="scr gal">' + back('일러스트 다시보기', '#/my') +
-      (keys.length ? '<section class="sec" style="padding-top:8px">' + h2('본 이야기 다시 보기') + '<div class="galst">' + keys.map(function(k){ var c = CAST[FL[k].cast]; return '<button type="button" class="galplay" data-story="' + k + '">' + img(FL[k].cover, '') + '<span><small>' + esc(c.short) + '</small><b>' + esc(FL[k].title) + '</b><em>▶ 다시 재생</em></span></button>'; }).join('') + '</div></section>' : '') +
+      (keys.length ? '<section class="sec" style="padding-top:8px">' + h2('본 이야기 다시 보기') + '<div class="galst">' + keys.map(function(k){ var F = FL[k] || { cast:1, cover:'v2-duo', title:'우리 둘 궁합' }, c = CAST[F.cast]; return '<button type="button" class="galplay" data-story="' + k + '">' + img(F.cover, '') + '<span><small>' + esc(c.short) + '</small><b>' + esc(F.title) + '</b><em>▶ 다시 재생</em></span></button>'; }).join('') + '</div></section>' : '') +
       GAL.map(function(g){ return '<section class="sec">' + h2(g[0]) + '<div class="galgrid">' + g[1].map(function(x){ return '<button type="button" class="galit" data-big="' + x[0] + '" data-cap="' + esc(x[1]) + '">' + img(x[0], x[1]) + '<span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') + '</div></section>'; }).join('') +
       '<div style="height:30px"></div></div>';
   };
   V.gallery.bind = function(){
-    $app.querySelectorAll('[data-story]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.story; if (location.hash !== '#/r/' + k + '?s=6'){ go('#/r/' + k + '?s=6'); } setTimeout(function(){ storyPlay(k, true); }, 60); }; });
+    $app.querySelectorAll('[data-story]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.story, h = '#/r/' + k + (k === 'duo' ? '?s=2' : '?s=6'); if (location.hash !== h){ route.noStory = 1; go(h); } setTimeout(function(){ storyPlay(k, true); }, 60); }; });
     $app.querySelectorAll('[data-big]').forEach(function(b){ b.onclick = function(){
       var el = document.createElement('div'); el.className = 'galbig'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', b.dataset.cap);
       el.innerHTML = img(b.dataset.big, b.dataset.cap) + '<p>' + esc(b.dataset.cap) + '</p><button type="button" aria-label="닫기">✕</button>';
@@ -2575,7 +2579,9 @@
       '<div class="mgbox"><small>마고할매</small><p class="mgt" aria-live="polite"></p><span class="mgnext" aria-hidden="true">▼</span><button type="button" class="btn mgend" hidden></button></div>';
     document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_intro', { item:key });
     var tp = el.querySelector('.mgt'), bg = el.querySelector('.mgbig'), endb = el.querySelector('.mgend'), typing = null;
-    function close(){ if (done) return; done = true; clearInterval(typing); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450); if (cb) cb(); }
+    var ob = ovPush(function(){ if (done) return; if (i > 0){ clearInterval(typing); typing = null; i -= 2; next(); ob = ovPush(ob.fn); return; } close(true); setTimeout(function(){ history.back(); }, 0); });
+    function close(byBack){ if (done) return; done = true; clearInterval(typing); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
+      if (byBack === true){ if (cb) cb(); } else ovDone(ob, cb); }
     function next(){
       if (typing){ clearInterval(typing); typing = null; tp.textContent = L[i].t; if (L[i].end) showEnd(); return; }
       if (i >= L.length - 1) return; i++; var o = L[i], n = 0;
@@ -2587,7 +2593,7 @@
     }
     function showEnd(){ endb.textContent = L[i].end; endb.hidden = false; endb.focus(); }
     el.addEventListener('click', function(e){ if (e.target.closest('.mgskip') || e.target.closest('.mgend')) return; next(); });
-    el.querySelector('.mgskip').onclick = close; endb.onclick = close;
+    el.querySelector('.mgskip').onclick = function(){ close(); }; endb.onclick = function(){ close(); };
     el.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); else if (e.key === 'Enter' || e.key === ' '){ if (!e.target.closest('button')){ e.preventDefault(); next(); } } });
     setTimeout(next, RM ? 0 : 700); return true;
   }
@@ -2605,7 +2611,7 @@
     var F = FL[key], me = getMe(), r = calc(me), c = CAST[F.cast], A = fAns(key), n = esc(callName(me)), H = '#/r/' + key + '?s=';
     s = Math.max(0, Math.min(6, +s || 0));
     if (s >= 4 && A.ask == null) s = 0;
-    var m = base(r, F.focus(r)), top = back(F.title, '#/cat/' + F.cast), who = '<p class="mwho"><span>' + av(c) + '</span>' + c.name + '</p>';
+    var m = base(r, F.focus(r)), top = back(F.title, '#/cat/' + F.cast, s === 6 && STORY_KEY[key] ? replayBtn(key) : ''), who = '<p class="mwho"><span>' + av(c) + '</span>' + c.name + '</p>';
     if (s === 0){
       var L = F.call(n, r);
       return '<div class="scr mflow">' + top + '<section class="arch bigarch mcover">' + img(F.cover, c.name, 'object-position:' + (F.cover === c.img ? c.pos : '50% 35%')) + fx(c.id) + '<span class="cap"><small>' + F.kicker + ' · 무료로 먼저</small><b>' + F.title + '</b></span></section>' +
@@ -3045,7 +3051,9 @@
     ['들어왔네. 잘 왔어. 앉아.', '돌려 말 안 한다. 네 돈 얘기부터 간다.'],
     ['후후… 들어왔군요. 잘 왔어요.', '거울을 닦을게요… 당신이 못 본 장면이 비칠 거예요.'],
     ['왔다! 잘 왔어요!', '우니랑 조아가 사주 펼칠게요!']];
-  var STORY_KEY = { life:['인생이 크게 열리는 해', '0000년'], money:['돈이 가장 크게 붙는 달', '2027년 ○월'], y2027:['2027년 움직일 달', '○월 · ○월'], love:['인연이 들어오는 때', '0000년 ○월'], one:['움직이기 좋은 때', '0000년 ○월'] };
+  /* 2026-12-17 소율: "그래프에 몇 월인지 다 보여 주고 ?만 해 놓고는 안 알려 준다니 웃김" → 잠금 카드엔 그래프로 짐작할 수 없는 것,
+     그리고 결과 화면에서도 진짜 잠겨 있는 것만 둔다(돈 1순위 달 · 2027 1순위 달은 결과 화면에서 무료라 잠금 카드에서 뺐다) */
+  var STORY_KEY = { life:['평생 조심할 해', '0000년'], money:['돈이 오는 방향', '○○쪽'], y2027:['2027년 나를 끌어 줄 사람의 띠', '○띠 · ○띠'], love:['처음 만나는 곳', '○○ · ○○'], one:['움직이기 좋은 때', '0000년 ○월'], duo:['다툼이 생기는 말버릇', '○○○○○'] };
   function lifeCurve(r){
     var gi = (r.yong + 3) % 5;
     return r.daeun.slice(0, 8).map(function(d){ var se = STEM_EL[d.stem], be = BR_EL[d.br], s = 55;
@@ -3059,25 +3067,42 @@
     var pk = xy[mx];
     return '<svg class="stgr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="흐름 그래프"><defs><linearGradient id="stg" x1="0" x2="1"><stop offset="0" stop-color="#E8738A"/><stop offset=".45" stop-color="#F3CB72"/><stop offset="1" stop-color="#FFE6A8"/></linearGradient><linearGradient id="stf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(243,203,114,.35)"/><stop offset="1" stop-color="rgba(243,203,114,0)"/></linearGradient></defs>' +
       '<path class="fill" d="' + d + ' L' + xy[n - 1][0] + ' ' + H + ' L' + xy[0][0] + ' ' + H + 'Z" fill="url(#stf)"/><path class="ln" d="' + d + '" fill="none" stroke="url(#stg)" stroke-width="3.2" stroke-linecap="round" pathLength="1"/>' +
-      xy.map(function(q, i){ return '<circle class="dt" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === mx ? 6 : 3.4) + '" style="--i:' + i + '"' + (i === mx ? ' data-pk="1"' : '') + '/>'; }).join('') +
-      pts.map(function(p, i){ return '<text x="' + xy[i][0].toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle">' + (lockPeak && i === mx ? '?' : p.l) + '</text>'; }).join('') +
+      /* 2026-12-17: 잠긴 그래프는 월 · 나이 눈금과 작은 점을 그리지 않는다(세어 보면 몇 월인지 알 수 있어서). 흐름 모양과 최고점만 */
+      xy.map(function(q, i){ return lockPeak && i !== mx ? '' : '<circle class="dt" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === mx ? 6 : 3.4) + '" style="--i:' + i + '"' + (i === mx ? ' data-pk="1"' : '') + '/>'; }).join('') +
+      (lockPeak ? '' : pts.map(function(p, i){ return '<text x="' + xy[i][0].toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle">' + p.l + '</text>'; }).join('')) +
       '<g class="pkb" transform="translate(' + pk[0].toFixed(1) + ' ' + (pk[1] - 16).toFixed(1) + ')"><rect x="-44" y="-22" width="88" height="22" rx="11"/><text y="-6.5" text-anchor="middle">최고점 <tspan class="cnt" data-to="' + pts[mx].v + '">' + pts[mx].v + '</tspan>점</text></g></svg>';
   }
-  function storyOK(key){ var S = ls('v2_story') || {}; return S[key] !== today(); }
+  /* 2026-12-17 소율: 본 기록은 사람마다(내 사주를 다른 사람으로 바꾸면 그 사람 인트로가 다시 나온다). 궁합은 두 사람 짝마다 */
+  function storyId(key){ var me = getMe(); if (!me) return key; var id = key + '|' + pKey(me); if (key === 'duo'){ var P = duoGet(); if (P) id += '|' + pKey(P); } return id; }
+  function storyOK(key){ var S = ls('v2_story') || {}; return S[storyId(key)] !== today(); }
+  function storySeen(key){ var S = ls('v2_story') || {}, id = storyId(key), d = today(), o = {};
+    Object.keys(S).forEach(function(k){ if (S[k] === d || k.indexOf('|') < 0) o[k] = S[k]; }); o[id] = d; ls('v2_story', o); }   /* 지난 날 기록은 지워 쌓이지 않게 */
+  /* 궁합 2027~2034 여덟 해: 그 해 천간 · 지지가 두 사람 각자에게 필요한 기운(용신 · 희신)을 채우는지로 매긴 점수의 평균 */
+  function duoYears(a, b){
+    function f(r, g){ var gi = (r.yong + 3) % 5, se = STEM_EL[g.st], be = BR_EL[g.br], s = 0;
+      s += se === r.yong ? 18 : se === r.hee ? 8 : se === gi ? -14 : 0; s += be === r.yong ? 14 : be === r.hee ? 6 : be === gi ? -10 : 0; return s; }
+    var o = []; for (var y = 2027; y < 2035; y++){ var g = yearGZ(y); o.push({ l:y + '년', v:Math.max(28, Math.min(94, Math.round(55 + (f(a, g) + f(b, g)) / 2))) }); }
+    return o;
+  }
   var STORY_IMG = { one:'v2-reader-letter' }; /* 상품별로 꼭 맞는 그림이 있으면 우선 */
   /* 12-13 Sunburst 장면(소율): 캐릭터마다 첫 장면 · '그런데…' 반전 장면. 반전(tw · stamp · lock)에서 그림이 바뀐다 */
   var STORY_SCENE = { reader:['scene-reader-pillars', 'scene-reader-twist'], dory:['scene-dory-thread', 'scene-dory-twist'], neuru:['scene-neuru-coins', 'scene-neuru-twist'], yahwa:['scene-yahwa-mirror', 'scene-yahwa-twist'], unijoa:['scene-unijoa-letter', 'scene-unijoa-pouch'] };
   function storyPlay(key, force){
-    var F = FL[key], me = getMe(), r = calc(me); if (!F || !r || (RM && !force) || !STORY_KEY[key] || document.querySelector('.stov,.mgov')) return false;
-    var S = ls('v2_story') || {}; S[key] = today(); ls('v2_story', S);
-    var c = CAST[F.cast], A = fAns(key), m = base(r, F.focus(r)), R = F.verdict(r, m, A.ask), N = esc(callName(me)), K = STORY_KEY[key];
-    var pts = key === 'money' || key === 'y2027' ? months27(r).map(function(v, i){ return { l:(i + 1) + '월', v:v }; }) : lifeCurve(r);
+    var me = getMe(), r = calc(me), duo = key === 'duo', P = duo ? duoGet() : null, pr = duo ? duoCalc(P) : null;
+    var F = duo ? (pr ? { cast:1 } : null) : FL[key];
+    if (!F || !r || (RM && !force) || !STORY_KEY[key] || document.querySelector('.stov,.mgov')) return false;
+    storySeen(key);
+    var c = CAST[F.cast], N = esc(callName(me)), K = STORY_KEY[key], R, pts;
+    if (duo){ var D = duoScore(r, pr, N, esc(P.name ? P.name + ' 님' : '그 사람'));
+      R = { v:D.v, say:'두 사람 사이 붉은 실, ' + D.s + '점이오. 그런데 그 실이 자주 엉키는 자리가 하나 있소.' }; pts = duoYears(r, pr); }
+    else { var A = fAns(key), m = base(r, F.focus(r)); R = F.verdict(r, m, A.ask);
+      pts = key === 'money' || key === 'y2027' ? months27(r).map(function(v, i){ return { l:(i + 1) + '월', v:v }; }) : lifeCurve(r); }
     var pil = ['hour', 'day', 'month', 'year'].map(function(k){ var p = r.pillars[k]; return p ? '<span class="sp"><i>' + (p.hanja || p.name || '').charAt(0) + '</i><i>' + (p.hanja || p.name || '').charAt(1) + '</i></span>' : ''; }).join('');
     var O = STORY_OPEN[F.cast] || STORY_OPEN[4];
     var SC = [
       { k:'open', t:O[0] }, { k:'open', t:O[1] },
       { k:'pil', t:N + [', 당신 여덟 글자를 다 펼쳤어요.', ', 그대 여덟 글자를 다 펼쳤소.', ', 네 여덟 글자 다 펼쳤어.', '… 당신 여덟 글자가 거울에 떴어요.', ', 여덟 글자 다 펼쳤어요!'][F.cast] },
-      { k:'gr', t:(key === 'money' || key === 'y2027' ? ['2027년 열두 달, 당신 흐름은 이렇게 흘러요.', '2027년 열두 달, 그대 흐름은 이렇소.', '2027년 열두 달, 네 돈 흐름 이렇게 간다.', '2027년 열두 달… 이렇게 일렁여요.', '2027년 열두 달 흐름이에요!'] : ['당신 인생 그래프예요. 10년마다 바뀌는 큰 흐름 여덟 개를 이었어요.', '그대 인생의 굽이요. 10년마다 바뀌는 큰 흐름 여덟 개를 이었소.', '네 인생 그래프야. 10년마다 바뀌는 큰 흐름 여덟 개 이었어.', '당신 인생의 물결이에요… 대운 여덟 개.', '인생 그래프예요! 10년마다 바뀌는 큰 흐름 여덟 개를 이었어요.'])[F.cast] },
+      { k:'gr', t:duo ? (P.name ? P.name + ' 님' : '그 사람') + '과 그대, 앞으로 여덟 해 동안 두 사람 흐름은 이렇게 굽이치오.' : (key === 'money' || key === 'y2027' ? ['2027년 열두 달, 당신 흐름은 이렇게 흘러요.', '2027년 열두 달, 그대 흐름은 이렇소.', '2027년 열두 달, 네 돈 흐름 이렇게 간다.', '2027년 열두 달… 이렇게 일렁여요.', '2027년 열두 달 흐름이에요!'] : ['당신 인생 그래프예요. 10년마다 바뀌는 큰 흐름 여덟 개를 이었어요.', '그대 인생의 굽이요. 10년마다 바뀌는 큰 흐름 여덟 개를 이었소.', '네 인생 그래프야. 10년마다 바뀌는 큰 흐름 여덟 개 이었어.', '당신 인생의 물결이에요… 대운 여덟 개.', '인생 그래프예요! 10년마다 바뀌는 큰 흐름 여덟 개를 이었어요.'])[F.cast] },
       { k:'tw', t:'그런데…' }, { k:'stamp', t:R.say },
       { k:'lock', t:pushLine(F.cast, 'cta') }];
     var el = document.createElement('div'); el.className = 'stov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', c.name + '의 이야기');
@@ -3092,8 +3117,16 @@
         '<div class="stcta" hidden><button type="button" class="btn stpay">전부 보기 · ' + won(priceOf(key)) + '</button><button type="button" class="stfree">무료 결과 먼저 볼게요</button></div></div>';
     document.body.appendChild(el); document.body.classList.add('noscroll'); track('story_play', { item:key });
     var i0 = -1, typing = null, done = false, tp = el.querySelector('.stt'), auto = null;
-    function close(pay){ if (done) return; done = true; clearInterval(typing); clearTimeout(auto); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 500);
-      track(pay ? 'story_pay' : 'story_close', { item:key, at:i0 }); if (pay) setTimeout(function(){ sheetOpen(key); }, 260); }
+    var ob = ovPush(function(){   /* 2026-12-17 소율: 뒤로 = 바로 전 장면. 첫 장면에서 뒤로면 인트로를 닫고 그 전 화면으로 */
+      if (done) return;
+      if (i0 > 0){ prev(); ob = ovPush(ob.fn); return; }
+      close(false, true); setTimeout(function(){ history.back(); }, 0);
+    });
+    function close(pay, byBack){ if (done) return; done = true; clearInterval(typing); clearTimeout(auto); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 500);
+      track(pay ? 'story_pay' : 'story_close', { item:key, at:i0 });
+      function then(){ if (pay) setTimeout(function(){ sheetOpen(key); }, 260); }
+      if (byBack) then(); else ovDone(ob, then); }
+    function prev(){ clearInterval(typing); typing = null; clearTimeout(auto); i0 = Math.max(-1, i0 - 2); el.querySelector('.stcta').hidden = true; el.classList.remove('end', 'hit'); next(); }
     function count(){ var t = el.querySelector('.cnt'); if (!t) return; var to = +t.dataset.to, n = 0; t.textContent = 0; var st = setInterval(function(){ n += Math.max(1, Math.round(to / 24)); if (n >= to){ n = to; clearInterval(st); } t.textContent = n; }, 40); }
     function next(){
       if (typing){ clearInterval(typing); typing = null; tp.textContent = SC[i0].t; after(); return; }
@@ -3130,7 +3163,10 @@
       '<button type="button" class="btn mgevpay">' + (tj ? '토정비결 상세' : '평생 사주') + ' 열기 · ' + won(price) + '</button>' +
       '<button type="button" class="mgevno" data-mx>다음에 볼게요</button></section>';
     document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_event', { item:key });
-    function shut(pay){ var E = { next:Date.now() + (2 + Math.floor(Math.random() * 5)) * 864e5 }; ls('v2_mgev', E); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
+    var ob = ovPush(function(){ shut(false, true); }), gone = false;
+    function shut(pay, byBack){ if (gone) return; gone = true; var E = { next:Date.now() + (2 + Math.floor(Math.random() * 5)) * 864e5 }; ls('v2_mgev', E); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
+      if (!byBack) return ovDone(ob, function(){ after(pay); }); after(pay); }
+    function after(pay){
       if (pay){ track('mago_event_pay', { item:key }); if (tj) tjSheet(); else sheetOpen('life', { say:'할매가 짚어 둔 거, 하나도 빼지 말고 봐라.' }); } }
     el.querySelectorAll('[data-mx]').forEach(function(b){ b.onclick = function(){ shut(false); }; });
     el.querySelector('.mgevpay').onclick = function(){ shut(true); };
@@ -3198,7 +3234,7 @@
   V.duo = function(s){
     var me = getMe(), r = calc(me), c = CAST[1], P = duoGet(), pr = duoCalc(P), N = callName(me), H = '#/r/duo?s=';
     s = +s || 0; if (s > 0 && !pr) s = 0;
-    var top = back('우리 둘 궁합', '#/cat/1');
+    var top = back('우리 둘 궁합', '#/cat/1', s === 2 ? replayBtn('duo') : '');
     if (s === 0){
       var p = P || { gender:me.gender === 'M' ? 'F' : 'M', cal:'solar', unknown:true, y:1990, m:1, d:1 }, y = new Date().getFullYear();
       function opts(a, b, sel, u){ var o = ''; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (u === '년' || i >= 10 ? i : '0' + i) + (u || '') + '</option>'; return o; }
@@ -3444,6 +3480,27 @@
       });
     }).observe(document.body, { childList:true, subtree:true });
   })();
+  /* ---------------- 2026-12-17 소율: 뒤로가기 = 바로 전 단계 ----------------
+     화면 가득 덮는 인트로(운명 극장 · 마고할매)는 열릴 때 같은 주소로 한 칸을 더 쌓아 둔다(ovPush).
+     브라우저 · 폰 뒤로를 누르면 주소는 그대로이고 popstate 만 오니, 그때 인트로가 전 장면으로 돌아가거나 닫힌다.
+     버튼으로 닫으면 쌓아 둔 한 칸을 history.back() 으로 걷어 낸 뒤(ovDone) 다음 동작(결제 시트 등)을 한다 */
+  var OVB = [], ovSkip = 0, ovThen = null;
+  function ovPush(fn){ var o = { fn:fn }; OVB.push(o); try { history.pushState({ wjov:OVB.length }, '', location.href); } catch(e){} return o; }
+  function ovDone(o, then){
+    var i = OVB.indexOf(o); if (i < 0){ if (then) then(); return; }
+    OVB.splice(i, 1); ovSkip++; ovThen = then || null;
+    history.back();
+    setTimeout(function(){ if (ovSkip){ ovSkip = 0; var t = ovThen; ovThen = null; if (t) t(); } }, 700);   /* popstate 가 안 오는 브라우저 대비 */
+  }
+  window.addEventListener('popstate', function(){
+    if (ovSkip){ ovSkip--; var t = ovThen; ovThen = null; if (t) t(); return; }
+    var o = OVB.pop(); if (o) o.fn();
+  });
+  /* 화면 왼쪽 위 화살표: 앱 안에서 이어 온 길이 있으면 브라우저 뒤로와 똑같이 한 단계 뒤로 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[data-hback]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    var stk = route.stk || []; if (stk.length > 1 && stk[stk.length - 1] === location.hash){ e.preventDefault(); history.back(); }
+  });
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   function route(){
@@ -3495,7 +3552,9 @@
     if (bind) bind();
     if (prev !== location.hash && name === 'tj'){ if (!showMago('tj')) showLD('tj'); }
     else if (prev !== location.hash && name === 'r' && XQ[arg] && xqDone(arg)) showLD(arg);
-    if (prev !== location.hash && name === 'r' && FL[arg] && +params.s === 6 && storyOK(arg)) storyPlay(arg);   /* 2026-12-13 소율: 결과가 먼저 비치지 않게 — 그리기 전에 바로 덮는다 */
+    var noSt = route.noStory; route.noStory = 0;
+    if (!noSt && prev !== location.hash && name === 'r' && FL[arg] && +params.s === 6 && storyOK(arg)) storyPlay(arg);
+    if (!noSt && prev !== location.hash && name === 'r' && arg === 'duo' && +params.s === 2 && storyOK('duo')) storyPlay('duo');   /* 2026-12-17 소율: 궁합도 적사도령 인트로 */   /* 2026-12-13 소율: 결과가 먼저 비치지 않게 — 그리기 전에 바로 덮는다 */
     if (name === 'tj' && !owned('tj')) magoEventArm('tj');
     if (name === 'r' && arg === 'life' && +params.s === 6 && !owned('life')) magoEventArm('life');
     if (prev !== location.hash && name === 'r' && arg === 'life' && !+params.s) showMago('life');
@@ -3503,6 +3562,7 @@
     var mgb = $app.querySelector('[data-mgbuy]'); if (mgb) mgb.onclick = function(){ track('mago_buy', { item:mgb.dataset.mgbuy }); sheetOpen(mgb.dataset.mgbuy, { cast:2, say:'할매가 짚어 둔 2027년, 느루가 달마다 풀어 줄게.' }); };
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
     bindCommon(); bindVideos(); bindCast(); payBar();
+    $app.querySelectorAll('[data-replay]').forEach(function(b){ b.onclick = function(){ track('story_replay', { item:b.dataset.replay }); storyPlay(b.dataset.replay, true); }; });
     var tv = name === '' ? 'view_home' : name === 'lucky' ? 'click_lucky' : name === 'birth' ? 'birth_start' : name === 'cat' ? 'select_report' : (name === 'r' && (+params.s === 6 || (arg === 'duo' && +params.s === 2))) ? 'view_free_result' : name === 'r' && !+params.s ? 'select_report' : null;
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
