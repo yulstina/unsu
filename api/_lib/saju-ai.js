@@ -184,16 +184,42 @@ async function ask(system, messages, maxTokens, opt) {
     messages
   }, opt && opt.timeout ? { timeout: opt.timeout, maxRetries: 0 } : undefined);
   if (msg.stop_reason === 'refusal') return { refused: true, text: '' };
-  return { refused: false, text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('').trim() };
+  return { refused: false, stop: msg.stop_reason, text: msg.content.filter(b => b.type === 'text').map(b => b.text).join('').replace(/^\s+/, '') };
+}
+/* 2026-12-20 소율: "돈 내고 보는 풀이가 말하다 잘린다" → 원인은 글자 수 한도(max_tokens)에 닿아 모델이 문장 중간에서 멈춘 것.
+   규칙: ① 한도에 닿으면(stop_reason = max_tokens) 끊긴 자리부터 이어 쓰게 해 붙인다(최대 2번)
+         ② 그래도 문장이 끝나지 않았으면 마지막 완성된 문장까지만 남긴다 — 문장 중간에서 끝나는 글은 절대 내보내지 않는다 */
+const CONT = '글이 중간에 끊겼어요. 끊긴 바로 그 글자 다음부터 이어서 끝까지 써 주세요. 앞 내용 반복, 인사, 설명 없이 이어지는 글만 써요. 형식(장 번호 줄 등)은 그대로 지켜요.';
+async function askFull(system, messages, maxTokens, opt) {
+  let r = await ask(system, messages, maxTokens, opt);
+  if (r.refused) return r;
+  let text = r.text, n = 0;
+  while (r.stop === 'max_tokens' && n < 2) {
+    n++;
+    try { r = await ask(system, messages.concat([{ role: 'assistant', content: text.replace(/\s+$/, '') }, { role: 'user', content: CONT }]), maxTokens, opt); }
+    catch (e) { break; }
+    if (r.refused || !r.text) break;
+    text += r.text;
+  }
+  return { refused: false, stop: r.stop, text: text.trim() };
+}
+/* 문장 끝(마침표 · 물음표 · 느낌표 · 말줄임 · '요/다/죠' 등 + 닫는 따옴표)인지 */
+const END_RE = /[.!?…。~♡)\]"'”’」』]$|[요다죠까네오라지군며해야어아]$/;
+function endsWell(p) { return END_RE.test(String(p || '').trim()); }
+/* 끝이 잘린 글은 마지막 완성 문장까지만. 완성 문장이 하나도 없으면 그대로 돌려준다(부르는 쪽이 판단) */
+function cutToSentence(text) {
+  const t = String(text || '').trim(); if (!t || endsWell(t)) return t;
+  const m = t.match(/^[\s\S]*[.!?…。][)\]"'”’」』]?(?=\s|$)/);
+  return m ? m[0].trim() : t;
 }
 
 /* 생성 → 검증 → (걸리면) 한 번 고쳐 쓰기 → 그래도 걸리면 null */
 async function generateChecked(system, userContent, f, maxTokens, opt) {
-  const first = await ask(system, [{ role: 'user', content: userContent }], maxTokens, opt);
+  const first = await askFull(system, [{ role: 'user', content: userContent }], maxTokens, opt);
   if (first.refused) return { refused: true };
   let text = tidy(first.text), bad = validate(text, f);
   if (!bad.length) return { text, retried: false };
-  const second = await ask(system, [
+  const second = await askFull(system, [
     { role: 'user', content: userContent },
     { role: 'assistant', content: first.text },
     { role: 'user', content: `방금 답에서 고칠 점이 있어요.\n- ${bad.join('\n- ')}\n[사주 원국] 값과 맞게, 같은 형식으로 답을 처음부터 다시 써 주세요.` }
@@ -207,4 +233,4 @@ async function generateChecked(system, userContent, f, maxTokens, opt) {
 
 function ready() { return !!process.env.ANTHROPIC_API_KEY; }
 
-module.exports = { MODEL, TJ_YEAR, readBirth, facts, factsText, RULES, knowledge, validate, tidy, ask, generateChecked, ready };
+module.exports = { MODEL, TJ_YEAR, readBirth, facts, factsText, RULES, knowledge, validate, tidy, ask, askFull, generateChecked, ready, endsWell, cutToSentence };

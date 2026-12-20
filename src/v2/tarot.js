@@ -374,8 +374,9 @@
 
     /* ---------- 손 입력 ---------- */
     var pd = null;
+    var downPh = '';
     st.addEventListener('pointerdown', function(ev){
-      var tc = ev.target.closest('.tc');
+      var tc = ev.target.closest('.tc'); downPh = state.ph;
       if (state.ph === 'shuffle'){ if (!tc && !ev.target.closest('.ttg')) return; ev.preventDefault(); holding = true; setHand(ev); try { st.setPointerCapture(ev.pointerId); } catch(e){} hap(10); return; }
       pd = { x:ev.clientX, y:ev.clientY, t:Date.now(), tc:tc, phi:state.phi, lx:ev.clientX, lt:Date.now(), moved:false, id:ev.pointerId };
       if (state.ph === 'fan'){ state.v = 0; cancelAnimationFrame(raf); try { st.setPointerCapture(ev.pointerId); } catch(e){} }
@@ -385,7 +386,7 @@
     st.addEventListener('pointermove', function(ev){
       if (state.ph === 'shuffle' && holding){ setHand(ev); return; }
       if (!pd) return; var dx = ev.clientX - pd.x, dy = ev.clientY - pd.y;
-      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) pd.moved = true;
+      if (Math.abs(dx) > 14 || Math.abs(dy) > 14) pd.moved = true;   /* 2026-12-20: 폰에서 살짝 밀린 탭도 '고르기'로 (8px이면 고르기가 안 먹어 멈춘 듯 보였음) */
       if (state.ph === 'cut' && Math.abs(dx) > 34){ pd = null; splitPiles(); return; }
       if (state.ph === 'fan'){
         if (dy < -46 && Math.abs(dx) < 40 && pd.tc && !pd.tc.dataset.gone){ var t = pd.tc; pd = null; pick(t); return; }
@@ -400,7 +401,7 @@
       if (state.ph === 'cut' && !p.moved){ splitPiles(); return; }
       if (state.ph === 'cutpick'){ var tc = ev.target.closest && ev.target.closest('.tc'); if (!tc && p.tc) tc = p.tc; if (tc) pickPile(+tc.dataset.p); return; }
       if (state.ph === 'fan'){
-        if (!p.moved && p.tc){ pick(p.tc); return; }
+        if (p.tc && (!p.moved || (Date.now() - p.t < 260 && Math.abs(ev.clientX - p.x) < 24))){ pick(p.tc); return; }
         /* 관성으로 조금 더 돌다 멈춤 */
         (function glide(){ state.v *= .92; state.phi += state.v; clampPhi(); live().forEach(function(e){ e.style.transitionDuration = '.08s'; }); fanLayout();
           if (Math.abs(state.v) > .05 && state.ph === 'fan') raf = requestAnimationFrame(glide); else live().forEach(function(e){ e.style.transitionDuration = ''; }); })();
@@ -409,6 +410,28 @@
       if (state.ph === 'reveal' && p.tc) release(p.tc);
     }
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    /* 2026-12-20 소율 '타로하다가 멈춤' → 손 입력이 브라우저에 먹혀 pointerup 이 안 오는 폰이 있어, 눌림(click)으로도 같은 단계가 넘어가게 한다.
+       단계마다 이미 한 번 된 동작은 상태 검사로 걸러져서 두 번 일어나지 않는다 */
+    st.addEventListener('click', function(ev){
+      var tc = ev.target.closest && ev.target.closest('.tc');
+      if (state.ph !== downPh) return;   /* 앞 단계(꾹 섞기 등)에서 시작된 눌림이 다음 단계를 건너뛰게 하지 않는다 */
+      if (state.ph === 'cut'){ splitPiles(); return; }
+      if (!tc) return;
+      if (state.ph === 'cutpick' && tc.dataset.p != null){ pickPile(+tc.dataset.p); return; }
+      if (state.ph === 'fan' && !tc.dataset.gone && !(pd && pd.moved)){ pick(tc); return; }
+      if (state.ph === 'reveal' && tc.classList.contains('chosen') && !tc.classList.contains('up')){ charge(tc); release(tc); }
+    });
+    /* 멈춤 지킴이: 한 단계에서 12초 동안 아무 일이 없으면 다음에 할 일을 다시 크게 알려 주고, '바로 고르기'를 보여 준다 */
+    var lastPh = '', idleT = 0;
+    (function watch(){
+      if (state.ph === 'x' || state.ph === 'done' || !st.isConnected) return;
+      if (state.ph !== lastPh){ lastPh = state.ph; idleT = Date.now(); }
+      else if (Date.now() - idleT > 12000){ idleT = Date.now();
+        if (state.ph === 'shuffle' || state.ph === 'cut'){ skip.hidden = false; skip.classList.add('pulse'); }
+        else if (state.ph === 'cutpick') pickPile(1);
+        else if (state.ph === 'reveal') say('카드를 <b>톡 눌러도</b> 뒤집혀요'); }
+      setTimeout(watch, 1000);
+    })();
     st.addEventListener('keydown', function(ev){
       if (ev.key !== 'Enter' && ev.key !== ' ') return; var tc = ev.target.closest('.tc'); if (!tc) return; ev.preventDefault();
       if (state.ph === 'reveal'){ charge(tc); release(tc); }

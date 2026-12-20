@@ -11,9 +11,10 @@ import share from '../api/share.js';
 import chat from '../api/chat.js';
 import dream from '../api/dream.js';
 import report from '../api/report.js';
+import invite from '../api/invite.js';
 import { og } from './og.js';
 
-const API = { auth, me, coins, pay, share, chat, dream, report };
+const API = { auth, me, coins, pay, share, chat, dream, report, invite };
 /* vercel.json rewrites 와 같은 표 */
 const REWRITE = [
   [/^\/auth\/kakao$/, 'auth', { a: 'kakao' }],

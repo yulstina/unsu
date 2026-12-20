@@ -475,3 +475,16 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - 결과 화면 오른쪽 위 `인트로` 아이콘(`replayBtn` → `data-replay`)으로 언제든 다시 재생.
 - 잠긴 그래프(`storyGraph(pts, true)`)는 월·나이 눈금과 작은 점을 그리지 않아요. 잠금 카드(`STORY_KEY`)엔 그래프로 짐작할 수 없고 결과 화면에서도 진짜 잠긴 값만 둬요.
 - 뒤로가기: 화면 가득 덮는 인트로는 `ovPush`로 같은 주소 한 칸을 쌓아, 브라우저·폰 뒤로 = 전 장면(첫 장면이면 인트로를 닫고 전 화면). 버튼으로 닫을 땐 `ovDone`. 왼쪽 위 화살표(`data-hback`)는 앱 안에서 온 길이 있으면 `history.back()`.
+
+---
+
+## 2026-12-20 소율 슬라이드 수정사항 (PR: 슬라이드 수정사항 반영)
+- **유료 글 끊김 규칙**: AI 글은 `api/_lib/saju-ai.js`의 `askFull`(max_tokens에서 끊기면 최대 2번 이어 쓰기) → `cutToSentence`(마지막 문장 끝에서 자르기)로 마무리. 화면·서버 어디서도 글자 수로 문장 중간을 자르지 않아요(`slice` 뒤엔 꼭 `cutToSentence`). 예전에 끊긴 채 저장된 리포트는 `api/report.js`가 다시 써요.
+- **결과 전에 결과가 보이지 않기**: 로딩(`.ld`)·인트로(`.stov`)·마고(`.mgov`)가 떠 있으면 `#app`·탭·결제 바를 CSS로 숨김. 로딩 끝엔 꾹 눌러 여는 봉인(`.ldseal`, 8초 뒤 자동).
+- **채팅 타자**: `playTurn`이 rAF 시간 기준으로 쳐요. 답이 다 끝난 뒤에만 '계속 대화하기' 잠금 바(`chatLock`).
+- **인트로 7장면 그림**: `ST7_IMG[cid]`가 true면 `st-<cid>-1..7.webp`를 씀(지금은 전부 false, 임시로 `ST7_NOW` 매핑). 그림 프롬프트 = 프로젝트 파일 `prompts/인트로-7장면-GPT-프롬프트-1220.md`. 그림 넣으면 해당 캐릭터만 true로.
+- **움직이는 그림**: `alive(root)`가 `ALIVE_SEL` 그림에 바람 필터(`#wjwind`) 복제본을 얹어 가장자리(머리·옷·꼬리)만 흔들림. lite·reduced-motion에선 꺼짐.
+- **친구 초대**: `api/invite.js` + `supabase/003_invites.sql`(SQL 편집기에서 한 번 실행해야 켜짐, 없으면 `err:'off'`로 조용히 꺼짐). 공유 링크 `/?ref=코드`, 친구가 생년월일 입력을 마치면 1명. 2명이면 토정비결 상세 무료(`invOK`). 키 `v2_iref·v2_dev·v2_from·v2_inv`.
+- **말투**: '결제해'·'값을 치러' 같은 직접 표현 금지(PUSH·마고 대사 다 바꿈).
+- 새 그림: `ic-charm`·`ic-fan`·`ic-past`(매일 무료 아이콘), `v2-reader-home`(홈 평생 사주 카드 천계신녀).
+- **알려진 구멍(결정 대기)**: 유료 리포트가 상품 키로만 열려서 한 번 사면 저장된 모든 사람 리포트가 열려요. 설계 Doc https://claude.ai/artifact/AZHSAiKvxCidUw5y4y1ccQ
