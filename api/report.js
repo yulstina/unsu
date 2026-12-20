@@ -8,6 +8,7 @@
  */
 const S = require('./_lib/srv');
 const AI = require('./_lib/saju-ai');
+const { V2_PER } = require('./_lib/shop');
 
 const VAULT_RE = /^WJ-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 /* 목차는 화면(src/v2/app.js FL[].toc)과 같게 */
@@ -98,7 +99,20 @@ module.exports = async (req, res) => {
     const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,raw&order=created_at.asc&limit=50');
     const oid = String(b.oid || '');
     if ((key === 'one' || key === 'tarot') && !OID_RE.test(oid)) return S.send(res, 400, { ok: false, err: 'bad' });
-    const o = (Array.isArray(rows) ? rows : []).find(x => x.pack.split(':')[2].split('+').includes(key) && ((key !== 'one' && key !== 'tarot') || x.order_id === oid));
+    const all = (Array.isArray(rows) ? rows : []).filter(x => x.pack.split(':')[2].split('+').includes(key) && ((key !== 'one' && key !== 'tarot') || x.order_id === oid));
+    let o = all[0];
+    /* 2026-12-20 소율 결정(카드): 유료 풀이는 사람마다 따로. 주문의 pid(그 사람 생년월일 지문)와 지금 읽으려는 사람이 같아야 열린다.
+       pid 가 없는 예전 주문은 이미 써 둔 사람만, 아직 아무도 안 썼으면 처음 여는 사람에게 묶는다 */
+    if (V2_PER.includes(key)){
+      const me = AI.pidOf(b.birth), want = key === 'duo' ? me + '~' + AI.pidOf(b.partner) : me;
+      if (!me || (key === 'duo' && want.length !== 17)) return S.send(res, 400, { ok: false, err: 'birth' });
+      const h0 = key + ':' + hash([AI.readBirth(b.birth), key === 'duo' ? AI.readBirth(b.partner) : null]);
+      o = all.find(x => x.raw && (x.raw.pid === want || (key === 'duo' && x.raw.pid === me && x.pack.split(':')[2].includes('+'))))
+        || all.find(x => x.raw && !x.raw.pid && x.raw.rep && x.raw.rep[h0]);   /* 예전 주문으로 이미 써 둔 사람은 그대로 */
+      const fresh = !o && all.find(x => x.raw && !x.raw.pid && !Object.keys(x.raw.rep || {}).some(k => k.indexOf(key + ':') === 0));
+      if (fresh){ o = fresh; o.raw = Object.assign({}, o.raw, { pid: want }); await S.db('orders?order_id=eq.' + o.order_id, { method: 'PATCH', prefer: 'return=minimal', body: { raw: o.raw } }).catch(() => null); }
+      if (!o) return S.send(res, 403, { ok: false, err: 'other' });
+    }
     if (!o) return S.send(res, 403, { ok: false, err: 'not_paid' });
     if (key === 'tarot'){
       const t = o.raw && o.raw.tarot;

@@ -1010,7 +1010,7 @@
       '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 살풀이 전부 보기</button>' +
       '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
-    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    forWho(el, 'salp'); var close = sheetUX(el), go1 = el.querySelector('[data-go]');
     go1.onclick = function(){ v2Pay('salp', 'one', go1, close, { back:'#/sal' }); };
     setTimeout(function(){ go1.focus(); }, 30);
   }
@@ -1286,7 +1286,10 @@
         (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + tmTxt(me) + '</small></span><em>수정</em></a>'
           : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
         '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
-      '<section class="sec">' + h2('내 리포트') + (own.length || tOrders().length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){ return '<a class="row" href="#/rep/' + k + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (FL[k] || FL_DUO).toc.length + '장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
+      '<section class="sec">' + h2('내 리포트') + (own.length || tOrders().length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){
+            /* 2026-12-20 사람마다 따로: 누구 풀이인지 같이 적고, 지금 보는 사주 것이 아니면 저장한 사주에서 바꾸게 */
+            var mine = !PER[k] || owned(k), who = PER[k] ? people().filter(function(p){ return owned(k, p); }).map(function(p){ return esc(p.name || '이름 없음'); }) : [];
+            return '<a class="row" href="' + (mine ? '#/rep/' + k : '#/people') + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (who.length ? who.join(' · ') + ' 님 풀이 · ' : '') + (FL[k] || FL_DUO).toc.length + '장' + (mine ? ' · 언제든 다시 열 수 있어요' : ' · 그 사람 사주로 바꾸면 열려요') + '</small></span><em>' + (mine ? '읽기' : '바꾸기') + '</em></a>'; }).join('') +
           tOrders().map(function(o){ return '<a class="row" href="#/tarot/rep?o=' + o.o + '"><span class="t"><b>세 장 타로 · “' + esc(o.q || '내 고민') + '”</b><small>5장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>' + (/^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이 · “' + esc(o.q.slice(4)) : '고민 하나 · “' + esc(o.q || '내 고민')) + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
           (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
@@ -1543,7 +1546,7 @@
       '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 열두 달 전부 보기</button>' +
       '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
-    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    forWho(el, 'tj'); var close = sheetUX(el), go1 = el.querySelector('[data-go]');
     go1.onclick = function(){ v2Pay('tj', 'one', go1, close, { back:'#/tj' }); };
     setTimeout(function(){ go1.focus(); }, 30);
   }
@@ -1627,7 +1630,7 @@
       '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 모두 보기</button>' +
       '<p class="tiny" style="text-align:center;margin:10px 0 0">결제가 끝나면 보관 코드를 드려요. 디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
-    var close = sheetUX(el), go1 = el.querySelector('[data-go]');
+    forWho(el, 'dayp'); var close = sheetUX(el), go1 = el.querySelector('[data-go]');
     go1.onclick = function(){ v2Pay('dayp', 'one', go1, close, { back:'#/day' }); };
     setTimeout(function(){ go1.focus(); }, 30);
   }
@@ -1658,13 +1661,15 @@
   var MYIC = '<a href="#/my" class="myic" aria-label="마이페이지 · 보관함"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/></svg></a>';
   function people(){ return (ls('v2_people') || []).filter(function(p){ return p && p.y; }); }
   function keepMe(){ var me = getMe(); if (!me) return; var L = people(), k = pKey(me); if (!L.some(function(p){ return pKey(p) === k; })){ L.unshift(me); ls('v2_people', L.slice(0, 20)); } }
+  var PNAME = { life:'평생 사주', y2027:'2027 신년운세', money:'재물운', love:'연애운', tj:'토정 상세', salp:'살풀이', dayp:'좋은 날' };
   V.people = function(){
     keepMe(); var me = getMe(), mk = me ? pKey(me) : '', L = people();
     function line(p){ return (p.gender === 'M' ? '남' : '여') + ' · ' + p.y + '.' + p.m + '.' + p.d + (p.cal === 'lunar' ? ' 음력' : '') + ' · ' + tmTxt(p); }
     return '<div class="scr ppl">' + back('저장한 사주', '#/my') +
-      '<section class="sec" style="padding-top:6px"><p class="tiny" style="margin:0 0 14px">가족·친구 사주를 저장해 두고, 누르면 그 사람 사주로 모든 풀이를 볼 수 있어요. 이 기기에만 저장돼요.</p>' +
-        L.map(function(p, i){ var cur = pKey(p) === mk, r = calc(p);
-          return '<div class="prow' + (cur ? ' cur' : '') + '"><button type="button" class="pmain" data-pick="' + i + '"><span class="pch" aria-hidden="true">' + (r ? r.pillars.day.sh || '' : '') + '</span><span class="t"><b>' + esc(p.name || '이름 없음') + (cur ? ' <i>지금 보는 사주</i>' : '') + '</b><small>' + line(p) + (r ? ' · ' + r.pillars.day.name + ' 일주' : '') + '</small></span></button>' +
+      '<section class="sec" style="padding-top:6px"><div class="pplnote"><b>사주를 고르면 모든 풀이가 그 사람 기준으로 바뀌어요</b><small>무료 풀이는 누구나 다 볼 수 있어요. 결제한 풀이는 결제할 때 고른 사람에게만 열려요. 가족 풀이도 따로 열어요. 저장한 사주는 이 기기에만 있어요.</small></div>' +
+        L.map(function(p, i){ var cur = pKey(p) === mk, r = calc(p), op = ['life', 'y2027', 'money', 'love', 'tj', 'salp', 'dayp'].filter(function(k){ return owned(k, p); });
+          return '<div class="prow' + (cur ? ' cur' : '') + '"><button type="button" class="pmain" data-pick="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span class="pch" aria-hidden="true">' + (r ? r.pillars.day.sh || '' : '') + '</span><span class="t"><b>' + esc(p.name || '이름 없음') + (cur ? ' <i>지금 보는 사주</i>' : '') + '</b><small>' + line(p) + (r ? ' · ' + r.pillars.day.name + ' 일주' : '') + '</small>' +
+            '<span class="pown">' + (op.length ? op.map(function(k){ return '<em>' + esc(PNAME[k] || k) + '</em>'; }).join('') : '<em class="none">무료 풀이만</em>') + '</span></span>' + (cur ? '' : '<span class="pgo">이 사주로 보기</span>') + '</button>' +
             '<div class="pbtns">' + (cur ? '' : '<button type="button" class="pgh" data-duo="' + i + '">이 사람과 궁합 보기</button>') + '<button type="button" class="ped" data-edit="' + i + '">수정</button>' +
             (cur ? '' : '<button type="button" class="pdel" data-del="' + i + '" aria-label="' + esc(p.name || '이 사주') + ' 지우기">지우기</button>') + '</div></div>'; }).join('') +
         '<button type="button" class="btn" data-act="addp" style="margin-top:16px">+ 새 사람 사주 넣기</button></section>' +
@@ -2100,6 +2105,7 @@
       '<p class="tiny" style="text-align:center;margin:10px 0 0">한 번 결제하면 보관 코드로 언제든 다시 보기<br>디지털 콘텐츠라 열람 뒤에는 환불이 어려워요 · <a href="/refund">환불 규정</a></p>' +
       '<button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
     el.style.setProperty('--acc', 'var(--c-' + CAST[CI].id + ')');
+    if (!o.q) forWho(el, k);
     var go1, close = sheetUX(el);
     go1 = el.querySelector('[data-go]');
     el.querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){
@@ -2116,7 +2122,33 @@
      서버가 금액을 정하고(api/pay.js v2order), 결제가 끝나면 /?v2paid=주문번호 로 돌아온다. 보관 코드 = 이 기기의 열쇠(v2_vault) */
   var CFG = null;
   function cfgGet(){ return CFG ? Promise.resolve(CFG) : fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){ CFG = (j && j.cfg) || {}; return CFG; }); }
-  function owned(k){ var o = ls('v2_owned'); return !!(o && o.indexOf(k) > -1); }
+  /* 2026-12-20 소율 결정(카드): 유료 풀이는 사람마다 따로 열려요. 주문의 p = 그 사람 생년월일 지문(서버 api/_lib/saju-ai.js pidOf 와 같은 규칙).
+     예전 주문(p 없음)은 처음 본 그때의 '지금 보는 사주'(v2_lpid)에 묶어요. 사람과 상관없는 것: 고민 하나 · 타로 · 대화 이용권 */
+  var PER = { y2027:1, money:1, love:1, duo:1, life:1, tj:1, salp:1, dayp:1 };
+  function pidOf(p){
+    if (!p || !p.y) return '';
+    var hr = parseInt(p.hour, 10), unk = !!p.unknown || !(hr >= 0 && hr <= 23), mi = parseInt(p.minute, 10); if (!(mi >= 0 && mi <= 59)) mi = 0;
+    var t = [parseInt(p.y, 10), parseInt(p.m, 10), parseInt(p.d, 10), p.cal === 'lunar' ? 'lunar' : 'solar', p.leap ? 1 : 0, unk ? 'u' : hr + ':' + mi, p.gender === 'F' ? 'F' : 'M'].join('.'), h = 0x811c9dc5;
+    for (var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function pidFor(k, p){ var a = pidOf(p || getMe()); return k === 'duo' ? a + '~' + pidOf(duoGet()) : a; }
+  function owned(k, p){
+    var o = ls('v2_owned'); if (!(o && o.indexOf(k) > -1)) return false;
+    if (!PER[k]) return true;
+    var me = pidOf(p || getMe()), want = pidFor(k, p), lp = ls('v2_lpid');
+    return (ls('v2_orders') || []).some(function(x){ return x.items && x.items.indexOf(k) > -1 && (x.p ? x.p === want || (k === 'duo' && x.p === me && x.items.length > 1) : (!lp || lp === me)); });
+  }
+  /* 결제 시트에 '누구 풀이인지': 지금 보는 사주로만 열린다는 걸 결제 전에 보여 주고, 바로 바꿀 수 있게 */
+  function forWho(el, k){
+    if (!PER[k]) return; var me = getMe(); if (!me) return;
+    var P = k === 'duo' ? duoGet() : null, nm = esc(me.name || '지금 보는 사주') + (P ? ' · ' + esc(P.name || '그 사람') : '');
+    var h = el.querySelector('.shlead') || el.querySelector('h2'); if (!h) return;
+    var d = document.createElement('div'); d.className = 'shfor';
+    d.innerHTML = '<span class="sfi" aria-hidden="true">' + ico('user') + '</span><span class="sft"><small>누구 풀이인가요</small><b>' + nm + (P ? ' 궁합' : ' 님 풀이') + '</b><small>' + (P ? '이 두 사람' : '이 사람') + ' 사주로만 열려요. 다른 사람은 따로 열어요.</small></span>' + (P ? '' : '<a class="sfc" href="#/people">바꾸기</a>');
+    h.parentNode.insertBefore(d, h.nextSibling);
+    var c = d.querySelector('.sfc'); if (c) c.onclick = function(e){ e.preventDefault(); var x = el.querySelector('[data-x]'); if (x) x.click(); setTimeout(function(){ go('#/people'); }, 320); };
+  }
   function oneOrders(){ return (ls('v2_orders') || []).filter(function(o){ return o.items && o.items.indexOf('one') > -1; }); }
   function loadScript(src, test){ return test() ? Promise.resolve() : new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
   function v2Pay(k, plan, btn, close, ex){
@@ -2128,7 +2160,7 @@
       if (!pc.on){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
       var pp = pc.provider === 'portone';
       return Promise.all([
-        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'tarot' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex && ex.q || '', tc:ex && ex.tc } : k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '' }) }).then(function(r){ return r.json(); }),
+        fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'tarot' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex && ex.q || '', tc:ex && ex.tc } : k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '', pid:PER[k] ? pidFor(k) : '' }) }).then(function(r){ return r.json(); }),
         pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
       ]).then(function(a){
         var o = a[0];
@@ -2185,7 +2217,8 @@
   function vaultSync(code){
     code = code || ls('v2_vault'); if (!code) return Promise.resolve(null);
     return fetch('/api/pay?a=vault&code=' + encodeURIComponent(code), { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){
-      if (j && j.ok){ ls('v2_vault', j.vault); ls('v2_owned', j.items); ls('v2_orders', j.orders || []); }
+      if (j && j.ok){ ls('v2_vault', j.vault); ls('v2_owned', j.items); ls('v2_orders', j.orders || []);
+        if (!ls('v2_lpid') && getMe() && (j.orders || []).some(function(x){ return !x.p && (x.items || []).some(function(i){ return PER[i]; }); })) ls('v2_lpid', pidOf(getMe())); }
       return j;
     }).catch(function(){ return null; });
   }
@@ -2260,7 +2293,7 @@
         .then(function(j){ clearTimeout(tm); if (!(j && j.ok) && n < 1 && /^(ai|ai_format|server|net)$/.test(j && j.err)){ track('report_retry', { item:k, err:j.err }); return call(n + 1); } return j; });
     }
     call(0).then(function(j){
-      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', partner:'궁합 상대 생일을 다시 넣어 주세요.', timeout:'리포트를 쓰는 데 평소보다 오래 걸리고 있어요. 다시 불러오기를 눌러 주세요.', net:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      REPC[RK] = j && j.ok ? { ch:j.ch } : { err:{ ai_off:'리포트를 쓰는 기능을 점검하고 있어요. 잠시 뒤 다시 열어 주세요.', not_paid:'이 보관 코드로 결제한 기록을 찾지 못했어요.', other:'이 풀이는 다른 사람 사주로 연 풀이예요. 지금 보는 사주로는 따로 열 수 있어요.', birth:'생년월일을 다시 확인해 주세요.', partner:'궁합 상대 생일을 다시 넣어 주세요.', timeout:'리포트를 쓰는 데 평소보다 오래 걸리고 있어요. 다시 불러오기를 눌러 주세요.', net:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }[j && j.err] || '리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
       if (!(j && j.ok)) track('report_fail', { item:k, err:j && j.err });
     }).catch(function(){ REPC[RK] = { err:'연결이 잠깐 끊겼어요. 다시 불러와 주세요.' }; }).then(function(){ if (location.hash.indexOf('#/rep/' + k) === 0) route(); });
   };

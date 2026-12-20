@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const TXT = require('../src/textcheck.js');   /* 고민 하나 질문 글 검사(앱과 같은 규칙) */
 const S = require('./_lib/srv');
 const { v2Plan, PKGS, PKG_SALE, PACKS, PASSES, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, COUPON, couponOn, couponPrice } = require('./_lib/shop');
+const SHOP = require('./_lib/shop');
 const ITEM_RE = /^([a-z]+):?([^\s]{0,100})$/;   /* api/coins.js 와 같은 규칙 */
 const itemOf = pack => (/^buy:/.test(pack || '') ? pack.slice(4) : null);
 const pkgOf = pack => (/^pkg:/.test(pack || '') && PKGS[pack.slice(4)]) || null;   /* 묶음 패키지 주문 */
@@ -76,9 +77,9 @@ const VAULT_RE = /^WJ-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 const VA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newVault(){ const b = crypto.randomBytes(8); let s = ''; for (let i = 0; i < 8; i++) s += VA[b[i] % VA.length]; return 'WJ-' + s.slice(0, 4) + '-' + s.slice(4); }
 async function v2paidItems(code){
-  const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at,q:raw->>q,tc:raw->tarot&order=created_at.desc&limit=50');
+  const rows = await S.db('orders?status=eq.paid&pack=like.v2:*&raw->>vault=eq.' + encodeURIComponent(code) + '&select=order_id,pack,amount,approved_at,q:raw->>q,tc:raw->tarot,pid:raw->>pid&order=created_at.desc&limit=50');
   const items = [], list = [];
-  (Array.isArray(rows) ? rows : []).forEach(o => { const pk = o.pack.split(':'), it = pk[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, plan: pk[1], amount: o.amount, at: o.approved_at, q: o.q || undefined, tc: o.tc || undefined }); });
+  (Array.isArray(rows) ? rows : []).forEach(o => { const pk = o.pack.split(':'), it = pk[2].split('+'); it.forEach(k => { if (!items.includes(k)) items.push(k); }); list.push({ o: o.order_id, items: it, plan: pk[1], amount: o.amount, at: o.approved_at, q: o.q || undefined, tc: o.tc || undefined, p: o.pid || undefined }); });
   return { items, list };
 }
 async function v2order(req, res){
@@ -105,6 +106,9 @@ async function v2order(req, res){
     cat = Math.max(0, Math.min(6, parseInt(b.cat, 10) || 0));
     if (q.length < 4 || TXT.junk(q)) return S.send(res, 400, { ok: false, err: 'q' });
   }
+  /* 2026-12-20 사람마다 따로: 누구 풀이인지(pid) 주문에 붙인다. 궁합은 '나~상대' */
+  const per = SHOP.V2_PER.includes(key), pid = per ? String(b.pid || '').toLowerCase() : '';
+  if (per && !(key === 'duo' && plan === 'one' ? SHOP.PID_DUO_RE : SHOP.PID_RE).test(pid)) return S.send(res, 400, { ok: false, err: 'pid' });
   const uid = S.sessionUid(req) || null;
   let code = String(b.vault || '').toUpperCase();
   const pv = uid ? await userVault(uid) : null;   /* 로그인한 회원은 계정에 묶인 보관 코드를 이어 쓴다(기기마다 코드가 갈라지지 않게) */
@@ -112,10 +116,11 @@ async function v2order(req, res){
   else if (!VAULT_RE.test(code)) code = newVault();
   else if (key !== 'one' && key !== 'tarot' && !P.pass) {   /* 대화 이용권은 기간제라 여러 번 살 수 있다(이어 붙임) */
     const had = await v2paidItems(code);
-    if (P.items.every(k => had.items.includes(k))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
+    const mine = per ? had.list.filter(o => o.p === pid) : had.list;   /* 사람마다: 같은 사람으로 이미 연 것만 '이미 열림' */
+    if (P.items.every(k => mine.some(o => o.items.includes(k)))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
   const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
-  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : { vault: code } } });
+  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : per ? { vault: code, pid } : { vault: code } } });
   return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P.amount, orderName: '우니조아 ' + P.name, customerKey: 'wjg_' + S.sha(code).slice(0, 32), vault: code });
 }
 /* 로그인 회원의 보관 코드: 이 계정으로 결제한 개편판 주문 중 가장 먼저 만든 코드 */

@@ -85,6 +85,10 @@ const SPEND_MAX = 5000;
    전체 묶음은 평생 사주가 열릴 때까지 팔지 않는다(all: 0). 화면 src/v2/app.js 의 V2P 와 같이 바꾼다 */
 const V2_END = Date.parse('2027-01-31T23:59:59+09:00');
 const V2_LIVE = ['y2027', 'money', 'love', 'duo'];   /* 지금 파는 리포트 */
+/* 2026-12-20 소율 결정(카드): 사람마다 따로 결제하는 상품. 주문 raw.pid = 그 사람 생년월일 지문(saju-ai pidOf), 궁합은 '나~상대'.
+   고민 하나·타로(주문마다)·대화 이용권(캐릭터)은 사람과 상관없다. 화면 src/v2/app.js PER 와 같게 */
+const V2_PER = ['y2027', 'money', 'love', 'duo', 'life', 'tj', 'salp', 'dayp'];
+const PID_RE = /^[0-9a-f]{8}$/, PID_DUO_RE = /^[0-9a-f]{8}~[0-9a-f]{8}$/;
 const V2_NAMES = { y2027: '2027 신년운세 리포트', money: '재물운 리포트', love: '인연 리포트', duo: '우리 둘 궁합 리포트', life: '평생 사주 리포트', one: '고민 하나 상세 풀이', tj: '2027 토정비결 상세', salp: '마고할매 살풀이 상세', dayp: '중요한 날 잡기 모두 보기', tarot: '세 장 타로 깊은 풀이' };
 /* 2026-12-13 소율 결정: 토정비결 상세 4,900원(단품), 캐릭터 대화 이용권 = 캐릭터별 하루(24시간) 3,900원 · 7일 9,900원.
    이용권은 기간제라 같은 캐릭터를 또 사면 끝나는 때부터 이어 붙인다(화면 src/v2/app.js passUntil). 30일권은 토스 '선결제' 확인 뒤 */
@@ -111,4 +115,4 @@ function v2Plan(key, plan, who){
   if (plan === 'all' && P.all) return { items: V2_LIVE.slice(), amount: P.all, name: '리포트 전체' };
   return null;
 }
-module.exports = { v2Price, v2Plan, V2_NAMES, V2_CAST, V2_PASS, V2_LIVE, PKGS, PKG_SALE, COUPON, couponOn, couponPrice, EVENT, eventOn, bokPrize, PACKS, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, EARN, PRICES, AD_COIN_ON, PASSES, PASS_DREAM_MAX, SPEND_MAX };
+module.exports = { v2Price, v2Plan, V2_NAMES, V2_CAST, V2_PASS, V2_LIVE, V2_PER, PID_RE, PID_DUO_RE, PKGS, PKG_SALE, COUPON, couponOn, couponPrice, EVENT, eventOn, bokPrize, PACKS, WON, WON_NAMES, WON_SALE, PASS_SALE, COIN_SALE, EARN, PRICES, AD_COIN_ON, PASSES, PASS_DREAM_MAX, SPEND_MAX };

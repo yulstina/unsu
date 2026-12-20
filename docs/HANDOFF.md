@@ -487,4 +487,4 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - **친구 초대**: `api/invite.js` + `supabase/003_invites.sql`(SQL 편집기에서 한 번 실행해야 켜짐, 없으면 `err:'off'`로 조용히 꺼짐). 공유 링크 `/?ref=코드`, 친구가 생년월일 입력을 마치면 1명. 2명이면 토정비결 상세 무료(`invOK`). 키 `v2_iref·v2_dev·v2_from·v2_inv`.
 - **말투**: '결제해'·'값을 치러' 같은 직접 표현 금지(PUSH·마고 대사 다 바꿈).
 - 새 그림: `ic-charm`·`ic-fan`·`ic-past`(매일 무료 아이콘), `v2-reader-home`(홈 평생 사주 카드 천계신녀).
-- **알려진 구멍(결정 대기)**: 유료 리포트가 상품 키로만 열려서 한 번 사면 저장된 모든 사람 리포트가 열려요. 설계 Doc https://claude.ai/artifact/AZHSAiKvxCidUw5y4y1ccQ
+- **사람마다 따로 결제(소율 결정 12-20)**: 사람에 묶이는 상품 = `V2_PER`(shop.js) = 화면 `PER`(app.js): y2027·money·love·duo·life·tj·salp·dayp. 주문 `raw.pid` = 생년월일 지문(`pidOf`, 서버 saju-ai.js와 화면 app.js가 같은 FNV-1a 규칙, 한쪽 바꾸면 둘 다). 궁합은 `나~상대`. `/api/report`는 pid가 맞아야 열고(아니면 `err:'other'`), pid 없는 예전 주문은 이미 써 둔 사람 + 아직 아무도 안 썼으면 처음 여는 사람에 묶음. 화면은 예전 주문을 `v2_lpid`(처음 본 그때의 지금 보는 사주)에 묶음. 결제 시트엔 `forWho` '누구 풀이인가요' 줄, 저장한 사주 화면엔 사람별 열린 풀이. 설계 Doc https://claude.ai/artifact/AZHSAiKvxCidUw5y4y1ccQ
