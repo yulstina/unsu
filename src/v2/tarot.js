@@ -280,11 +280,9 @@
     function fanLayout(instant){
       var L = live(), n = L.length, span = (n - 1) * STEP, best = 99, fi = -1;
       L.forEach(function(e, k){ var a = Math.abs(-span / 2 + k * STEP + state.phi); if (a < best){ best = a; fi = k; } });
-      L.forEach(function(e, k){ var th = -span / 2 + k * STEP + state.phi, rad = th * Math.PI / 180, on = k === fi;
-        var lift = on ? 18 : 0, rr = PIV.R + lift;
+      L.forEach(function(e, k){ var th = -span / 2 + k * STEP + state.phi, rad = th * Math.PI / 180;
         if (instant) e.style.transitionDuration = '0s';
-        e.classList.toggle('foc', on);
-        T(e, Math.sin(rad) * rr, PIV.y - Math.cos(rad) * rr, th, on ? .72 : .66, on ? 60 : 20 + k);
+        T(e, Math.sin(rad) * PIV.R, PIV.y - Math.cos(rad) * PIV.R, th, .66, 20 + k);
         e.style.opacity = Math.abs(th) > 64 ? '0' : '1';
       });
       if (fi !== state.focus){ if (state.focus !== -1 && state.ph === 'fan'){ hap(4); snd('tick'); } state.focus = fi; }
@@ -310,10 +308,20 @@
       var k = state.picked.length; if (k >= N) return;
       var L = live(), idx = L.indexOf(e), ci = state.order[els.indexOf(e)];
       var card = { i:ci, rv:rnd() < .3 };
-      e.dataset.gone = 1; e.classList.remove('foc'); e.classList.add('chosen'); state.picked.push(card); e.dataset.slot = k;
+      e.dataset.gone = 1; e.classList.add('chosen'); state.picked.push(card); e.dataset.slot = k;
       e.querySelector('.tcf').innerHTML = face(ci); if (card.rv) e.classList.add('trv');
       var p = slotXY(k), r0 = e.getBoundingClientRect();
-      e.style.transitionDuration = '.6s'; T(e, p.x, p.y, 0, .45, 200 + k);
+      var start = getComputedStyle(e).transform, lift = !RM && !lite && typeof e.animate === 'function';
+      e.style.transitionDelay = '';
+      e.style.transitionDuration = lift || RM ? '0s' : '.6s';
+      T(e, p.x, p.y, 0, .45, 200 + k);
+      if (lift){
+        e.animate([
+          { transform:start, easing:'ease-out' },
+          { transform:'translateY(-32px) ' + start, offset:.25, easing:'ease-in-out' },
+          { transform:e.style.transform }
+        ], { duration:600 });
+      }
       trail(r0, e); hap([14, 30, 22]); snd('whoosh');
       var s = slotsBox.children[k]; if (s) s.classList.add('got');
       if (idx > -1 && idx < L.length / 2) state.phi += STEP / 2; else state.phi -= STEP / 2;
@@ -374,9 +382,9 @@
 
     /* ---------- 손 입력 ---------- */
     var pd = null;
-    var downPh = '';
+    var downPh = '', fanHandled = false;
     st.addEventListener('pointerdown', function(ev){
-      var tc = ev.target.closest('.tc'); downPh = state.ph;
+      var tc = ev.target.closest('.tc'); downPh = state.ph; fanHandled = false;
       if (state.ph === 'shuffle'){ if (!tc && !ev.target.closest('.ttg')) return; ev.preventDefault(); holding = true; setHand(ev); try { st.setPointerCapture(ev.pointerId); } catch(e){} hap(10); return; }
       pd = { x:ev.clientX, y:ev.clientY, t:Date.now(), tc:tc, phi:state.phi, lx:ev.clientX, lt:Date.now(), moved:false, id:ev.pointerId };
       if (state.ph === 'fan'){ state.v = 0; cancelAnimationFrame(raf); try { st.setPointerCapture(ev.pointerId); } catch(e){} }
@@ -389,7 +397,7 @@
       if (Math.abs(dx) > 14 || Math.abs(dy) > 14) pd.moved = true;   /* 2026-12-20: 폰에서 살짝 밀린 탭도 '고르기'로 (8px이면 고르기가 안 먹어 멈춘 듯 보였음) */
       if (state.ph === 'cut' && Math.abs(dx) > 34){ pd = null; splitPiles(); return; }
       if (state.ph === 'fan'){
-        if (dy < -46 && Math.abs(dx) < 40 && pd.tc && !pd.tc.dataset.gone){ var t = pd.tc; pd = null; pick(t); return; }
+        if (dy < -46 && Math.abs(dx) < 40 && pd.tc && !pd.tc.dataset.gone){ var t = pd.tc; pd = null; fanHandled = true; pick(t); return; }
         var now = Date.now(), k = 180 / (Math.PI * PIV.R) * .9;
         state.v = (ev.clientX - pd.lx) * k / Math.max(1, now - pd.lt) * 16; pd.lx = ev.clientX; pd.lt = now;
         state.phi = pd.phi + dx * k; clampPhi(); live().forEach(function(e){ e.style.transitionDuration = '.08s'; }); fanLayout();
@@ -401,6 +409,7 @@
       if (state.ph === 'cut' && !p.moved){ splitPiles(); return; }
       if (state.ph === 'cutpick'){ var tc = ev.target.closest && ev.target.closest('.tc'); if (!tc && p.tc) tc = p.tc; if (tc) pickPile(+tc.dataset.p); return; }
       if (state.ph === 'fan'){
+        fanHandled = true;
         if (p.tc && (!p.moved || (Date.now() - p.t < 260 && Math.abs(ev.clientX - p.x) < 24))){ pick(p.tc); return; }
         /* 관성으로 조금 더 돌다 멈춤 */
         (function glide(){ state.v *= .92; state.phi += state.v; clampPhi(); live().forEach(function(e){ e.style.transitionDuration = '.08s'; }); fanLayout();
@@ -418,7 +427,7 @@
       if (state.ph === 'cut'){ splitPiles(); return; }
       if (!tc) return;
       if (state.ph === 'cutpick' && tc.dataset.p != null){ pickPile(+tc.dataset.p); return; }
-      if (state.ph === 'fan' && !tc.dataset.gone && !(pd && pd.moved)){ pick(tc); return; }
+      if (state.ph === 'fan' && !fanHandled && !tc.dataset.gone && !(pd && pd.moved)){ pick(tc); return; }
       if (state.ph === 'reveal' && tc.classList.contains('chosen') && !tc.classList.contains('up')){ charge(tc); release(tc); }
     });
     /* 멈춤 지킴이: 한 단계에서 12초 동안 아무 일이 없으면 다음에 할 일을 다시 크게 알려 주고, '바로 고르기'를 보여 준다 */

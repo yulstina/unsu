@@ -42,8 +42,6 @@
 .tfa.img{padding:0;justify-content:flex-end}
 .tfa.img b{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 8px;background:linear-gradient(transparent,rgba(10,6,16,.9));font-size:12px}
 .tc.trv .tfa{transform:rotate(180deg)}
-/* 부채: 손가락 아래 카드 */
-.tc.foc .tbk{box-shadow:inset 0 0 0 4px #1a1029,inset 0 0 0 5px rgba(var(--gold-rgb),.7),0 0 18px rgba(var(--gold-rgb),.55),0 6px 14px rgba(0,0,0,.5)}
 .tc.chosen{pointer-events:none}
 .tt.revealing .tc.chosen{pointer-events:auto}
 /* 뒤집기 전 빛 모으기 */
