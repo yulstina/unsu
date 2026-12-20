@@ -335,7 +335,7 @@
     return '<a class="h4day prem" href="#/day" data-tv="day_home"><span class="dsh" aria-hidden="true"></span>' +
       '<span class="dcal" aria-hidden="true"><span class="dch"><b>' + M + '월</b><em>吉日</em></span><span class="dgr">' + days + '</span></span>' +
       '<span class="t"><span class="dtg"><i class="pfree">부분 무료</i><i class="dsp">특별 풀이</i></span><b>좋은 날 받기' + ARR + '</b><small>개업 · 이사 · 계약 · 결혼 길일을 달력에 콕</small>' +
-      '<span class="dpr">이번 달 베스트 무료 · 1년 모두 ' + wonS(V2P.dayp) + '</span></span></a>';
+      '<span class="dpr">3개월 무료 · 1년 상세 ' + wonS(V2P.dayp) + '</span></span></a>';
   }
   /* 매일 무료: 아이콘 대신 그 화면에 실제로 나오는 그림 + 또렷한 이름 */
   var FREEG = [
@@ -1610,30 +1610,42 @@
       '<div style="height:30px"></div></div>';
   };
 
-  var DAYV = { p:'open', m:0, sel:null };
+  var DAYV = { p:'open', m:0, sel:null }, DAY_FREE_MONTHS = 3;
   var WK = ['일', '월', '화', '수', '목', '금', '토'];
+  function dayMonth(M){ return M.y + '년 ' + M.m + '월'; }
+  function dayRecommendation(o, rank){
+    return '<button type="button" class="tkb" data-jump="' + o.key + '" data-month="' + o.mi + '"><span class="no">' + rank + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>';
+  }
   V.day = function(){
     var me = getMe(), r = calc(me); if (!r || !window.TAEKIL) return '';
-    var Y = TAEKIL.scanYear(me, r, DAYV.p, new Date()), M = Y.months[DAYV.m] || Y.months[0], P = TAEKIL.PURPOSES[DAYV.p];
+    var Y = TAEKIL.scanYear(me, r, DAYV.p, new Date()), full = owned('dayp');
+    var limit = full ? Y.months.length : DAY_FREE_MONTHS;
+    DAYV.m = Math.max(0, Math.min(DAYV.m, limit - 1));
+    var M = Y.months[DAYV.m], P = TAEKIL.PURPOSES[DAYV.p], lastMonth = DAYV.m === limit - 1;
     var first = new Date(M.y, M.m - 1, 1).getDay(), cells = '';
     for (var i = 0; i < first; i++) cells += '<span class="e"></span>';
     M.days.forEach(function(o){ var dd = o.date.getDate(), sel = DAYV.sel === o.key;
       cells += '<button type="button" class="dc' + (o.tier ? ' ' + o.tier : '') + (o.past ? ' gone' : '') + (sel ? ' sel' : '') + '" data-day="' + o.key + '"' + (o.past ? ' disabled' : '') + ' aria-label="' + M.m + '월 ' + dd + '일 ' + (o.tier === 'good' ? '좋은 날' : o.tier === 'bad' ? '피할 날' : '보통') + '"><b>' + dd + '</b>' + (o.son ? '<i>손없</i>' : '') + '</button>'; });
     var pick = M.days.filter(function(o){ return o.key === DAYV.sel; })[0] || M.best;
-    var full = owned('dayp'), best = Y.best.slice(0, full ? 5 : 1);
     return '<div class="scr taek">' + back('중요한 날 잡기', '#/') +
       '<section class="sec" style="padding-top:6px"><h1 class="tkh">' + esc(callName(me)) + '에게 좋은 날을<br>사주로 골라 드려요</h1>' +
-        '<div class="tkp" role="tablist" aria-label="무슨 일">' + TAEKIL.ORDER.map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div></section>' +
-      '<section class="sec tkbest">' + h2((full ? '1년 중 ' : '이번 달 ') + P.short + ' 베스트') + best.map(function(o, i){ return '<button type="button" class="tkb" data-jump="' + o.key + '"><span class="no">' + (i + 1) + '</span><b>' + (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일 (' + WK[o.date.getDay()] + ')</b><em>' + o.score + '점</em></button>'; }).join('') + '</section>' +
-      (full ? '' : '<section class="sec"><button type="button" class="tklock" data-daybuy><span class="lk" aria-hidden="true">🔒</span><span class="t"><b>1년 전체 · 모든 목적 베스트 5일</b><small>개업 · 계약 · 이사 · 면접 · 고백, 좋은 시간대와 피할 이유까지</small></span><em>' + wonS(V2P.dayp) + '</em></button></section>') +
-      '<section class="sec"><div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + ' aria-label="이전 달">‹</button><b>' + M.y + '년 ' + M.m + '월</b><button type="button" data-mm="1"' + (full && DAYV.m < Y.months.length - 1 ? '' : ' disabled') + ' aria-label="다음 달">›</button></div>' +
+        '<div class="tkp" role="tablist" aria-label="무슨 일">' + Object.keys(TAEKIL.PURPOSES).map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div>' +
+        (DAYV.p === 'marriage' ? '<p class="tkmarriage">지금 선택한 사주 한 사람의 기준으로 골라 드려요.</p>' : '') + '</section>' +
+      '<section class="sec tkplan">' +
+        (full ? '' : '<div class="tkrange"><span class="dsh" aria-hidden="true"></span><b>무료로 볼 수 있는 3개월</b><span>' + dayMonth(Y.months[0]) + ' ~ ' + dayMonth(Y.months[limit - 1]) + '</span><small>달마다 추천일 1개를 볼 수 있어요.</small></div>') +
+        '<div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + '><span aria-hidden="true">‹</span> 이전 달</button><b tabindex="-1">' + dayMonth(M) + '</b><button type="button" data-mm="1"' + (lastMonth ? ' disabled' : '') + '>다음 달 <span aria-hidden="true">›</span></button></div>' +
+        (!full && lastMonth ? '<p class="tkboundary">무료로 볼 수 있는 마지막 달이에요. <button type="button" data-daybuy>1년 상세 열기</button></p>' : '') +
+        '<div class="tkbest tkmonthly"><h2>' + M.m + '월 ' + P.short + ' 추천일</h2>' + (M.best ? dayRecommendation(M.best, 1) : '<p>이 달에 남은 추천일이 없어요.</p>') + '</div>' +
         '<div class="tkcal"><div class="wk">' + WK.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="grid">' + cells + '</div></div>' +
         '<p class="tklg"><span class="g"></span>좋은 날 ' + M.good + '일<span class="b"></span>피할 날 ' + M.bad + '일</p>' +
-        (pick ? '<article class="tkd ' + pick.tier + '"><div class="tt"><b>' + (pick.date.getMonth() + 1) + '월 ' + pick.date.getDate() + '일 (' + WK[pick.date.getDay()] + ') · ' + pick.pillar.name + '일</b><em>' + pick.score + '점</em></div>' +
+        (pick ? '<article class="tkd ' + pick.tier + '"><div class="tkdetail-head"><b>' + (pick.date.getMonth() + 1) + '월 ' + pick.date.getDate() + '일 (' + WK[pick.date.getDay()] + ') · ' + pick.pillar.name + '일</b><em>' + pick.score + '점</em></div>' +
           (pick.why.length ? '<ul class="ok">' + pick.why.slice(0, full ? 3 : 1).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
           (pick.warn.length && full ? '<ul class="ng">' + pick.warn.slice(0, 2).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-          (!full ? '<p class="hr lkd" data-daybuy>🔒 좋은 시간 · 피할 이유는 모두 보기에서 열려요</p>' : '') + (full && pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
-      '</section><p class="tiny pad">날마다 그날의 기운이 내가 태어난 날 글자와 어떻게 만나는지로 매긴 점수예요. 같은 사람·같은 일이면 언제 봐도 같아요.</p><div style="height:30px"></div></div>';
+          (!full ? '<button type="button" class="hr lkd" data-daybuy>좋은 시간과 피할 이유 보기 <span aria-hidden="true">›</span></button>' : '') + (full && pick.tier !== 'bad' && pick.hours && pick.hours.length ? '<p class="hr">' + P.verb + ' 좋은 시간 · <b>' + pick.hours.slice(0, 2).map(function(h){ return h.name + (h.txt ? '(' + h.txt + ')' : ''); }).join(', ') + '</b></p>' : '') + '</article>' : '') +
+      '</section>' +
+      (full ? '<section class="sec tkbest">' + h2('1년 중 ' + P.short + ' 베스트 5일') + Y.best.map(function(o, i){ return dayRecommendation(o, i + 1); }).join('') + '</section>' :
+        '<section class="sec"><button type="button" class="tklock" data-daybuy><span class="t"><b>1년 달력 · 모든 목적별 추천일 5개씩</b><small>좋은 시간대와 피할 날의 이유까지 확인해요.</small></span><span class="tkcta">1년 상세 열기 <strong>' + wonS(V2P.dayp) + '</strong><span aria-hidden="true">›</span></span></button></section>') +
+      '<p class="tiny pad">날마다 그날의 기운이 내가 태어난 날 글자와 어떻게 만나는지로 매긴 점수예요. 같은 사람·같은 일이면 언제 봐도 같아요.</p><div style="height:30px"></div></div>';
   };
   function daySheet(){
     var el = document.createElement('div'), price = V2P.dayp;
@@ -1641,7 +1653,7 @@
     el.className = 'shwrap'; el.style.setProperty('--acc', '#E5C694');
     el.innerHTML = '<div class="shbg" data-x></div><section class="sheet psheet" role="dialog" aria-modal="true" aria-labelledby="dyT"><span class="grab" aria-hidden="true"></span>' +
       '<h2 id="dyT">중요한 날 잡기 · 모두 보기</h2><p class="shlead">내 사주로 고른 앞으로 1년의 좋은 날, 목적 가리지 않고 전부</p>' +
-      '<ol class="tjtoc">' + ['개업 · 계약 · 이사 · 면접 · 고백, 모든 목적 열기', '앞으로 12개월 달력 전체', '목적마다 1년 베스트 5일', '날마다 좋은 시간대', '피해야 할 날과 이유'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+      '<ol class="tjtoc">' + ['결혼·혼인신고를 포함한 모든 목적 열기', '앞으로 12개월 달력 전체', '목적마다 1년 베스트 5일', '날마다 좋은 시간대', '피해야 할 날과 이유'].map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
       '<div class="pbwrap">' + payBreak('중요한 날 잡기 모두 보기', price, price, '한 번 결제 · 목적 제한 없이 · 보관 코드로 다시 보기') + '</div>' +
       '<ul class="trust" aria-label="결제 안내"><li><i aria-hidden="true">✓</i>로그인 없이</li><li><i aria-hidden="true">✓</i>결제 즉시 열림</li><li><i aria-hidden="true">✓</i>정기결제 없음</li></ul>' +
       '<button type="button" class="btn paygo" data-go>' + won(price) + ' 결제하고 모두 보기</button>' +
@@ -1655,10 +1667,15 @@
     function re(){ var y = window.scrollY; route(); window.scrollTo(0, y); }
     $app.querySelectorAll('[data-tp]').forEach(function(b){ b.onclick = function(){ DAYV.p = b.dataset.tp; DAYV.sel = null; re(); track('select_day_purpose', { p:DAYV.p }); }; });
     $app.querySelectorAll('[data-daybuy]').forEach(function(b){ b.onclick = function(){ track('day_buy_tap'); daySheet(); }; });
-    $app.querySelectorAll('[data-mm]').forEach(function(b){ b.onclick = function(){ DAYV.m += +b.dataset.mm; DAYV.sel = null; re(); }; });
+    $app.querySelectorAll('[data-mm]').forEach(function(b){ b.onclick = function(){
+      var step = b.dataset.mm;
+      DAYV.m += +step; DAYV.sel = null; re();
+      var next = $app.querySelector('[data-mm="' + step + '"]:enabled') || $app.querySelector('.tkm b');
+      next.focus({ preventScroll:true });
+    }; });
     $app.querySelectorAll('[data-day]').forEach(function(b){ b.onclick = function(){ DAYV.sel = b.dataset.day; re(); var d = $app.querySelector('.tkd'); if (d) d.scrollIntoView({ block:'nearest', behavior:RM ? 'auto' : 'smooth' }); }; });
     $app.querySelectorAll('[data-jump]').forEach(function(b){ b.onclick = function(){
-      var k = b.dataset.jump, p = k.split('-'), now = new Date(); DAYV.m = Math.max(0, (+p[0] - now.getFullYear()) * 12 + (+p[1] - 1 - now.getMonth())); DAYV.sel = k; re();
+      DAYV.m = +b.dataset.month; DAYV.sel = b.dataset.jump; re();
       var d = $app.querySelector('.tkcal'); if (d) d.scrollIntoView({ block:'start', behavior:RM ? 'auto' : 'smooth' }); }; });
   };
 
