@@ -84,7 +84,10 @@ async function v2paidItems(code){
 }
 async function v2order(req, res){
   if (req.method !== 'POST' || !S.sameOrigin(req)) return S.send(res, 405, { ok: false });
-  if (!S.CONF.pay) return S.send(res, 503, { ok: false, err: 'off' });
+  /* 2026-12-20 운영자 모드: 로그인 + 운영자 쿠키(OWNER_KEY 서명)가 맞으면 결제창 없이 0원 주문을 바로 paid 로 만든다.
+     주문이 그대로 남으니 리포트 본문 보관·사람별(pid)·대화 이용권 기간이 실제 결제와 똑같이 동작한다. method='owner' 로 구분 */
+  const uid = S.sessionUid(req) || null, owner = !!uid && S.isOwner(req, uid);
+  if (!S.CONF.pay && !owner) return S.send(res, 503, { ok: false, err: 'off' });
   const b = await S.body(req);
   const plan = String(b.plan || ''), key = String(b.key || '');
   const P = v2Plan(key, plan, String(b.who || ''));
@@ -109,7 +112,6 @@ async function v2order(req, res){
   /* 2026-12-20 사람마다 따로: 누구 풀이인지(pid) 주문에 붙인다. 궁합은 '나~상대' */
   const per = SHOP.V2_PER.includes(key), pid = per ? String(b.pid || '').toLowerCase() : '';
   if (per && !(key === 'duo' && plan === 'one' ? SHOP.PID_DUO_RE : SHOP.PID_RE).test(pid)) return S.send(res, 400, { ok: false, err: 'pid' });
-  const uid = S.sessionUid(req) || null;
   let code = String(b.vault || '').toUpperCase();
   const pv = uid ? await userVault(uid) : null;   /* 로그인한 회원은 계정에 묶인 보관 코드를 이어 쓴다(기기마다 코드가 갈라지지 않게) */
   if (pv) code = pv;
@@ -120,7 +122,12 @@ async function v2order(req, res){
     if (P.items.every(k => mine.some(o => o.items.includes(k)))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
   const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
-  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw: key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : per ? { vault: code, pid } : { vault: code } } });
+  const raw = key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : per ? { vault: code, pid } : { vault: code };
+  if (owner){
+    await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: 0, status: 'paid', method: 'owner', approved_at: new Date().toISOString(), raw } });
+    return S.send(res, 200, { ok: true, owner: true, orderId: id, vault: code });
+  }
+  await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: P.amount, raw } });
   return S.send(res, 200, { ok: true, provider: S.CONF.provider, orderId: id, amount: P.amount, orderName: '우니조아 ' + P.name, customerKey: 'wjg_' + S.sha(code).slice(0, 32), vault: code });
 }
 /* 로그인 회원의 보관 코드: 이 계정으로 결제한 개편판 주문 중 가장 먼저 만든 코드 */

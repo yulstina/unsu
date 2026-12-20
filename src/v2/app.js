@@ -2219,20 +2219,21 @@
     var label = btn.textContent; btn.disabled = true; btn.textContent = '결제창 여는 중…';
     function reset(){ btn.disabled = false; btn.textContent = label; }
     track('begin_checkout', { item:k, plan:plan });
-    cfgGet().then(function(c){
-      var pc = c.pay || {};
-      if (!pc.on){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
+    Promise.all([cfgGet(), acctLoad()]).then(function(ca){
+      var c = ca[0], pc = c.pay || {}, own = isOwner();   /* 운영자 모드: 서버가 쿠키로 다시 확인하고 0원 주문을 바로 연다(결제창 없음) */
+      if (!pc.on && !own){ reset(); toast('결제 연결을 마무리하고 있어요. 곧 열려요'); return; }
       var pp = pc.provider === 'portone';
       return Promise.all([
         fetch('/api/pay?a=v2order', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(k === 'tarot' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex && ex.q || '', tc:ex && ex.tc } : k === 'one' ? { key:k, plan:plan, vault:ls('v2_vault') || '', q:ex ? ex.q : askOf(FL.one, fAns('one')), cat:ex ? ex.cat : fAns('one').cat || 0 } : { key:k, plan:plan, vault:ls('v2_vault') || '', who:ex && ex.who || '', pid:PER[k] ? pidFor(k) : '' }) }).then(function(r){ return r.json(); }),
-        pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
+        own ? null : pp ? loadScript('https://cdn.portone.io/v2/browser-sdk.js', function(){ return !!window.PortOne; }) : loadScript('https://js.tosspayments.com/v2/standard', function(){ return !!window.TossPayments; })
       ]).then(function(a){
         var o = a[0];
         if (o && o.err === 'tc'){ reset(); close(); toast('카드를 다시 뽑아 주세요'); return; }
         if (o && o.err === 'q'){ reset(); close(); toast(ex ? '꿈 내용을 조금 더 또렷하게 적어 주세요' : '고민 글을 다시 적어 주세요'); if (!ex) go('#/r/one?s=3'); return; }
         if (o && o.err === 'owned'){ if (o.vault) ls('v2_vault', o.vault); return vaultSync().then(function(){ reset(); close(); go(k === 'tj' ? '#/tj?full=1' : k === 'salp' ? '#/sal' : k === 'dayp' ? '#/day' : '#/rep/' + k); }); }
         if (!o || !o.ok) throw o;
-        ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now() });
+        ls('v2_vault', o.vault); ls('v2_pend', { oid:o.orderId, k:k, it:k === 'chat' && ex ? 'chat.' + ex.who : k, back:ex && ex.back || location.hash, t:Date.now(), own:o.owner ? 1 : 0 });
+        if (o.owner){ location.href = '/?v2paid=' + encodeURIComponent(o.orderId); return; }   /* 결제가 끝난 것과 같은 길로 연다 */
         if (pp) return window.PortOne.requestPayment({ storeId:pc.storeId, channelKey:pc.channelKey, paymentId:o.orderId, orderName:o.orderName, totalAmount:o.amount, currency:'CURRENCY_KRW', payMethod:'CARD', redirectUrl:location.origin + '/pay/success' })
           .then(function(r){ if (r && r.code){ reset(); if (!/CANCEL/i.test(r.code + (r.message || ''))) toast('결제가 완료되지 않았어요. 다시 시도해 주세요'); return; } location.href = '/pay/success?paymentId=' + encodeURIComponent(o.orderId); });
         return window.TossPayments(pc.clientKey).payment({ customerKey:o.customerKey }).requestPayment({ method:'CARD', amount:{ currency:'KRW', value:o.amount }, orderId:o.orderId, orderName:o.orderName,
@@ -2248,6 +2249,7 @@
     if (ACCT && !force) return Promise.resolve(ACCT);
     return fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){ ACCT = { login:(j && j.cfg && j.cfg.login) || {}, user:(j && j.user) || null }; return ACCT; }).catch(function(){ ACCT = { login:{}, user:null }; return ACCT; });
   }
+  function isOwner(){ return !!(ACCT && ACCT.user && ACCT.user.owner); }
   function acctInit(){
     var box = document.getElementById('acctbox'); if (!box) return;
     acctLoad().then(function(A){
@@ -2258,7 +2260,7 @@
         var nk = A.user.nick || '회원';
         box.innerHTML = '<div class="mhcard in"><span class="mhav p-' + esc(A.user.provider || '') + '" aria-hidden="true">' + esc(nk.charAt(0)) + '<i>' + (PIC[A.user.provider] || '') + '</i></span>' +
           '<span class="mht"><small class="mhst"><i class="dot" aria-hidden="true"></i>' + (PROV_KO[A.user.provider] || '') + ' 로그인 중</small><b>' + esc(nk) + ' 님</b><small>결제한 풀이가 계정에 저장돼요. 다른 기기에서도 로그인만 하면 그대로 이어져요.</small></span></div>' +
-          '<div class="mhact"><span class="mhok"><i aria-hidden="true">✓</i>계정 저장</span><span class="mhok"><i aria-hidden="true">✓</i>기기 바꿔도 이어 보기</span><button type="button" class="mhout" data-act="logout">로그아웃</button></div>';
+          '<div class="mhact">' + (A.user.owner ? '<a class="mhok own" href="#/owner"><i aria-hidden="true">★</i>운영자 모드</a>' : '') + '<span class="mhok"><i aria-hidden="true">✓</i>계정 저장</span><span class="mhok"><i aria-hidden="true">✓</i>기기 바꿔도 이어 보기</span><button type="button" class="mhout" data-act="logout">로그아웃</button></div>';
         box.querySelector('[data-act=logout]').onclick = function(){
           fetch('/api/auth?a=logout', { method:'POST', credentials:'same-origin' }).then(function(){ ACCT = null; toast('로그아웃했어요'); route(); });
         };
@@ -2285,6 +2287,41 @@
         if (!ls('v2_lpid') && getMe() && (j.orders || []).some(function(x){ return !x.p && (x.items || []).some(function(i){ return PER[i]; }); })) ls('v2_lpid', pidOf(getMe())); }
       return j;
     }).catch(function(){ return null; });
+  }
+  /* ===== 2026-12-20 운영자 모드 (#/owner, 메뉴에 없는 숨은 화면) =====
+     로그인한 계정에서 OWNER_KEY 를 한 번 넣으면 그 계정+이 기기에 서명 쿠키(1년). 이후 결제 버튼이 0원 주문으로 바로 열린다(서버 api/pay.js v2order 가 쿠키를 다시 확인).
+     열쇠는 주소에 넣지 않고 입력칸 → POST 본문으로만 보낸다(방문 기록·공유 링크에 남지 않게) */
+  V.owner = function(){
+    return '<div class="scr ownpg">' + back('운영자 모드', '#/my') + '<section class="sec"><div id="ownbox"><div class="soonbox">확인하는 중이에요…</div></div></section></div>';
+  };
+  V.owner.bind = function(){
+    acctLoad(true).then(function(A){
+      var box = document.getElementById('ownbox'); if (!box) return;
+      if (!A.user){ box.innerHTML = '<div class="soonbox">운영자 모드는 로그인한 계정에서만 켤 수 있어요.<br>마이에서 카카오나 구글로 먼저 로그인해 주세요.<br><a class="btn" style="margin-top:16px" href="#/my">마이로 가기</a></div>'; return; }
+      if (A.user.owner){
+        box.innerHTML = '<div class="ownon"><b>운영자 모드가 켜져 있어요</b><p>' + esc(A.user.nick || '이 계정') + ' 계정 · 이 기기에서 모든 유료 풀이를 결제 없이 열 수 있어요. 결제 버튼을 누르면 결제창 없이 바로 열려요.</p></div>' +
+          '<button type="button" class="btn ghost" data-act="ownoff" style="margin-top:14px">운영자 모드 끄기</button>';
+        box.querySelector('[data-act=ownoff]').onclick = function(){ ownerPost('off').then(function(){ toast('운영자 모드를 껐어요'); V.owner.bind(); }); };
+        return;
+      }
+      box.innerHTML = '<form class="ownform" autocomplete="off"><label for="ownkey">운영자 열쇠</label><input id="ownkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" required>' +
+        '<p class="tiny">Cloudflare에 넣어 둔 OWNER_KEY 값을 그대로 넣어 주세요. 이 기기 · 이 계정에만 켜져요.</p><button type="submit" class="btn">운영자 모드 켜기</button></form>';
+      var f = box.querySelector('form'), inp = f.querySelector('input'), sb = f.querySelector('button');
+      f.onsubmit = function(e){
+        e.preventDefault(); var v = inp.value.trim(); if (!v) return;
+        sb.disabled = true;
+        ownerPost(v).then(function(j){
+          inp.value = ''; sb.disabled = false;
+          if (j && j.ok){ toast('운영자 모드를 켰어요'); V.owner.bind(); return; }
+          toast(j && j.err === 'slow' ? '너무 여러 번 시도했어요. 10분 뒤에 다시 해 주세요' : j && j.err === 'nokey' ? '서버에 OWNER_KEY가 아직 없어요' : j && j.err === 'login' ? '로그인이 풀렸어요. 다시 로그인해 주세요' : '열쇠가 맞지 않아요');
+        });
+      };
+      setTimeout(function(){ inp.focus(); }, 60);
+    });
+  };
+  function ownerPost(v){
+    return fetch('/api/me', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ owner:v }) })
+      .then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(j){ ACCT = null; return j; });
   }
   /* 결제한 리포트 읽기 (#/rep/<key>) */
   var REPC = {};
@@ -3735,6 +3772,7 @@
     else if (name === 'tarot') { html = V.tarot(arg, params); bind = function(){ V.tarot.bind(arg, params); }; }
     else if (name === 'sample') html = V.sample(params.k);
     else if (name === 'gallery') { html = V.gallery(); bind = V.gallery.bind; }
+    else if (name === 'owner') { html = V.owner(); bind = V.owner.bind; }
     else if (name === 'r') html = V.soon(arg);
     else { html = V.home(); bind = V.home.bind; }
     $app.classList.remove('hcon');
@@ -3772,7 +3810,7 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    var TT = ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'마이페이지', birth:'내 정보', past:'구미호 거울', tarot:'타로', star:'오늘의 별자리', draw:'오늘의 부채 뽑기', tti:'오늘의 띠별 운세', tj:'2027 토정비결', day:'중요한 날 잡기', rit:'오늘의 개운법', people:'저장한 사주', invite:'친구 초대 이벤트', gallery:'일러스트 다시 보기', sample:'풀이 샘플 미리 보기', r:'무료 풀이', rep:'내 리포트' }[name] || '사주 · 운세'); if ((name === 'r' || name === 'rep') && PROD[arg]) TT = PROD[arg].title;
+    var TT = ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'마이페이지', birth:'내 정보', past:'구미호 거울', tarot:'타로', star:'오늘의 별자리', draw:'오늘의 부채 뽑기', tti:'오늘의 띠별 운세', tj:'2027 토정비결', day:'중요한 날 잡기', rit:'오늘의 개운법', people:'저장한 사주', invite:'친구 초대 이벤트', gallery:'일러스트 다시 보기', owner:'운영자 모드', sample:'풀이 샘플 미리 보기', r:'무료 풀이', rep:'내 리포트' }[name] || '사주 · 운세'); if ((name === 'r' || name === 'rep') && PROD[arg]) TT = PROD[arg].title;
     document.title = name === '' ? '우니조아 — 운명을 읽고, 매일의 행운을 만나다' : TT + ' | 우니조아';   /* 7번: 화면마다 제목 · 설명을 바꿔 공유 미리보기 · JS 실행 크롤러에 맞춘다 */
     var md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', name === '' ? '내 사주로 2027년 돈 · 인연 · 건강, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.' : TT + ' — 우니조아에서 생년월일로 무료 풀이부터 봐요.');
     MO.after();
@@ -3941,6 +3979,7 @@
     if (f){ setTimeout(function(){ toast('결제가 취소됐거나 완료되지 않았어요'); }, 400); return; }
     vaultSync().then(function(j){
       try { localStorage.removeItem('v2_pend'); } catch(e){}
+      if (P && P.own) setTimeout(function(){ toast('운영자 모드 · 결제 없이 열었어요'); }, 1400);
       if (j && j.ok && P && P.k === 'chat' && j.items.indexOf(P.it) > -1){ track('purchase', { item:P.it, order:m[1] }); go(P.back || '#/chat/0'); setTimeout(function(){ toast('이용권이 시작됐어요. 지금부터 마음껏 물어보세요'); }, 500); }
       else if (j && j.ok && P && P.k === 'tj' && j.items.indexOf('tj') > -1){ track('purchase', { item:'tj', order:m[1] }); go('#/tj?full=1'); }
       else if (j && j.ok && P && P.k === 'tarot' && j.items.indexOf('tarot') > -1){ track('purchase', { item:'tarot', order:m[1] }); go('#/tarot/rep?o=' + m[1] + '&new=1'); }

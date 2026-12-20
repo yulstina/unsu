@@ -3657,3 +3657,11 @@ html[data-perf=lite] .alive img.wind{display:none}
 .dflow .dwn li i{font-style:normal;font-size:13.5px;color:var(--sub)}
 .dflow .dwn li b{font-family:var(--serif);font-size:21px;line-height:1.1;color:var(--head)}
 .dflow .dwn p{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--sub)}
+/* 2026-12-20 운영자 모드(#/owner) */
+.ownform{display:flex;flex-direction:column;gap:10px;padding:18px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.ownform label{font-weight:700;color:var(--head)}
+.ownform input{font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx)}
+.ownon{padding:18px 16px;border-radius:18px;border:1px solid rgba(var(--gold-rgb),.45);background:rgba(var(--gold-rgb),.08)}
+.ownon b{display:block;font-family:var(--serif);font-size:18px;color:var(--head);margin-bottom:6px}
+.ownon p{margin:0;color:var(--tx2);line-height:1.6}
+.mhok.own{text-decoration:none}

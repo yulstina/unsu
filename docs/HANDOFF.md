@@ -358,7 +358,7 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 | 로그인 | `KAKAO_REST_KEY` `KAKAO_CLIENT_SECRET` `KAKAO_ADMIN_KEY` `KAKAO_JS_KEY` `GOOGLE_CLIENT_ID` `GOOGLE_CLIENT_SECRET` `NAVER_CLIENT_ID` `NAVER_CLIENT_SECRET` `RESEND_API_KEY` `MAIL_FROM` `EMAIL_LOGIN` |
 | 결제 | `TOSS_CLIENT_KEY` `TOSS_SECRET_KEY` `PAY_LIVE` `PAY_OFF` `PAY_PROVIDER` `PORTONE_STORE_ID` `PORTONE_CHANNEL_KEY` `PORTONE_API_SECRET` `PORTONE_KAKAOPAY_CHANNEL_KEY` `PORTONE_TEST` |
 | AI | `ANTHROPIC_API_KEY` `AI_MODEL` |
-| 운영 | `OWNER_KEY` |
+| 운영 | `OWNER_KEY` (운영자 모드: 로그인 후 `woonijoa.com/#/owner` 에서 열쇠 입력 → 결제 버튼이 0원 주문(method=owner)으로 바로 열림. 예전 `/?owner=` 는 열쇠를 지우고 `#/owner` 로 보냄) |
 | 판매 스위치(예전 앱) | `WON_SALE` `PKG_SALE` `PASS_SALE` `COIN_SALE` `AD_COIN_ON` `LAUNCH_PRICE` `COUPON_OFF` `EVENT_FROM` `EVENT_TO` `LUCKY_NUMS` |
 | 빌드 때만 | `GA4_ID`(기본값 build.js에 있음) `KAKAO_CHANNEL_URL`(없으면 홈 채널 줄 숨김) |
 
