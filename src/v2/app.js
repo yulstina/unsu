@@ -346,7 +346,7 @@
     ['#/star', 'v2-star-ld', '별자리', '50% 12%'],
     ['#/tj', 'v2-2027', '2027 토정비결', '50% 62%', 1],
     ['#/rit', 'v2-face-unijoa', '오늘 개운법', '50% 40%'],
-    ['#/past', 'ic-past', '전생 체험', '50% 50%']
+    ['#/past', 'ic-mirror', '구미호 거울', '50% 50%']   /* 2026-12-20 소율: 전생 체험 → '구미호 거울'(야화가 비춰 줌) */
   ];
   function freeGrid(){
     return '<nav class="h4free" aria-label="매일 무료">' + FREEG.map(function(q){
@@ -484,11 +484,11 @@
   }
   V.past = function(s){
     var me = getMe(), r = calc(me); if (!r) return V.soon('past');
-    var head = back('천계신녀의 거울 · 전생 체험', '#/') + pastBG();
+    var head = back('구미호 거울 · 전생', '#/') + pastBG();
     if (+s !== 1){
       var zod = '子丑寅卯辰巳午未申酉戌亥'.split('').map(function(c, i){ return '<i style="--i:' + i + '">' + c + '</i>'; }).join('');
       return '<div class="scr past">' + dust(26, 3) + head +
-        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>천계신녀가 거울에 비춰 드릴게요.</p>' +
+        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>후후… 야화가 거울에 비춰 드릴게요.</p>' +
         '<button type="button" class="mirror" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="rim"></span><span class="zod" aria-hidden="true">' + zod + '</span><span class="glass"><span class="swirl"></span></span>' +
         '<span class="face" aria-hidden="true"><b>前生</b>꾹 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" transform="rotate(-90 50 50)" pathLength="100"/></svg></button>' +
         '<p class="hint">거울을 잠깐 꾹 눌러 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
@@ -1160,11 +1160,24 @@
         '<p class="gl b"><small>흉몽으로 비치면</small>' + gb[1] + '</p>' +
         '<p class="mood">' + mood + '</p>' +
         /* 12-15 소율 '번호를 만들어 행운 숫자로 보여 주는 건 전부 무료로': 꿈 대화는 두 번째부터 이용권이 드니 숫자를 여기 두지 않고, 늘 무료인 행운 숫자 화면으로 잇는다 */
-        (NUMS_ON ? '<a class="dnum2 dnl" href="#/lucky"><small>숫자가 궁금하다면</small>오늘의 행운 숫자는 언제나 무료로 볼 수 있어요' + ARR + '</a>' : '') +
+        /* 2026-12-20 소율 8-2: 꿈 풀이엔 오늘의 행운 숫자가 아니라 '꿈속 단어에 숨은 숫자'(최대 5개, 단어와 짝, 1~99). 12-15 규칙대로 무료 대화(t.free)에서만 — 이용권 대화엔 숫자 없이 행운 숫자 화면으로 */
+        (NUMS_ON ? (t.free && dreamNums(D).length ? '<div class="dwn"><small>꿈속 단어에 숨은 숫자</small><ul>' + dreamNums(D).map(function(x){ return '<li><i>' + esc(x.w) + '</i><b>' + x.n + '</b></li>'; }).join('') + '</ul><p>낱말의 기운(오행)으로 읽은 꿈의 표시예요. 재미로 간직해 두세요.</p></div>'
+          : '<a class="dnum2 dnl" href="#/lucky"><small>숫자가 궁금하다면</small>오늘의 행운 숫자는 언제나 무료로 볼 수 있어요' + ARR + '</a>') : '') +
         '<p class="rx">' + esc(RXC(D)) + '</p></div>' +
       '<div class="dlock"><ol>' + DLOCK.map(function(x, i){ return '<li><span class="n">' + (i + 1) + '</span><b>' + x + '</b><span class="blurl" aria-hidden="true"><i></i><i></i></span></li>'; }).join('') + '</ol>' +
         '<div class="tempt"><span class="fav sm">' + img('v2-face-yahwa', '') + '</span><p>꼬리 아홉 중 여덟은 아직 감춰 뒀어요. 이 꿈이 <b>언제 현실에 닿는지</b>, 그 전에 무얼 해 두면 좋은지는… 거울을 조금 더 기울여야 보여요. 들여다볼래요?</p></div>' +
         '<button type="button" class="btn dpay" data-dpay="' + esc(q.slice(0, 74)) + '">거울 더 기울여 보기 · ' + wonS(V2P.one) + '</button><p class="tiny">4장 · 보관 코드로 언제든 다시 보기</p></div></section>';
+  }
+  /* 꿈속 단어 → 숫자: 단어가 속한 꿈 갈래의 오행 수(水1·6 火2·7 木3·8 金4·9 土5·10)를 십의 자리로, 단어 글자에서 일의 자리를. 같은 단어면 늘 같은 숫자 */
+  var DW_EL = { m:[4, 9], g:[3, 8], t:[1, 6], l:[2, 7], c:[5, 0], w:[1, 6], x:[5, 0] };
+  function dreamNums(D){
+    var out = [], seen = {};
+    (D && D.symbols || []).forEach(function(sy){ var w = String(sy.word || sy.label || '').replace(/^(맑은|큰|작은|하얀|검은|붉은)\s+/, ''); if (out.length >= 5 || !w || seen[w] || /[았었웠했였렸졌]$|[다고서며면]$/.test(w)) return;   /* 움직임 말(주웠·잡았)은 빼고 사물 낱말만 */ seen[w] = 1;
+      var h = 2166136261; Array.from(w).forEach(function(ch){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; });
+      var el = DW_EL[sy.cat] || DW_EL.x, n = el[h % 2] * 10 + (h >>> 5) % 10; if (n < 1) n = 10;
+      while (out.some(function(x){ return x.n === n; })) n = n % 99 + 1;
+      out.push({ w:w, n:n }); });
+    return out;
   }
   /* 경고 상자 대신 흐르는 귀띔 한 줄(주의 + 조언) */
   function RXC(D){ var m = { m:'돈이 오가는 자리에선 숫자를 두 번 세어 봐요. 마음이 들뜨는 결정은 하룻밤 재워 두고요.', g:'좋은 소식은 조금 늦게 자랑할수록 오래가요. 맡은 일은 끝맺음까지 손에 쥐고 있어요.', t:'서두르지 말고 키워 온 걸 차분히 매듭지어요. 몸을 무리하게 쓰는 일정은 살짝 비켜 가고요.', l:'반가운 사람일수록 약속 시간을 지키고, 말은 한 번 더 골라서 건네요.', c:'바뀌는 물살에 휩쓸리지 말고, 새로 시작하는 건 하나만 골라요.', w:'급한 약속과 큰 결정은 며칠 미뤄 둬요. 물가, 계단, 운전대 앞에선 평소보다 한 박자 천천히요.', x:'푹 자고 따뜻한 걸 챙겨 먹어요. 몸이 편해야 꿈도 맑아지거든요.' };
@@ -1192,8 +1205,8 @@
       setTimeout(function(){
         var b2 = box(); if (!b2){ t.shown = t.a.length; return; }
         var d = b2.querySelector('.bub.dots'); if (!d) return;
-        var txt = Array.from(t.a[t.shown]), L = txt.length, i = 0, t0 = 0, TAIL = 5;
-        var dur = Math.max(900, Math.min(4200, L * 30));   /* 문단 하나 0.9~4.2초 */
+        var txt = Array.from(t.a[t.shown]), L = txt.length, i = 0, t0 = 0, TAIL = 2;
+        var dur = Math.max(1400, Math.min(9000, L * 55));   /* 2026-12-20 소율 8-1: 너무 빨라 커서가 글자와 멀어 보임 → 한 글자 55ms(문단 1.4~9초), 흐린 꼬리 2글자로 커서가 마지막 글자에 붙게 */
         d.classList.remove('dots'); d.classList.add('tw'); d.textContent = '';
         var done = document.createTextNode(''), tail = document.createElement('span'); tail.className = 'twt'; d.appendChild(done); d.appendChild(tail);
         function frame(ts){
@@ -1241,7 +1254,7 @@
       /* 12-13 소율: 무료를 다 쓰면 입력을 막고 이용권 결제창(아래에서 올라옴)을 띄운다. 적던 글은 그대로 둔다 */
       if (!chatLeft(i)){ track('view_paywall', { item:'chat_pass', who:c.id }); passSheet(i); return; }
       document.getElementById('cq').value = '';
-      var me = getMe(), t = { who:i, q:q, wait:true }; arr.push(t);
+      var me = getMe(), t = { who:i, q:q, wait:true, free:!passOn(c.id) }; arr.push(t);
       route(); scrollLog();
       if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
       var hist = arr.filter(function(x){ return x !== t && !x.wait && x.a; }).slice(-2).map(function(x){ return { q:x.q, a:x.a.join('\n\n') }; });
@@ -3742,7 +3755,7 @@
     if (tv) track(tv, arg ? { item:arg } : {});
     dealTick();
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, 0);
-    var TT = ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'마이페이지', birth:'내 정보', past:'전생 체험', tarot:'타로', star:'오늘의 별자리', draw:'오늘의 부채 뽑기', tti:'오늘의 띠별 운세', tj:'2027 토정비결', day:'중요한 날 잡기', rit:'오늘의 개운법', people:'저장한 사주', invite:'친구 초대 이벤트', gallery:'일러스트 다시 보기', sample:'풀이 샘플 미리 보기', r:'무료 풀이', rep:'내 리포트' }[name] || '사주 · 운세'); if ((name === 'r' || name === 'rep') && PROD[arg]) TT = PROD[arg].title;
+    var TT = ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'마이페이지', birth:'내 정보', past:'구미호 거울', tarot:'타로', star:'오늘의 별자리', draw:'오늘의 부채 뽑기', tti:'오늘의 띠별 운세', tj:'2027 토정비결', day:'중요한 날 잡기', rit:'오늘의 개운법', people:'저장한 사주', invite:'친구 초대 이벤트', gallery:'일러스트 다시 보기', sample:'풀이 샘플 미리 보기', r:'무료 풀이', rep:'내 리포트' }[name] || '사주 · 운세'); if ((name === 'r' || name === 'rep') && PROD[arg]) TT = PROD[arg].title;
     document.title = name === '' ? '우니조아 — 운명을 읽고, 매일의 행운을 만나다' : TT + ' | 우니조아';   /* 7번: 화면마다 제목 · 설명을 바꿔 공유 미리보기 · JS 실행 크롤러에 맞춘다 */
     var md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', name === '' ? '내 사주로 2027년 돈 · 인연 · 건강, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.' : TT + ' — 우니조아에서 생년월일로 무료 풀이부터 봐요.');
     MO.after();

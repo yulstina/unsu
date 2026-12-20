@@ -68,7 +68,7 @@ const FAV = ver(fs.readFileSync(path.join(OUT, 'icons', 'favicon-32.png'))), ICV
 <meta property="og:image" content="${OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="밤하늘 구름 위에서 빛나는 편지와 복주머니를 만난 우니와 조아">
+<meta property="og:image:alt" content="2027년, 나에게 먼저 오는 건 돈일까 사람일까 — 봉인된 편지를 든 우니와 복주머니를 든 조아">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="우니조아 — 매일 열어보는 나만의 행운 부적">
 <meta name="twitter:description" content="만세력 사주 풀이 · 오늘의 운세 · 궁합 · 꿈해몽 · 행운 부적">
@@ -169,7 +169,7 @@ ${d.html()}
 <meta property="og:type" content="website"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 운명을 읽고, 매일의 행운을 만나다">
 <meta property="og:description" content="나를 이해하는 사주부터 오늘의 행운까지. 돈 · 인연 · 2027년을 근거와 함께 읽어 드려요. 매일 바뀌는 행운 숫자는 무료.">
-<meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="밤하늘 구름 위에서 빛나는 편지와 복주머니를 만난 우니와 조아">
+<meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="2027년, 나에게 먼저 오는 건 돈일까 사람일까 — 봉인된 편지를 든 우니와 복주머니를 든 조아">
 <meta name="twitter:card" content="summary_large_image">
 ${SEO.homeHead()}
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=${ICV}">
@@ -186,7 +186,7 @@ ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}">
 <main id="app" aria-live="polite">${SEO.homeStatic()}</main>
 <nav id="tab" aria-label="주요 메뉴">${tab}</nav>
 <aside class="side l" aria-label="우니조아 소개"><span class="moon" aria-hidden="true"></span><span class="brand">우니조아</span><p class="tag">여섯 수호자가 당신의 여덟 글자를 읽어요.<br>풀이까지는 언제나 무료예요.</p><div class="crew" aria-hidden="true"><img src="/img/v2-reader.webp?v=1213e" alt=""><img src="/img/v2-dory.webp?v=1213e" alt=""><img src="/img/v2-neuru.webp?v=1213e" alt=""><img src="/img/v2-yahwa.webp?v=1213e" alt=""></div><p class="names">천계신녀 · 적사도령 · 느루 · 야화 · 우니 · 조아</p></aside>
-<aside class="side r" aria-label="휴대폰으로 보기"><span class="moon" aria-hidden="true"></span><div class="qr"><span class="code" role="img" aria-label="woonijoa.com 으로 가는 QR 코드">${QR}</span><b>휴대폰으로 이어 보기</b><small>카메라로 비추면 바로 열려요.<br>홈 화면에 추가하면 앱처럼 써요.</small></div><div class="r2"><a href="#/past"><img src="/img/v2-reader.webp?v=1213e" alt=""><span>전생 체험<small>천 년 전, 나는 누구였을까</small></span></a><a href="#/r/love?s=1"><img src="/img/v2-face-dory.webp?v=1213e" alt=""><span>적사도령 따라가기<small>내 인연은 언제, 어떤 사람일까</small></span></a><a href="#/lucky"><img src="/img/v2-face-joa.webp?v=1213e" alt=""><span>조아의 복주머니<small>오늘의 행운 숫자 세 개</small></span></a></div></aside>
+<aside class="side r" aria-label="휴대폰으로 보기"><span class="moon" aria-hidden="true"></span><div class="qr"><span class="code" role="img" aria-label="woonijoa.com 으로 가는 QR 코드">${QR}</span><b>휴대폰으로 이어 보기</b><small>카메라로 비추면 바로 열려요.<br>홈 화면에 추가하면 앱처럼 써요.</small></div><div class="r2"><a href="#/past"><img src="/img/ic-mirror.webp?v=1213e" alt=""><span>구미호 거울<small>천 년 전, 나는 누구였을까</small></span></a><a href="#/r/love?s=1"><img src="/img/v2-face-dory.webp?v=1213e" alt=""><span>적사도령 따라가기<small>내 인연은 언제, 어떤 사람일까</small></span></a><a href="#/lucky"><img src="/img/v2-face-joa.webp?v=1213e" alt=""><span>조아의 복주머니<small>오늘의 행운 숫자 세 개</small></span></a></div></aside>
 <script src="/js/lunar.js?v=${ver(lunar)}"></script>
 <script src="/js/core.js?v=${ver(core)}"></script>
 <script src="/v2/v2.js?v=${ver(v2js)}"></script>
