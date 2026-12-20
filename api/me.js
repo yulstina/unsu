@@ -33,6 +33,9 @@ function cfg(){
   };
 }
 
+const tries = new Map();
+function ownerLimited(ip){ const now = Date.now(), a = (tries.get(ip) || []).filter(t => now - t < 6e5); a.push(now); tries.set(ip, a); if (tries.size > 5000) tries.clear(); return a.length > 5; }
+
 module.exports = async (req, res) => {
   const c = cfg();
   const uid = S.sessionUid(req);
@@ -48,7 +51,7 @@ module.exports = async (req, res) => {
       if (!u){ S.clearSession(req, res); return S.send(res, 200, { cfg: c, user: null }); }
       const [led, ord, pu] = await Promise.all([
         S.db('coin_ledger?user_id=eq.' + uid + '&select=delta,delta_paid,kind,why,created_at&order=created_at.desc&limit=50'),
-        S.db('orders?user_id=eq.' + uid + '&status=neq.ready&select=order_id,pack,coins,bonus,amount,status,method,receipt_url,approved_at,refunded_at,created_at&order=created_at.desc&limit=50'),
+        S.db('orders?user_id=eq.' + uid + '&status=neq.ready&or=(method.is.null,method.neq.owner)&select=order_id,pack,coins,bonus,amount,status,method,receipt_url,approved_at,refunded_at,created_at&order=created_at.desc&limit=50'),
         passUntil(uid)
       ]);
       return S.send(res, 200, { cfg: c, user: {
@@ -70,6 +73,17 @@ module.exports = async (req, res) => {
       if (JSON.stringify(snap).length > 300000) return S.send(res, 413, { ok: false, err: 'big' });
       await S.db('users?id=eq.' + uid, { method: 'PATCH', body: { snapshot: snap, snapshot_at: new Date().toISOString() }, prefer: 'return=minimal' });
       return S.send(res, 200, { ok: true, at: Date.now() });
+    }
+    /* 2026-12-20 운영자 모드(새 우니조아 #/owner): 열쇠는 주소가 아니라 본문으로만 받는다. 로그인한 계정 + 이 기기에 서명 쿠키.
+       { owner: '열쇠' } 켜기 · { owner: 'off' } 끄기. 열쇠 맞히기를 막으려고 IP당 10분 5번 */
+    if (req.method === 'POST' && b.owner != null){
+      if (b.owner === 'off'){ S.clearOwner(req, res); return S.send(res, 200, { ok: true, owner: false }); }
+      if (!process.env.OWNER_KEY) return S.send(res, 503, { ok: false, err: 'nokey' });
+      const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0];
+      if (ownerLimited(ip)) return S.send(res, 429, { ok: false, err: 'slow' });
+      if (!S.ownerKeyOk(String(b.owner))) return S.send(res, 403, { ok: false, err: 'key' });
+      S.setOwner(req, res, uid);
+      return S.send(res, 200, { ok: true, owner: true });
     }
     if (req.method === 'POST'){
       const cs = b.consent && typeof b.consent === 'object' ? b.consent : null;

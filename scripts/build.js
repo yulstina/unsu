@@ -174,7 +174,7 @@ ${d.html()}
 ${SEO.homeHead()}
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=${ICV}">
 <meta name="theme-color" content="#110B18">
-<script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay= · /?owner=)는 /old/ 로 넘긴다 */if(/[?&](login|pay|owner)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
+<script>/* 예전 앱의 로그인·결제 복귀(/?login= · /?pay=)는 /old/ 로 넘긴다. /?owner= 는 열쇠를 주소에서 지우고 새 우니조아 운영자 화면(#/owner)으로 */if(/[?&]owner=/.test(location.search))location.replace('/#/owner');else if(/[?&](login|pay)=/.test(location.search))location.replace('/old/'+location.search+location.hash)</script>
 <link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"><link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2">
