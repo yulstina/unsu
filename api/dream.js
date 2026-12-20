@@ -77,19 +77,21 @@ const SYSTEM = `당신은 운세 앱 우니조아의 '재미로 보는 꿈 해�
 
 /* 숫자·복권·투자 표현이나 마크다운이 섞인 칸은 사전 풀이로 바꾼다 */
 function ok(v) { return typeof v === 'string' && v.trim() && !AI.validate(v.length < 40 ? v + ' '.repeat(40) : v, null).length; }
+/* 2026-12-20: 글자 수로 자르다 문장 중간에서 끊기지 않게 — 마지막 완성 문장까지 */
+const CUT = require('./_lib/saju-ai').cutToSentence;
 function sanitize(ai, local, text) {
   const symbols = (Array.isArray(ai.symbols) ? ai.symbols : [])
     .filter(s => s && typeof s.word === 'string' && s.word.trim() && text.includes(s.word.trim()))
     .slice(0, 6)
-    .map(s => ({ word: s.word.trim().slice(0, 20), meaning: String(s.meaning || '').slice(0, 200) }))
+    .map(s => ({ word: s.word.trim().slice(0, 20), meaning: CUT(String(s.meaning || '').slice(0, 400)) }))
     .filter(s => s.meaning && ok(s.meaning));
   const cat = DREAM.CAT[ai.cat] ? ai.cat : local.cat;
   return {
     cat, catName: DREAM.CAT[cat].name,
     title: String(ok(ai.title) ? ai.title : local.title).slice(0, 40),
-    summary: String(ok(ai.summary) ? ai.summary : local.summary).slice(0, 800),
+    summary: CUT(String(ok(ai.summary) ? ai.summary : local.summary).slice(0, 2000)),
     symbols: symbols.length ? symbols : local.symbols,
-    caution: String(ok(ai.caution) ? ai.caution : local.caution).slice(0, 120),
+    caution: CUT(String(ok(ai.caution) ? ai.caution : local.caution).slice(0, 300)),
     source: 'ai'
   };
 }

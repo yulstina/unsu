@@ -210,7 +210,8 @@ module.exports = async (req, res) => {
     const out = await AI.generateChecked(systemFor(P, dream), user, f, dream ? 2000 : 1500);
     if (out && out.refused) return res.status(200).json({ answer: asP('그 이야기는 우니가 답하기 어려워요.\n\n다른 고민이 있다면 편하게 물어봐 주세요.'), topic, source: 'ai' });
     if (!out || !out.text) return res.status(200).json(local);
-    return res.status(200).json({ answer: dropMeta(out.text).slice(0, dream ? 1500 : 1000), topic, source: 'ai' });
+    /* 2026-12-20 소율: 글자 수로 자르면 문장 중간에서 끊긴다 → 자르지 않고, 혹시 끝이 덜 끝났으면 마지막 완성 문장까지만 */
+    return res.status(200).json({ answer: AI.cutToSentence(dropMeta(out.text).slice(0, dream ? 4000 : 3000)), topic, source: 'ai' });
   } catch (e) {
     console.error('chat api', e && e.status, e && e.message);
     return res.status(200).json(local);

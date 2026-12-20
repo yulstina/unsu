@@ -81,6 +81,10 @@ function hash(x){ return S.sha(JSON.stringify(x)).slice(0, 24); }
 const hits = new Map();
 function limited(ip){ const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 36e5); a.push(now); hits.set(ip, a); if (hits.size > 5000) hits.clear(); return a.length > 30; }
 
+/* 2026-12-20: 장마다 마지막 문단이 문장 중간에서 끝나면 완성된 문장까지만(빈 장이 되진 않게) */
+function fixCh(paras){ if (!Array.isArray(paras) || !paras.length) return paras; const out = paras.slice(), i = out.length - 1; out[i] = AI.cutToSentence(out[i]); if (out.length > 1 && !AI.endsWell(out[i])) out.pop(); return out.filter(Boolean); }
+/* 예전에 잘린 채 저장된 본문 찾기: 어느 장이든 마지막 문단이 문장으로 끝나지 않음 */
+function cutAny(ch){ return Array.isArray(ch) && ch.some(p => Array.isArray(p) && p.length && !AI.endsWell(p[p.length - 1])); }
 module.exports = async (req, res) => {
   try {
     if (req.method !== 'POST' || !S.sameOrigin(req)) return S.send(res, 405, { ok: false });
@@ -100,12 +104,12 @@ module.exports = async (req, res) => {
       const t = o.raw && o.raw.tarot;
       if (!t || !Array.isArray(t.c) || t.c.length !== 3) return S.send(res, 400, { ok: false, err: 'tc' });
       const tout = { c: t.c, b: t.b, a: t.a, t: t.t };
-      if (o.raw.rep && o.raw.rep.tarot) return S.send(res, 200, { ok: true, toc: TOC.tarot, ch: o.raw.rep.tarot, tarot: tout, cached: true });
+      if (o.raw.rep && o.raw.rep.tarot && !(cutAny(o.raw.rep.tarot) && AI.ready())) return S.send(res, 200, { ok: true, toc: TOC.tarot, ch: o.raw.rep.tarot, tarot: tout, cached: true });
       if (!AI.ready()) return S.send(res, 503, { ok: false, err: 'ai_off' });
-      const x = await AI.generateChecked(T_SYSTEM, tarotUser(t, String(o.raw.q || '').slice(0, 80)) + '목차 5장을 순서대로 모두 써 주세요.', null, 5 * 1100 + 300, { timeout: 75e3 });
+      const x = await AI.generateChecked(T_SYSTEM, tarotUser(t, String(o.raw.q || '').slice(0, 80)) + '목차 5장을 순서대로 모두 써 주세요.', null, 5 * 1800 + 600, { timeout: 75e3 });
       if (!x || !x.text) return S.send(res, 502, { ok: false, err: 'ai' });
       const segs = x.text.split(/^\s*=+\s*(\d+)\s*=+\s*$/m), ch = [];
-      for (let i = 1; i < segs.length; i += 2){ const no = +segs[i] - 1, body = (segs[i + 1] || '').trim(); if (body && no >= 0 && no < 5 && !ch[no]) ch[no] = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean); }
+      for (let i = 1; i < segs.length; i += 2){ const no = +segs[i] - 1, body = (segs[i + 1] || '').trim(); if (body && no >= 0 && no < 5 && !ch[no]) ch[no] = fixCh(body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)); }
       if (ch.filter(Boolean).length < 4) return S.send(res, 502, { ok: false, err: 'ai_format' });
       for (let i = 0; i < 5; i++) if (!ch[i]) ch[i] = [];
       await S.db('orders?order_id=eq.' + o.order_id, { method: 'PATCH', prefer: 'return=minimal', body: { raw: Object.assign({}, o.raw, { rep: Object.assign({}, o.raw.rep || {}, { tarot: ch }) }) } });
@@ -118,7 +122,7 @@ module.exports = async (req, res) => {
     if (key === 'duo'){ pf = AI.facts(b.partner, String(b.pname || '그 사람').slice(0, 12)); if (!pf) return S.send(res, 400, { ok: false, err: 'partner' }); }
     const h = key + ':' + hash([AI.readBirth(b.birth), pf ? AI.readBirth(b.partner) : null]);
     const saved = o.raw && o.raw.rep && o.raw.rep[h];
-    if (saved) return S.send(res, 200, { ok: true, toc: TOC[key], ch: saved, cached: true });
+    if (saved && !(cutAny(saved) && AI.ready())) return S.send(res, 200, { ok: true, toc: TOC[key], ch: saved, cached: true });   /* 잘린 채 저장된 예전 본문은 다시 써서 바꿔 둔다 */
 
     if (!AI.ready()) return S.send(res, 503, { ok: false, err: 'ai_off' });
     const who = String(b.name || '').slice(0, 12);
@@ -133,7 +137,7 @@ module.exports = async (req, res) => {
     for (let a = 0; a < n; a += size) parts.push([a, Math.min(n, a + size)]);
     const outs = await Promise.all(parts.map(([a, z]) => AI.generateChecked(SYSTEM, user.replace(/목차 \d+장을 순서대로 모두 써 주세요\.$/, '') +
       (parts.length > 1 ? `이번에는 ${a + 1}~${z}장만 써요. 장 번호는 위 목차 번호 그대로 "=== ${a + 1} ===" 처럼 써요.` : `목차 ${n}장을 순서대로 모두 써 주세요.`),
-      f, (z - a) * 1100 + 300, { timeout: 75e3 })));
+      f, (z - a) * 1800 + 600, { timeout: 75e3 })));
     if (outs.some(x => !x || !x.text)) return S.send(res, 502, { ok: false, err: 'ai' });
     const ch = [];
     outs.forEach((x, pi) => { const [a, z] = parts[pi];
@@ -141,7 +145,7 @@ module.exports = async (req, res) => {
       /* segs = [앞글, 번호, 본문, 번호, 본문 …] — 번호가 맞지 않으면 순서대로 채운다 */
       let k = a;
       for (let i = 1; i < segs.length; i += 2){ const no = +segs[i] - 1, body = (segs[i + 1] || '').trim(); if (!body) continue;
-        const at = no >= a && no < z && !ch[no] ? no : k; if (at >= z) break; ch[at] = body.split(/\n\s*\n/).map(q => q.trim()).filter(Boolean); k = at + 1; }
+        const at = no >= a && no < z && !ch[no] ? no : k; if (at >= z) break; ch[at] = fixCh(body.split(/\n\s*\n/).map(q => q.trim()).filter(Boolean)); k = at + 1; }
     });
     const got = ch.filter(Boolean).length;
     if (got < n - 1) return S.send(res, 502, { ok: false, err: 'ai_format' });
