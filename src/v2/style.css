@@ -3563,7 +3563,7 @@ body:has(> .ld:not(.out)) #paybar,body:has(> .stov:not(.out)) #paybar{visibility
 /* 7-3: 친구 초대 배너 · 화면 */
 .invban{position:relative;display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px 14px 12px 12px;border-radius:var(--r-card,16px);text-decoration:none;color:var(--tx);overflow:hidden;background:linear-gradient(120deg,rgba(247,185,201,.16),rgba(217,203,248,.12) 55%,rgba(var(--gold-rgb),.10));box-shadow:inset 0 0 0 1px rgba(247,185,201,.38)}
 .invban .ivart{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:#2B1E3B}
-.invban .ivart img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.invban .ivart img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .invban .ivt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .invban small{font-size:12px;font-weight:800;color:var(--c-joa,#F7B9C9)}
 .invban b{font-size:15px;line-height:1.35;color:var(--head);word-break:keep-all}
