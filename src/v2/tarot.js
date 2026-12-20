@@ -280,11 +280,9 @@
     function fanLayout(instant){
       var L = live(), n = L.length, span = (n - 1) * STEP, best = 99, fi = -1;
       L.forEach(function(e, k){ var a = Math.abs(-span / 2 + k * STEP + state.phi); if (a < best){ best = a; fi = k; } });
-      L.forEach(function(e, k){ var th = -span / 2 + k * STEP + state.phi, rad = th * Math.PI / 180, on = k === fi;
-        var lift = on ? 18 : 0, rr = PIV.R + lift;
+      L.forEach(function(e, k){ var th = -span / 2 + k * STEP + state.phi, rad = th * Math.PI / 180;
         if (instant) e.style.transitionDuration = '0s';
-        e.classList.toggle('foc', on);
-        T(e, Math.sin(rad) * rr, PIV.y - Math.cos(rad) * rr, th, on ? .72 : .66, on ? 60 : 20 + k);
+        T(e, Math.sin(rad) * PIV.R, PIV.y - Math.cos(rad) * PIV.R, th, .66, 20 + k);
         e.style.opacity = Math.abs(th) > 64 ? '0' : '1';
       });
       if (fi !== state.focus){ if (state.focus !== -1 && state.ph === 'fan'){ hap(4); snd('tick'); } state.focus = fi; }
@@ -310,10 +308,20 @@
       var k = state.picked.length; if (k >= N) return;
       var L = live(), idx = L.indexOf(e), ci = state.order[els.indexOf(e)];
       var card = { i:ci, rv:rnd() < .3 };
-      e.dataset.gone = 1; e.classList.remove('foc'); e.classList.add('chosen'); state.picked.push(card); e.dataset.slot = k;
+      e.dataset.gone = 1; e.classList.add('chosen'); state.picked.push(card); e.dataset.slot = k;
       e.querySelector('.tcf').innerHTML = face(ci); if (card.rv) e.classList.add('trv');
       var p = slotXY(k), r0 = e.getBoundingClientRect();
-      e.style.transitionDuration = '.6s'; T(e, p.x, p.y, 0, .45, 200 + k);
+      var start = getComputedStyle(e).transform, lift = !RM && !lite && typeof e.animate === 'function';
+      e.style.transitionDelay = '';
+      e.style.transitionDuration = lift || RM ? '0s' : '.6s';
+      T(e, p.x, p.y, 0, .45, 200 + k);
+      if (lift){
+        e.animate([
+          { transform:start, easing:'ease-out' },
+          { transform:'translateY(-32px) ' + start, offset:.25, easing:'ease-in-out' },
+          { transform:e.style.transform }
+        ], { duration:600 });
+      }
       trail(r0, e); hap([14, 30, 22]); snd('whoosh');
       var s = slotsBox.children[k]; if (s) s.classList.add('got');
       if (idx > -1 && idx < L.length / 2) state.phi += STEP / 2; else state.phi -= STEP / 2;
