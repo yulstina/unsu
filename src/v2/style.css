@@ -3463,9 +3463,9 @@ img.lz{opacity:0}
 .daily .dcard .dbtn{align-self:stretch}
 
 /* 중요한 날 잡기 · 무료 기간과 1년 상세 */
-.tkrange{display:grid;gap:4px;margin-bottom:14px;padding:12px 14px;border:1px solid rgba(var(--gold-rgb),.55);border-radius:14px;background:rgba(var(--gold-rgb),.10);color:var(--tx)}
+.tkrange{position:relative;overflow:hidden;display:grid;gap:4px;margin-bottom:14px;padding:12px 14px;border:1px solid rgba(var(--gold-rgb),.55);border-radius:14px;background:rgba(var(--gold-rgb),.10);color:var(--tx)}
 .tkrange b{color:var(--gold3);font-size:14px}
-.tkrange span{font-size:15px;font-weight:700}
+.tkrange span:not(.dsh){font-size:15px;font-weight:700}
 .tkrange small,.tkmarriage,.tkmonthly p,.tkboundary{color:var(--tx2);font-size:13px}
 .tkmarriage{margin:8px 0 0}
 .tkboundary{margin:0 0 12px;line-height:1.4}
@@ -3561,8 +3561,9 @@ body:has(> .ld:not(.out)) #paybar,body:has(> .stov:not(.out)) #paybar{visibility
 /* 6-5: 좋은 날 받기 — 금박 달력 특별 카드 */
 .h4day.prem{position:relative;overflow:hidden;align-items:stretch;gap:14px;padding:16px;min-height:0;border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#FFE6A8,#B8873A 40%,#F3CB72 70%,#8a6326) border-box;box-shadow:0 14px 30px -18px rgba(var(--gold-rgb),.6)}
 .h4day.prem:before{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 0%,rgba(var(--gold-rgb),.18),transparent 55%),radial-gradient(80% 80% at 100% 100%,rgba(217,203,248,.10),transparent 60%);pointer-events:none}
-.h4day.prem .dsh{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.16),transparent);transform:skewX(-18deg);pointer-events:none}
-@media (prefers-reduced-motion:no-preference){.h4day.prem .dsh{animation:dShine 5.5s ease-in-out 1.2s infinite}}
+.h4day.prem .dsh,.tkrange .dsh{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.16),transparent);transform:skewX(-18deg);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.h4day.prem .dsh,.tkrange .dsh{animation:dShine 5.5s ease-in-out 1.2s infinite}}
+[data-perf=lite] .tkrange .dsh{animation:none}
 @keyframes dShine{0%{left:-40%}35%,100%{left:130%}}
 .h4day.prem .dcal{position:relative;flex:none;width:84px;border-radius:12px;overflow:hidden;background:#F4EBDA;box-shadow:0 8px 18px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(184,135,58,.5)}
 .h4day.prem .dch{display:flex;align-items:baseline;justify-content:space-between;padding:5px 7px;background:linear-gradient(180deg,#C8423A,#8E211C);color:#FFF1DC}

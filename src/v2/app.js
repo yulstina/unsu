@@ -1632,7 +1632,7 @@
         '<div class="tkp" role="tablist" aria-label="무슨 일">' + Object.keys(TAEKIL.PURPOSES).map(function(k){ return '<button type="button" role="tab" data-tp="' + k + '" aria-selected="' + (k === DAYV.p) + '">' + TAEKIL.PURPOSES[k].name + '</button>'; }).join('') + '</div>' +
         (DAYV.p === 'marriage' ? '<p class="tkmarriage">지금 선택한 사주 한 사람의 기준으로 골라 드려요.</p>' : '') + '</section>' +
       '<section class="sec tkplan">' +
-        (full ? '' : '<div class="tkrange"><b>무료로 볼 수 있는 3개월</b><span>' + dayMonth(Y.months[0]) + ' ~ ' + dayMonth(Y.months[limit - 1]) + '</span><small>달마다 추천일 1개를 볼 수 있어요.</small></div>') +
+        (full ? '' : '<div class="tkrange"><span class="dsh" aria-hidden="true"></span><b>무료로 볼 수 있는 3개월</b><span>' + dayMonth(Y.months[0]) + ' ~ ' + dayMonth(Y.months[limit - 1]) + '</span><small>달마다 추천일 1개를 볼 수 있어요.</small></div>') +
         '<div class="tkm"><button type="button" data-mm="-1"' + (DAYV.m ? '' : ' disabled') + '><span aria-hidden="true">‹</span> 이전 달</button><b tabindex="-1">' + dayMonth(M) + '</b><button type="button" data-mm="1"' + (lastMonth ? ' disabled' : '') + '>다음 달 <span aria-hidden="true">›</span></button></div>' +
         (!full && lastMonth ? '<p class="tkboundary">무료로 볼 수 있는 마지막 달이에요. <button type="button" data-daybuy>1년 상세 열기</button></p>' : '') +
         '<div class="tkbest tkmonthly"><h2>' + M.m + '월 ' + P.short + ' 추천일</h2>' + (M.best ? dayRecommendation(M.best, 1) : '<p>이 달에 남은 추천일이 없어요.</p>') + '</div>' +
