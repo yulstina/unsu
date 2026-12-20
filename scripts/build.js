@@ -68,7 +68,7 @@ const FAV = ver(fs.readFileSync(path.join(OUT, 'icons', 'favicon-32.png'))), ICV
 <meta property="og:image" content="${OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="우니조아 — 보랏빛 밤하늘 구름 위의 우니와 조아, '태어난 순간의 하늘로 읽는 오늘'">
+<meta property="og:image:alt" content="밤하늘 구름 위에서 빛나는 편지와 복주머니를 만난 우니와 조아">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="우니조아 — 매일 열어보는 나만의 행운 부적">
 <meta name="twitter:description" content="만세력 사주 풀이 · 오늘의 운세 · 궁합 · 꿈해몽 · 행운 부적">
@@ -169,7 +169,7 @@ ${d.html()}
 <meta property="og:type" content="website"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 운명을 읽고, 매일의 행운을 만나다">
 <meta property="og:description" content="나를 이해하는 사주부터 오늘의 행운까지. 돈 · 인연 · 2027년을 근거와 함께 읽어 드려요. 매일 바뀌는 행운 숫자는 무료.">
-<meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="https://woonijoa.com/og.jpg?v=${ver(fs.readFileSync(path.join(OUT, 'og.jpg')))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="밤하늘 구름 위에서 빛나는 편지와 복주머니를 만난 우니와 조아">
 <meta name="twitter:card" content="summary_large_image">
 ${SEO.homeHead()}
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=${ICV}">
