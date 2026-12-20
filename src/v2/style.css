@@ -1754,7 +1754,10 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 104px + env(safe-area-inse
 .tkb b{font-size:15.5px}.tkb em{font-style:normal;color:var(--gold);font-weight:800}
 .tkm{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .tkm b{font-size:18px;color:var(--head)}
-.tkm button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:22px;cursor:pointer}.tkm button:disabled{opacity:.3}
+.tkm button{min-height:44px;padding:0 9px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.55);background:rgba(var(--gold-rgb),.12);color:var(--gold3);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tkm button[data-mm="1"]:enabled{background:var(--gold);border-color:var(--gold);color:#1a1712}
+.tkm button:disabled{opacity:.46;cursor:default}
+.tkm button span{font-size:17px;line-height:1}
 .tkcal .wk,.tkcal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .tkcal .wk span{text-align:center;font-size:12.5px;color:var(--sub);padding:4px 0}
 .tkcal .wk span:first-child{color:#E08A80}
@@ -1770,7 +1773,7 @@ body.has-paybar #app{padding-bottom:calc(var(--tab) + 104px + env(safe-area-inse
 .tklg .g{background:rgba(95,179,166,.6)}.tklg .b{background:rgba(194,70,60,.45)}
 .tkd{margin-top:14px;padding:16px;border-radius:var(--r-card,16px);background:var(--card);border:1px solid var(--line);animation:rkIn .35s both}
 .tkd.good{border-color:rgba(95,179,166,.5)}.tkd.bad{border-color:rgba(194,70,60,.45)}
-.tkd .tt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tkd .tt b{font-size:16px;color:var(--head)}.tkd .tt em{font-style:normal;font-weight:800;color:var(--gold)}
+.tkd .tkdetail-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tkd .tkdetail-head b{font-size:16px;color:var(--head)}.tkd .tkdetail-head em{font-style:normal;font-weight:800;color:var(--gold)}
 .tkd ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .tkd li{position:relative;padding-left:18px;font-size:14px;line-height:1.55;color:var(--tx)}
 .tkd .ok li:before{content:'○';position:absolute;left:0;color:#5FB3A6}.tkd .ng li:before{content:'△';position:absolute;left:0;color:#E08A80}
@@ -3459,10 +3462,24 @@ img.lz{opacity:0}
 .daily .dcard .nums{justify-content:center}
 .daily .dcard .dbtn{align-self:stretch}
 
-/* 2026-12-15 중요한 날 잡기: 무료 = 이번 달 + 베스트 1개, 모두 보기 4,900원 */
-.tklock{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid rgba(229,198,148,.45);background:rgba(229,198,148,.08);color:inherit;font:inherit;cursor:pointer}
-.tklock .t{flex:1;display:flex;flex-direction:column;gap:3px}.tklock .t b{font-size:15px}.tklock .t small{font-size:12px;opacity:.75;line-height:1.4}
-.tklock em{font-style:normal;font-weight:700;color:#E5C694;white-space:nowrap}
+/* 중요한 날 잡기 · 무료 기간과 1년 상세 */
+.tkrange{display:grid;gap:4px;margin-bottom:14px;padding:12px 14px;border:1px solid rgba(var(--gold-rgb),.55);border-radius:14px;background:rgba(var(--gold-rgb),.10);color:var(--tx)}
+.tkrange b{color:var(--gold3);font-size:14px}
+.tkrange span{font-size:15px;font-weight:700}
+.tkrange small,.tkmarriage,.tkmonthly p,.tkboundary{color:var(--tx2);font-size:13px}
+.tkmarriage{margin:8px 0 0}
+.tkboundary{margin:0 0 12px;line-height:1.4}
+.tkboundary button{min-height:36px;padding:0 4px;border:0;background:none;color:var(--gold3);font:inherit;text-decoration:underline;cursor:pointer}
+.tkmonthly{margin:14px 0}
+.tkmonthly h2{margin:0;font-size:16px;color:var(--head)}
+.tkmonthly p{margin:8px 0 0}
+.tklock{display:grid;gap:12px;width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(var(--gold-rgb),.65);background:rgba(var(--gold-rgb),.13);color:var(--tx);text-align:left;font:inherit;cursor:pointer}
+.tklock .t{display:grid;gap:4px}
+.tklock .t b{font-size:15px}
+.tklock .t small{color:var(--tx2);font-size:13px}
+.tkcta{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--gold);color:#1a1712;font-size:14px;font-weight:800}
+.tkcta strong{white-space:nowrap}
+.tkd button.lkd{min-height:44px;padding:0;border:0;background:none;color:var(--gold3);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .tkd .hr.lkd{opacity:.7;cursor:pointer}
 
 /* ===== 2026-12-17 소율: 결과 화면 오른쪽 위 '인트로 다시 보기' 아이콘 ===== */
