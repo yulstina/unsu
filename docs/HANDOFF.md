@@ -492,3 +492,6 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - **12-20 후속**: 타로 결과 '카드 그림 저장하기'(`tSaveImg`, 캔버스로 PNG, 고민 글은 안 넣음, GA4 `tarot_save`). 친구 초대는 ✕로 닫는 모달(`invModal`, `a[href="#/invite"]` 클릭을 가로챔, #/invite 직접 진입도 홈 위 모달). 결과 전 '풀이 중' 로딩(`showLD`)을 홈 메뉴(고민 하나·궁합·좋은 날·운 순위·행운 숫자)와 주제 풀이에도 — 인트로가 안 나올 때만, 주제·사람마다 하루 한 번(`v2_ldday`).
 
 - 2026-12-20 캐릭터 반복 영상 자리: `MV`(src/v2/app.js) + `pic(name)`. 그림과 같은 이름의 mp4를 src/img/에 넣고 `MV['이름']=true`로 적으면 홈 주제 카드(.h4t)·풀이 중 로딩(.ld)이 영상으로 바뀜. 동작 줄이기·lite·실패 땐 그림. 영상 규칙: 3~5초, 소리 없음, 처음=끝 프레임, 카메라 고정, 글자 없음, 720px 이하·1MB 안팎. 프롬프트 /mnt/project-files/prompts/캐릭터-반복영상-프롬프트-1220.md
+
+- 2026-12-20 링크 미리보기(og.jpg): scripts/og.js가 og-source.png 위에 고운바탕(scripts/assets/fonts)으로 문구를 얹어 만든다("2027년, 나에게 먼저 오는 건 돈일까, 사람일까"). 문구 바꾸면 `node scripts/og.js` 후 public/icons 변경은 되돌리고 build:site.
+- 2026-12-20 꿈 풀이 숫자: 행운 숫자와 별개인 '꿈속 단어에 숨은 숫자'(dreamNums, 최대 5개, 단어 짝, 1~99). 무료 대화(t.free = 이용권 아닐 때)에서만 보임 — 유료 안에 숫자 금지(12-15 규칙). 메뉴 '전생 체험' → '구미호 거울'(ic-mirror, 야화).
