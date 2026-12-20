@@ -2421,6 +2421,7 @@ html,body{overflow-x:clip}
 .ld{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:#0B0712;animation:in .35s ease-out both}
 .ld.out{opacity:0;transition:opacity .45s ease-out}
 .ld .ldimg{position:absolute;inset:0;overflow:hidden}
+.ld .ldimg video.mv{width:100%;height:100%;object-fit:cover}
 .ld .ldimg img{width:100%;height:100%;object-fit:cover;transform-origin:50% 35%;animation:ldZoom 3.6s cubic-bezier(.3,0,.2,1) both}
 .ld .ldimg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,7,18,.15) 0%,rgba(11,7,18,.1) 40%,rgba(11,7,18,.92) 78%,#0B0712)}
 .ld .ldtx{position:relative;width:100%;max-width:480px;padding:0 28px calc(56px + env(safe-area-inset-bottom,0px));text-align:center}
@@ -3364,6 +3365,7 @@ body:has(.stov) .paybar,body:has(.mgov) .paybar,body:has(> .ld) .paybar,body.nos
 .home4 .h4hero p{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--sub);word-break:keep-all}
 .h4top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 16px 0}
 .h4t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:204px;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--tx);background:var(--card);isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
+.h4t>video.mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .h4t>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .h4t:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 18%,rgba(var(--bg-rgb),.70) 52%,rgba(var(--bg-rgb),.96) 100%)}
 .h4t:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 42%,transparent)}

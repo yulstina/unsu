@@ -156,6 +156,10 @@
     if (RM) return img(poster, alt, style);
     return '<video class="mv" muted loop playsinline autoplay preload="metadata" poster="' + IMG + poster + '.webp' + IMGV + '"' + (alt ? ' aria-label="' + esc(alt) + '"' : ' aria-hidden="true"') + (style ? ' style="' + style + '"' : '') + '><source src="' + IMG + name + '.mp4' + IMGV + '" type="video/mp4"></video>';
   }
+  /* 2026-12-20 소율 '캐릭터가 움직이게' → 짧은 반복 영상(카드 결정). 그림과 같은 이름의 mp4(src/img/<이름>.mp4, 3~5초·소리 없음·처음=끝)를 넣고
+     여기 MV에 이름만 true로 적으면 그 그림 자리가 영상으로 바뀐다. 동작 줄이기·느린 기기(lite)·영상 실패 땐 그 그림(포스터) 그대로 */
+  var MV = {};
+  function pic(name, alt, style){ return MV[name] && document.documentElement.getAttribute('data-perf') !== 'lite' ? vid(name, name, alt, style) : img(name, alt, style); }
   var vidIO = window.IntersectionObserver ? new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target; if (e.isIntersecting){ var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause(); }); }, { threshold:.15 }) : null;
   function bindVideos(){ $app.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; if (vidIO) vidIO.observe(v); v.addEventListener('error', function(){ v.removeAttribute('autoplay'); }, true); }); }
   /* 영상이 없는 캐릭터: 가이드(모션 일러스트)대로 캐릭터마다 다른 움직임을 그림 위에 얹는다(transform·opacity만) */
@@ -318,7 +322,7 @@
   function topicGrid(me){
     return '<nav class="h4top" aria-label="궁금한 주제 고르기">' + TOPIC.map(function(o){ var f = FOLLOW[o.f], c = CAST[f.c];
       var HIMG = { reader:['v2-reader-home', '50% 22%'] }, hi = HIMG[c.id];   /* 2026-12-20 소율: 홈 평생 사주 카드만 별가루 그릇 천계신녀 그림으로 */
-      return '<a class="h4t" href="' + followHref(f, me) + '" data-tv="follow_' + c.id + '" style="--acc:var(--c-' + c.id + ')">' + img(hi ? hi[0] : c.img, '', 'object-position:' + (hi ? hi[1] : c.pos)) +
+      return '<a class="h4t" href="' + followHref(f, me) + '" data-tv="follow_' + c.id + '" style="--acc:var(--c-' + c.id + ')">' + pic(hi ? hi[0] : c.img, '', 'object-position:' + (hi ? hi[1] : c.pos)) +
         '<i class="pfree' + (f.k === 'dream' ? ' day' : '') + '">' + (f.k === 'dream' ? '하루 1번 무료' : '부분 무료') + '</i>' +   /* 2026-12-20 소율 6-1: 무료 → 유료로 이어지는 풀이는 '부분 무료' */
         '<span class="h4tx"><small>' + esc(c.short) + '</small><b>' + o.t + '</b><span>' + o.s + '</span></span>' +
         '<em class="h4go">' + (f.k === 'dream' ? '꿈 들려주기' : '무료 풀이부터') + ARR + '</em></a>'; }).join('') + '</nav>';
@@ -3136,10 +3140,11 @@
     var L = LDT[key]; if (!L || RM || document.querySelector('.ld')){ if (cb) cb(); return; }
     var c = CAST[L[0]], el = document.createElement('div');
     el.className = 'ld'; var LIMG = { reader:'load-reader', dory:'load-dory', neuru:'load-neuru', yahwa:'load-yahwa' }; c = { id:c.id, short:c.short, img:L[2] || LIMG[c.id] || c.img, pos:'50% 30%' };   /* 12-13 Sunburst 로딩 그림 */ el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.style.setProperty('--acc', 'var(--c-' + c.id + ')');
-    el.innerHTML = '<div class="ldimg">' + img(c.img, '', 'object-position:' + c.pos) + '</div><div class="ldtx"><small>' + c.short + '</small>' +
+    el.innerHTML = '<div class="ldimg">' + pic(c.img, '', 'object-position:' + c.pos) + '</div><div class="ldtx"><small>' + c.short + '</small>' +
       L[1].map(function(t, i){ return '<p style="--i:' + i + '">' + esc(t) + '</p>'; }).join('') + '<span class="ldbar"><i></i></span>' +
       '<button type="button" class="ldseal" hidden><span class="sg" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" class="g0"/><circle cx="40" cy="40" r="36" class="g1"/></svg><b>啓</b></span><small>꾹 눌러 풀이 펼치기</small></button></div>';
     document.body.appendChild(el);
+    el.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); });
     /* 2026-12-20 소율 6-2: 풀이가 나오는 순간을 게임처럼 — 읽기가 끝나면 도장이 뜨고, 꾹 누르면 테두리가 차오르며(진동) 떼는 순간 별가루와 함께 열린다.
        톡 눌러도 열리고(0.35초 만에 차오름), 8초 동안 안 누르면 저절로 열린다 */
     var seal = el.querySelector('.ldseal'), g1 = seal.querySelector('.g1'), opened = false, hold = null, v = 0, auto = null;
