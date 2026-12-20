@@ -28,6 +28,16 @@ function readBirth(b) {
   };
 }
 
+/* 2026-12-20 소율 결정(카드): 유료 풀이는 사람마다 따로 열림. 사람 표시 = 정규화한 생년월일의 짧은 지문(FNV-1a 32비트).
+   화면 src/v2/app.js pidOf 와 같은 규칙 — 한쪽을 바꾸면 다른 쪽도 같이. 이름은 넣지 않는다(같은 생일·시간·성별 = 같은 사람) */
+function pidOf(b) {
+  const r = readBirth(b); if (!r) return '';
+  const s = [r.y, r.m, r.d, r.cal, r.leap ? 1 : 0, r.unknownTime ? 'u' : r.hour + ':' + r.minute, r.gender].join('.');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
 /* 엔진 결과 → LLM에 넘길 '사실' 묶음. 숫자·글자는 전부 엔진 값이고, 검증할 때도 이걸 기준으로 본다 */
 function facts(birth, name, now) {
   const C = core(), MS = C.MS;
@@ -233,4 +243,4 @@ async function generateChecked(system, userContent, f, maxTokens, opt) {
 
 function ready() { return !!process.env.ANTHROPIC_API_KEY; }
 
-module.exports = { MODEL, TJ_YEAR, readBirth, facts, factsText, RULES, knowledge, validate, tidy, ask, askFull, generateChecked, ready, endsWell, cutToSentence };
+module.exports = { MODEL, TJ_YEAR, readBirth, pidOf, facts, factsText, RULES, knowledge, validate, tidy, ask, askFull, generateChecked, ready, endsWell, cutToSentence };
