@@ -3222,7 +3222,7 @@
      ① 인사 ② 다가옴 ③ 여덟 글자 ④ 흐름 그래프 ⑤ "그런데…" ⑥ 판정 도장 ⑦ 가려진 답 — 장면 내용과 이어지는 그림.
      새 GPT 그림(파일 이름 st-<캐릭터>-1 ~ st-<캐릭터>-7.webp)이 오면 ST7_IMG 의 그 캐릭터를 true 로 → 그 7장을 쓴다.
      오기 전에는 지금 있는 그림 중 장면에 가장 가까운 것으로 7칸을 채운다(같은 그림이 이어지면 바꾸지 않는다) */
-  var ST7_IMG = { reader:false, dory:false, neuru:false, yahwa:false, unijoa:false };
+  var ST7_IMG = { reader:true, dory:true, neuru:true, yahwa:true, unijoa:true };   /* 2026-12-20 소율 GPT 인트로 35장 적용(720×960) */
   var ST7_NOW = {
     reader:['v2-reader', 'scene-reader-pillars', 'v2-reader-scroll', 'v2-reader-coins', 'scene-reader-twist', 'v2-reader-letter', 'v2-life'],
     dory:['v2-dory', 'scene-dory-thread', 'load-dory', 'v2-love', 'scene-dory-twist', 'v2-duo', 'scene-dory-thread'],
