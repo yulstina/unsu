@@ -488,3 +488,4 @@ npm run cf:dev       # 로컬 Cloudflare(키는 .dev.vars, 깃에 안 올라감)
 - **말투**: '결제해'·'값을 치러' 같은 직접 표현 금지(PUSH·마고 대사 다 바꿈).
 - 새 그림: `ic-charm`·`ic-fan`·`ic-past`(매일 무료 아이콘), `v2-reader-home`(홈 평생 사주 카드 천계신녀).
 - **사람마다 따로 결제(소율 결정 12-20)**: 사람에 묶이는 상품 = `V2_PER`(shop.js) = 화면 `PER`(app.js): y2027·money·love·duo·life·tj·salp·dayp. 주문 `raw.pid` = 생년월일 지문(`pidOf`, 서버 saju-ai.js와 화면 app.js가 같은 FNV-1a 규칙, 한쪽 바꾸면 둘 다). 궁합은 `나~상대`. `/api/report`는 pid가 맞아야 열고(아니면 `err:'other'`), pid 없는 예전 주문은 이미 써 둔 사람 + 아직 아무도 안 썼으면 처음 여는 사람에 묶음. 화면은 예전 주문을 `v2_lpid`(처음 본 그때의 지금 보는 사주)에 묶음. 결제 시트엔 `forWho` '누구 풀이인가요' 줄, 저장한 사주 화면엔 사람별 열린 풀이. 설계 Doc https://claude.ai/artifact/AZHSAiKvxCidUw5y4y1ccQ
+- **토끼 화풍(소율 12-20)**: 우니·조아 그림은 전부 수채화·색연필 동화풍(`v2-uni` 우니 편지, `v2-joa` 조아 복주머니 기준). 3D 스티커풍(`u-*`, `uj-*`, `joa-*`, `wooni-joa`, `rep-uni`, `charm-arch`)은 새 화면에서 쓰지 않아요(예전 앱 /old/ 전용). 친구 초대 그림은 임시로 `inv-unijoa`(scene-unijoa-letter 자른 것), GPT 그림이 오면 같은 이름으로 바꾸고 IMGV 올리기.

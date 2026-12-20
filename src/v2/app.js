@@ -3168,7 +3168,7 @@
     dory:['v2-dory', 'scene-dory-thread', 'load-dory', 'v2-love', 'scene-dory-twist', 'v2-duo', 'scene-dory-thread'],
     neuru:['v2-neuru', 'scene-neuru-coins', 'load-neuru', 'v2-money', 'scene-neuru-twist', 'v2-2027', 'scene-neuru-coins'],
     yahwa:['v2-yahwa', 'scene-yahwa-mirror', 'load-yahwa', 'v2-dream', 'scene-yahwa-twist', 'v2-past-bg', 'scene-yahwa-mirror'],
-    unijoa:['v2-uni', 'scene-unijoa-letter', 'uj-duo', 'v2-joa', 'scene-unijoa-pouch', 'uj-pouch', 'uj-hug'] };
+    unijoa:['v2-uni', 'scene-unijoa-letter', 'v2-face-unijoa', 'v2-joa', 'scene-unijoa-pouch', 'v2-face-joa', 'inv-unijoa'] };   /* 2026-12-20 소율: 토끼는 전부 수채화풍(우니 편지·조아 복주머니)으로 — 3D 스티커풍 uj-* 빼기 */
   function storyImgs(cid, key){
     var L = ST7_IMG[cid] ? [1, 2, 3, 4, 5, 6, 7].map(function(n){ return 'st-' + cid + '-' + n; }) : (ST7_NOW[cid] || ST7_NOW.reader).slice();
     if (STORY_IMG[key] && !ST7_IMG[cid]) L[0] = STORY_IMG[key];
@@ -3788,13 +3788,13 @@
   }
   function invBanner(){
     var n = Math.min(INV_GOAL, invN()), ok = invOK();
-    return '<a class="invban" href="#/invite" data-tv="invite_banner"><span class="ivart" aria-hidden="true">' + img('uj-duo', '') + '</span><span class="ivt"><small>친구 초대 이벤트</small><b>' + (ok ? '토정비결 상세가 열렸어요' : '친구 ' + INV_GOAL + '명 부르면 토정비결 상세 무료') + '</b>' +
+    return '<a class="invban" href="#/invite" data-tv="invite_banner"><span class="ivart" aria-hidden="true">' + img('inv-unijoa', '') + '</span><span class="ivt"><small>친구 초대 이벤트</small><b>' + (ok ? '토정비결 상세가 열렸어요' : '친구 ' + INV_GOAL + '명 부르면 토정비결 상세 무료') + '</b>' +
       '<span class="ivdots" aria-label="' + n + '명 / ' + INV_GOAL + '명">' + [0, 1].map(function(i){ return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join('') + '<em>' + n + ' / ' + INV_GOAL + '명</em></span></span><span class="ivgo">' + (ok ? '보기' : '초대하기') + ARR + '</span></a>';
   }
   V.invite = function(){
     var n = Math.min(INV_GOAL, invN()), ok = invOK();
     return '<div class="scr invpage">' + back('친구 초대 이벤트', '#/') +
-      '<section class="ivhero"><span class="ivimg">' + img('uj-duo', '우니와 조아') + '</span><small>우니 · 조아의 초대장</small><h1>친구 ' + INV_GOAL + '명을 부르면<br><b>2027 토정비결 상세</b>가 열려요</h1><p>4,900원 풀이를 선물로 드려요. 친구도 무료 풀이부터 바로 볼 수 있어요.</p></section>' +
+      '<section class="ivhero"><span class="ivimg">' + img('inv-unijoa', '우니와 조아') + '</span><small>우니 · 조아의 초대장</small><h1>친구 ' + INV_GOAL + '명을 부르면<br><b>2027 토정비결 상세</b>가 열려요</h1><p>4,900원 풀이를 선물로 드려요. 친구도 무료 풀이부터 바로 볼 수 있어요.</p></section>' +
       '<section class="sec ivprog"><div class="ivstep">' + [0, 1].map(function(i){ return '<span class="' + (i < n ? 'on' : '') + '"><i>' + (i < n ? '✓' : i + 1) + '</i><small>친구 ' + (i + 1) + '</small></span>'; }).join('<b class="ivln" aria-hidden="true"></b>') +
         '<b class="ivln" aria-hidden="true"></b><span class="gift' + (ok ? ' on' : '') + '"><i>' + ico('gift') + '</i><small>토정 상세</small></span></div>' +
         '<p class="ivnow">' + (ok ? '선물이 열렸어요. 토정비결에서 열두 달 상세를 바로 볼 수 있어요.' : '지금 ' + n + '명 · ' + (INV_GOAL - n) + '명 더 부르면 열려요') + '</p>' +
