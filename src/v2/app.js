@@ -1819,6 +1819,7 @@
       '<div class="tnext">' +
         '<a href="#/tarot"><span>고민이 있다면 세 장 질문 타로<small>천계신녀가 세 장을 이어 읽어요 · 무료</small></span><em>뽑기' + ARR + '</em></a>' +
         '<a href="#/draw"><span>오늘의 부채 뽑기<small>하루 한 번 · 오늘의 한마디</small></span><em>뽑기' + ARR + '</em></a>' +
+        '<button type="button" data-act="tsave" data-tc="' + tcStr([x]) + '" data-tn="오늘의 카드"><span>카드 그림 저장하기<small>뽑은 카드를 이미지로 사진첩에</small></span><em>저장</em></button>' +
         '<button type="button" data-act="share"><span>오늘의 카드 공유하기<small>카드 이름과 한 줄만 보내요</small></span><em>공유</em></button></div>' +
       '<p class="tiny" style="text-align:center;margin-top:12px">' + (stat ? '오늘은 이미 뽑았어요. ' : '') + '내일 자정에 새 카드를 섞어 둘게요.</p>';
   }
@@ -1845,6 +1846,7 @@
       '<div class="tnext">' +
         '<button type="button" data-act="tchat" data-t="' + t + '"><span>이 카드로 천계신녀에게 더 묻기<small>하루 1번 무료 · 세 장을 함께 들고 가요</small></span><em>물어보기' + ARR + '</em></button>' +
         '<a href="' + p.href + '"><span>카드는 지금의 마음을, 사주는 ‘언제’를 말해요<small>' + p.title + ' · ' + (me ? '내 사주로 무료 풀이부터' : '생년월일 넣고 무료 풀이부터') + '</small></span><em>사주로 보기' + ARR + '</em></a>' +
+        '<button type="button" data-act="tsave" data-tc="' + tcStr(cards) + '" data-tn="' + esc(T.s) + ' 타로" data-tp="' + esc(T.pos.join('|')) + '"><span>카드 그림 저장하기<small>뽑은 세 장을 이미지 한 장으로</small></span><em>저장</em></button>' +
         '<button type="button" data-act="share"><span>뽑은 카드 공유하기<small>고민 글은 빼고 카드 이름만 보내요</small></span><em>공유</em></button></div>' +
       '<div class="tqchips" aria-label="천계신녀에게 이어서 물어보기">' + TT_QCHIP[t].map(function(c){ return '<button type="button" data-tq="' + esc(c) + '" data-t="' + t + '">' + esc(c) + '</button>'; }).join('') + '</div>';
   }
@@ -1854,7 +1856,33 @@
     CHAT.pre = '타로(' + T.s + ')에서 ' + d.c.map(function(x, k){ return T.pos[k] + ' ' + tName(x.i) + (x.rv ? '(거꾸로)' : ''); }).join(', ') + ' 카드가 나왔어요. ' + (extra || q || '이 흐름이 저한테 어떤 뜻일까요?');
     track('select_report', { item:'tarot_chat' }); go('#/chat/0');
   }
+  /* 2026-12-20 소율: 타로 결과 카드 그림 저장 — 뽑은 카드(거꾸로면 뒤집어서)를 이미지 한 장으로 그려 내려받기. 고민 글은 넣지 않는다 */
+  function tcStr(cards){ return cards.map(function(x){ return x.i + (x.rv ? 'r' : ''); }).join(','); }
+  function tSaveImg(tc, title, pos){
+    var cs = tc.split(',').map(function(v){ return { i:parseInt(v, 10), rv:/r$/.test(v) }; }).filter(function(x){ return WJT.DECK[x.i]; }); if (!cs.length) return;
+    var n = cs.length, cw = n > 1 ? 300 : 520, ch = Math.round(cw * 1.5), gap = 36, W = 1080, H = 240 + ch + (n > 1 ? 230 : 200) + 110, x = document.createElement('canvas').getContext('2d');
+    x.canvas.width = W; x.canvas.height = H;
+    Promise.all(cs.map(function(c){ return new Promise(function(ok){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ ok(null); }; im.src = '/img/tarot-' + (c.i < 10 ? '0' : '') + c.i + '.webp' + IMGV; }); })).then(function(ims){
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1E1530'); g.addColorStop(1, '#0C0914'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      for (var k = 0; k < 90; k++){ x.fillStyle = 'rgba(255,230,168,' + (0.15 + (k * 37 % 50) / 100).toFixed(2) + ')'; x.beginPath(); x.arc((k * 233) % W, (k * 151) % H, (k % 3) * .8 + .6, 0, 7); x.fill(); }
+      x.textAlign = 'center'; x.fillStyle = '#F3CB72'; x.font = '700 46px Pretendard, sans-serif'; x.fillText(title, W / 2, 130);
+      x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '400 28px Pretendard, sans-serif'; var d = new Date(); x.fillText(d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + ' 뽑은 카드', W / 2, 180);
+      var x0 = (W - (n * cw + (n - 1) * gap)) / 2, y0 = 240;
+      cs.forEach(function(c, k){ var cx = x0 + k * (cw + gap), D = WJT.DECK[c.i], im = ims[k];
+        x.save(); x.shadowColor = 'rgba(243,203,114,.35)'; x.shadowBlur = 40; x.fillStyle = '#2B2140'; x.fillRect(cx, y0, cw, ch); x.restore();
+        if (im){ x.save(); x.beginPath(); x.rect(cx, y0, cw, ch); x.clip(); var s0 = Math.max(cw / im.width, ch / im.height), iw = im.width * s0, ih = im.height * s0;
+          if (c.rv){ x.translate(cx + cw / 2, y0 + ch / 2); x.rotate(Math.PI); x.drawImage(im, -iw / 2, -ih / 2, iw, ih); } else x.drawImage(im, cx + (cw - iw) / 2, y0 + (ch - ih) / 2, iw, ih); x.restore(); }
+        x.strokeStyle = '#D4AF6A'; x.lineWidth = 4; x.strokeRect(cx + 2, y0 + 2, cw - 4, ch - 4);
+        var ty = y0 + ch + 56; if (pos && pos[k]){ x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 26px Pretendard, sans-serif'; x.fillText(pos[k], cx + cw / 2, ty); ty += 44; }
+        x.fillStyle = '#FFF3D6'; x.font = '700 ' + (n > 1 ? 34 : 44) + 'px Pretendard, sans-serif'; x.fillText(D.n, cx + cw / 2, ty);
+        if (c.rv){ x.fillStyle = '#C3B5E0'; x.font = '400 26px Pretendard, sans-serif'; x.fillText('거꾸로', cx + cw / 2, ty + 40); } });
+      x.fillStyle = 'rgba(243,203,114,.85)'; x.font = '600 30px Pretendard, sans-serif'; x.fillText('우니조아 · woonijoa.com', W / 2, H - 70);
+      var a = document.createElement('a'); a.download = 'woonijoa-tarot-' + tc.replace(/,/g, '-') + '.png'; a.href = x.canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+      track('tarot_save', { n:n }); toast('카드 그림을 저장했어요');
+    });
+  }
   function tBindResult(){
+    $app.querySelectorAll('[data-act=tsave]').forEach(function(b){ b.onclick = function(){ tSaveImg(b.dataset.tc, b.dataset.tn, b.dataset.tp ? b.dataset.tp.split('|') : null); }; });
     $app.querySelectorAll('[data-act=tpay]').forEach(function(b){ b.onclick = function(){
       var t = b.dataset.t, d = tToday(t), s = tGet(), q = (s.last && s.last.t === t ? s.last.q : '') || WJT.TOPIC[t].n; if (!d) return;
       track('view_paywall', { item:'tarot' });
@@ -1874,7 +1902,8 @@
       (code ? '<p class="vault">보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="tcopy">복사</button><br><span>다른 기기에서도 이 코드로 다시 열 수 있어요. 꼭 적어 두세요.</span></p>' : '') + '</section>' +
       '<section class="sec"><div class="tcards3">' + cards.map(function(x, k){ var C = WJT.DECK[x.i]; return '<div class="tcard">' + tMini(x) + '<small>' + (k + 1) + ' · ' + T.pos[k] + '</small><b>' + C.n + '</b><span class="kw' + (x.rv ? ' trv' : '') + '">' + (x.rv ? '거꾸로 · ' + C.rk : C.k) + '</span></div>'; }).join('') + '</div>' +
       '<div class="tshadow">' + tMini({ i:tc.b }, 'sm') + '<div><small class="tpos">그림자 카드 · 카드 더미 맨 아래</small><b class="tnm">' + tName(tc.b) + '</b></div></div>' +
-      (tc.a != null ? '<div class="tshadow">' + tMini({ i:tc.a }, 'sm') + '<div><small class="tpos">조언 카드 · 지금 꺼내 쓸 힘</small><b class="tnm">' + tName(tc.a) + '</b></div></div>' : '') + '</section>';
+      (tc.a != null ? '<div class="tshadow">' + tMini({ i:tc.a }, 'sm') + '<div><small class="tpos">조언 카드 · 지금 꺼내 쓸 힘</small><b class="tnm">' + tName(tc.a) + '</b></div></div>' : '') +
+        '<button type="button" class="btn ghost" data-act="tsave" data-tc="' + tcStr(cards) + '" data-tn="' + esc(T.s) + ' 타로 깊은 풀이" data-tp="' + esc(T.pos.join('|')) + '" style="margin-top:12px">카드 그림 저장하기</button></section>';
     var body;
     if (!D || D.wait) body = '<section class="sec"><div class="mread repwait"><h1>천계신녀가 풀이를 쓰는 중이에요…</h1><div class="bar"><i></i></div><ul>' + TT_TOC.slice(0, 4).map(function(t, i){ return '<li style="animation-delay:' + (.6 + i * 4) + 's">' + (i + 1) + '장 · ' + esc(t) + '</li>'; }).join('') + '</ul><p class="tiny" style="margin-top:12px">처음 열 때 한 번만 20~40초쯤 걸려요. 다 쓰면 저장해 두니 다음부터는 바로 열려요.</p></div></section>';
     else if (D.err) body = '<section class="sec"><div class="soonbox">' + D.err + '<br><button type="button" class="btn" style="margin-top:16px" data-act="trepretry">다시 불러오기</button></div></section>';
@@ -1883,6 +1912,7 @@
     return '<div class="scr tarot2 repv">' + top + head + body + foot() + '</div>';
   }
   function tarotRepBind(params){
+    $app.querySelectorAll("[data-act=tsave]").forEach(function(b){ b.onclick = function(){ tSaveImg(b.dataset.tc, b.dataset.tn, b.dataset.tp ? b.dataset.tp.split("|") : null); }; });
     var os = tOrders(), o = params && params.o ? os.filter(function(x){ return x.o === params.o; })[0] : os[0];
     var cc = $app.querySelector('[data-act=tcopy]'); if (cc) cc.onclick = function(){ var t = ls('v2_vault'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('보관 코드를 복사했어요'); }); };
     var rt = $app.querySelector('[data-act=trepretry]'); if (rt && o) rt.onclick = function(){ delete TREPC[o.o]; route(); };
@@ -3088,8 +3118,20 @@
     career:[2, ['네 여덟 글자에서 직장 자리부터 찾는 중이야', '재주 자리, 돈 자리… 하나씩 짚고 있어', '앞으로 5년, 움직일 해를 고르는 중']],
     reunion:[1, ['끊긴 실의 끝을 더듬는 중이오', '배우자 자리와 해마다 드는 글자를 맞대 보고 있소', '다시 당겨지는 해를 고르는 중이오']],
     child:[0, ['태어난 시간의 기둥을 밝히는 중이에요', '자녀 자리에 별가루를 비추고 있어요', '앞으로 5년, 밝아지는 해를 고르는 중이에요']],
-    tj:[2, ['생년월일로 2027년 괘를 뽑는 중이야', '상괘 · 중괘 · 하괘를 맞추고 있어', '열두 달 괘풀이를 펼치는 중']]
+    tj:[2, ['생년월일로 2027년 괘를 뽑는 중이야', '상괘 · 중괘 · 하괘를 맞추고 있어', '열두 달 괘풀이를 펼치는 중']],
+    /* 2026-12-20 소율: 홈 아래 메뉴(고민 하나 · 궁합 · 좋은 날 · 운 순위 · 행운 숫자)와 주제 풀이도 결과 전에 '풀이 중' — 인트로가 안 나오는 날에만, 주제마다 하루 한 번(ldOnce) */
+    one:[0, ['고민을 당신 여덟 글자에 하나씩 대 보는 중이에요', '되는 쪽인지, 기다릴 쪽인지 저울질하고 있어요', '움직이기 좋은 때를 고르는 중이에요']],
+    duo:[1, ['두 사람 손목의 붉은 실을 맞대 보는 중이오', '끌리는 글자와 부딪히는 글자를 가르고 있소', '가까워지는 해를 고르는 중이오']],
+    love:[1, ['그대 인연 자리를 더듬는 중이오', '실이 당겨지는 해와 달을 맞춰 보고 있소', '처음 만나는 때를 고르는 중이오']],
+    money:[2, ['네 돈 자리부터 찾는 중이야', '들어오는 길, 새는 길을 가르고 있어', '돈이 크게 도는 해를 고르는 중']],
+    y2027:[2, ['2027년 정미년을 네 사주에 겹쳐 보는 중이야', '열두 달 흐름을 하나씩 매기고 있어', '움직일 달을 고르는 중']],
+    life:[0, ['여덟 글자를 처음부터 끝까지 펼치는 중이에요', '대운 열 개를 한 줄로 잇고 있어요', '평생 꼭 알아야 할 해를 고르는 중이에요']],
+    day:[2, ['이번 달 날짜마다 일진을 매기는 중이야', '네 사주와 부딪히는 날을 걸러내고 있어', '목적마다 가장 좋은 날을 고르는 중']],
+    rank:[4, ['우니가 2027년 운을 하나씩 세는 중이에요', '조아가 분야마다 점수를 매기고 있어요', '순위를 정리하는 중이에요'], 'v2-uni'],
+    lucky:[4, ['오늘 일진을 사주에 비추는 중이에요', '필요한 기운의 숫자를 고르고 있어요', '오늘의 행운 숫자를 꺼내는 중이에요'], 'v2-joa']
   };
+  function ldOnce(key){ var me = getMe(), d = new Date(), t = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), k = key + '|' + (me ? pidOf(me) : ''), o = ls('v2_ldday') || {};
+    if (o._ !== t) o = { _:t }; if (o[k]) return false; o[k] = 1; ls('v2_ldday', o); return true; }
   function showLD(key, cb){
     var L = LDT[key]; if (!L || RM || document.querySelector('.ld')){ if (cb) cb(); return; }
     var c = CAST[L[0]], el = document.createElement('div');
@@ -3513,6 +3555,7 @@
     last.addEventListener('animationend', un, { once:true });
     setTimeout(function(){ if (last.isConnected && getComputedStyle(last).opacity === '1') un(); }, 20000);
   }
+  document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('a[href="#/invite"]'); if (a){ e.preventDefault(); invModal(); } });
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-scroll]'); if (!b) return; var t = document.getElementById(b.getAttribute('data-scroll')); if (t){ e.preventDefault(); t.scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'start' }); } });
   document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tarot2 img,.tarot2 .tcard,.mirror')) e.preventDefault(); });
   MO.typeX = function(root){
@@ -3648,7 +3691,7 @@
     else if (name === 'draw') { html = V.draw(); bind = V.draw.bind; }
     else if (name === 'tti') html = V.tti(params.z);   /* 12-13 소율: 띠별 운세는 로그인 · 생일 없이 */   /* 2026-12-13 소율: 부채 뽑기는 생일 없이도 */
     else if (name === 'people') { html = V.people(); bind = V.people.bind; }
-    else if (name === 'invite') { html = V.invite(); bind = V.invite.bind; }
+    else if (name === 'invite') { history.replaceState(null, '', '#/'); html = V.home(); bind = function(){ if (V.home.bind) V.home.bind(); setTimeout(invModal, 60); }; }
     else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s); }; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
     else if (name === 'r' && XQ[arg]) { if (needMe('r/' + arg)) return; html = V.xq(arg); bind = function(){ V.xq.bind(arg); }; }
@@ -3680,7 +3723,8 @@
     else if (prev !== location.hash && name === 'r' && XQ[arg] && xqDone(arg)) showLD(arg);
     var noSt = route.noStory; route.noStory = 0;
     if (!noSt && prev !== location.hash && name === 'r' && FL[arg] && +params.s === 6 && storyOK(arg)) storyPlay(arg);
-    if (!noSt && prev !== location.hash && name === 'r' && arg === 'duo' && +params.s === 2 && storyOK('duo')) storyPlay('duo');   /* 2026-12-17 소율: 궁합도 적사도령 인트로 */   /* 2026-12-13 소율: 결과가 먼저 비치지 않게 — 그리기 전에 바로 덮는다 */
+    if (!noSt && prev !== location.hash && name === 'r' && arg === 'duo' && +params.s === 2 && storyOK('duo')) storyPlay('duo');
+    else if (prev !== location.hash && getMe() && (name === 'r' && ((FL[arg] && +params.s === 6) || (arg === 'duo' && +params.s === 2)) && !document.querySelector('.stov') || name === 'day' || name === 'rank' || name === 'lucky') && !document.querySelector('.ld') && !RM && ldOnce(name === 'r' ? arg : name)) showLD(name === 'r' ? arg : name);   /* 2026-12-17 소율: 궁합도 적사도령 인트로 */   /* 2026-12-13 소율: 결과가 먼저 비치지 않게 — 그리기 전에 바로 덮는다 */
     if (name === 'tj' && !owned('tj')) magoEventArm('tj');
     if (name === 'r' && arg === 'life' && +params.s === 6 && !owned('life')) magoEventArm('life');
     if (prev !== location.hash && name === 'r' && arg === 'life' && !+params.s) showMago('life');
@@ -3791,25 +3835,32 @@
     return '<a class="invban" href="#/invite" data-tv="invite_banner"><span class="ivart" aria-hidden="true">' + img('inv-unijoa', '') + '</span><span class="ivt"><small>친구 초대 이벤트</small><b>' + (ok ? '토정비결 상세가 열렸어요' : '친구 ' + INV_GOAL + '명 부르면 토정비결 상세 무료') + '</b>' +
       '<span class="ivdots" aria-label="' + n + '명 / ' + INV_GOAL + '명">' + [0, 1].map(function(i){ return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join('') + '<em>' + n + ' / ' + INV_GOAL + '명</em></span></span><span class="ivgo">' + (ok ? '보기' : '초대하기') + ARR + '</span></a>';
   }
-  V.invite = function(){
+  /* 2026-12-20 소율: 친구 초대는 페이지 말고 모달 — 뒤로가기가 아니라 ✕로 닫는다(invModal). #/invite 로 바로 들어와도 홈 위에 모달로 */
+  function invBody(){
     var n = Math.min(INV_GOAL, invN()), ok = invOK();
-    return '<div class="scr invpage">' + back('친구 초대 이벤트', '#/') +
-      '<section class="ivhero"><span class="ivimg">' + img('inv-unijoa', '우니와 조아') + '</span><small>우니 · 조아의 초대장</small><h1>친구 ' + INV_GOAL + '명을 부르면<br><b>2027 토정비결 상세</b>가 열려요</h1><p>4,900원 풀이를 선물로 드려요. 친구도 무료 풀이부터 바로 볼 수 있어요.</p></section>' +
+    return '<section class="ivhero"><span class="ivimg">' + img('inv-unijoa', '우니와 조아') + '</span><small>우니 · 조아의 초대장</small><h1>친구 ' + INV_GOAL + '명을 부르면<br><b>2027 토정비결 상세</b>가 열려요</h1><p>4,900원 풀이를 선물로 드려요. 친구도 무료 풀이부터 바로 볼 수 있어요.</p></section>' +
       '<section class="sec ivprog"><div class="ivstep">' + [0, 1].map(function(i){ return '<span class="' + (i < n ? 'on' : '') + '"><i>' + (i < n ? '✓' : i + 1) + '</i><small>친구 ' + (i + 1) + '</small></span>'; }).join('<b class="ivln" aria-hidden="true"></b>') +
         '<b class="ivln" aria-hidden="true"></b><span class="gift' + (ok ? ' on' : '') + '"><i>' + ico('gift') + '</i><small>토정 상세</small></span></div>' +
         '<p class="ivnow">' + (ok ? '선물이 열렸어요. 토정비결에서 열두 달 상세를 바로 볼 수 있어요.' : '지금 ' + n + '명 · ' + (INV_GOAL - n) + '명 더 부르면 열려요') + '</p>' +
         (ok ? '<a class="btn" href="#/tj">토정비결 상세 보러 가기' + ARR + '</a>' : '<button type="button" class="btn" data-act="invshare">초대 링크 보내기</button>') +
         '<button type="button" class="btn ghost" data-act="invcopy" style="margin-top:10px">링크 복사</button></section>' +
       '<section class="sec"><h2 class="h2">이렇게 셈해요</h2><ol class="ivrule"><li>내 초대 링크(또는 결과 공유 링크)로 들어온 친구가</li><li>생년월일을 넣으면 1명으로 세요.</li><li>' + INV_GOAL + '명이 모이면 이 기기에서 토정비결 상세가 열려요.</li></ol>' +
-        '<p class="tiny">같은 기기는 한 번만 세요. 셈은 몇 분 늦게 반영될 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></section>' + foot() + '</div>';
-  };
-  V.invite.bind = function(){
-    var shown = invN(); invStat(function(n){ if (n !== shown && /^#\/invite/.test(location.hash)){ var y = window.scrollY; route(); window.scrollTo(0, y); } });
+        '<p class="tiny">같은 기기는 한 번만 세요. 셈은 몇 분 늦게 반영될 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></section>';
+  }
+  function invModal(){
+    if (document.querySelector('.invmod')) return;
+    var el = document.createElement('div'); el.className = 'shwrap invmod';
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet invsheet" role="dialog" aria-modal="true" aria-label="친구 초대 이벤트"><span class="grab" aria-hidden="true"></span><div class="ivbody">' + invBody() + '</div><button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    sheetUX(el); track('invite_open');
+    function bindIn(){ invBind(el.querySelector('.ivbody'), function(){ var b = el.querySelector('.ivbody'); if (b){ b.innerHTML = invBody(); bindIn(); } }); }
+    bindIn(); invStat(function(n){ var b = el.querySelector('.ivbody'); if (b && document.body.contains(el)){ b.innerHTML = invBody(); bindIn(); } });
+  }
+  function invBind(root){
     var t = '우니조아에서 내 사주로 무료 풀이를 봤어요. 생년월일만 넣으면 돼요. 같이 봐요!';
-    var sb = $app.querySelector('[data-act=invshare]'); if (sb) sb.onclick = function(){ track('invite_share');
+    var sb = root.querySelector('[data-act=invshare]'); if (sb) sb.onclick = function(){ track('invite_share');
       if (navigator.share) navigator.share({ title:'우니조아', text:t, url:invLink() }).catch(function(err){ if (!err || err.name !== 'AbortError') copyText(t + '\n' + invLink()).then(function(ok){ if (ok) toast('초대 링크를 복사했어요'); else shareBox(t, invLink()); }); });
       else copyText(t + '\n' + invLink()).then(function(ok){ if (ok) toast('초대 링크를 복사했어요. 붙여넣어 보내 주세요'); else shareBox(t, invLink()); }); };
-    var cb = $app.querySelector('[data-act=invcopy]'); if (cb) cb.onclick = function(){ copyText(invLink()).then(function(ok){ if (ok) toast('링크를 복사했어요'); else shareBox(t, invLink()); }); };
+    var cb = root.querySelector('[data-act=invcopy]'); if (cb) cb.onclick = function(){ copyText(invLink()).then(function(ok){ if (ok) toast('링크를 복사했어요'); else shareBox(t, invLink()); }); };
   };
   function shareNow(){
     var url = location.origin + '/?ref=' + invRef() + location.hash.replace(/\?.*$/, ''), text = shareText();   /* 2026-12-20: 모든 공유 링크에 내 초대 코드 → 친구가 들어오면 초대 이벤트에 셈 */

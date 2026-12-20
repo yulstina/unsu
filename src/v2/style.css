@@ -3620,3 +3620,11 @@ html[data-perf=lite] .alive img.wind{display:none}
 .prow .pmain{position:relative}
 .prow .pgo{flex:0 0 auto;align-self:center;margin-left:auto;font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid rgba(232,200,120,.5);color:#f1d48f;white-space:nowrap}
 .prow.cur{border-color:rgba(232,200,120,.6)}
+
+/* 2026-12-20 소율: 친구 초대 = ✕로 닫는 모달 · 타로 카드 저장 버튼 */
+.invsheet{max-height:min(88vh,760px);overflow-y:auto;overscroll-behavior:contain;padding-top:18px}
+.invsheet .ivhero{padding-top:6px}
+.invsheet .ivhero .ivimg{width:min(44vw,170px)}
+.invsheet .ivhero h1{font-size:22px}
+.invsheet .sec{padding-left:0;padding-right:0}
+.invsheet .shx{position:absolute;top:12px;right:12px;z-index:2}
