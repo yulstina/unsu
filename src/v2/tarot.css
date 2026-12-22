@@ -1,5 +1,5 @@
 /* ===== 2026-12-13 타로(손맛 테이블) — src/v2/tarot.js 와 짝. 움직임은 transform·opacity만, 기울기 없음 ===== */
-.tt{position:relative;margin:0 -4px;border-radius:22px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+.tt{position:relative;margin:0 -4px;border-radius:22px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background:radial-gradient(120% 70% at 50% 30%,rgba(217,203,248,.13),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(var(--gold-rgb),.12),transparent 70%),#140c1e;
   border:1px solid rgba(var(--gold-rgb),.28);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
 .tt::before{content:"";position:absolute;inset:14px;border-radius:16px;border:1px dashed rgba(var(--gold-rgb),.18);pointer-events:none}
@@ -181,3 +181,13 @@
 .tdo{margin-top:20px}
 .tnext{margin-top:26px}
 .tthread{margin-top:26px}
+
+/* 2026-12-22 소율: 판이 화면을 거의 다 덮어 아래로 안 밀림 → 카드만 손 입력을 잡고, 판 빈 곳과 뒤집은 카드는 화면 스크롤. 다 뒤집으면 '풀이 보기' 버튼으로 내려간다 */
+.tt{transition:height .5s var(--ease,ease)}
+.tc{touch-action:none}
+.tc.up{touch-action:pan-y}
+.ttgo{position:absolute;left:50%;bottom:22px;z-index:410;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;min-height:50px;padding:0 24px;margin:0;transform:translateX(-50%);border:0;border-radius:99px;background:var(--gold-grad);color:#2A1A08;font:inherit;font-size:16px;font-weight:800;white-space:nowrap;cursor:pointer;animation:ttpop .45s ease both}
+.ttgo[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.ttgo svg{animation:ttgo 1.4s ease-in-out infinite}}
+@keyframes ttgo{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.tt{transition:none}.ttgo{animation:none}}

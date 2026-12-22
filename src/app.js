@@ -3647,6 +3647,7 @@
     btn.addEventListener('pointerdown', start); btn.addEventListener('keydown', start);
     ['pointerup','pointerleave','pointercancel','keyup'].forEach(function(ev){ btn.addEventListener(ev, cancel); });
     btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    btn.addEventListener('touchstart', function(e){ if (e.cancelable) e.preventDefault(); }, { passive:false });   /* 꾹 누를 때 폰의 이미지 저장 메뉴 막기 */
   }
   var boxTab = 'saved';
   function renderBox(){

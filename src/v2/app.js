@@ -504,6 +504,12 @@
         '<a class="btn" href="#/r/life" data-act="buy" data-past="1">평생 사주에서 숙제 열기 · ' + life.price + ARR + '</a></section>' +
       '<div class="pact rv2" style="--d:1.3s"><button type="button" class="btn ghost" data-act="share">전생 공유하기</button><a class="btn ghost" href="#/past">거울 다시 보기</a></div></div>' + foot() + '</div>';
   };
+  /* 2026-12-22 소율: '꾹 누르기' 자리에서 폰 브라우저의 이미지 저장 · 복사 메뉴가 뜨지 않게. 꾹 누르는 버튼을 새로 만들면 꼭 이걸 부를 것.
+     touchstart 를 막으면 click 이 안 오므로 누르기는 pointer 이벤트로 처리한다(CSS 짝: 뒤에 깔린 그림은 pointer-events:none) */
+  function noHold(el){
+    el.addEventListener('touchstart', function(e){ if (e.cancelable) e.preventDefault(); }, { passive:false });
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
   V.past.bind = function(s){
     if (+s === 1){
       var pc = document.getElementById('pcard'); if (pc) setTimeout(function(){ pc.classList.add('on'); }, 60);
@@ -531,7 +537,7 @@
     function stop(){ down = false; m.classList.remove('hold'); if (!raf && p > 0){ t0 = 0; raf = requestAnimationFrame(tick); } }
     var sx = 0, sy = 0; m.addEventListener('pointermove', function(e){ if (down && (Math.abs(e.clientY - sy) > 10 || Math.abs(e.clientX - sx) > 14)) stop(); });
     m.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; }); m.addEventListener('pointerdown', start); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
-    m.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    noHold(m);
     m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
   };
   /* 우니의 편지: 접힌 편지가 펼쳐지며 오늘 운세 전문이 나온다(DAILY.today = 예전 앱과 같은 일진 계산) */
@@ -1126,9 +1132,27 @@
         return '<button type="button" data-dq="' + esc(q) + '"><span>' + esc(q) + '</span>' + ARR + '</button>'; }).join('') + '</div></div>';
   }
   var DOTS = '<p class="bub dots"><span class="typing" aria-label="답을 쓰는 중"><i></i><i></i><i></i></span></p>';
+  /* 2026-12-22 소율: 답에서 포인트가 되는 말은 형광펜(결론 한 문장) · 밑줄(때 · 기운, 해 볼 일 한 문장)로.
+     api/chat.js 답 순서(첫 문단 결론 → 가운데 근거 → 끝 문단 해 볼 일)를 따라 화면에서 고른다. 한 답에 형광펜 1곳, 문단마다 밑줄 1곳까지. 안내 · 오류 말(t.rec 없음)엔 긋지 않는다 */
+  var MK_SKIP = /^(후후|흠|음+|그래|자[,. ]|들었|돌려 말|왔|안녕|좋아[,.]?$)/, MK_DO = /(보세요|봐요|두세요|하세요|보시오|두시오|하시오|보오|해 봐|해봐|적어 봐|해 둬|둬|봐)[.!…~]*$/,
+    MK_KEY = /(20\d\d년(?: ?\d{1,2}월)?|\d{1,2}월(?: ?(?:초|중순|말))?|(?:올|이번|다가오는|내년) ?(?:봄|여름|가을|겨울)|(?:초|늦)?(?:봄|여름|가을|겨울)(?=[에이부까]))/, MK_EL = /(?:나무|불|흙|쇠|물|목|화|토|금|수) 기운/;   /* 때가 있으면 때 먼저, 없으면 기운 */
+  function sents(p){ return (p.match(/[^.!?…]+[.!?…]*["”’)]*\s*/g) || [p]); }
+  function markAns(t){
+    var A = t.a || [], n = A.length; if (!t.rec) return A.map(esc);
+    var hp = -1, hs = '';
+    function pick(re){ for (var i = 0; i < n && hp < 0; i++) sents(A[i]).some(function(s){ var x = s.trim(); if (x.length < 9 || MK_SKIP.test(x) || (re && !re.test(x))) return false; hp = i; hs = x; return true; }); }
+    if (t.dream) pick(/(길몽|흉몽).*(가까|쪽|이에요|예요)/);
+    if (hp < 0) pick();
+    function wrap(p, w, c){ var k = w ? p.indexOf(w) : -1; return k < 0 ? null : esc(p.slice(0, k)) + '<mark class="' + c + '">' + esc(w) + '</mark>' + esc(p.slice(k + w.length)); }
+    return A.map(function(p, i){
+      if (i === hp) return wrap(p, hs, 'mkh') || esc(p);
+      if (i === n - 1){ var d = sents(p).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 8 && MK_DO.test(s); }).pop(); if (d) return wrap(p, d, 'mku'); }
+      var m = p.match(MK_KEY) || p.match(MK_EL); return (m && wrap(p, m[0], 'mku')) || esc(p);
+    });
+  }
   function renderTurn(t, ti){
     var c = CAST[t.who], sh = t.wait ? 0 : t.shown == null ? t.a.length : t.shown, done = !t.wait && sh >= t.a.length;
-    var ans = t.wait ? DOTS : t.a.slice(0, sh).map(function(a){ return '<p class="bub">' + esc(a) + '</p>'; }).join('') + (done ? '' : DOTS);
+    var ans = t.wait ? DOTS : markAns(t).slice(0, sh).map(function(a){ return '<p class="bub">' + a + '</p>'; }).join('') + (done ? '' : DOTS);
     var p = PROD[c.rec];
     var rec = done && t.dream ? dreamCard(t) : done && t.lock ? qlockCard(t) : done && t.rec ? '<a class="rec rec2" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span><em class="recgo">' + (p.price === '무료' ? '무료로 보기' : '풀이 보기') + ARR + '</em></a>' : '';
     return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
@@ -1201,12 +1225,12 @@
     if (RM){ full(); return; }
     (function next(){
       var b = box(); if (!b){ t.shown = t.a.length; return; }
-      if (t.shown >= t.a.length){ var stick = nearBottom(); full(); if (stick) scrollLog(); return; }
+      if (t.shown >= t.a.length){ setTimeout(function(){ var stick = nearBottom(); full(); if (stick) scrollLog(); }, 900); return; }   /* 마지막 형광펜이 다 그어진 뒤에 추천 카드 */
       setTimeout(function(){
         var b2 = box(); if (!b2){ t.shown = t.a.length; return; }
         var d = b2.querySelector('.bub.dots'); if (!d) return;
         var txt = Array.from(t.a[t.shown]), L = txt.length, i = 0, t0 = 0, TAIL = 2;
-        var dur = Math.max(1400, Math.min(9000, L * 55));   /* 2026-12-20 소율 8-1: 너무 빨라 커서가 글자와 멀어 보임 → 한 글자 55ms(문단 1.4~9초), 흐린 꼬리 2글자로 커서가 마지막 글자에 붙게 */
+        var dur = Math.max(1700, Math.min(11000, L * 65));   /* 2026-12-22 소율 '아주 조금만 느리게' 55 → 65ms, 커서는 없앰 */
         d.classList.remove('dots'); d.classList.add('tw'); d.textContent = '';
         var done = document.createTextNode(''), tail = document.createElement('span'); tail.className = 'twt'; d.appendChild(done); d.appendChild(tail);
         function frame(ts){
@@ -1215,12 +1239,12 @@
           if (ni !== i){ i = ni; var cut = Math.max(0, i - TAIL); done.nodeValue = txt.slice(0, cut).join(''); tail.textContent = txt.slice(cut, i).join('');
             if (nearBottom()) window.scrollTo(0, document.body.scrollHeight); }
           if (k < 1){ requestAnimationFrame(frame); return; }
-          d.textContent = t.a[t.shown]; d.classList.remove('tw'); t.shown++;
+          d.innerHTML = markAns(t)[t.shown]; d.classList.remove('tw'); d.classList.add('mkgo'); t.shown++;
           if (t.shown < t.a.length){ d.insertAdjacentHTML('afterend', DOTS); if (nearBottom()) window.scrollTo(0, document.body.scrollHeight); }
           next();
         }
         requestAnimationFrame(frame);
-      }, t.shown ? 650 : 450);
+      }, t.shown ? 1500 : 1300);   /* 2026-12-22 소율: '…' 을 좀 더 길게(650 · 450 → 1500 · 1300) */
     })();
   }
   /* 모델이 지시문을 되뇌는 문단('사용자의 질문은 … 보여요', '면책 문구는 쓰지 않아요')은 말풍선에 보이지 않게 거른다 */
@@ -1822,8 +1846,9 @@
         var res = $app.querySelector('#tres'); if (!res) return;
         res.innerHTML = one ? tOneRes(cards[0], false) : tThreeRes(t, cards, (s.last && s.last.t === t ? s.last.q : '') || '', false);
         res.hidden = false; tBindResult(); MO.typeX(res);
-        setTimeout(function(){ var y = res.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top:y, behavior:RM ? 'auto' : 'smooth' }); }, 120);
-      } });
+      },
+      /* 2026-12-22 소율: 저절로 내려가지 않고, 마지막 카드까지 본 뒤 판 안의 '풀이 보기' 버튼으로 내려간다 */
+      go:function(){ var res = $app.querySelector('#tres'); if (!res) return; window.scrollTo({ top:res.getBoundingClientRect().top + window.scrollY - 70, behavior:RM ? 'auto' : 'smooth' }); } });
   };
   function tPlayHead(who, txt){ return '<div class="tplayhd"><p>' + who + ' · ' + txt + '</p>' + tSndBtn() + '</div>'; }
   function tarotOne(){
@@ -3214,11 +3239,12 @@
     el.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); });
     /* 2026-12-20 소율 6-2: 풀이가 나오는 순간을 게임처럼 — 읽기가 끝나면 도장이 뜨고, 꾹 누르면 테두리가 차오르며(진동) 떼는 순간 별가루와 함께 열린다.
        톡 눌러도 열리고(0.35초 만에 차오름), 8초 동안 안 누르면 저절로 열린다 */
-    var seal = el.querySelector('.ldseal'), g1 = seal.querySelector('.g1'), opened = false, hold = null, v = 0, auto = null;
+    var seal = el.querySelector('.ldseal'), g1 = seal.querySelector('.g1'), opened = false, fastOn = false, hold = null, v = 0, auto = null;
     function open(){ if (opened) return; opened = true; clearInterval(hold); clearTimeout(auto); var b = seal.getBoundingClientRect(); starBurst(b.left + b.width / 2, b.top + 30, 22, 130); buzz([20, 40, 60]); el.classList.add('pop');
       setTimeout(function(){ if (cb) cb(); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }, 380); }
-    function charge(fast){ if (opened || hold) return; seal.classList.add('chg'); hold = setInterval(function(){ v = Math.min(1, v + (fast ? .2 : .07)); g1.style.strokeDashoffset = (226 * (1 - v)).toFixed(1); if (Math.round(v * 10) % 3 === 0) buzz(6 + Math.round(v * 14)); if (v >= 1) open(); }, 50); }
-    function stop(){ if (opened) return; clearInterval(hold); hold = null; seal.classList.remove('chg'); if (v > .3) charge(true); }
+    function charge(fast){ if (opened || hold) return; fastOn = !!fast; seal.classList.add('chg'); hold = setInterval(function(){ v = Math.min(1, v + (fast ? .2 : .07)); g1.style.strokeDashoffset = (226 * (1 - v)).toFixed(1); if (Math.round(v * 10) % 3 === 0) buzz(6 + Math.round(v * 14)); if (v >= 1) open(); }, 50); }
+    function stop(e){ if (opened || !hold || fastOn) return; clearInterval(hold); hold = null; seal.classList.remove('chg'); if (v > .3 || e.type === 'pointerup') charge(true); }   /* 톡 눌러도 열린다(noHold 때문에 click 이 안 옴) */
+    noHold(el);
     seal.addEventListener('pointerdown', function(e){ e.preventDefault(); charge(false); });
     seal.addEventListener('pointerup', stop); seal.addEventListener('pointerleave', stop); seal.addEventListener('pointercancel', stop);
     seal.addEventListener('click', function(){ if (!hold && !opened) charge(true); });
@@ -3629,7 +3655,7 @@
   }
   document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('a[href="#/invite"]'); if (a){ e.preventDefault(); invModal(); } });
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-scroll]'); if (!b) return; var t = document.getElementById(b.getAttribute('data-scroll')); if (t){ e.preventDefault(); t.scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'start' }); } });
-  document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tarot2 img,.tarot2 .tcard,.mirror')) e.preventDefault(); });
+  document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.tarot2 img,.tarot2 .tcard,.mirror,.past,.ld')) e.preventDefault(); });
   MO.typeX = function(root){
     if (RM) return;
     (root || $app).querySelectorAll(TWX).forEach(function(el){
