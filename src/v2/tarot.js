@@ -205,10 +205,11 @@
   function perm(n){ var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--){ var k = Math.floor(rnd() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   function table(root, opts){
     var N = opts.n || 3, lite = document.documentElement.getAttribute('data-perf') === 'lite';
-    var SH = N === 1 ? 430 : 470;   /* 무대 높이 */
+    var SH = N === 1 ? 400 : 420;   /* 무대 높이. 2026-12-22 소율 '판이 너무 커서 화면이 안 밀림' → 낮추고, 뒤집을 땐 RH 로 더 줄인다 */
+    var RH = N === 1 ? 366 : 316;
     var st = document.createElement('div'); st.className = 'tt'; st.style.height = SH + 'px';
     st.innerHTML = '<div class="tthint" aria-live="polite"></div><svg class="ttg" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="72" class="g0"/><circle cx="80" cy="80" r="72" class="g1"/></svg>' +
-      '<div class="ttslots"></div><div class="ttcards"></div><button type="button" class="ttskip" hidden>바로 고르기</button>';
+      '<div class="ttslots"></div><div class="ttcards"></div><button type="button" class="ttskip" hidden>바로 고르기</button><button type="button" class="ttgo" hidden>' + (N === 1 ? '카드 풀이 보기' : '세 장 풀이 보기') + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>';
     root.appendChild(st);
     var hint = st.querySelector('.tthint'), gauge = st.querySelector('.ttg'), g1 = gauge.querySelector('.g1'), cardsBox = st.querySelector('.ttcards'), slotsBox = st.querySelector('.ttslots');
     var CN = 22, els = [], state = { ph:'', order:perm(CN), picked:[], phi:0, v:0, focus:-1 };
@@ -338,9 +339,9 @@
     }
     /* 5. 뒤집기: 꾹 누르면 빛이 모이고, 손을 떼면 뒤집힌다 */
     var flipped = 0;
-    function revXY(k){ if (N === 1) return { x:0, y:SH / 2 - 10, s:1.45 }; var gap = Math.min(108, (st.clientWidth - 24) / 3); return { x:(k - 1) * gap, y:SH / 2 - 20, s:Math.min(1.05, (gap - 10) / W) }; }
+    function revXY(k){ if (N === 1) return { x:0, y:174, s:1.45 }; var gap = Math.min(108, (st.clientWidth - 24) / 3); return { x:(k - 1) * gap, y:148, s:Math.min(1.05, (gap - 10) / W) }; }
     function startReveal(){
-      state.ph = 'reveal'; st.classList.remove('fanning'); st.classList.add('revealing'); slotsBox.classList.add('off');
+      state.ph = 'reveal'; st.classList.remove('fanning'); st.classList.add('revealing'); st.style.height = RH + 'px'; slotsBox.classList.add('off');
       els.forEach(function(e){ if (!e.classList.contains('chosen')){ e.style.transitionDuration = '.6s'; e.style.opacity = '0'; var m = e.style.transform.match(/translate\(([-\d.]+)px,([-\d.]+)px\)/); e.style.transform = 'translate(' + (m ? m[1] : 0) + 'px,' + (SH + 40) + 'px) scale(.5)'; e.style.pointerEvents = 'none'; } });
       var ch = els.filter(function(e){ return e.classList.contains('chosen'); }).sort(function(a, b){ return a.dataset.slot - b.dataset.slot; });
       ch.forEach(function(e, k){ var p = revXY(k); e.style.transitionDuration = '.7s'; e.style.transitionDelay = (k * .08) + 's'; T(e, p.x, p.y, 0, p.s, 300 + k); e.tabIndex = 0; e.setAttribute('aria-label', (opts.pos ? opts.pos[k] + ' 카드 ' : '') + '뒤집기'); });
@@ -368,7 +369,7 @@
         hap(sp ? [30, 50, 60] : [18, 40, 26]); snd(sp ? 'bell' : 'flip');
       }
       if (opts.flip) opts.flip(k, card);
-      if (flipped === N){ state.ph = 'done'; state.bottom = state.order[els.filter(function(x){ return !x.classList.contains('chosen'); }).map(function(x){ return els.indexOf(x); })[0]]; say(N === 1 ? '' : ''); hint.classList.add('off'); setTimeout(function(){ if (opts.done) opts.done(state.picked.slice(), state.bottom); }, quiet ? 0 : 900); }
+      if (flipped === N){ state.ph = 'done'; state.bottom = state.order[els.filter(function(x){ return !x.classList.contains('chosen'); }).map(function(x){ return els.indexOf(x); })[0]]; say(N === 1 ? '' : ''); hint.classList.add('off'); setTimeout(function(){ if (opts.done) opts.done(state.picked.slice(), state.bottom); if (opts.go && st.isConnected){ var go = st.querySelector('.ttgo'); go.hidden = false; go.onclick = opts.go; try { go.focus({ preventScroll:true }); } catch(e){} } }, quiet ? 0 : 900); }
     }
     function burst(x, y, n, dist){
       if (RM) return; if (lite) n = Math.ceil(n / 3);
@@ -390,6 +391,9 @@
       if (state.ph === 'fan'){ state.v = 0; cancelAnimationFrame(raf); try { st.setPointerCapture(ev.pointerId); } catch(e){} }
       if (state.ph === 'reveal' && tc) charge(tc);
     });
+    /* 꾹 섞는 동안 폰 브라우저의 '이미지 저장' 메뉴 · 글자 선택이 끼어들지 않게 */
+    st.addEventListener('touchstart', function(ev){ if (state.ph === 'shuffle' && ev.target.closest('.tc') && ev.cancelable) ev.preventDefault(); }, { passive:false });
+    st.addEventListener('contextmenu', function(ev){ ev.preventDefault(); });
     function setHand(ev){ var r = st.getBoundingClientRect(); hx = Math.max(-cx() + 60, Math.min(cx() - 60, ev.clientX - r.left - cx())); hy = ev.clientY - r.top; }
     st.addEventListener('pointermove', function(ev){
       if (state.ph === 'shuffle' && holding){ setHand(ev); return; }
@@ -406,6 +410,7 @@
     function up(ev){
       if (state.ph === 'shuffle'){ if (holding){ holding = false; if (gv < 1){ gather(false); say('조금 더 섞어 볼까요?<br><b>다시 꾹 눌러요</b>'); } } return; }
       var p = pd; pd = null; if (!p) return;
+      if (ev.type === 'pointercancel' && !p.tc) return;   /* 카드 밖을 위아래로 밀면 화면이 스크롤된다(판 조작 아님) */
       if (state.ph === 'cut' && !p.moved){ splitPiles(); return; }
       if (state.ph === 'cutpick'){ var tc = ev.target.closest && ev.target.closest('.tc'); if (!tc && p.tc) tc = p.tc; if (tc) pickPile(+tc.dataset.p); return; }
       if (state.ph === 'fan'){
