@@ -88,7 +88,17 @@ function cookie(req, name, val, maxAge){
 }
 function addCookie(res, c){ const prev = res.getHeader('Set-Cookie'); res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c); }
 const setSession = (req, res, uid) => addCookie(res, cookie(req, COOKIE, makeSession(uid), MAX_AGE));
-const clearSession = (req, res) => addCookie(res, cookie(req, COOKIE, '', 0));
+const clearSession = (req, res) => { addCookie(res, cookie(req, COOKIE, '', 0)); addCookie(res, cookie(req, PIC_COOKIE, '', 0)); };
+
+/* ---- 프로필 사진(2026-12-22): 소셜 계정 사진 '주소'만 이 기기 쿠키에 둔다(DB 저장 안 함, 로그아웃하면 삭제).
+   카카오·네이버·구글 이미지 서버의 https 주소만 받고, 누구 것인지 계정으로 묶는다 ---- */
+const PIC_COOKIE = 'wj_pic';
+const PIC_HOST = /(^|\.)(googleusercontent\.com|kakaocdn\.net|pstatic\.net)$/;
+function cleanPic(u){
+  try { const x = new URL(String(u || '')); if (!/^https?:$/.test(x.protocol) || x.port || x.username || !PIC_HOST.test(x.hostname)) return ''; x.protocol = 'https:'; return x.href.length <= 600 ? x.href : ''; } catch (e) { return ''; }
+}
+function setPic(req, res, uid, u){ const p = cleanPic(u); addCookie(res, cookie(req, PIC_COOKIE, p ? sha(uid).slice(0, 16) + '.' + b64u(p) : '', p ? MAX_AGE : 0)); }
+function getPic(req, uid){ const [h, p] = String(readCookies(req)[PIC_COOKIE] || '').split('.'); return p && h === sha(uid).slice(0, 16) ? cleanPic(Buffer.from(p, 'base64url').toString()) || null : null; }
 
 /* ---- 운영자 계정: OWNER_KEY 를 아는 사람이 로그인한 채로 한 번 열쇠를 넣으면, 그 계정+기기에 1년짜리 서명 쿠키를 준다.
    열쇠를 바꾸면(OWNER_KEY 교체) 예전 쿠키는 전부 무효 ---- */
@@ -127,4 +137,4 @@ function sameOrigin(req){
 }
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
-module.exports = { CONF, db, rpc, one, sessionUid, setSession, clearSession, origin, kstDay, send, redirect, body, sameOrigin, sha, readCookies, cookie, addCookie, isOwner, ownerKeyOk, setOwner, clearOwner, OWNER_UNTIL };
+module.exports = { setPic, getPic, CONF, db, rpc, one, sessionUid, setSession, clearSession, origin, kstDay, send, redirect, body, sameOrigin, sha, readCookies, cookie, addCookie, isOwner, ownerKeyOk, setOwner, clearOwner, OWNER_UNTIL };

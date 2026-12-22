@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
         passUntil(uid)
       ]);
       return S.send(res, 200, { cfg: c, user: {
-        provider: u.provider, nick: u.nick, created: u.created_at, consent: u.consent,
+        provider: u.provider, nick: u.nick, pic: S.getPic(req, uid), created: u.created_at, consent: u.consent,
         snapshot: u.snapshot, snapshotAt: u.snapshot_at ? Date.parse(u.snapshot_at) : 0,
         coins: { free: u.coin_free, paid: u.coin_paid, bal: u.coin_free + u.coin_paid },
         ledger: led.map(x => ({ t: Date.parse(x.created_at), n: x.delta, p: x.delta_paid || 0, k: x.kind, why: x.why || '' })),

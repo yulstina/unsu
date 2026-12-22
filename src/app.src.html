@@ -1390,6 +1390,10 @@
   .pet-fig{width:96px;height:96px;padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .pet-svg{width:100%;height:100%;overflow:visible;display:block;}
   /* 우니·조아 PNG 공통 (2026-11-15) */
+  /* 2026-12-22: 그림 저장 메뉴 막기(공유 카드 미리보기 #shImg 는 저장하라고 보여 주는 그림이라 제외) */
+  html,a,img{-webkit-touch-callout:none;}
+  img:not(#shImg){pointer-events:none;-webkit-user-drag:none;}
+  #shImg{-webkit-touch-callout:default;}
   .uni-png{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none;}
   span.pet-svg{position:relative;}
   span.pet-svg .pbody{display:block;width:100%;height:100%;transform-origin:50% 92%;}

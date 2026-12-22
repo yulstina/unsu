@@ -57,6 +57,8 @@ function start(req, res){
   S.addCookie(res, S.cookie(req, 'wj_st', state, 600));
   retCookie(req, res);
   const q = new URLSearchParams({ client_id: process.env.KAKAO_REST_KEY, redirect_uri: redirectUri(req), response_type: 'code', state });
+  /* 콘솔 동의항목에서 '프로필 사진'을 켠 다음에만 KAKAO_PIC=1. 켜기 전에 요청하면 카카오가 KOE205 오류로 로그인을 막는다 */
+  if (process.env.KAKAO_PIC === '1') q.set('scope', 'profile_nickname,profile_image');
   return S.redirect(res, 'https://kauth.kakao.com/oauth/authorize?' + q);
 }
 
@@ -74,18 +76,19 @@ async function callback(req, res){
   const tok = await tr.json();
   if (!tr.ok || !tok.access_token){ console.error('kakao token', tr.status, tok && tok.error_code); return S.redirect(res, LP(req, res) + 'error'); }
 
-  /* 2) 사용자 정보 (닉네임만 — 이메일 등은 받지 않는다) */
+  /* 2) 사용자 정보 (닉네임과 프로필 사진 주소 — 이메일 등은 받지 않는다) */
   const ur = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
   if (!ur.ok || !me.id){ console.error('kakao me', ur.status); return S.redirect(res, LP(req, res) + 'error'); }
   const pid = String(me.id);
   const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || (me.properties && me.properties.nickname) || '').slice(0, 30) || null;
 
-  return await finish(req, res, 'kakao', pid, nick);
+  const pf = (me.kakao_account && me.kakao_account.profile) || {}, pic = pf.is_default_image ? '' : pf.thumbnail_image_url || (me.properties && me.properties.thumbnail_image) || '';
+  return await finish(req, res, 'kakao', pid, nick, false, pic);
 }
 
 /* 회원 조회/생성 → 세션 → 앱으로 (카카오·구글 공통) */
-async function finish(req, res, provider, pid, nick, json){
+async function finish(req, res, provider, pid, nick, json, pic){
   let user = await S.one('users?provider=eq.' + provider + '&provider_id=eq.' + encodeURIComponent(pid) + '&select=id,deleted_at');
   let isNew = false;
   if (!user){
@@ -98,6 +101,7 @@ async function finish(req, res, provider, pid, nick, json){
     await S.db('users?id=eq.' + user.id, { method: 'PATCH', body: { nick, last_login_at: new Date().toISOString() }, prefer: 'return=minimal' });
   }
   S.setSession(req, res, user.id);
+  S.setPic(req, res, user.id, pic);
   const url = LP(req, res) + provider + (isNew ? '&new=1' : '');
   return json ? S.send(res, 200, { ok: true, url }) : S.redirect(res, url);
 }
@@ -124,12 +128,12 @@ async function callbackGoogle(req, res){
   const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
   const tok = await tr.json();
   if (!tr.ok || !tok.access_token){ console.error('google token', tr.status, tok && tok.error); return S.redirect(res, LP(req, res) + 'error'); }
-  /* 이름만 쓴다 — 이메일은 요청하지도 저장하지도 않는다 */
+  /* 이름과 프로필 사진 주소만 쓴다 — 이메일은 요청하지도 저장하지도 않는다 */
   const ur = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
   if (!ur.ok || !me.sub){ console.error('google me', ur.status); return S.redirect(res, LP(req, res) + 'error'); }
   const nick = String(me.name || me.given_name || '').slice(0, 30) || null;
-  return await finish(req, res, 'google', String(me.sub), nick);
+  return await finish(req, res, 'google', String(me.sub), nick, false, me.picture);
 }
 
 /* ---- 네이버 ---- */
@@ -154,13 +158,13 @@ async function callbackNaver(req, res){
   const tr = await fetch('https://nid.naver.com/oauth2.0/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: form });
   const tok = await tr.json();
   if (!tr.ok || !tok.access_token){ console.error('naver token', tr.status, tok && tok.error); return S.redirect(res, LP(req, res) + 'error'); }
-  /* 별명만 쓴다 — 개발자센터 '제공 정보'에서 별명(선택)만 체크한다 */
+  /* 별명과 프로필 사진만 쓴다 — 개발자센터 '제공 정보'에서 별명·프로필 사진(선택)만 체크한다 */
   const ur = await fetch('https://openapi.naver.com/v1/nid/me', { headers: { Authorization: 'Bearer ' + tok.access_token } });
   const me = await ur.json();
   const r = me && me.response;
   if (!ur.ok || !r || !r.id){ console.error('naver me', ur.status, me && me.resultcode); return S.redirect(res, LP(req, res) + 'error'); }
   const nick = String(r.nickname || '').slice(0, 30) || null;
-  return await finish(req, res, 'naver', String(r.id), nick);
+  return await finish(req, res, 'naver', String(r.id), nick, false, r.profile_image);
 }
 
 /* ---- 이메일 인증번호 로그인 (비밀번호 없음) ----

@@ -153,7 +153,7 @@ const HOME_FAQ = [
 const jsonld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const faqLD = qa => ({ '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
 
-const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#110B18;color:#E9E1F2;font:16px/1.8 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all}
+const CSS = `:root{color-scheme:dark}html,a,img{-webkit-touch-callout:none}img{pointer-events:none;-webkit-user-drag:none}*{box-sizing:border-box}body{margin:0;background:#110B18;color:#E9E1F2;font:16px/1.8 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all}
 main{max-width:720px;margin:0 auto;padding:24px 20px 72px}a{color:#F3CB72}.crumb{font-size:14px;color:#A99BBE}.crumb a{color:#CDBFE0;text-decoration:none}
 h1{font-family:'Gowun Batang',serif;color:#FFF3D6;font-size:27px;line-height:1.4;margin:18px 0 10px}h2{color:#FFF3D6;font-size:19px;line-height:1.5;margin:34px 0 8px}
 .lead{font-size:17px;color:#F4EBDC}.meta{font-size:13px;color:#A99BBE}.cta{display:block;margin:22px 0;padding:15px 18px;border-radius:12px;background:linear-gradient(135deg,#F3CB72,#E5A94F);color:#1A1024;font-weight:700;text-align:center;text-decoration:none;font-size:17px}
