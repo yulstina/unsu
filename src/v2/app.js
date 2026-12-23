@@ -3267,7 +3267,7 @@
   function ttiDay(){ var d = new Date(); return MS.calc({ y:d.getFullYear(), m:d.getMonth() + 1, d:d.getDate(), cal:'solar', hour:12, minute:0, gender:'F' }).pillars.day; }
   function ttiOne(b, tp){
     var rel = ttiRel(b, tp.br), R = TTI_REL[rel], g = ((STEM_EL[tp.stem] - BR_EL[b]) % 5 + 5) % 5, mom = (BR_EL[b] + 4) % 5, E = EL_TEXT[mom];
-    var seed = SHARE.seedHash(today() + '|tti|' + b), sc = R[1] + (seed % 7) - 3, n1 = E.num[seed % 2], n2 = ((seed >> 3) % 40) + 1;
+    var seed = SHARE.seedHash(today() + '|tti|' + b), sc = R[1] + (seed % 7) - 3, n1 = E.num[seed % 2], n2 = ((seed >>> 3) % 40) + 1;
     var yrs = []; for (var y = 1948; y <= 2019; y++) if (((y - 4) % 12 + 12) % 12 === b) yrs.push(y);
     return { b:b, rel:rel, R:R, g:g, sc:sc, E:E, nums:[n1, n2 === n1 ? n2 + 11 : n2].sort(function(a, c){ return a - c; }), yrs:yrs.slice(-6) };
   }
