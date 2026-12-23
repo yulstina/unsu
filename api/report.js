@@ -50,6 +50,8 @@ function tarotUser(t, q){
 }
 const TOPIC = { y2027: 'etc', money: 'money', love: 'love', duo: 'love', life: 'work' };
 const ONE_TOPIC = ['money', 'love', 'people', 'etc', 'etc', 'work', 'people'];   /* 고민 하나 분야(화면 FL.one 첫 질문 순서) */
+/* 자녀운·커리어·재회 화면의 2·3순위 '자세히'로 연 주문(화면 src/v2/app.js XQT·xqSheet 와 같은 꼴). 해 순서는 화면 엔진이 이미 보여 준 값이라 본문이 어긋나면 안 된다 */
+const XQ_RE = /^(자녀운|커리어|재회) · (.+?)(?: · 해 (\d{4}(?:, \d{4}){0,2}))?$/;
 const NAME = { y2027: '2027 신년운세', money: '재물운', love: '인연', duo: '우리 둘 궁합', life: '평생 사주(타고난 운 전체)', one: '고민 하나 상세 풀이' };
 const MAXTOK = { life: 7200, one: 2400 };
 const OID_RE = /^wjv[a-z0-9]{6,40}$/;
@@ -114,6 +116,7 @@ module.exports = async (req, res) => {
       if (!o) return S.send(res, 403, { ok: false, err: 'other' });
     }
     if (!o) return S.send(res, 403, { ok: false, err: 'not_paid' });
+    if (key === 'one' && o.raw && o.raw.pid && o.raw.pid !== AI.pidOf(b.birth)) return S.send(res, 403, { ok: false, err: 'other' });
     if (key === 'tarot'){
       const t = o.raw && o.raw.tarot;
       if (!t || !Array.isArray(t.c) || t.c.length !== 3) return S.send(res, 400, { ok: false, err: 'tc' });
@@ -142,8 +145,9 @@ module.exports = async (req, res) => {
     const who = String(b.name || '').slice(0, 12);
     const oq = key === 'one' ? String((o.raw && o.raw.q) || '').slice(0, 80) : '';
     if (key === 'one' && !oq) return S.send(res, 400, { ok: false, err: 'q' });
+    const xq = key === 'one' && o.raw.pid ? XQ_RE.exec(oq) : null, ask = xq ? xq[1] + ' · ' + xq[2] : oq;
     const topic = key === 'one' ? ONE_TOPIC[(o.raw && o.raw.cat) | 0] || 'etc' : TOPIC[key];
-    const user = `[리포트] ${NAME[key]}\n` + (oq ? `[고민] ${oq}\n이 고민 하나에 직접 답해요. 1장 첫 문장은 질문에 대한 답(해도 되는 쪽인지, 기다리는 쪽인지, 언제쯤인지)이에요.\n` : '') + `[목차]\n${TOC[key].map((t, i) => (i + 1) + '. ' + t).join('\n')}\n\n[사주 원국]\n${AI.factsText(f, who)}` +
+    const user = `[리포트] ${NAME[key]}\n` + (oq ? `[고민] ${ask}\n` + (xq && xq[3] ? `[엔진이 고른 해] ${xq[3].split(', ').map((y, i) => (i + 1) + '순위 ' + y + '년').join(' · ')}\n이 해와 순서는 독자가 이미 본 확정값이에요. 바꾸거나 다른 해를 더 좋다고 하지 않아요. 3장에서 이 해들을 하나씩, 왜 좋은지와 그 해에 할 일을 써요.\n` : '') + `이 고민 하나에 직접 답해요. 1장 첫 문장은 질문에 대한 답(해도 되는 쪽인지, 기다리는 쪽인지, 언제쯤인지)이에요.\n` : '') + `[목차]\n${TOC[key].map((t, i) => (i + 1) + '. ' + t).join('\n')}\n\n[사주 원국]\n${AI.factsText(f, who)}` +
       (pf ? `\n\n[상대 사주 원국]\n${AI.factsText(pf, b.pname || '그 사람')}` : '') +
       `\n\n[명리 참고]\n${AI.RULES}\n${AI.knowledge(f, topic) || ''}\n\n목차 ${TOC[key].length}장을 순서대로 모두 써 주세요.`;
     /* 2026-12-12: 평생 사주 9장을 한 번에 쓰면 25초 제한에 걸려 '쓰는 중'에서 멈췄다 → 장을 묶음으로 나눠 동시에 쓴다 */

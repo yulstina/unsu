@@ -110,7 +110,9 @@ async function v2order(req, res){
     if (q.length < 4 || TXT.junk(q)) return S.send(res, 400, { ok: false, err: 'q' });
   }
   /* 2026-12-20 사람마다 따로: 누구 풀이인지(pid) 주문에 붙인다. 궁합은 '나~상대' */
-  const per = SHOP.V2_PER.includes(key), pid = per ? String(b.pid || '').toLowerCase() : '';
+  const per = SHOP.V2_PER.includes(key);
+  let pid = per || key === 'one' ? String(b.pid || '').toLowerCase() : '';
+  if (key === 'one' && !SHOP.PID_RE.test(pid)) pid = '';   /* 고민 하나는 사람과 상관없지만, 자녀운·커리어·재회 순위를 여는 주문은 그 사람에게 묶는다 */
   if (per && !(key === 'duo' && plan === 'one' ? SHOP.PID_DUO_RE : SHOP.PID_RE).test(pid)) return S.send(res, 400, { ok: false, err: 'pid' });
   let code = String(b.vault || '').toUpperCase();
   const pv = uid ? await userVault(uid) : null;   /* 로그인한 회원은 계정에 묶인 보관 코드를 이어 쓴다(기기마다 코드가 갈라지지 않게) */
@@ -122,7 +124,7 @@ async function v2order(req, res){
     if (P.items.every(k => mine.some(o => o.items.includes(k)))) return S.send(res, 409, { ok: false, err: 'owned', vault: code });   /* 이미 연 리포트 — 다시 결제하지 않게 */
   }
   const id = 'wjv' + Date.now().toString(36) + crypto.randomBytes(5).toString('hex');
-  const raw = key === 'one' ? { vault: code, q, cat } : key === 'tarot' ? { vault: code, q, tarot } : per ? { vault: code, pid } : { vault: code };
+  const raw = key === 'one' ? Object.assign({ vault: code, q, cat }, pid ? { pid } : {}) : key === 'tarot' ? { vault: code, q, tarot } : per ? { vault: code, pid } : { vault: code };
   if (owner){
     await S.db('orders', { method: 'POST', prefer: 'return=minimal', body: { order_id: id, user_id: uid, pack: 'v2:' + plan + ':' + P.items.join('+'), coins: 0, bonus: 0, amount: 0, status: 'paid', method: 'owner', approved_at: new Date().toISOString(), raw } });
     return S.send(res, 200, { ok: true, owner: true, orderId: id, vault: code });
@@ -242,7 +244,7 @@ async function confirm(req, res){
 async function settle(o, patch){
   const orderId = o.order_id, pass = PASSES[o.pack], item = itemOf(o.pack), pkg = pkgOf(o.pack);
   /* ready → paid 를 한 번만: 같은 주문의 복귀 요청이 동시에 두 번 와도 지급·중복 취소 판단은 먼저 바꾼 쪽만 한다 */
-  if (o.raw && o.raw.vault) patch = Object.assign({}, patch, { raw: Object.assign({}, patch.raw, { vault: o.raw.vault }) });   /* 개편판 보관 코드는 결제 기록과 함께 남긴다 */
+  if (o.raw && o.raw.vault) patch = Object.assign({}, patch, { raw: Object.assign({}, o.raw, patch.raw) });   /* 개편판: 보관 코드뿐 아니라 고민 글(q)·분야·타로 세 장·사람(pid)도 결제 기록과 함께 남긴다. 2026-12-22 전엔 vault 만 남아 실제 결제 뒤 고민 하나·타로 본문이 안 열렸다 */
   const upd = await S.db('orders?order_id=eq.' + orderId + '&status=eq.ready', { method: 'PATCH', body: patch });
   if (Array.isArray(upd) && !upd.length) return;
   if (/^v2:/.test(o.pack || '')) return;   /* 개편판 리포트: 주문이 paid 가 되는 것 자체가 열람 권한(보관 코드로 조회) */
