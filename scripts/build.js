@@ -113,7 +113,7 @@ ${markupMin}
   const LEGAL = require('../src/legal.js');
   const page = (k, slug) => {
     const d = LEGAL.DOCS[k];
-    const nav = [['terms', '이용약관'], ['privacy', '개인정보처리방침'], ['refund', '환불 정책']].map(([s, t]) => s === slug ? `<b>${t}</b>` : `<a href="/${s}">${t}</a>`).join(' · ');
+    const nav = [['terms', '이용약관'], ['privacy', '개인정보처리방침'], ['refund', '환불 정책']].map(([s, t]) => s === slug ? `<b>${t}</b>` : `<a href="/${s}" data-sw>${t}</a>`).join(' · ');
     return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${d.title} — 우니조아</title><link rel="canonical" href="${SITE}/${slug}"><meta name="robots" content="index,follow"><meta name="theme-color" content="#0d0b1e">
@@ -125,9 +125,12 @@ main{max-width:720px;margin:0 auto;padding:28px 20px 64px}header a{color:#fff;te
 h1{color:#fff;font-size:24px;margin:22px 0 6px}h4{color:#fff;font-size:16px;margin:26px 0 6px}nav{font-size:14px;color:#8d89ad}nav a{color:#b8b4d8}
 a{color:#b9a8ff}ol,ul{padding-left:20px}li{margin:3px 0}.todo{background:rgba(255,154,138,.14);color:#ffb4a8;border-radius:6px;padding:0 6px;font-size:.92em}
 .doc-date{color:#8d89ad;margin-top:28px}footer{margin-top:40px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#8d89ad;line-height:1.8}
-</style></head><body><main><header><a href="/">← 우니조아</a></header><h1>${d.title}</h1><nav>${nav}</nav>
+</style></head><body><main><header><a href="/#/my" id="bk">← 돌아가기</a></header><h1>${d.title}</h1><nav>${nav}</nav>
 ${d.html()}
-<footer>${LEGAL.footer()}</footer></main></body></html>
+<footer>${LEGAL.footer()}</footer></main>
+<script>/* 앱 목록에서 들어왔으면 보던 자리로 돌아간다. 문서끼리 옮길 때는 방문 기록을 쌓지 않는다 */
+(function(){var b=document.getElementById('bk');b.onclick=function(e){if(history.length>1&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back()}};
+document.querySelectorAll('[data-sw]').forEach(function(a){a.onclick=function(e){if(e.metaKey||e.ctrlKey)return;e.preventDefault();location.replace(a.href)}})})()</script></body></html>
 `;
   };
   for (const [k, slug] of [['terms', 'terms'], ['privacy', 'privacy'], ['refund', 'refund']]){
