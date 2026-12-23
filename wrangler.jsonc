@@ -19,5 +19,10 @@
   "keep_vars": true,
   // 미리보기 주소(<버전>-woonijoa.<계정>.workers.dev)로 시험할 수 있게
   "preview_urls": true,
+  // 머지 전 브랜치 빌드(npx wrangler preview)에 꼭 있어야 하는 칸. 없으면 PR마다 빌드가 실패로 뜬다(2026-12-23)
+  // 비밀 값은 넣지 않는다: 미리보기는 화면 확인용이고 로그인·결제·DB는 꺼진 채로 뜬다
+  "previews": {
+    "observability": { "enabled": true }
+  },
   "workers_dev": true
 }
