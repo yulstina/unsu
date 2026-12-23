@@ -4026,7 +4026,7 @@
     var ta = el.querySelector('textarea'); setTimeout(function(){ ta.focus(); ta.select(); }, 60);
   }
   /* ================= 2026-12-20 소율 7-3: 친구 초대 이벤트 =================
-     규칙(설계): 내 링크로 들어온 친구가 생년월일을 넣으면 1명. 친구 2명이 되면 '2027 토정비결 상세'(4,900원 상품)가 무료로 열린다.
+     규칙(설계): 내 링크로 들어온 친구가 생년월일을 넣으면 1명. 이미 생년월일이 있는 친구는 링크를 열기만 해도 1명(12-23). 친구 2명이 되면 '2027 토정비결 상세'(4,900원 상품)가 무료로 열린다.
      토정 상세는 서버 AI를 쓰지 않는 계산 풀이라 열어 줘도 비용이 들지 않고, 결제 상품 판매(리포트 · 평생 사주)에는 손대지 않는다 = 타격 없는 선물.
      셈은 서버(api/invite)가 한다: 같은 기기는 한 번, 같은 곳(IP)은 하루 3명까지. 내 링크를 내가 열면 세지 않는다.
      저장 키: v2_iref(내 초대 코드) · v2_dev(이 기기 표시) · v2_from(나를 부른 코드) · v2_inv({n, d} 친구 수 캐시) */
@@ -4037,12 +4037,15 @@
   function invN(){ var I = ls('v2_inv') || {}; return +I.n || 0; }
   function invOK(){ return invN() >= INV_GOAL; }
   function invLink(){ return location.origin + '/?ref=' + invRef() + '#/'; }
-  /* 나를 부른 코드 기억: 처음 오는 기기(생년월일 아직 없음)에서만 */
-  (function(){ try { var m = /[?&]ref=([A-Z0-9]{8})/.exec(location.search); if (m && m[1] !== ls('v2_iref') && !ls('v2_me') && !ls('v2_from')) ls('v2_from', m[1]); } catch(e){} })();
+  /* 나를 부른 코드 기억. 2026-12-23 소율 '초대했는데 왜 안 돼?': 전에는 생년월일이 이미 있는 기기(써 본 친구)는 코드를 버려서 한 명도 안 세졌다
+     → 써 본 친구도 링크를 열면 바로 1명. v2_from = 아직 못 보낸 코드, v2_sent = 이미 센 코드 목록. 전송 실패 · 하루 한도에 걸리면 v2_from 을 남겨 다음 방문에 다시 보낸다 */
+  (function(){ try { var m = /[?&]ref=([A-Z0-9]{8})/.exec(location.search); if (m && m[1] !== ls('v2_iref') && (ls('v2_sent') || []).indexOf(m[1]) < 0) ls('v2_from', m[1]); if (getMe()) invJoin(); } catch(e){} })();
   function invJoin(){
     var f = ls('v2_from'); if (!f || f === 'sent' || f === ls('v2_iref')) return;
     fetch('/api/invite', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ a:'join', ref:f, dev:invDev() }) })
-      .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok){ ls('v2_from', 'sent'); track('invite_join'); } }).catch(function(){});
+      .then(function(r){ return r.json(); }).then(function(j){ if (!j || !j.ok || j.counted === false) return;
+        ls('v2_sent', (ls('v2_sent') || []).concat(f).slice(-30)); if (ls('v2_from') === f) ls('v2_from', 'sent');
+        track('invite_join'); setTimeout(function(){ toast('초대한 친구에게 1명으로 더해졌어요'); }, 700); }).catch(function(){});
   }
   function invStat(cb){
     var I = ls('v2_inv') || {}; if (I.d && Date.now() - I.d < 6e4){ if (cb) cb(+I.n || 0); return; }
@@ -4063,7 +4066,7 @@
       '<div class="ivp" role="img" aria-label="' + INV_GOAL + '명 중 ' + n + '명"><span class="ivb"><i style="width:' + (n / INV_GOAL * 100) + '%"></i>' + [1, 2].map(function(i){ return '<em class="' + (i <= n ? 'on' : '') + '">' + (i === INV_GOAL ? ico('gift') : i <= n ? '✓' : i) + '</em>'; }).join('') + '</span><b>' + (ok ? '선물 도착' : INV_GOAL - n + '명 남음') + '</b></div>' +
       '<div class="ivact">' + (ok ? '<a class="btn" href="#/tj" data-nav>토정비결 상세 보기</a>' : '<button type="button" class="btn" data-act="invshare">초대 링크 보내기</button>') +
         '<button type="button" class="ivcp" data-act="invcopy" aria-label="링크 복사">' + ico('link') + '</button></div>' +
-      '<details class="ivhow"><summary>어떻게 세나요?' + CHV + '</summary><p>내 링크로 들어온 친구가 생년월일을 넣으면 1명이에요. ' + INV_GOAL + '명이 모이면 이 기기에서 열려요. 같은 기기는 한 번만 세고, 몇 분 늦게 반영될 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></details>';
+      '<details class="ivhow"><summary>어떻게 세나요?' + CHV + '</summary><p>친구가 내 링크를 열고 생년월일을 넣으면 1명이에요. 우니조아를 이미 써 본 친구는 링크만 열어도 돼요. 링크를 보내기만 하면 아직 세지 않아요. ' + INV_GOAL + '명이 모이면 이 기기에서 열려요. 같은 기기는 한 번만 세고, 1분쯤 늦게 보일 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></details>';
   }
   function invModal(){
     if (document.querySelector('.invmod')) return;

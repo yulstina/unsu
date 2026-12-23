@@ -3793,3 +3793,20 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 .ivhow p{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
 @media (max-width:350px){.wux{gap:8px}.wxr{width:172px;height:172px}.wxt b{font-size:20px}.flo .floart{height:112px}.lgbtn{font-size:15px;padding:0 8px}.lgpill{padding:0 13px}}
 @media (prefers-reduced-motion:reduce){.chv,.wxo span{transition:none}}
+
+/* ===== 2026-12-23 소율 손그림: 하단 메뉴 = 가운데 원을 감싸 안는 파인 모양 =====
+   바탕은 #tab 이 아니라 .tbg(왼쪽 면 + 파인 SVG + 오른쪽 면)가 칠한다. 원 지름 56, 파인 틈 5 */
+#tab{--tbar:#1A1127;--tline:rgba(var(--gold-rgb),.34);background:none!important;border-top:0}
+#tab .tbg{position:absolute;inset:0;z-index:-1;display:flex;overflow:hidden;pointer-events:none}
+#tab .tbg i{flex:1;background:var(--tbar);border-top:1px solid var(--tline)}
+#tab .tbg i:first-child{margin-right:-1px}
+#tab .tbg i:last-child{margin-left:-1px}
+#tab .tbg svg{flex:none;width:124px;height:120px}
+#tab .tbg .h{fill:var(--deep)}   /* 틈으로 본문 글자가 비쳐 지저분해 보이지 않게 막는다 */
+#tab .tbg .f{fill:var(--tbar)}
+#tab .tbg .l{fill:none;stroke:var(--tline)}
+#tab .orb{margin-top:0;padding-top:47px;gap:0}
+#tab .orb .ball{position:absolute;top:-20px;left:50%;width:56px;height:56px;margin-left:-28px;
+  box-shadow:0 0 0 2px var(--gold),0 6px 20px -4px rgba(140,100,255,.75)!important}
+#tab a.orb{color:var(--head);font-weight:700}
+#tab a.orb[aria-current=page]{color:var(--gold)}
