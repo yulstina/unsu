@@ -153,6 +153,8 @@ ${d.html()}
     /* 2026-12-12 소율: 아이콘은 자개(진주빛 무지개) 선, 고르면 자개로 채움 */
     const ti = (h, k, t) => `<a href="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="url(#nacreI)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg><span>${t}</span></a>`;
     const tab = '<svg class="nacdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="nacreI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D3E4"/><stop offset=".3" stop-color="#CFE9F2"/><stop offset=".55" stop-color="#DCD0F8"/><stop offset=".8" stop-color="#F6E4BD"/><stop offset="1" stop-color="#BDE6D6"/></linearGradient></defs></svg>' +
+      /* 2026-12-23 소율 손그림: 가운데가 원을 따라 파인 바탕. 파인 원 중심 (62,8.5) · 반지름 33, 어깨 둥글기 8 */
+      '<span class="tbg" aria-hidden="true"><i></i><svg viewBox="0 0 124 120" width="124" height="120"><path class="h" d="M21 0H103L95 8.5A33 33 0 0 1 29 8.5Z"/><path class="f" d="M0 .5H21A8 8 0 0 1 29 8.5A33 33 0 0 0 95 8.5A8 8 0 0 1 103 .5H124V120H0Z"/><path class="l" d="M0 .5H21A8 8 0 0 1 29 8.5A33 33 0 0 0 95 8.5A8 8 0 0 1 103 .5H124"/></svg><i></i></span>' +
       ti('#/', 'home', '홈') + ti('#/cat/0', 'rep', '사주') +
       '<a href="#/chat/0" class="orb"><span class="ball" aria-hidden="true"><span class="gl"><i class="au"></i><i class="bA"></i><i class="bB"></i><i class="sw"></i><i class="sh"></i></span></span><span>물어보기</span></a>' +
       ti('#/tarot', 'tarot', '타로') + ti('#/star', 'star', '별자리');   /* 2026-12-13 밤 소율: 마이 → 별자리로 되돌림. 마이페이지는 오른쪽 위 사람 아이콘(MYIC) */

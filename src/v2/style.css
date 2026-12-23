@@ -3479,8 +3479,6 @@ body:has(> .ld:not(.out)) #paybar,body:has(> .stov:not(.out)) #paybar{visibility
 .ld,.stov,.mgov{animation:none}
 .ld .ldimg,.stov .stbg,.stov .ststage,.stov .stbox{animation:stIn .55s ease both}
 
-/* 3-2: 풀이 글 써지는 효과 — 막 써진 끝 글자는 옅게 번져 들어온다(커서는 12-22에 없앰) */
-.log2 .bub .twt{background:linear-gradient(90deg,currentColor 0%,currentColor 40%,rgba(255,255,255,.35) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* 1: 인트로 7장면 그림 — 겹을 쌓아 투명도만 천천히 넘긴다 */
 .stbg .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
@@ -3793,3 +3791,135 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 .ivhow p{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
 @media (max-width:350px){.wux{gap:8px}.wxr{width:172px;height:172px}.wxt b{font-size:20px}.flo .floart{height:112px}.lgbtn{font-size:15px;padding:0 8px}.lgpill{padding:0 13px}}
 @media (prefers-reduced-motion:reduce){.chv,.wxo span{transition:none}}
+
+/* ===== 2026-12-23 소율 손그림: 하단 메뉴 = 가운데 원을 감싸 안는 파인 모양 =====
+   바탕은 #tab 이 아니라 .tbg(왼쪽 면 + 파인 SVG + 오른쪽 면)가 칠한다. 원 지름 56, 파인 틈 5 */
+#tab{--tbar:#1D142A;--tline:rgba(var(--tx-rgb),.07);background:none!important;border-top:0}
+#tab .tbg{position:absolute;inset:0;z-index:-1;display:flex;overflow:hidden;pointer-events:none}
+#tab .tbg i{flex:1;background:var(--tbar);border-top:1px solid var(--tline)}
+#tab .tbg i:first-child{margin-right:-1px}
+#tab .tbg i:last-child{margin-left:-1px}
+#tab .tbg svg{flex:none;width:124px;height:120px}
+#tab .tbg .h{fill:var(--deep)}   /* 틈으로 본문 글자가 비쳐 지저분해 보이지 않게 막는다 */
+#tab .tbg .f{fill:var(--tbar)}
+#tab .tbg .l{fill:none;stroke:var(--tline)}
+#tab .orb{margin-top:0;padding-top:47px;gap:0}
+#tab .orb .ball{position:absolute;top:-20px;left:50%;width:56px;height:56px;margin-left:-28px;
+  box-shadow:0 6px 18px -6px rgba(0,0,0,.6)!important;animation:none}
+/* 소율 '원에 선 빼고 금빛이 밖에 약간만 도는' : 선 대신 흐린 금빛 한 줄기가 원 둘레를 7초에 한 바퀴. blur 없이 마스크로만 번지게(iOS 네모 번짐 방지), transform 만 움직임 */
+#tab .orb .ball:before{content:'';display:block;position:absolute;inset:-13px;width:auto;height:auto;z-index:-1;border-radius:50%;filter:none;mix-blend-mode:normal;
+  background:conic-gradient(from 0deg,rgba(255,214,130,0) 0 38%,rgba(255,214,130,.55) 68%,#FFE9B8 84%,rgba(255,214,130,.35) 92%,rgba(255,214,130,0) 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 64%,#000 68%,rgba(0,0,0,.32) 80%,transparent 100%);mask:radial-gradient(closest-side,transparent 64%,#000 68%,rgba(0,0,0,.32) 80%,transparent 100%);animation:orbHalo 7s linear infinite}
+@keyframes orbHalo{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#tab .orb .ball:before{animation:none}}
+#tab a.orb{color:var(--head);font-weight:700}
+#tab a.orb[aria-current=page]{color:var(--gold)}
+
+/* ===== 2026-12-23 소율 선택 '시안 B 그림빛' =====
+   금색 선·테두리 대신 면의 밝기와 카드별 그림 색으로 나눈다.
+   금색은 큰 버튼·가격·로고에만 쓴다. 새 카드에 금색 테두리(border·box-shadow 0 0 0 1px)를 넣지 말 것.
+   앞 층의 금색 규칙(127곳)을 덮는 마지막 층이라 !important 를 쓴다. 시안: docs/HANDOFF.md 참고 */
+/* 시안 A 달빛 면 — 선 대신 면의 밝기로 나눈다 */
+:root{--s1:#1D142A;--s2:#291D3A;--moon:#EFE6DA}
+.h2row{gap:0}.h2row .dia,.h2row:after,.h2row:before,.h2row h2:after{display:none!important}
+.h2row h2,.h2row h2 *,h2.h2{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--head)!important}
+.h4t:after,.invban,.zcard,.zsky2,.sjcard,.mgrp,.gt i,.gt em,.gq a em,.h4day .dsp,nav a>i,.num.q{box-shadow:none!important}
+.gt:before,.h4day:before,.h4day:after{display:none!important}
+.h4day,.invban,.gt,.mgit,.zcard,.sjcard,.callbox,.item,.row,.tmode a,.chcard,.bub{border-color:transparent!important;background:var(--s1)!important}
+.arch,.arch.bigarch,.chip,.chip.on,.row em,.item em,.mgit em,.dbtn,.ttopic button,.sugg button,.cqw textarea,.tqin input,.tmode a em,.dealbar,.mgsay,.mgav.big,.cov,.fan3 i,.fan3 img,.zgrid a,.tsk,.tsk .av,.callbox .av,.chcard .fav,.msg .fav,.who .fav,.foot,.tags i,.mfold,.shr,.lgpill,.mebtn,.back a,.myic{border-color:transparent!important}
+.mgit em,.dbtn,.gt em,.row em,.tmode a em,.item em,.h4day .dsp{background:var(--s2)!important;color:var(--moon)!important;box-shadow:none!important}
+.gt i{background:var(--s2)!important}.gt i svg{stroke:var(--moon)!important;color:var(--moon)!important}
+.chip{background:var(--s1)!important}.chip.on{background:var(--moon)!important;color:#1D142A!important}
+.ttopic button,.sugg button,.zgrid a,.tsk{background:var(--s1)!important}.zcard .tsk{background:var(--s2)!important}
+.ttopic button.on,.ttopic button[aria-pressed=true],.ttopic button[aria-selected=true],.zgrid a.on,.zgrid a[aria-current]{background:var(--s2)!important;color:var(--head)!important}
+.cqw textarea,.tqin input{background:var(--s2)!important}
+.who .fav{box-shadow:none!important;opacity:.62}.who [aria-selected=true] .fav,.who .on .fav{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--moon)!important}
+.mebtn{background:var(--s2)!important}
+/* 배지: 금색 알약 → 어두운 반투명 */
+.pfb,.h4t .fb,.nwc em,.frb,.h4t em,.h4t .pf{background:rgba(20,12,30,.72)!important;color:var(--moon)!important;box-shadow:none!important;border:0!important}
+/* 보조 링크는 달빛색, 금색은 큰 버튼과 가격에만 */
+.h4t .go,.h4t u,.h4t s,.h4t .ctalink,.note a,.sugg svg,.invban .ivgo,.sug i{color:var(--moon)!important}
+.pfree,.pfree.day{background:rgba(20,12,30,.72)!important;color:var(--moon)!important;box-shadow:none!important;border:0!important}
+.h4day .pfree{background:var(--s2)!important}
+.h4go,.ivgo,.h4day b svg{color:var(--moon)!important}
+.quick.gq a.gt{background:var(--s1)!important}
+.quick.gq .gt em,.quick.gq .gt i{box-shadow:none!important}
+.quick.gq .gt .wm{color:rgba(248,240,232,.045)!important}
+.ujfaces{box-shadow:none!important}
+.h4free i,.h4free a>i{box-shadow:none!important}
+.h4day .dsh{display:none!important}
+.sjcard{border:0!important}
+/* 시안 B 그림빛 — A 위에 카드마다 그 캐릭터·그림의 색을 옅게 */
+.quick.gq a.gt{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 24%,#1D142A),#1D142A 78%)!important}
+.quick.gq .gt i{background:color-mix(in srgb,var(--acc) 26%,#1D142A)!important}
+.quick.gq .gt i svg{stroke:color-mix(in srgb,var(--acc) 55%,#fff)!important}
+.quick.gq .gt em{background:rgba(248,240,232,.09)!important}
+.h4day{background:linear-gradient(120deg,#3a1f33,#1D142A 75%)!important}
+.invban{background:linear-gradient(120deg,#3c2344,#1D142A 80%)!important}
+.mgit{background:linear-gradient(120deg,#3b1a22,#1D142A 80%)!important}
+.callbox,.chcard{background:linear-gradient(170deg,#2c2142,#1D142A 70%)!important}
+.zcard{background:linear-gradient(170deg,#1f2350,#1D142A 70%)!important}
+.sjcard{background:linear-gradient(170deg,#2f2048,#1D142A 70%)!important}
+.tmode a{background:linear-gradient(120deg,#35214a,#1D142A 80%)!important}
+.chip.on{background:#D9CBF8!important}
+.sugg button,.ttopic button{background:#241A35!important}
+.mgcard,.slrx,.sb,.s12,.paybar,.tjno,.tjgw{border-color:transparent!important;box-shadow:none!important}
+.mgcard:before,.mgcard:after{display:none!important}
+.paybar{background:#291D3A!important;box-shadow:0 12px 30px -10px rgba(0,0,0,.8)!important}
+.sb{background:#1D142A!important}.sb.has{background:#4a2230!important}
+.row em,.item em,a.item>em,.item span.pr{background:none!important}
+.who button[aria-pressed=true] .fav,.who button[aria-current] .fav,.who .sel .fav{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--moon)!important}
+.who2 button[aria-selected=true] .fav{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--moon)!important}
+.item .go em{background:none!important;color:var(--gold)!important}
+.item .go svg{background:none!important;color:var(--moon)!important}
+.myst{background:#1D142A!important;box-shadow:none!important}.myst>*+*{border-left-color:transparent!important}
+/* B 이어서: 결제 시트 · 띠별 · 행운 숫자 · 부적 · 좋은 날 · 저장한 사주 · 샘플 · 타로 자리
+   선이 하던 일(지금 고른 것 / 여기까지 무료 / 순번)은 면 색이나 달빛 고리로 바꾼다 */
+.dcal,.mgav,.mrav,.tgi,.lzin,.ldseal .sg,.mgbox,.mgbuy,.mirror .glass{box-shadow:none!important}
+.mgav,.psheet .pshd .av,.lzin,.luckbox img{border-color:transparent!important}
+.sheet{border-color:transparent!important;background:#1D142A!important}.flo .sheet{background:#241836!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important}
+.shfor,.pbwrap>*,.sheet .plan,.smcov,.ttid,.luckbox,.trio a,.rk,.hrow,.hrow.open,.tkrange,.tkb,.tklock,.pmain,.sample .todo,.tjtoc li,.toc ol,.check{border-color:transparent!important}
+.shfor,.sheet .plan,.tjtoc li,.toc li{background:#291D3A!important}
+.sheet .plan[aria-checked=true]{background:#3D2B55!important;border-color:var(--moon)!important}
+.sheet .plan[aria-checked=true]:before{border-color:var(--gold)!important}
+/* 순번 동그라미: 금색 테 → 채운 면 */
+.tjtoc li:before,.toc .no{border-color:transparent!important;background:rgba(239,230,218,.13)!important;color:var(--moon)!important}
+.freecut:before,.freecut:after{border-top-color:rgba(239,230,218,.22)!important}
+.freecut span{border-color:transparent!important;background:#291D3A!important;color:var(--moon)!important}
+.shfor .sfc,.prow .pgo{background:rgba(239,230,218,.14)!important;color:var(--head)!important;border-color:transparent!important}
+.shfor .sfi{background:rgba(239,230,218,.1)!important;color:var(--moon)!important}
+.luckbox{background:linear-gradient(170deg,#43283f,#1D142A 75%)!important}
+.ttid,.smcov,.sample .todo{background:#1D142A!important}
+.btn.ink,.btn.ink:not(.ghost),.trio a{border-color:transparent!important}
+.ttig .r-hap .tgi,.ttig .r-sam .tgi{background:rgba(243,203,114,.2)!important}
+.ttig .tg[aria-current] .tgi{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--moon)!important}
+.dcats button{border-color:transparent!important;background:#1D142A!important}
+.dcats button[aria-selected=true]{background:#4A3768!important;box-shadow:none!important}
+.tkp button{border-color:transparent!important}.tkp button[aria-selected=true]{background:#D9CBF8!important;color:#1D142A!important}
+.tkrange,.tklock{background:linear-gradient(120deg,#3a1f33,#1D142A 80%)!important}
+.tkb{background:#1D142A!important}
+.tkm button{border-color:transparent!important;background:#291D3A!important;color:var(--head)!important}
+.prow.cur .pmain{background:linear-gradient(120deg,#3b2850,#1D142A 90%)!important}
+.pbtns .pgh{border-color:transparent!important;background:#3D2B55!important;color:var(--head)!important}
+.charm .charm_draw,.charm .charm_open,.charm .charm_halo,.charm .charm_ring,.charm .charm_inside{border-color:transparent!important}
+.tsnd,.ttskip{border-color:transparent!important;background:rgba(41,29,58,.9)!important;color:var(--moon)!important}
+.tt,.tt:before{border-color:transparent!important}
+.dpk button{border-color:transparent!important;background:#291D3A!important}
+.check .box{border-color:rgba(239,230,218,.45)!important}
+.wxo[aria-pressed=true] span{box-shadow:0 0 0 3px #1B1226,0 0 0 5px var(--moon)!important}
+.y27w,.mwho .av,.mflow .av,.sheet .plan:before{border-color:transparent!important}
+.sheet .plan:not([aria-checked=true]):before{border-color:rgba(239,230,218,.4)!important}
+.pcell{border-color:transparent!important;background:#291D3A!important}
+.pcell[aria-checked=true]{border-color:var(--moon)!important;background:#3D2B55!important;box-shadow:none!important}
+.sheet .shfor{margin-bottom:10px}
+
+/* ===== 2026-12-23 소율: 물어보기 답 = '…' 생각 → 말풍선 하나 → 다시 '…' ===== */
+.log2 .bub.pop{transform-origin:0 0;animation:bubPop .36s cubic-bezier(.2,1.1,.35,1) both}
+@keyframes bubPop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.log2 .turn.seen .bub:not(.pop):not(.dots),.log2 .turn.seen .me{animation:none}   /* 추천 카드가 붙으며 다시 그려질 때 깜빡이지 않게 */
+.log2 .bub.mkgo mark{animation-delay:.45s}
+.typing i{animation:thinkDot 1.2s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+@keyframes thinkDot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.log2 .bub.pop,.typing i{animation:none}}
+.log2 .col>.bub{align-self:flex-start;width:fit-content;max-width:100%}   /* 짧은 말은 짧은 말풍선 */
