@@ -349,14 +349,21 @@
         '<em class="h4go">' + (f.k === 'dream' ? '꿈 들려주기' : '무료 풀이부터') + ARR + '</em></a>'; }).join('') + '</nav>';
   }
   /* 2026-12-15 소율: 달력으로 좋은 날 받는 '중요한 날 잡기'를 홈 첫 화면에 바로 보이게(전엔 맨 아래 '더 알아보기' 안에만 있었음) */
-  function dayCard(){
-    /* 2026-12-20 소율 6-5: 좋은 날 받기는 유료가 들어간 특별 메뉴 → 금박 달력 카드(부분 무료 · 모두 보기 가격) */
-    var d = new Date(), M = d.getMonth() + 1, days = '';
-    for (var i = 1; i <= 14; i++) days += '<i' + ([3, 8, 12].indexOf(i) > -1 ? ' class="good"' : '') + '>' + i + '</i>';
-    return '<a class="h4day prem" href="#/day" data-tv="day_home"><span class="dsh" aria-hidden="true"></span>' +
-      '<span class="dcal" aria-hidden="true"><span class="dch"><b>' + M + '월</b><em>吉日</em></span><span class="dgr">' + days + '</span></span>' +
-      '<span class="t"><span class="dtg"><i class="pfree">부분 무료</i><i class="dsp">특별 풀이</i></span><b>좋은 날 받기' + ARR + '</b><small>개업 · 이사 · 계약 · 결혼 길일을 달력에 콕</small>' +
-      '<span class="dpr">3개월 무료 · 1년 상세 ' + wonS(V2P.dayp) + '</span></span></a>';
+  function dayCard(me){
+    /* 2026-12-23 소율: 그림자·작은 달력 그림 카드 → 오늘부터 7일을 진짜로 계산해 보여 주는 카드.
+       날짜는 #/day 첫 화면(개업 기준)과 같은 셈이라 눌러 들어가도 같은 날이 좋은 날로 나온다 */
+    var r = calc(me), t0 = new Date(), on = !!(r && window.TAEKIL), week = '', near = null;
+    for (var i = 0; i < 60; i++){
+      if (i >= 7 && (!on || near)) break;
+      var d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i), good = on && TAEKIL.scoreDay(me, r, 'open', d).tier === 'good';
+      if (good && !near) near = d;
+      if (i < 7) week += '<li class="' + (good ? 'good' : '') + '"><small>' + (i ? WK[d.getDay()] : '오늘') + '</small><b>' + d.getDate() + '</b>' + (good ? '<span class="vh">좋은 날</span>' : '') + '</li>';
+    }
+    return '<a class="dayx" href="#/day" data-tv="day_home">' +
+      '<span class="dxh"><span><b>좋은 날 받기</b><small>개업, 이사, 계약, 결혼할 날을 내 사주로 골라요</small></span><i class="dxgo" aria-hidden="true">' + ARR + '</i></span>' +
+      '<ul class="dxw">' + week + '</ul>' +
+      '<span class="dxf"><span>' + (near ? '개업하기 좋은 가장 가까운 날 <b>' + (near.getMonth() + 1) + '월 ' + near.getDate() + '일 (' + WK[near.getDay()] + ')</b>' : on ? '두 달 안의 추천일을 달력에서 확인해요' : '생일을 넣으면 좋은 날이 표시돼요') + '</span>' +
+      '<small>3개월 무료, 1년 상세 <em>' + wonS(V2P.dayp) + '</em></small></span></a>';
   }
   /* 매일 무료: 아이콘 대신 그 화면에 실제로 나오는 그림 + 또렷한 이름 */
   var FREEG = [
@@ -404,7 +411,7 @@
       '<div class="daily">' + uni + joa + '</div></section>';
     return '<div class="scr home3 home4">' +
       '<header class="top"><span class="logo ujlogo">우니조아</span><nav class="hnav">' + HN(1) + '</nav></header>' +
-      hero + topicGrid(me) + dayCard() + invBanner() + today4 +
+      hero + topicGrid(me) + dayCard(me) + invBanner() + today4 +
       '<section class="sec">' + h2('매일 무료로 가볍게') + freeGrid() + '</section>' +
       (me ? '' : freeSajuCard()) +
       newRow() +
@@ -2800,11 +2807,14 @@
       : sm && sm.on ? '“' + esc(bare(callName(me), '야')) + ', 너 2027년이 ' + sm.kind + '이다. 해 바뀌기 전에 막아라. 놓치면 그 해는 그냥 맞는 거다.”'
       : A.length ? '“' + esc(bare(callName(me), '야')) + ', 네 사주에 살이 ' + A.length + '개 끼었다. 제일 센 놈은 공짜로 짚어 주마. 나머지도 들어 볼 테냐.”'
       : '“살 없다고 좋아하지 마라. 해마다 들어오는 형은 피해 못 간다.”';
-    var items = [['#/sal', '살풀이 · 삼재 · 2027 위험한 달', '공망 · 이별살 · 형살 · 삼재, 조심할 달, 할매 처방, 살막이 부적', V2P.salp, owned('salp'), '제일 센 살 무료'],
-      ['#/tj', '2027 토정비결 상세', '달별 상세 · 좋은 달 순위 · 할매 처방', V2P.tj, owned('tj'), '괘 · 총평 무료']];
-    return '<section class="sec mgroom"><div class="mgrhd">' + mgAv(1) + '<div><small class="mhtag">유료 · 마고할매의 방</small><h2 class="h2">마고할매가 기다린다</h2></div></div>' +
-      '<p class="mgsay">' + say + '</p>' +
-      '<div class="mgitems">' + items.map(function(x){ return '<a href="' + (r ? x[0] : '#/birth?next=' + x[0].slice(2)) + '" class="mgit"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '열림' : x[5] + ' · ' + wonS(x[3])) + '</em></a>'; }).join('') + '</div></section>';
+    var items = [['#/sal', '살풀이 · 삼재 · 2027 위험한 달', '공망 · 이별살 · 형살 · 삼재, 조심할 달, 할매 처방, 살막이 부적', V2P.salp, owned('salp'), '제일 센 살은 무료', 'ic-charm', '50% 60%'],
+      ['#/tj', '2027 토정비결 상세', '달별 상세 · 좋은 달 순위 · 할매 처방', V2P.tj, owned('tj'), '괘와 총평은 무료', 'v2-2027', '50% 62%']];
+    /* 2026-12-23 소율: 할매 말과 풀이로 가는 카드가 똑같은 상자로 보였음 → 말 = 할매 그림에서 나온 밝은 말풍선, 풀이 = 그림이 붙은 어두운 목록 한 장 */
+    return '<section class="sec mgx"><div class="mgxs">' + img('v2-mago', '마고할매', 'object-position:50% 12%') +
+      '<h2 class="h2">마고할매가<br>기다린다</h2></div>' +
+      '<p class="mgxq">' + say.replace(/^“|”$/g, '') + '</p>' +
+      '<div class="mgxl">' + items.map(function(x){ return '<a href="' + (r ? x[0] : '#/birth?next=' + x[0].slice(2)) + '">' + img(x[6], '', 'object-position:' + x[7]) +
+        '<span class="tx"><b>' + x[1] + '</b><small>' + x[2] + '</small><span class="pr">' + (x[4] ? '열려 있음' : x[5] + ', 상세 <em>' + wonS(x[3]) + '</em>') + '</span></span>' + ARR + '</a>'; }).join('') + '</div></section>';
   }
   /* 삼재: 연지 삼합으로 정한다. 신자진 → 인묘진 해, 해묘미 → 사오미 해, 인오술 → 신유술 해, 사유축 → 해자축 해. 세 해를 들 · 눌 · 날삼재라 한다 */
   function samjae(r){
