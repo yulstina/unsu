@@ -1210,9 +1210,8 @@
     var ans = t.wait ? DOTS : markAns(t).slice(0, sh).map(function(a){ return '<p class="bub">' + a + '</p>'; }).join('') + (done ? '' : DOTS);
     var p = PROD[c.rec];
     var rec = done && t.dream ? dreamCard(t) : done && t.lock ? qlockCard(t) : done && t.rec ? '<a class="rec rec2" href="' + p.href + '" style="--acc:var(--c-' + c.id + ')">' + (p.img ? img(p.img, '') : '') + '<span class="t"><small>이어서 보면 좋은 풀이</small><b>' + p.title + '</b><span>' + (p.price === '무료' ? '무료' : '무료 풀이부터 · ' + p.price) + '</span></span><em class="recgo">' + (p.price === '무료' ? '무료로 보기' : '풀이 보기') + ARR + '</em></a>' : '';
-    return '<div class="turn" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
+    return '<div class="turn' + (!t.wait && sh ? ' seen' : '') + '" data-ti="' + ti + '"><p class="me">' + esc(t.q) + '</p><div class="msg"><span class="fav sm' + (c.cute ? ' cute' : '') + '">' + img('v2-face-' + c.id, '') + '</span><div class="col"><span class="nm">' + c.short + '</span>' + ans + rec + '</div></div></div>';
   }
-  /* 2026-12-12 소율: 답은 '…' → 한 문단씩 글씨가 써지며 말풍선이 늘어나고, 다음 말풍선 전에 다시 '…' */
   var CQ_MAX = 600, CQ_MIN = 10;
   /* 서버(api/chat.js BAN)와 같은 금지어. 서버가 최종 판정, 화면은 먼저 알려 주기만 */
   var CQ_BAN = /(씨발|씨바|시발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|개새|개색|지랄|ㅈㄹ|미친놈|미친년|느금|니애미|애미|섹스|보지|자지|창녀|꺼져|닥쳐|뒤져|죽여버|한남|김치녀|틀딱)/;
@@ -1270,37 +1269,40 @@
       sheetOpen('one', { title:josa(CAST[ci].short, '이', '가') + ' 풀어 주는 이 질문', lead:'“' + esc(qq.slice(0, 60)) + (qq.length > 60 ? '…' : '') + '”<br>', cast:ci, q:qq, cat:chatCat(qq, ci), pname:'이 질문 풀이 하나', psub:'4장 · 되는 쪽 · 움직일 때 · 할 일' }); }; });
   }
   function nearBottom(){ return window.innerHeight + window.scrollY >= document.body.scrollHeight - 160; }
-  /* 2026-12-20 소율: 풀이 글이 써지는 효과를 더 부드럽게 + 풀이가 다 끝나기 전엔 '계속 대화하기'(무료 끝 잠금 띠)가 나오지 않게.
-     글자는 시간에 맞춰 한 글자씩(프레임마다 몇 글자씩 툭툭 끊기지 않게), 막 써진 끝 몇 글자는 살짝 옅게 번져 들어온다.
-     모든 문단이 다 써진 뒤에만 t.lock 이면 잠금 띠를 붙인다 */
+  /* 2026-12-23 소율: 글자가 써지는 효과 대신 메신저처럼 — '…' 말풍선이 잠깐 생각하다가 말풍선 하나가 통째로 나오고, 읽을 틈을 둔 뒤 다시 '…'.
+     모든 말풍선이 나온 뒤에만 추천 카드를 붙이고, t.lock 이면 '계속 대화하기' 잠금 띠를 붙인다 */
   function playTurn(t, ti){
     function box(){ return $app.querySelector('.turn[data-ti="' + ti + '"]'); }
     function lockLater(){ if (!t.lock) return; t.lock = 0; setTimeout(function(){ chatLock(CHAT.who); }, RM ? 0 : 700); }
     function full(){ t.shown = t.a.length; var b = box(); if (b) b.outerHTML = renderTurn(t, ti); bindTurn(); lockLater(); }
     if (RM){ full(); return; }
-    (function next(){
-      var b = box(); if (!b){ t.shown = t.a.length; return; }
-      if (t.shown >= t.a.length){ setTimeout(function(){ var stick = nearBottom(); full(); if (stick) scrollLog(); }, 900); return; }   /* 마지막 형광펜이 다 그어진 뒤에 추천 카드 */
+    function think(ms){   /* '…' 이 떠 있는 동안 → 그 자리에 말풍선 하나 */
       setTimeout(function(){
-        var b2 = box(); if (!b2){ t.shown = t.a.length; return; }
-        var d = b2.querySelector('.bub.dots'); if (!d) return;
-        var txt = Array.from(t.a[t.shown]), L = txt.length, i = 0, t0 = 0, TAIL = 2;
-        var dur = Math.max(1700, Math.min(11000, L * 65));   /* 2026-12-22 소율 '아주 조금만 느리게' 55 → 65ms, 커서는 없앰 */
-        d.classList.remove('dots'); d.classList.add('tw'); d.textContent = '';
-        var done = document.createTextNode(''), tail = document.createElement('span'); tail.className = 'twt'; d.appendChild(done); d.appendChild(tail);
-        function frame(ts){
-          if (!document.body.contains(d)){ t.shown = t.a.length; return; }
-          if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), ni = Math.round(L * k);
-          if (ni !== i){ i = ni; var cut = Math.max(0, i - TAIL); done.nodeValue = txt.slice(0, cut).join(''); tail.textContent = txt.slice(cut, i).join('');
-            if (nearBottom()) window.scrollTo(0, document.body.scrollHeight); }
-          if (k < 1){ requestAnimationFrame(frame); return; }
-          d.innerHTML = markAns(t)[t.shown]; d.classList.remove('tw'); d.classList.add('mkgo'); t.shown++;
-          if (t.shown < t.a.length){ d.insertAdjacentHTML('afterend', DOTS); if (nearBottom()) window.scrollTo(0, document.body.scrollHeight); }
-          next();
-        }
-        requestAnimationFrame(frame);
-      }, t.shown ? 1500 : 1300);   /* 2026-12-22 소율: '…' 을 좀 더 길게(650 · 450 → 1500 · 1300) */
-    })();
+        var b = box(), d = b && b.querySelector('.bub.dots'); if (!d){ t.shown = t.a.length; return; }
+        var stick = nearBottom(), len = t.a[t.shown].length;
+        d.outerHTML = '<p class="bub pop mkgo">' + markAns(t)[t.shown] + '</p>'; t.shown++;
+        if (stick) scrollLog();
+        /* 방금 나온 말을 읽을 틈: 글 길이에 맞춰 0.8~2.6초 */
+        setTimeout(function(){
+          var b2 = box(); if (!b2){ t.shown = t.a.length; return; }
+          var st = nearBottom();
+          if (t.shown >= t.a.length){ full();   /* 추천 카드가 길어도 맨 아래로 건너뛰지 않게, 마지막 말풍선이 위쪽에 남는 데까지만 내린다 */
+            var b3 = box(), bs = b3 ? b3.querySelectorAll('.col > .bub') : [], lb = bs[bs.length - 1];
+            if (st && lb) window.scrollTo({ top:Math.min(document.body.scrollHeight - window.innerHeight, window.scrollY + lb.getBoundingClientRect().top - 110), behavior:'smooth' }); return; }
+          var all = b2.querySelectorAll('.bub'); all[all.length - 1].insertAdjacentHTML('afterend', DOTS); if (st) scrollLog();
+          think(Math.max(1300, Math.min(2200, 900 + t.a[t.shown].length * 14)));
+        }, Math.max(800, Math.min(2600, len * 26)));
+      }, ms);
+    }
+    /* 첫 말풍선: 답을 받아 오느라 이미 '…' 이 떠 있던 시간을 빼고, 합쳐서 1.8초는 생각한다 */
+    think(Math.max(500, 1800 - (Date.now() - (t.at || 0))));
+  }
+  /* 문단이 길면 말풍선 하나가 화면을 덮으니, 문장이 끝나는 곳에서 90자 안팎으로 나눈다 */
+  function bubbles(arr){
+    var out = []; arr.forEach(function(p){ if (p.length <= 110){ out.push(p); return; }
+      var cur = ''; sents(p).forEach(function(x){ if (cur && (cur + x).trim().length > 90){ out.push(cur.trim()); cur = ''; } cur += x; });
+      cur = cur.trim(); if (cur.length && cur.length < 16 && out.length) out[out.length - 1] += ' ' + cur; else if (cur) out.push(cur); });
+    return out;
   }
   /* 모델이 지시문을 되뇌는 문단('사용자의 질문은 … 보여요', '면책 문구는 쓰지 않아요')은 말풍선에 보이지 않게 거른다 */
   function cleanAns(arr){
@@ -1333,7 +1335,7 @@
       /* 12-13 소율: 무료를 다 쓰면 입력을 막고 이용권 결제창(아래에서 올라옴)을 띄운다. 적던 글은 그대로 둔다 */
       if (!chatLeft(i)){ track('view_paywall', { item:'chat_pass', who:c.id }); passSheet(i); return; }
       document.getElementById('cq').value = '';
-      var me = getMe(), t = { who:i, q:q, wait:true, free:!passOn(c.id) }; arr.push(t);
+      var me = getMe(), t = { who:i, q:q, wait:true, at:Date.now(), free:!passOn(c.id) }; arr.push(t);
       route(); scrollLog();
       if (c.id === 'yahwa' && window.DREAM) try { t.dream = DREAM.analyze(q, { name:me.name || '' }); } catch(e){ t.dream = null; }
       var hist = arr.filter(function(x){ return x !== t && !x.wait && x.a; }).slice(-2).map(function(x){ return { q:x.q, a:x.a.join('\n\n') }; });
@@ -1345,7 +1347,7 @@
           else if (j && j.error === 'personal_info'){ t.a = ['전화번호나 주민번호 같은 건 빼고 다시 적어 주세요.']; }
           else if (j && j.error === 'junk'){ t.a = ['질문을 조금만 더 또렷하게 적어 주시겠어요?']; }
           else if (!j || !j.answer){ t.a = ['지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.']; }
-          else { t.a = cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean)); t.rec = true; chatUse(i); chatPill(i); if (!chatLeft(i)) t.lock = 1; }   /* 2026-12-20 소율: 답은 문단 수로 자르지 않고 전부. 무료 끝 잠금 띠는 풀이가 다 써진 다음에(playTurn 끝) */
+          else { t.a = bubbles(cleanAns(String(j.answer).split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean))); t.rec = true; chatUse(i); chatPill(i); if (!chatLeft(i)) t.lock = 1; }   /* 2026-12-20 소율: 답은 문단 수로 자르지 않고 전부. 무료 끝 잠금 띠는 말풍선이 다 나온 다음에(playTurn 끝) */
         })
         .catch(function(){ t.a = ['연결이 잠깐 끊겼어요. 다시 보내 주세요.']; })
         .then(function(){ if (!t.rec) t.dream = null; t.wait = false; t.shown = 0;
