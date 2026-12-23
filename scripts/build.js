@@ -113,10 +113,10 @@ ${markupMin}
   const LEGAL = require('../src/legal.js');
   const page = (k, slug) => {
     const d = LEGAL.DOCS[k];
-    const nav = [['terms', '이용약관'], ['privacy', '개인정보처리방침'], ['refund', '환불 정책']].map(([s, t]) => s === slug ? `<b>${t}</b>` : `<a href="/${s}" data-sw>${t}</a>`).join(' · ');
+    const nav = [['terms', '이용약관'], ['privacy', '개인정보처리방침'], ['refund', '환불 정책']].map(([s, t]) => s === slug ? `<b>${t}</b>` : `<a href="/${s}/" data-sw>${t}</a>`).join(' · ');
     return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${d.title} — 우니조아</title><link rel="canonical" href="${SITE}/${slug}"><meta name="robots" content="index,follow"><meta name="theme-color" content="#0d0b1e">
+<title>${d.title} — 우니조아</title><link rel="canonical" href="${SITE}/${slug}/"><meta name="robots" content="index,follow"><meta name="theme-color" content="#0d0b1e">
 <link rel="icon" href="/icons/favicon-32.png?v=${FAV}" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -168,8 +168,8 @@ document.querySelectorAll('[data-sw]').forEach(function(a){a.onclick=function(e)
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>우니조아 — 운명을 읽고, 매일의 행운을 만나다</title>
-<meta name="description" content="내 사주로 2027년 돈·인연·건강 순위, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.">
+<title>무료 사주 · 2027 신년운세 · 토정비결 · 꿈해몽 | 우니조아</title>
+<meta name="description" content="생년월일만 넣으면 무료로 보는 사주풀이와 만세력. 2027 신년운세, 토정비결, 궁합, 꿈해몽, 띠별 운세, 별자리, 타로, 행운 숫자까지 회원가입 없이 바로 볼 수 있어요.">
 <link rel="canonical" href="https://woonijoa.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="우니조아"><meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://woonijoa.com/"><meta property="og:title" content="우니조아 — 운명을 읽고, 매일의 행운을 만나다">
@@ -203,7 +203,7 @@ ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}">
   const SP = require('./share-pages.js');
   SP.PAGES.forEach(P => { const d = path.join(OUT, 'go', P.s); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), SP.page(P, ver(fs.readFileSync(path.join(ROOT, 'src/img/og-' + P.s + '.jpg'))))); });
   /* SEO · AEO · GEO: /guide/ 안내 페이지 · sitemap.xml · robots.txt · llms.txt (scripts/seo.js) */
-  SEO.write(OUT, LEGAL.footer());
+  SEO.write(OUT, LEGAL.footer(), GA4);
   /* 서버(api/_lib/core.js)가 쓰는 계산 엔진 묶음 — Cloudflare Workers 용(vm 없이) */
   require('./engine.js')();
   
