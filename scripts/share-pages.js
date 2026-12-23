@@ -27,6 +27,11 @@ const PAGES = [
   { s:'lucky', h:'#/lucky', art:'scene-unijoa-pouch', y:22, k:'오늘의 행운', t:'오늘 나에게 맞는<br>행운은 뭘까요', p:'우니와 조아가 복주머니를 열어요', b:'오늘 행운 받기', title:'오늘 나에게 맞는 행운', desc:'내 사주로 고른 오늘의 행운을 우니와 조아가 챙겨 드려요. 무료예요.' },
   { s:'invite', h:'#/', art:'inv-unijoa', y:40, k:'친구 초대', t:'우리, 같이<br>운세 볼래요?', p:'우니와 조아가 기다리고 있어요', b:'초대 열어 보기', title:'친구가 우니조아에 초대했어요', desc:'생년월일만 넣으면 내 사주 풀이를 무료로 볼 수 있어요. 같이 봐요!' }
 ];
+/* 별자리는 열두 자리마다 따로(star-0 … star-11 = src/v2/app.js ZOD 순서). 별 그림은 앱과 같은 자리표(ZCON)를 그대로 읽어 와서 쓴다 */
+const APP = require('fs').readFileSync(require('path').join(__dirname, '../src/v2/app.js'), 'utf8');
+const pick = n => { const a = APP.indexOf('var ' + n + ' = ['), b = APP.indexOf('];', a); if (a < 0 || b < 0) throw new Error('app.js 에 ' + n + ' 가 없어요'); return new Function('return ' + APP.slice(APP.indexOf('[', a), b + 1))(); };
+const ZOD = pick('ZOD'), ZCON = pick('ZCON');
+ZOD.forEach((z, i) => PAGES.push({ s:'star-' + i, h:'#/star', art:'v2-star-ld', con:ZCON[i], y:12, k:'오늘의 별자리', t:'오늘 ' + z.n + ',<br>몇 점일까요', p:`${z.s[0]}월 ${z.s[1]}일 ~ ${z.e[0]}월 ${z.e[1]}일`, b:'내 별자리 보기', title:'오늘 ' + z.n + ' 운세', desc:'오늘 점수와 한마디, 잘 맞는 별자리까지 무료로 볼 수 있어요.' }));
 const e = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const SITE = 'https://woonijoa.com';
 function page(P, ver){
