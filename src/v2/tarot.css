@@ -70,23 +70,6 @@
 .tarot2 .tlead small{display:inline-block;font-size:13px;color:var(--gold);letter-spacing:.04em;margin-bottom:6px}
 .tarot2 .tlead h1{font-family:var(--serif);font-size:26px;line-height:1.35;color:var(--head);margin:0 0 8px}
 .tarot2 .tlead p{font-size:15px;line-height:1.6;color:var(--sub);margin:0}
-.tmode{display:grid;gap:12px}
-.tmode a{position:relative;display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center;padding:14px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid rgba(var(--gold-rgb),.3);min-height:120px}
-.tmode a .fan3{position:relative;height:96px}
-.tmode a .fan3 i{position:absolute;left:50%;bottom:0;width:44px;height:72px;margin-left:-22px;border-radius:6px;transform-origin:50% 120%;background:linear-gradient(160deg,#2b1c46,#170e27);border:1px solid rgba(var(--gold-rgb),.8);box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.tmode a .fan3.uni i{border-color:#F7C6DA;background:linear-gradient(160deg,#3a2350,#20122e)}
-.tmode a .fan3 i:nth-child(1){transform:rotate(-16deg)}
-.tmode a .fan3 i:nth-child(2){transform:rotate(0)}
-.tmode a .fan3 i:nth-child(3){transform:rotate(16deg)}
-.tmode a .fan3 img{position:absolute;inset:auto 0 0 50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;object-fit:cover;border:2px solid rgba(var(--gold-rgb),.7);bottom:-6px}
-.tmode b{display:block;font-family:var(--serif);font-size:18px;color:var(--head);margin-bottom:4px}
-.tmode small{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
-.tmode em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;color:var(--gold3);padding:3px 10px;border-radius:99px;border:1px solid rgba(var(--gold-rgb),.4)}
-.tmode em.done{color:var(--mute);border-color:rgba(255,255,255,.15)}
-.ttopic{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-.ttopic button{min-height:64px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(255,255,255,.03);color:var(--tx);font-size:15px;font-weight:600;padding:10px;line-height:1.35}
-.ttopic button small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
-.ttopic button[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--gold-rgb),.12);color:var(--gold3)}
 .tqin{margin-top:12px}
 .tqin label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
 .tqin input{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.3);background:rgba(0,0,0,.25);color:var(--tx);font-size:16px;padding:0 14px}
@@ -191,3 +174,24 @@
 @media (prefers-reduced-motion:no-preference){.ttgo svg{animation:ttgo 1.4s ease-in-out infinite}}
 @keyframes ttgo{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.tt{transition:none}.ttgo{animation:none}}
+/* 2026-12-23 소율: 카드가 그림자처럼만 보이던 것 → 실제 자개 카드 뒷면 석 장, 누르는 곳은 버튼 모양으로 */
+.tmode a{display:grid;grid-template-columns:116px 1fr;gap:18px 16px;align-items:center;padding:18px;border-radius:22px;text-decoration:none;color:inherit}
+.tfan{position:relative;height:136px}
+.tfan img{position:absolute;left:50%;top:16px;width:66px;height:99px;margin-left:-33px;border-radius:8px;object-fit:cover;transform-origin:50% 115%;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.tfan img:nth-child(1){transform:rotate(-15deg)}
+.tfan img:nth-child(2){transform:rotate(15deg)}
+.tmode b{display:block;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--head);margin-bottom:6px}
+.tmode small{display:block;font-size:14px;line-height:1.5;color:var(--sub);word-break:keep-all}
+.tmode .tlim{display:block;margin-top:8px;font-style:normal;font-size:13.5px;font-weight:700;color:var(--moon)}
+.tmode .tbtn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:15px;font-size:16px;font-weight:800;color:#1D142A;background:#E3D8FA;box-shadow:inset 0 1px 0 #fff,0 3px 0 #8F7DB8;transition:transform .12s,box-shadow .12s}
+.tmode a:active .tbtn{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,0 0 0 #8F7DB8}
+.ttopic{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:4px}
+.ttopic button{position:relative;display:block;min-height:92px;padding:14px 38px 14px 15px;border:0;border-radius:16px;color:var(--tx);font:inherit;text-align:left;cursor:pointer;word-break:keep-all}
+.ttopic button b{display:block;font-size:15.5px;line-height:1.35;color:var(--head)}
+.ttopic button small{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--sub)}
+.ttopic button:after{content:'';position:absolute;right:13px;top:14px;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(248,240,232,.4)}
+.ttopic button[aria-pressed=true]{background:#E3D8FA!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #8F7DB8!important}
+.ttopic button[aria-pressed=true] b{color:#1D142A}
+.ttopic button[aria-pressed=true] small{color:#54456B}
+.ttopic button[aria-pressed=true]:after{box-shadow:none;background:#4A3768 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.6 10.4 3 3 5.8-6.4'/%3E%3C/svg%3E")}
+@media (max-width:350px){.tmode a{grid-template-columns:92px 1fr;padding:16px 14px}.tfan{height:112px}.tfan img{width:52px;height:78px;margin-left:-26px}.ttopic button{padding-right:34px}}
