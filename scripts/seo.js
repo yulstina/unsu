@@ -273,7 +273,7 @@ function homeStatic(){
   return `<script>document.documentElement.classList.add('js')</script><style>html.js .seo-pre{position:absolute!important;width:1px;height:1px;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style><div class="pre seo-pre" style="max-width:480px;margin:0 auto;padding:56px 22px 120px;color:#E9E1F2;line-height:1.7">
 <h1 style="font-family:'Gowun Batang',serif;color:#FFF3D6;font-size:26px;margin:0 0 10px">우니조아 — 운명을 읽고, 매일의 행운을 만나다</h1>
 <p>생년월일로 보는 무료 사주풀이와 만세력, 2027 신년운세, 토정비결, 궁합, 꿈해몽, 띠별 운세, 별자리, 타로, 오늘의 부적까지. 여섯 수호자가 내 여덟 글자를 근거와 함께 읽어 드려요.</p>
-${GROUPS.map(G => `<h2 style="font-size:17px;margin:18px 0 4px">${G}</h2><ul style="padding-left:18px">${GUIDES.filter(g => g.grp === G).map(g => `<li><a style="color:#F3CB72" href="/guide/${g.slug}/">${esc(g.title)}</a></li>`).join('')}</ul>`).join('')}
+${GROUPS.map(G => `<h2 style="font-size:17px;margin:18px 0 4px">${G}</h2><ul style="padding-left:18px">${GUIDES.filter(g => g.grp === G && !g.offHome).map(g => `<li><a style="color:#F3CB72" href="/guide/${g.slug}/">${esc(g.title)}</a></li>`).join('')}</ul>`).join('')}
 <p><a style="color:#F3CB72" href="/guide/">운세 안내 모음 보기</a></p>
 <noscript><p>우니조아 앱 화면은 자바스크립트를 켜면 보여요. 위 안내 페이지는 그대로 읽을 수 있어요.</p></noscript></div>`;
 }
