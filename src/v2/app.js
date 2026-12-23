@@ -448,7 +448,7 @@
   ICO.fan = '<path d="M12 20 4 9a10 10 0 0 1 16 0z"/><path d="M12 20 8.5 6.6M12 20l3.5-13.4M12 20V6"/>';
   ICO.conste = '<circle cx="5" cy="17" r="1.3"/><circle cx="10" cy="9" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19.5" cy="5" r="1.3"/><path d="M6 16l3.3-6M11.1 9.8l3.3 2.4M16.2 12l2.7-5.9"/>';
   /* ===== 2026-12-23 소율: 사주 카드 새 디자인 =====
-     sajuTiles = 여덟 글자(명식) 타일, elRing = 다섯 기운이 서로 낳는 순서(나무→불→흙→쇠→물)로 도는 고리. 구슬 크기 = 글자 수, 누르면 그 기운 설명.
+     sajuTiles = 여덟 글자(명식) 타일, elRing = 나무→불→흙→쇠→물 다섯 달. 달이 찬 정도 = 글자 수, 누르면 그 기운 설명.
      홈(생일 전 예시) · 마이(내 사주) · 리포트/샘플(elBars)이 같은 조각을 쓴다. 클래스에 .top 을 쓰지 말 것(머리줄 .top 규칙과 겹쳐 예전 카드의 구슬이 어긋났다) */
   var EL_PW = ['시작하고 키워 가는 힘이에요.', '드러내고 표현하는 힘이에요.', '품고 버텨 내는 힘이에요.', '자르고 정리하는 힘이에요.', '헤아리고 스며드는 힘이에요.'];
   function sajuTiles(r){
@@ -456,17 +456,22 @@
     return '<div class="sjg" role="group" aria-label="여덟 글자">' + [['year', '태어난 해'], ['month', '달'], ['day', '날'], ['hour', '시간']].map(function(q){
       var p = P[q[0]];
       function t(el, k, h, me){ return '<span class="sjx e' + el + (me ? ' ilg' : '') + '"><b>' + k + '</b><i lang="zh-Hant">' + h + '</i></span>'; }
-      return '<div class="sjc1"><small>' + q[1] + '</small>' + (p ? t(p.sEl, p.name.charAt(0), p.hanja.charAt(0), q[0] === 'day') + t(p.bEl, p.name.charAt(1), p.hanja.charAt(1)) : '<span class="sjx no">모름</span><span class="sjx no">모름</span>') + '</div>';
+      return '<div class="sjc1' + (q[0] === 'day' ? ' sjme' : '') + '"><small>' + q[1] + '</small>' + (p ? t(p.sEl, p.name.charAt(0), p.hanja.charAt(0), q[0] === 'day') + t(p.bEl, p.name.charAt(1), p.hanja.charAt(1)) : '<span class="sjx no">모름</span><span class="sjx no">모름</span>') + '</div>';
     }).join('') + '</div>';
+  }
+  /* 2026-12-23 소율: 고리 + 색 구슬은 촌스럽다 → 다섯 기운을 다섯 달로. 글자 수만큼 달이 찬다(0 = 빈 달, 1 = 초승, 2 = 반달, 3 = 배부른 달, 4+ = 보름) */
+  function moonPh(n){
+    if (!n) return '';
+    if (n > 3) return '<circle class="lit" cx="20" cy="20" r="17"/>';
+    return '<path class="lit" d="M20 3A17 17 0 0 1 20 37A' + (n === 2 ? '1000 1000 0 0 1' : (n === 1 ? '10 17 0 0 0' : '12 17 0 0 1')) + ' 20 3Z"/>';
   }
   function elRing(r){
     var mx = Math.max.apply(null, r.cnt), on = r.cnt.indexOf(mx);
-    return '<div class="wux"><div class="wxr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36"/></svg>' + EL_K.map(function(k, i){
-        var a = (i * 72 - 90) * Math.PI / 180, n = r.cnt[i];
-        return '<button type="button" data-wux="' + i + '" class="wxo e' + i + (n ? '' : ' nil') + '" aria-pressed="' + (i === on) + '" aria-label="' + k + ' 기운 ' + n + '개" style="left:' + (50 + 36 * Math.cos(a)).toFixed(1) + '%;top:' + (50 + 36 * Math.sin(a)).toFixed(1) + '%;--z:' + [30, 36, 45, 54, 61][Math.min(4, n)] + 'px"><span>' + k + '</span></button>'; }).join('') + '</div>' +
+    return '<div class="wux"><div class="wxm" role="group" aria-label="다섯 기운">' + EL_K.map(function(k, i){ var n = r.cnt[i];
+        return '<button type="button" data-wux="' + i + '" class="e' + i + '" aria-pressed="' + (i === on) + '" aria-label="' + k + ' 기운 ' + n + '개"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dk" cx="20" cy="20" r="17"/>' + moonPh(n) + '</svg><b>' + k + '</b><small>' + n + '</small></button>'; }).join('') + '</div>' +
       '<div class="wxt" aria-live="polite">' + EL_K.map(function(k, i){
         var n = r.cnt[i], tag = i === r.yong ? '나에게 필요한 기운' : n === mx ? '가장 많은 기운' : !n ? '비어 있는 기운' : '';
-        return '<div data-wxt="' + i + '"' + (i === on ? '' : ' hidden') + '>' + (tag ? '<em>' + tag + '</em>' : '') + '<b>' + k + ' ' + n + '개</b><p>' + EL_PW[i] + '</p></div>'; }).join('') + '<small>구슬을 눌러 보세요</small></div></div>';
+        return '<div class="e' + i + '" data-wxt="' + i + '"' + (i === on ? '' : ' hidden') + '><b>' + k + ' ' + n + '개</b>' + (tag ? '<em>' + tag + '</em>' : '') + '<p>' + EL_PW[i] + '</p></div>'; }).join('') + '</div></div>';
   }
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-wux]'); if (!b) return; var w = b.closest('.wux');
@@ -1395,8 +1400,8 @@
     return '<div class="scr mypage"><header class="top tight"><span class="logo">마이페이지</span><nav class="hnav">' + SHIC + '</nav></header>' +
       '<section class="sec myhero"><div id="acctbox" class="acct">' + (ACCT ? acctHTML(ACCT) : '<div class="mhcard wait"><span class="mhav" aria-hidden="true"></span><span class="mht"><b>계정 확인 중…</b></span></div>') + '</div></section>' +
       '<section class="sec">' + h2('내 사주') +
-        (me && r ? '<article class="sjcard mine"><div class="sjhd"><div><b>' + esc(me.name || '이름 없음') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' 음력' : '') + ', ' + tmTxt(me) + ', ' + (me.gender === 'M' ? '남' : '여') + '</small></div><a href="#/birth?next=my">수정</a></div>' +
-            '<p class="sjline">' + ILGAN[r.pillars.day.stem].img + ' 같은 사람</p>' + sajuTiles(r) + elRing(r) + '</article>'
+        (me && r ? '<article class="sjcard mine"><div class="sjart">' + img('scene-reader-pillars', '') + '<a class="sjed" href="#/birth?next=my">수정</a><div class="sjt"><small>' + esc(me.name || '이름 없음') + ', ' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' 음력' : '') + ', ' + tmTxt(me) + ', ' + (me.gender === 'M' ? '남' : '여') + '</small><b>' + ILGAN[r.pillars.day.stem].img + ' 같은 사람</b></div></div>' +
+            sajuTiles(r) + elRing(r) + '</article>'
           : '<a class="myadd" href="#/birth?next=my"><i aria-hidden="true">+</i><span><b>생년월일 넣기</b><small>여덟 글자와 다섯 기운을 무료로 보여 드려요</small></span></a>') + '</section>' +
       '<section class="sec" id="myreps">' + h2('내 풀이') + (reps.length ? '<div class="rdl">' + reps.join('') + '</div>' +
           (code ? '<div class="vault mycode"><span><small>보관 코드</small><b>' + code + '</b></span><button type="button" class="cpy" data-act="copycode">복사</button></div><p class="tiny">다른 기기에서 이 코드를 넣으면 같은 풀이가 열려요.</p>' : '')
@@ -1871,11 +1876,11 @@
     return '<div class="scr tarot2">' + tabTop('타로') +
       '<section class="arch bigarch tarotarch">' + img('v2-reader-tarot', '타로 카드를 든 천계신녀', 'object-position:50% 40%') + '<span class="tmo" aria-hidden="true"><i class="moon"></i><i class="card"></i>' + dust(14, 5) + '</span>' + '<span class="cap"><small>생년월일 없이 바로</small><b>직접 섞고, 직접 뽑는 타로</b></span></section>' +
       '<section class="sec"><div class="tmode">' +
-        '<a href="#/tarot/one"><span class="fan3 uni" aria-hidden="true"><i></i><i></i><i></i>' + img('v2-face-joa', '') + '</span><span><b>오늘의 카드 한 장</b><small>우니가 섞고 조아가 건네는 오늘의 카드. 한 줄 메시지와 오늘 해 볼 일 하나.</small>' + (one ? '<em class="done">오늘 뽑았어요 · ' + esc(tName(one.c.i)) + '</em>' : '<em>무료 · 하루 1번</em>') + '</span></a>' +
+        '<a href="#/tarot/one"><span class="tfan" aria-hidden="true">' + img('tarot-back', '') + img('tarot-back', '') + img('tarot-back', '') + '</span><span><b>오늘의 카드 한 장</b><small>우니가 섞고 조아가 건네는 오늘의 카드. 한 줄 메시지와 오늘 해 볼 일 하나.</small>' + (one ? '<i class="tlim">오늘 뽑은 카드: ' + esc(tName(one.c.i)) + '</i>' : '<i class="tlim">하루 1번 무료</i>') + '</span><span class="tbtn">' + (one ? '결과 다시 보기' : '카드 뽑기') + ARR + '</span></a>' +
       '</div></section>' +
       '<section class="sec">' + h2('세 장 질문 타로') + '<p class="note" style="margin:-6px 0 12px">천계신녀가 고민 하나를 세 장으로 이어 읽어요. 뽑기와 흐름 풀이는 무료예요.</p>' +
         '<div class="ttopic" role="group" aria-label="고민 고르기">' + Object.keys(WJT.TOPIC).map(function(k){ var T = WJT.TOPIC[k], d = tToday(k);
-          return '<button type="button" data-tt="' + k + '" aria-pressed="' + (k === (last.t || 'love')) + '">' + T.n + '<small>' + (d ? '오늘 뽑았어요 · 결과 보기' : T.pos.join(' · ')) + '</small></button>'; }).join('') + '</div>' +
+          return '<button type="button" data-tt="' + k + '" aria-pressed="' + (k === (last.t || 'love')) + '"><b>' + T.n + '</b><small>' + (d ? '오늘 뽑았어요 · 결과 보기' : T.pos.join(' · ')) + '</small></button>'; }).join('') + '</div>' +
         '<div class="tqin"><label for="tq">고민을 한 줄로 적어도 좋아요 (선택)</label><input id="tq" maxlength="60" autocomplete="off" placeholder="예: 그 사람과 다시 이어질까요?" value="' + esc(last.q || '') + '"></div>' +
         '<button type="button" class="btn" data-act="tgo" style="margin-top:14px">카드 섞으러 가기</button>' +
         '<p class="tiny" style="text-align:center;margin-top:10px">같은 고민은 하루에 한 번만 뽑아요. 카드의 무게를 지키려고요.</p></section>' +
@@ -2467,7 +2472,7 @@
   /* 2026-12-10 PM 리뷰 §13: 리포트 머리에 내 오행 다섯 칸, 끝에 '이번 달 해 볼 일 3가지'(엔진 용신 기준), 다음에 읽을 리포트 하나 */
   function elBars(r){
     return '<section class="elbars" aria-label="내 오행 분포"><h2>내 여덟 글자의 오행</h2>' + elRing(r) +
-      '<p class="tiny">구슬이 클수록 여덟 글자에 그 기운이 많아요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
+      '<p class="tiny">달이 찰수록 여덟 글자에 그 기운이 많아요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
   }
   function monthTodo(r){
     var E = EL_TEXT[r.yong], acts = E.act.split(', '), mo = new Date().getMonth() + 1;

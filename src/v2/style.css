@@ -3618,34 +3618,7 @@ html[data-kb] .ld .ldseal:focus-visible .g0{stroke:var(--gold3)}
 .sjt p{display:flex;gap:6px;margin:10px 0 0}
 .sjt p span{padding:5px 11px;border-radius:999px;font-size:13px;font-weight:600;color:var(--tx);background:rgba(var(--tx-rgb),.12)}
 .sjg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.sjc1{display:grid;gap:6px;text-align:center}
-.sjc1 small{font-size:13px;color:var(--sub);white-space:nowrap}
-.sjx{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:11px 0;border-radius:12px;color:var(--ec);background:var(--ed)}
-.sjx b{font-family:var(--serif);font-size:21px;line-height:1.2}
-.sjx i{font-style:normal;font-family:var(--serif);font-size:14px;opacity:.8}
-.sjx.ilg{box-shadow:0 0 0 2px var(--ec)}
-.sjx.no{align-items:center;min-height:47px;font-size:13px;color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--line)}
-.wux{display:flex;align-items:center;gap:14px;margin:18px 0 4px}
-.wxr{position:relative;flex:none;width:196px;height:196px}
-.wxr svg{position:absolute;inset:0;width:100%;height:100%}
-.wxr circle{fill:none;stroke:rgba(var(--gold-rgb),.45);stroke-width:.7}
-.wxo{position:absolute;display:grid;place-items:center;width:62px;height:62px;margin:-31px 0 0 -31px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wxo span{display:grid;place-items:center;width:var(--z);height:var(--z);border-radius:50%;font-family:var(--sans);font-size:14px;font-weight:800;color:#1D1428;white-space:nowrap;
-  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 42%),var(--ec);transition:box-shadow .2s}
-.wxo.nil span{color:var(--ec);background:#1B1226;box-shadow:inset 0 0 0 1.5px var(--ec)}
-.wxo[aria-pressed=true] span{box-shadow:0 0 0 3px #1B1226,0 0 0 5px var(--gold)}
-.wxt{flex:1;min-width:0}
-.wxt em{display:inline-block;margin-bottom:6px;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
-.wxt b{display:block;font-family:var(--serif);font-size:24px;line-height:1.25;color:var(--head)}
-.wxt p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--tx);word-break:keep-all}
-.wxt>small{display:block;margin-top:10px;font-size:13px;color:var(--mute)}
 .sjcard>.btn{margin-top:16px}
-.sjcard.mine{padding-top:16px}
-.sjhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sjhd b{display:block;font-size:18px;color:var(--head)}
-.sjhd small{font-size:14px;color:var(--sub)}
-.sjhd a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--tx);background:rgba(var(--tx-rgb),.1);text-decoration:none}
-.sjline{margin:10px 0 14px;font-family:var(--serif);font-size:18px;color:var(--gold3);word-break:keep-all}
 .elbars h2{margin-bottom:0}
 
 /* 머리줄: 비회원 = 금빛 '로그인', 회원 = 프로필 */
@@ -3751,8 +3724,8 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 .ivhow summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:600;color:var(--sub);list-style:none;cursor:pointer}
 .ivhow summary::-webkit-details-marker{display:none}
 .ivhow p{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--sub);word-break:keep-all}
-@media (max-width:350px){.wux{gap:8px}.wxr{width:172px;height:172px}.wxt b{font-size:20px}.flo .floart{height:112px}.lgbtn{font-size:15px;padding:0 8px}.lgpill{padding:0 13px}}
-@media (prefers-reduced-motion:reduce){.chv,.wxo span{transition:none}}
+@media (max-width:350px){.flo .floart{height:112px}.lgbtn{font-size:15px;padding:0 8px}.lgpill{padding:0 13px}}
+@media (prefers-reduced-motion:reduce){.chv{transition:none}}
 
 /* ===== 2026-12-23 소율 손그림: 하단 메뉴 = 가운데 원을 감싸 안는 파인 모양 =====
    바탕은 #tab 이 아니라 .tbg(왼쪽 면 + 파인 SVG + 오른쪽 면)가 칠한다. 원 지름 56, 파인 틈 5 */
@@ -3864,7 +3837,6 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 .tt,.tt:before{border-color:transparent!important}
 .dpk button{border-color:transparent!important;background:#291D3A!important}
 .check .box{border-color:rgba(239,230,218,.45)!important}
-.wxo[aria-pressed=true] span{box-shadow:0 0 0 3px #1B1226,0 0 0 5px var(--moon)!important}
 .y27w,.mwho .av,.mflow .av,.sheet .plan:before{border-color:transparent!important}
 .sheet .plan:not([aria-checked=true]):before{border-color:rgba(239,230,218,.4)!important}
 .pcell{border-color:transparent!important;background:#291D3A!important}
@@ -3925,3 +3897,57 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 .mgx .mgxl .pr{margin-top:2px;font-size:13.5px;font-weight:600;color:var(--moon)}
 .mgx .mgxl em{font-style:normal;font-weight:700;color:var(--gold);white-space:nowrap}
 .mgx .mgxl svg{flex:none;color:var(--sub)}
+
+/* ===== 2026-12-23 밤 소율: 자개 제목 · 사주 카드(네 기둥 + 다섯 달) · 누르는 것처럼 보이는 고르기 버튼 · 스크롤바 ===== */
+/* 자개 제목: 조개 안쪽처럼 분홍 → 보라 → 하늘 → 살구. 화면 구역 제목·시트 제목에만 쓰고 본문·버튼 글자엔 쓰지 않는다 */
+:root{--pearl:linear-gradient(100deg,#FFF8EF 0%,#F6C9DF 24%,#CFBDF8 46%,#B5E3F0 68%,#F8E2BC 88%,#FFF8EF 100%)}
+.h2row h2:not(:has(.wl)),.h2row h2 .wl,h2.h2:not(:has(.wl)),h2.h2 .wl,.sheet h2:not(:has(.wl)),.sheet h2 .wl,.elbars h2,.dayx .dxh b,.tkh,.sjt b,.bigarch .cap b:not(:has(.wl)),.bigarch .cap b .wl{
+  background:var(--pearl)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none}
+.h2row h2,.sheet h2{width:fit-content}
+
+/* 사주 카드 */
+.sjt b{text-wrap:balance}
+.sjart .sjt small{display:block;margin-bottom:4px;font-size:14px;color:var(--tx)}
+.sjed{position:absolute;right:14px;top:14px;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;color:#F8F0E8;background:rgba(14,8,23,.72);text-decoration:none}
+.sjc1{position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 0 14px;border-radius:18px;background:rgba(var(--tx-rgb),.045)}
+.sjc1 small{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.sjc1.sjme{background:rgba(217,203,248,.17)}
+.sjc1.sjme small{color:var(--head);font-weight:700}
+.sjx{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:12px;color:var(--ec)}
+.sjx i{order:-1;font-style:normal;font-family:var(--serif);font-size:30px;line-height:1.1;font-weight:700}
+.sjx b{font-size:13px;line-height:1.2;font-weight:600;color:var(--sub);letter-spacing:0}
+.sjx.no{justify-content:center;min-height:52px;font-size:13px;color:var(--mute)}
+.wux{margin-top:22px}
+.wxm{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.wxm button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:10px 0;border:0;border-radius:16px;background:none;color:var(--tx);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.wxm button[aria-pressed=true]{background:rgba(var(--tx-rgb),.09)}
+.wxm svg{width:44px;height:44px;margin-bottom:4px;transform:rotate(18deg)}
+.wxm .dk{fill:color-mix(in srgb,var(--ec) 15%,#150D20)}
+.wxm .lit{fill:var(--ec)}
+.wxm b{font-size:14px;line-height:1.3;font-weight:700}
+.wxm small{font-size:13px;line-height:1.2;color:var(--sub);font-variant-numeric:tabular-nums}
+.wxt{margin-top:8px;padding:15px 16px;border-radius:16px;background:rgba(var(--tx-rgb),.05)}
+.wxt b{font-family:var(--serif);font-size:18px;line-height:1.3;color:var(--ec)}
+.wxt em{margin-left:8px;font-style:normal;font-size:13px;font-weight:600;color:var(--sub)}
+.wxt p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--tx);word-break:keep-all}
+
+/* 고르는 버튼: 윗면이 밝고 아래에 두께가 있어 눌리는 것으로 보인다. 고른 것은 달빛 면 */
+.ttopic button,.sugg button,.dcats button,.tkp button{background:#35264E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 #110919!important;transition:transform .12s,box-shadow .12s,background .2s}
+.ttopic button:active,.sugg button:active,.dcats button:active,.tkp button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #110919!important}
+@media (hover:hover){.ttopic button:hover,.sugg button:hover,.dcats button:hover,.tkp button:hover{background:#40305D!important}}
+.dcats button[aria-selected=true],.tkp button[aria-selected=true]{background:#D9CBF8!important;color:#1D142A!important}
+@media (prefers-reduced-motion:reduce){.ttopic button,.sugg button,.dcats button,.tkp button{transition:none}}
+
+/* 스크롤바(마우스 쓰는 PC만): 흰 기본 막대 대신 얇은 달빛 막대, 화살표 단추 없음 */
+@media (hover:hover) and (pointer:fine){
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-button{display:none;width:0;height:0}
+  ::-webkit-scrollbar-thumb{min-height:48px;border:4px solid transparent;border-radius:12px;background:linear-gradient(#F0C6DD,#CDBDF6 50%,#B9DFEE) padding-box}
+  ::-webkit-scrollbar-thumb:hover{border-width:3px}
+  html::-webkit-scrollbar-track{background:#120B1B}
+  .sheet::-webkit-scrollbar-track{margin:26px 0 12px}
+}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#CDBDF6 #120B1B}.sheet{scrollbar-width:thin;scrollbar-color:#CDBDF6 transparent}}
+.dbtn{background:#3F2F5C!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #110919!important;transition:transform .12s,box-shadow .12s}
+.dbtn:active,a:active .dbtn{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 #110919!important}
