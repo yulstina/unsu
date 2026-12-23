@@ -4090,3 +4090,11 @@ html[data-perf=lite] :is(.mrm,.mir:not(.hold):not(.boom) .mrb){animation:none}
 .pcadd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:20px;border:1.5px dashed rgba(217,200,244,.42);border-radius:22px;font:inherit;font-size:16px;font-weight:700;color:var(--head);background:none;cursor:pointer}
 .pcadd i{font-style:normal;font-size:22px;font-weight:400;line-height:1}
 .pctip{margin-top:14px;word-break:keep-all}
+/* 누구 사주로 보는 중인지 + 바꾸기 */
+.whob{position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin:2px 20px 8px;padding:5px 5px 5px 16px;border-radius:16px;background:rgba(42,29,60,.92)}
+.whob span{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:#C6B9D8;word-break:keep-all}
+.whob b{color:var(--head)}
+.whob button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;color:#2A1748;background:linear-gradient(#F4ECFF,#D9C8F4);cursor:pointer}
+.whob span{text-align:left}
+@media (max-height:760px){.pastmir .whob{margin-bottom:2px}.pastmir h1{font-size:24px;margin-top:6px}.past.pastmir .lede{padding-top:6px;font-size:14.5px;line-height:1.55}.mir{width:min(58vw,31vh);margin:14px auto 12px}}
+@media (max-height:600px){.pastmir .whob~.lede{display:none}}

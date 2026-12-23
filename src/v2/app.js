@@ -510,7 +510,7 @@
     var y = r.pillars.year && r.pillars.year.bh ? brIdx(r.pillars.year.bh) : 0, b = brIdx(r.pillars.day.bh), sh = String(r.pillars.day.sh || '').charCodeAt(0) || 0;
     var role = PAST_ROLE[r.dEl][(b < 0 ? 0 : b) % 3], top = 0; for (var i = 1; i < 5; i++) if (r.cnt[i] > r.cnt[top]) top = i;
     var hap = b < 0 ? 0 : [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2][b], job = jobRank(r)[0];
-    return { era:PAST_ERA[(sh + Math.max(y, 0)) % 8], role:role[0], han:role[1], txt:PAST_TXT[r.dEl], tal:PAST_TAL[top], tie:TTI[hap], item:PAST_ITEM[r.yong], weak:EL_K[weakEl(r)], job:job ? job[0] : '' };
+    return { era:PAST_ERA[(sh + Math.max(y, 0)) % 8], role:role[0], han:role[1], txt:PAST_TXT[r.dEl], tal:PAST_TAL[top], tie:TTI[hap] + '로 태어난 사람', item:PAST_ITEM[r.yong], weak:EL_K[weakEl(r)], job:job ? job[0] : '' };
   }
   function dust(n, seed){ var h = ''; for (var i = 0; i < n; i++){ var a = (i * 37 + (seed || 7)) % 100; h += '<i style="--x:' + a + '%;--d:' + (i * .45 % 5).toFixed(2) + 's;--t:' + (4 + i % 4) + 's;--s:' + (2 + i % 3) + 'px;--w:' + ((i % 2 ? -1 : 1) * (6 + i % 18)) + 'px"></i>'; } return '<span class="gdust" aria-hidden="true">' + h + '</span>'; }
   /* 2026-12-13 소율: 전생 거울 배경을 '전생의 문' 그림처럼 — 대리석 아치 회랑 너머 보름달 · 안개 낀 산 · 물에 비친 달빛.
@@ -559,7 +559,7 @@
     }
     var P = pastOf(r), life = PROD.life;
     /* 2026-12-23 소율: 금테 카드 + 네모 칸 넷 → 그림 위에 큰 제목이 바로 놓이고, 아래에서 어두운 한 장이 올라오는 구성 */
-    var rows = [['지난 생의 재능', P.tal], ['은혜를 입은 인연', P.tie], ['이번 생에 가져온 것', P.item], ['다 못 채운 기운', P.weak + ' 기운']];
+    var rows = [['지난 생의 재능', P.tal], ['그때 나를 도운 사람', P.tie], ['이번 생에 가져온 것', P.item], ['다 못 채운 기운', P.weak + ' 기운']];
     return '<div class="scr past pastr">' + dust(18, 11) + head +
       '<header class="pthd"><span class="pthan" aria-hidden="true">' + P.han + '</span><p class="ptera">' + esc(P.era) + '에서 당신은</p><h1>' + esc(P.role) + '</h1><p class="pttx">' + esc(P.txt) + '</p></header>' +
       '<div class="ptsheet"><dl class="ptdl">' + rows.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
@@ -718,8 +718,8 @@
     var y = new Date().getFullYear(), tm = !me.y ? '' : me.sj != null ? String(me.sj) : me.unknown || me.hour == null ? 'unk' : 'exact';
     function opts(a, b, sel, pad, u, ph){ var s = '<option value=""' + (sel == null ? ' selected' : '') + ' disabled>' + ph + '</option>'; for (var i = a; i <= b; i++) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (pad && i < 10 ? '0' + i : i) + (u || '') + '</option>'; return s; }
     function yopts(sel){ var s = '<option value=""' + (sel == null ? ' selected' : '') + ' disabled>년도</option>'; for (var i = y; i >= 1930; i--) s += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + i + '년</option>'; return s; }
-    return '<div class="scr">' + back(ed ? '사주 수정' : fresh ? '새 사람 사주 넣기' : '내 정보', ed || fresh ? '#/people' : next === 'my' ? '#/my' : '#/') + '<form class="form bform" id="bf" novalidate>' +
-      (ed ? '<h1>바꿀 내용만<br>고쳐 주세요.</h1>' : fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
+    return '<div class="scr">' + back(ed ? '사주 수정' : fresh === '2' ? '다른 생일로 보기' : fresh ? '새 사람 사주 넣기' : '내 정보', fresh === '2' ? '#/' + (next || '') : ed || fresh ? '#/people' : next === 'my' ? '#/my' : '#/') + '<form class="form bform" id="bf" novalidate>' +
+      (ed ? '<h1>바꿀 내용만<br>고쳐 주세요.</h1>' : fresh === '2' ? '<h1>누구의 사주로 볼까요?<br>생년월일을 알려 주세요.</h1>' : fresh ? '<h1>가족·친구의 생년월일을<br>알려 주세요.</h1>' : '<h1>생년월일만 알려 주세요.<br>나머지는 제가 읽을게요.</h1>') +
       '<div><label for="nm">이름 또는 별명 (선택)</label><input id="nm" maxlength="12" autocomplete="nickname" value="' + esc(me.name || '') + '" placeholder="예: 운수"></div>' +
       '<div class="segrow"><div><span class="sr" id="gl">성별</span><div class="seg" role="group" aria-labelledby="gl"><button type="button" data-g="F" aria-pressed="' + (me.gender === 'F') + '">여성</button><button type="button" data-g="M" aria-pressed="' + (me.gender === 'M') + '">남성</button></div></div>' +
       '<div><span class="sr" id="cl">양력 음력</span><div class="seg" role="group" aria-labelledby="cl"><button type="button" data-c="solar" aria-pressed="' + (me.cal !== 'lunar') + '">양력</button><button type="button" data-c="lunar" aria-pressed="' + (me.cal === 'lunar') + '">음력</button></div>' +
@@ -3915,6 +3915,16 @@
      밑그림은 아주 천천히 숨 쉬듯(1~2%) 커졌다 작아진다. 화면 밖 · 느린 기기(lite) · 동작 줄이기 설정에선 멈춘다 */
   /* 2026-12-23 밤: SVG 바람 필터 대신 부위별로 움직이는 src/v2/motion.js 를 쓴다(그림마다 움직일 곳을 적어 둔 표가 있다) */
   function alive(root){ ALIVE.scan(root || $app); }
+  /* 2026-12-23 소율 '공유 받은 친구 화면에 생년월일 적는 칸이 없다': 예전에 정보를 넣은 기기는 그 사주로 바로 열린다 → 누구 사주로 보는 중인지와 바꾸는 버튼을 같이 보여 준다.
+     구미호 거울은 늘, 다른 화면은 공유 링크(?ref=)로 들어왔을 때만 */
+  function whoBar(name, params){
+    var me = getMe(), b = $app.querySelector('.back'); if (!me || !b) return;
+    if (name !== 'past' && !(/[?&]ref=/.test(location.search) && / (rank|sal|tj|charm|lucky|rit|r|star) /.test(' ' + name + ' ') && params.z == null)) return;
+    var d = document.createElement('div'); d.className = 'whob';
+    d.innerHTML = '<span><b>' + esc(me.name || '이름 없음') + '</b> ' + me.y + '.' + me.m + '.' + me.d + ', ' + tmTxt(me) + '</span><button type="button">다른 생일로 보기</button>';
+    b.insertAdjacentElement('afterend', d);
+    d.querySelector('button').onclick = function(){ track('who_change', { page:name }); keepMe(); go('#/birth?fresh=2&next=' + encodeURIComponent(name === 'past' ? 'past' : location.hash.replace(/^#\/?/, ''))); };
+  }
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   /* 2026-12-23 소율 '목록에서 뒤로가기하면 목록으로': 뒤로 왔을 때는 맨 위가 아니라 보던 자리로 돌려놓는다. 칸마다 번호(state.n)를 달아 뒤로인지 가늠하고, 자리는 화면별로 적어 둔다 */
@@ -3988,7 +3998,7 @@
     $app.querySelectorAll('[data-tjbuy]').forEach(function(b){ b.onclick = function(){ track('mago_buy', { item:'tj' }); tjSheet(); }; });
     var mgb = $app.querySelector('[data-mgbuy]'); if (mgb) mgb.onclick = function(){ track('mago_buy', { item:mgb.dataset.mgbuy }); sheetOpen(mgb.dataset.mgbuy, { cast:2, say:'할매가 짚어 둔 2027년, 느루가 달마다 풀어 줄게.' }); };
     document.querySelectorAll('.shwrap').forEach(function(x){ x.remove(); }); document.body.classList.remove('noscroll');
-    bindCommon(); bindVideos(); bindCast(); payBar(); alive();
+    whoBar(name, params); bindCommon(); bindVideos(); bindCast(); payBar(); alive();
     $app.querySelectorAll('[data-replay]').forEach(function(b){ b.onclick = function(){ track('story_replay', { item:b.dataset.replay }); storyPlay(b.dataset.replay, true); }; });
     var tv = name === '' ? 'view_home' : name === 'lucky' ? 'click_lucky' : name === 'birth' ? 'birth_start' : name === 'cat' ? 'select_report' : (name === 'r' && (+params.s === 6 || (arg === 'duo' && +params.s === 2))) ? 'view_free_result' : name === 'r' && !+params.s ? 'select_report' : null;
     if (tv) track(tv, arg ? { item:arg } : {});
