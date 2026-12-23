@@ -204,9 +204,18 @@
   function back(t, to, extra){ return '<div class="back"><a href="' + (to || '#/') + '" aria-label="뒤로" data-hback><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>' + t + '</span>' + (extra || '') + '</div>'; }
   var REPLAY_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M10.2 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg>';
   function replayBtn(k){ return '<button type="button" class="stre" data-replay="' + k + '" aria-label="인트로 다시 보기" title="인트로 다시 보기">' + REPLAY_IC + '<small>인트로</small></button>'; }
-  function backMy(t, to){ return back(t, to).replace(/<\/div>$/, '<nav class="hnav bkmy">' + SHIC + MYIC + '</nav></div>'); }
+  function backMy(t, to){ return back(t, to).replace(/<\/div>$/, '<nav class="hnav bkmy">' + HN() + '</nav></div>'); }
   /* 하단 탭 화면(사주 · 타로 · 별자리) 머리: 뒤로가기 대신 제목 + 마이페이지 */
-  function tabTop(t){ return '<header class="top tight"><span class="logo">' + t + '</span><nav class="hnav">' + SHIC + MYIC + '</nav></header>'; }
+  function tabTop(t){ return '<header class="top tight"><span class="logo">' + t + '</span><nav class="hnav">' + HN() + '</nav></header>'; }
+  /* 2026-12-23 소율: 오른쪽 위는 로그인 상태만 보여 준다. 비회원 = 보관함 아이콘 + 금빛 '로그인', 회원 = 프로필 사진(홈은 이름까지).
+     예전엔 비회원도 사주에 넣은 이름이 떠서 로그인한 것처럼 보였다. 로그인 칸은 서버 답이 온 뒤에 그린다(acctPaint) */
+  function HN(home){ return SHIC + '<span class="acs" data-acs="' + (home ? 1 : 0) + '">' + acsHTML(home) + '</span>'; }
+  function acsHTML(home){
+    var u = ACCT && ACCT.user;
+    if (u) return home ? '<a href="#/my" class="mebtn on" aria-label="마이페이지, ' + (PROV_KO[u.provider] || '') + ' 로그인 중">' + MYIC.replace(/^<a[^>]*>/, '<span class="myic in">').replace(/<\/a>$/, '</span>') + '<span>' + esc((u.nick || '회원').slice(0, 6)) + '</span></a>' : MYIC;
+    return MYIC + (ACCT && lgList().length ? '<button type="button" class="lgpill" data-act="login">로그인</button>' : '');
+  }
+  function acctPaint(){ document.querySelectorAll('.acs').forEach(function(e){ e.innerHTML = acsHTML(+e.dataset.acs); }); }
   function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
   function go(h){ if (location.hash === h) route(); else location.hash = h; }
 
@@ -230,7 +239,19 @@
   function callName(me){ var n = me && me.name ? me.name.trim() : ''; return n ? n + ' 님' : '당신'; }
   /* 느루(반말)·적사도령(하오체)은 '님'을 붙이지 않음 (2026-12-12 소율) */
   function bare(n, alt){ return !n || n === '당신' ? alt : n.replace(/ 님$/, ''); }
-  function needMe(next){ if (getMe()) return false; go('#/birth?next=' + encodeURIComponent(next)); return true; }
+  /* 2026-12-23 소율 '내 정보에서 뒤로가면 계속 내 정보만 뜬다': 생일이 없어 넘길 때 새 칸을 쌓으면(location.hash) 뒤로 → 원래 화면 → 다시 내 정보로 갇힌다.
+     그래서 넘기는 칸은 쌓지 않고 바꿔 끼운다(swap). 저장 · 뒤로 화살표도 같은 규칙 */
+  function needMe(next){ if (getMe()) return false; swap('#/birth?next=' + encodeURIComponent(next)); return true; }
+  function swap(h){
+    if (location.hash === h) return route();
+    var stk = route.stk || []; if (stk.length && stk[stk.length - 1] === location.hash) stk.pop();
+    location.replace(h);
+  }
+  /* 입력을 마치고 나갈 때: 바로 전 화면이 갈 곳이면 뒤로(같은 화면이 두 칸 쌓이지 않게), 아니면 바꿔 끼우기 */
+  function leave(h){
+    var stk = route.stk || [], n = function(x){ return x === '' ? '#/' : x; };
+    if (stk.length > 1 && stk[stk.length - 1] === location.hash && n(stk[stk.length - 2]) === n(h)) history.back(); else swap(h);
+  }
 
 
   /* 출시가 기한 바: 진짜 기한(2027-01-31 23:59:59 KST)만 센다. 새로고침해도 줄지 않는 가짜 시계 금지 */
@@ -382,7 +403,7 @@
     var today4 = '<section class="sec ujsec" aria-labelledby="dh"><div class="ujhd"><span class="ujfaces" aria-hidden="true">' + img('v2-face-unijoa', '') + '</span><div><h2 class="h2" id="dh">우니 · 조아의 오늘</h2><p>매일 자정에 새로 챙겨 둬요. 언제나 무료예요.</p></div></div>' +
       '<div class="daily">' + uni + joa + '</div></section>';
     return '<div class="scr home3 home4">' +
-      '<header class="top"><span class="logo ujlogo">우니조아</span><nav class="hnav">' + SHIC + (me ? '<a href="#/my" class="mebtn" aria-label="마이페이지 · ' + esc(me.name || '내 정보') + '">' + MYIC.replace(/^<a[^>]*>/, '<span class="myic' + (ACCT && ACCT.user ? ' in' : '') + '">').replace(/<\/a>$/, '</span>') + '<span>' + esc((me.name || '마이').slice(0, 6)) + '</span></a>' : MYIC + '<a href="#/birth?next=" class="mebtn">시작하기</a>') + '</nav></header>' +
+      '<header class="top"><span class="logo ujlogo">우니조아</span><nav class="hnav">' + HN(1) + '</nav></header>' +
       hero + topicGrid(me) + dayCard() + invBanner() + today4 +
       '<section class="sec">' + h2('매일 무료로 가볍게') + freeGrid() + '</section>' +
       (me ? '' : freeSajuCard()) +
@@ -408,15 +429,49 @@
     charm:'<rect x="7" y="3.5" width="10" height="17" rx="1"/><path d="M9.5 7.5h5M12 7.5v9M9.5 12h5M9.5 16.5h5"/>',
     sun:'<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>'
   };  /* ===== 12-13 소율 '고칠 점 · 가져올 점 다 적용' — 홈 맨 위 아이콘 줄 · 분야 탭 · 생일 전 무료 사주 카드 · 새로 나온 풀이 ===== */
+  ICO.bag = '<path d="M6 8h12l1 12.5H5z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>';
+  ICO.key = '<circle cx="8" cy="15.5" r="4"/><path d="m11 12.7 8.5-8.5M16 7.7l2.8 2.8"/>';
+  ICO.doc = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>';
+  ICO.lock = '<rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>';
+  ICO.trash = '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5"/>';
+  ICO.out = '<path d="M14 4H6v16h8M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/>';
+  ICO.link = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1.200-1.200"/>';
+  var CHV = '<svg class="chv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
   ICO.cardi = '<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 14.2l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>';
   ICO.fan = '<path d="M12 20 4 9a10 10 0 0 1 16 0z"/><path d="M12 20 8.5 6.6M12 20l3.5-13.4M12 20V6"/>';
   ICO.conste = '<circle cx="5" cy="17" r="1.3"/><circle cx="10" cy="9" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19.5" cy="5" r="1.3"/><path d="M6 16l3.3-6M11.1 9.8l3.3 2.4M16.2 12l2.7-5.9"/>';
-  /* 생일 넣기 전: '생일만 넣으면 이렇게 나와요' — 가상 인물 샘플의 실제 엔진 값 */
+  /* ===== 2026-12-23 소율: 사주 카드 새 디자인 =====
+     sajuTiles = 여덟 글자(명식) 타일, elRing = 다섯 기운이 서로 낳는 순서(나무→불→흙→쇠→물)로 도는 고리. 구슬 크기 = 글자 수, 누르면 그 기운 설명.
+     홈(생일 전 예시) · 마이(내 사주) · 리포트/샘플(elBars)이 같은 조각을 쓴다. 클래스에 .top 을 쓰지 말 것(머리줄 .top 규칙과 겹쳐 예전 카드의 구슬이 어긋났다) */
+  var EL_PW = ['시작하고 키워 가는 힘이에요.', '드러내고 표현하는 힘이에요.', '품고 버텨 내는 힘이에요.', '자르고 정리하는 힘이에요.', '헤아리고 스며드는 힘이에요.'];
+  function sajuTiles(r){
+    var P = r.pillars;
+    return '<div class="sjg" role="group" aria-label="여덟 글자">' + [['year', '태어난 해'], ['month', '달'], ['day', '날'], ['hour', '시간']].map(function(q){
+      var p = P[q[0]];
+      function t(el, k, h, me){ return '<span class="sjx e' + el + (me ? ' ilg' : '') + '"><b>' + k + '</b><i lang="zh-Hant">' + h + '</i></span>'; }
+      return '<div class="sjc1"><small>' + q[1] + '</small>' + (p ? t(p.sEl, p.name.charAt(0), p.hanja.charAt(0), q[0] === 'day') + t(p.bEl, p.name.charAt(1), p.hanja.charAt(1)) : '<span class="sjx no">모름</span><span class="sjx no">모름</span>') + '</div>';
+    }).join('') + '</div>';
+  }
+  function elRing(r){
+    var mx = Math.max.apply(null, r.cnt), on = r.cnt.indexOf(mx);
+    return '<div class="wux"><div class="wxr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36"/></svg>' + EL_K.map(function(k, i){
+        var a = (i * 72 - 90) * Math.PI / 180, n = r.cnt[i];
+        return '<button type="button" data-wux="' + i + '" class="wxo e' + i + (n ? '' : ' nil') + '" aria-pressed="' + (i === on) + '" aria-label="' + k + ' 기운 ' + n + '개" style="left:' + (50 + 36 * Math.cos(a)).toFixed(1) + '%;top:' + (50 + 36 * Math.sin(a)).toFixed(1) + '%;--z:' + [30, 36, 45, 54, 61][Math.min(4, n)] + 'px"><span>' + k + '</span></button>'; }).join('') + '</div>' +
+      '<div class="wxt" aria-live="polite">' + EL_K.map(function(k, i){
+        var n = r.cnt[i], tag = i === r.yong ? '나에게 필요한 기운' : n === mx ? '가장 많은 기운' : !n ? '비어 있는 기운' : '';
+        return '<div data-wxt="' + i + '"' + (i === on ? '' : ' hidden') + '>' + (tag ? '<em>' + tag + '</em>' : '') + '<b>' + k + ' ' + n + '개</b><p>' + EL_PW[i] + '</p></div>'; }).join('') + '<small>구슬을 눌러 보세요</small></div></div>';
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-wux]'); if (!b) return; var w = b.closest('.wux');
+    w.querySelectorAll('[data-wux]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
+    w.querySelectorAll('[data-wxt]').forEach(function(x){ x.hidden = x.dataset.wxt !== b.dataset.wux; });
+  });
+  /* 생일 넣기 전: 가상 인물 샘플의 실제 엔진 값 */
   function freeSajuCard(){
-    var r = calc(SAMPLE_ME), I = ILGAN[r.pillars.day.stem], mx = Math.max.apply(null, r.cnt.concat([1]));
-    return '<section class="sec fsaju"><small class="fsk">생일만 넣으면 · 무료</small><h2>내 사주엔 어떤 기운이 많을까</h2>' +
-      '<article class="fscard"><small>예시 · 가상의 인물 ‘샘플’</small><b>' + I.img + ' 같은 사람</b><div class="fsel">' + EL_SHORT.map(function(e, i){ var n = r.cnt[i]; return '<span class="e' + i + (n === mx ? ' top' : '') + '"><i>' + e.charAt(0) + '</i><small>' + n + '</small></span>'; }).join('') + '</div>' +
-      '<p>' + I.kw.slice(0, 3).join(' · ') + '</p></article><a class="btn" href="#/birth?next=">내 사주 무료로 보기' + ARR + '</a></section>';
+    var r = calc(SAMPLE_ME), I = ILGAN[r.pillars.day.stem];
+    return '<section class="sec fsaju">' + h2('내 사주엔 어떤 기운이 많을까') +
+      '<article class="sjcard"><div class="sjart">' + img('scene-reader-pillars', '') + '<span class="sjtag">예시 사주</span><div class="sjt"><b>' + I.img + ' 같은 사람</b><p>' + I.kw.slice(0, 3).map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</p></div></div>' +
+      sajuTiles(r) + elRing(r) + '<a class="btn" href="#/birth?next=">내 사주 무료로 보기' + ARR + '</a></article></section>';
   }
   /* 새로 나온 풀이: 진짜 출시일 기준 14일 동안만 NEW */
   var NEWS = [['#/tarot', 'v2-reader-tarot', '직접 섞고 뽑는 타로', '2026-12-13'], ['#/sal', 'v2-mago', '마고할매의 살풀이', '2026-12-13'], ['#/tti', 'scene-unijoa-pouch', '오늘의 띠별 운세', '2026-12-14'], ['#/r/y2027', 'v2-2027', '프리미엄 2027 신년운세', '2026-12-14']];
@@ -593,7 +648,7 @@
       var p = PROD[k]; if (SOON[k]) return '<div class="item soon" aria-disabled="true"><span class="t"><b>' + p.title + '</b><small>' + p.free + '</small></span><em class="soontag">곧 열려요</em></div>';
       return '<a class="item" href="' + p.href + '"><span class="t"><b>' + p.title + '</b><small>' + (/무료/.test(p.price) ? '' : '무료로 먼저: ') + p.free + (p.meta ? ' · ' + p.meta : '') + '</small></span><span class="go"><em>' + p.price + '</em>' + ARR + '</span></a>';
     }).join('');
-    return '<div class="scr" style="--acc:var(--c-' + c.id + ')"><header class="top tight"><span class="logo">사주</span><nav class="hnav">' + SHIC + MYIC + '</nav></header><div class="chips" style="padding-top:4px;margin:0" role="tablist">' +
+    return '<div class="scr" style="--acc:var(--c-' + c.id + ')"><header class="top tight"><span class="logo">사주</span><nav class="hnav">' + HN() + '</nav></header><div class="chips" style="padding-top:4px;margin:0" role="tablist">' +
       CAST.map(function(x, j){ return '<a class="chip' + (j === i ? ' on' : '') + '" role="tab" aria-selected="' + (j === i) + '" href="#/cat/' + j + '">' + x.tab + '</a>'; }).join('') + '</div>' +
       /* 12-15 소율 '그림 때문에 무슨 메뉴인지 내려야 보임' → 홈과 같이 그림은 낮은 띠로, 캐릭터 이야기는 맨 아래로 */
       '<section class="arch bigarch catban' + (c.cute ? ' cute' : '') + '">' + img(c.img, c.name, 'object-position:' + (c.pos || '50% 30%')) + fx(c.id) +
@@ -663,7 +718,7 @@
         ls('v2_me', me);
       }
       CALC.key = null; track('birth_complete'); invJoin();
-      go('#/' + (next || ''));
+      leave('#/' + (next || ''));
     };
   };
   V.lucky = function(){
@@ -1320,23 +1375,25 @@
   V.my = function(){
     keepMe();
     var me = getMe(), r = calc(me), own = (ls('v2_owned') || []).filter(function(k){ return PROD[k]; }), code = ls('v2_vault');
-    /* 2026-12-20 소율 6-4: 로그인했을 때와 안 했을 때가 한눈에 다르게 — 맨 위 계정 카드(acctbox)가 상태를 보여 준다 */
-    return '<div class="scr mypage">' + '<header class="top tight"><span class="logo">마이페이지</span></header>' +
-      '<section class="sec myhero" style="padding-top:6px"><div id="acctbox" class="acct"><div class="mhcard wait"><span class="mhav" aria-hidden="true"></span><span class="mht"><small class="mhst">계정 확인 중…</small><b>&nbsp;</b></span></div></div></section>' +
-      '<section class="sec" style="padding-top:8px">' + h2('내 정보') +
-        (me && r ? '<a class="row" href="#/birth?next=my"><span class="t"><b>' + esc(me.name || '이름 없음') + ' · ' + (me.gender === 'M' ? '남' : '여') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' (음력)' : '') + ' · ' + tmTxt(me) + '</small></span><em>수정</em></a>'
-          : '<a class="btn" href="#/birth?next=my">생년월일 넣기</a>') +
-        '<a class="row" style="margin-top:10px" href="#/people"><span class="t"><b>저장한 사주 · ' + people().length + '명</b><small>가족·친구 사주 저장하고 바꿔 보기</small></span><em>목록</em></a></section>' +
-      '<section class="sec">' + h2('내 리포트') + (own.length || tOrders().length ? own.filter(function(k){ return k !== 'one'; }).map(function(k){
-            /* 2026-12-20 사람마다 따로: 누구 풀이인지 같이 적고, 지금 보는 사주 것이 아니면 저장한 사주에서 바꾸게 */
-            var mine = !PER[k] || owned(k), who = PER[k] ? people().filter(function(p){ return owned(k, p); }).map(function(p){ return esc(p.name || '이름 없음'); }) : [];
-            return '<a class="row" href="' + (mine ? '#/rep/' + k : '#/people') + '"><span class="t"><b>' + PROD[k].title + '</b><small>' + (who.length ? who.join(' · ') + ' 님 풀이 · ' : '') + (FL[k] || FL_DUO).toc.length + '장' + (mine ? ' · 언제든 다시 열 수 있어요' : ' · 그 사람 사주로 바꾸면 열려요') + '</small></span><em>' + (mine ? '읽기' : '바꾸기') + '</em></a>'; }).join('') +
-          tOrders().map(function(o){ return '<a class="row" href="#/tarot/rep?o=' + o.o + '"><span class="t"><b>세 장 타로 · “' + esc(o.q || '내 고민') + '”</b><small>5장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
-          oneOrders().map(function(o){ return '<a class="row" href="#/rep/one?o=' + o.o + '"><span class="t"><b>' + (/^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이 · “' + esc(o.q.slice(4)) : xqParse(o) ? xqParse(o).name + ' 상세 풀이 · “' + esc(xqParse(o).ask) : '고민 하나 · “' + esc(o.q || '내 고민')) + '”</b><small>4장 · 언제든 다시 열 수 있어요</small></span><em>읽기</em></a>'; }).join('') +
-          (code ? '<p class="vault" style="margin-top:14px">내 보관 코드 <b>' + code + '</b> <button type="button" class="cpy" data-act="copycode">복사</button><br><span>다른 기기에서 이 코드를 넣으면 같은 리포트가 열려요.</span></p>' : '')
-        : '<div class="soonbox mtyv" style="margin:0">' + img('empty-vault', '') + '아직 연 리포트가 없어요.<br>결제하면 여기 바로 쌓이고, 보관 코드로 다른 기기에서도 열 수 있어요.</div>') + '</section>' +
-      '<section class="sec">' + h2('보관 코드로 찾기') + '<div class="form" style="padding:0"><div><label for="code">보관 코드</label><input id="code" placeholder="예: WJ-7K3Q-M2PA" autocapitalize="characters" maxlength="12"></div><p class="err" id="cerr" role="alert"></p><button class="btn ghost" type="button" data-act="code">리포트 찾기</button></div></section>' + myMore() + foot() + '</div>';
+    /* 2026-12-23 소율: 마이 새 디자인. 맨 위(acctbox)가 로그인 전 = 그림 + 로그인 버튼, 로그인 후 = 프로필 + 숫자 세 칸으로 완전히 다르다.
+       그 아래는 둘 다 내 사주 → 내 풀이 → 접는 목록(구매 내역 · 보관 코드 · 도움말) */
+    var reps = own.filter(function(k){ return k !== 'one'; }).map(function(k){
+        /* 2026-12-20 사람마다 따로: 누구 풀이인지 같이 적고, 지금 보는 사주 것이 아니면 저장한 사주에서 바꾸게 */
+        var mine = !PER[k] || owned(k), who = PER[k] ? people().filter(function(p){ return owned(k, p); }).map(function(p){ return esc(p.name || '이름 없음'); }) : [];
+        return rdRow(mine ? '#/rep/' + k : '#/people', PROD[k].img, PROD[k].title, (who.length ? who.join(', ') + ' 님 풀이, ' : '') + (FL[k] || FL_DUO).toc.length + '장' + (mine ? '' : '. 그 사람 사주로 바꾸면 열려요'), mine ? '읽기' : '바꾸기'); })
+      .concat(tOrders().map(function(o){ return rdRow('#/tarot/rep?o=' + o.o, 'v2-reader-tarot', '세 장 타로', '“' + esc(o.q || '내 고민') + '”', '읽기'); }))
+      .concat(oneOrders().map(function(o){ var x = xqParse(o), dr = /^꿈 · /.test(o.q || ''); return rdRow('#/rep/one?o=' + o.o, dr ? 'v2-dream' : 'v2-one', dr ? '야화의 꿈 풀이' : x ? x.name + ' 상세 풀이' : '고민 하나', '“' + esc(dr ? o.q.slice(4) : x ? x.ask : o.q || '내 고민') + '”', '읽기'); }));
+    return '<div class="scr mypage"><header class="top tight"><span class="logo">마이페이지</span><nav class="hnav">' + SHIC + '</nav></header>' +
+      '<section class="sec myhero"><div id="acctbox" class="acct">' + (ACCT ? acctHTML(ACCT) : '<div class="mhcard wait"><span class="mhav" aria-hidden="true"></span><span class="mht"><b>계정 확인 중…</b></span></div>') + '</div></section>' +
+      '<section class="sec">' + h2('내 사주') +
+        (me && r ? '<article class="sjcard mine"><div class="sjhd"><div><b>' + esc(me.name || '이름 없음') + '</b><small>' + me.y + '.' + me.m + '.' + me.d + (me.cal === 'lunar' ? ' 음력' : '') + ', ' + tmTxt(me) + ', ' + (me.gender === 'M' ? '남' : '여') + '</small></div><a href="#/birth?next=my">수정</a></div>' +
+            '<p class="sjline">' + ILGAN[r.pillars.day.stem].img + ' 같은 사람</p>' + sajuTiles(r) + elRing(r) + '</article>'
+          : '<a class="myadd" href="#/birth?next=my"><i aria-hidden="true">+</i><span><b>생년월일 넣기</b><small>여덟 글자와 다섯 기운을 무료로 보여 드려요</small></span></a>') + '</section>' +
+      '<section class="sec" id="myreps">' + h2('내 풀이') + (reps.length ? '<div class="rdl">' + reps.join('') + '</div>' +
+          (code ? '<div class="vault mycode"><span><small>보관 코드</small><b>' + code + '</b></span><button type="button" class="cpy" data-act="copycode">복사</button></div><p class="tiny">다른 기기에서 이 코드를 넣으면 같은 풀이가 열려요.</p>' : '')
+        : '<div class="myempty">' + img('empty-vault', '') + '<span><b>아직 연 풀이가 없어요</b><small>결제한 풀이가 여기 쌓여요.</small><a href="#/cat/0">무료 풀이 둘러보기</a></span></div>') + '</section>' + myMore() + foot() + '</div>';
   };
+  function rdRow(href, im, t, sub, cta){ return '<a class="rdr" href="' + href + '"><span class="rdi" aria-hidden="true">' + img(im, '') + '</span><span class="rdt"><b>' + t + '</b><small>' + sub + '</small></span><em>' + cta + '</em></a>'; }
   /* 2026-12-13 소율: 예전 앱에 있던 로그인 · 데이터 초기화 같은 '내 계정' 메뉴를 마이페이지로 모음.
      개편판은 아직 로그인이 없어서(비회원 + 보관 코드) 로그인 줄은 '준비 중'으로 솔직하게 보여 준다 */
   function myMore(){
@@ -1345,22 +1402,15 @@
       if (it === 'tj') return '2027 토정비결 상세'; if (it === 'tarot') return '세 장 타로 깊은 풀이'; if (it === 'salp') return '마고할매 살풀이 상세'; if (it === 'dayp') return '중요한 날 잡기 · 모두 보기'; if (it === 'one') return /^꿈 · /.test(o.q || '') ? '야화의 꿈 풀이' : xqParse(o) ? xqParse(o).name + ' 상세 풀이' : '고민 하나'; return (PROD[it] && PROD[it].title) || '풀이'; }
     function dt(a){ var d = new Date(a || 0); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
     var pass = CAST.filter(function(c){ return passOn(c.id); });
-    return '<section class="sec">' + h2('구매 내역') +
-        (od.length ? '<ul class="mylist">' + od.slice(0, 20).map(function(o){ return '<li><span><b>' + esc(onm(o)) + '</b><small>' + dt(o.at) + '</small></span><em>' + (o.amount ? won(o.amount) : '') + '</em></li>'; }).join('') + '</ul>'
-          : '<p class="mynone mtyo">' + img('empty-orders', '') + '아직 결제한 내역이 없어요. 결제하면 날짜와 금액이 여기 남아요.</p>') +
-        (pass.length ? '<ul class="mylist pass">' + pass.map(function(c){ return '<li><span><b>' + esc(c.short) + ' 대화 이용권</b><small>' + passLeftTxt(c.id) + '</small></span><a href="#/chat/' + CAST.indexOf(c) + '">대화하기</a></li>'; }).join('') + '</ul>' : '') +
-      '</section>' +
-
-      '<section class="sec">' + h2('도움말') +
-        '<a class="myrow" href="mailto:woonijoa-support@googlegroups.com"><span><b>고객센터</b><small>woonijoa-support@googlegroups.com</small></span>' + ARR + '</a>' +
-        '<a class="myrow" href="/refund"><span><b>환불 규정</b></span>' + ARR + '</a>' +
-        '<a class="myrow" href="/terms"><span><b>이용약관</b></span>' + ARR + '</a>' +
-        '<a class="myrow" href="/privacy"><span><b>개인정보처리방침</b></span>' + ARR + '</a>' +
-      '</section>' +
-      '<section class="sec">' + h2('데이터') +
-        '<div class="myreset"><p>이 기기에 저장된 내 정보 · 저장한 사주 · 오늘 기록(부적 · 부채 · 대화 횟수)을 지워요. 결제한 풀이는 서버에 남아서, 보관 코드' + (ls('v2_vault') ? ' <b>' + ls('v2_vault') + '</b>' : '') + '로 언제든 다시 불러올 수 있어요.</p>' +
-        '<button type="button" class="btn ghost danger" data-act="reset">이 기기 데이터 초기화</button></div>' +
-      '</section>';
+    function fold(id, ic, t, v, body, open){ return '<details class="mfold" id="' + id + '"' + (open ? ' open' : '') + '><summary><i aria-hidden="true">' + ico(ic) + '</i><b>' + t + '</b>' + (v ? '<em>' + v + '</em>' : '') + CHV + '</summary><div class="mfb">' + body + '</div></details>'; }
+    function link(href, ic, t, v){ return '<a class="mfold" href="' + href + '"><i aria-hidden="true">' + ico(ic) + '</i><b>' + t + '</b>' + (v ? '<em>' + v + '</em>' : '') + CHV + '</a>'; }
+    return (pass.length ? '<section class="sec" id="mypass">' + h2('대화 이용권') + '<div class="rdl">' + pass.map(function(c){ return rdRow('#/chat/' + CAST.indexOf(c), 'v2-face-' + c.id, esc(c.short) + ' 대화 이용권', passLeftTxt(c.id), '대화하기'); }).join('') + '</div></section>' : '') +
+      '<section class="sec"><div class="mgrp">' + link('#/people', 'user', '저장한 사주', people().length + '명') +
+        fold('fo-buy', 'bag', '구매 내역', od.length ? od.length + '건' : '', od.length ? '<ul class="mylist">' + od.slice(0, 20).map(function(o){ return '<li><span><b>' + esc(onm(o)) + '</b><small>' + dt(o.at) + '</small></span><em>' + (o.amount ? won(o.amount) : '') + '</em></li>'; }).join('') + '</ul>' : '<p class="mfn">아직 결제한 내역이 없어요. 결제하면 날짜와 금액이 여기 남아요.</p>') +
+        fold('fo-code', 'key', '보관 코드로 풀이 찾기', '', '<p class="mfn">결제할 때 받은 12자리 코드를 넣어 주세요.</p><div class="codef"><label class="sr" for="code">보관 코드</label><input id="code" placeholder="WJ-7K3Q-M2PA" autocapitalize="characters" maxlength="12"><button class="btn" type="button" data-act="code">찾기</button></div><p class="err" id="cerr" role="alert"></p>') + '</div></section>' +
+      '<section class="sec"><div class="mgrp">' + link('mailto:woonijoa-support@googlegroups.com', 'ask', '고객센터', '메일 보내기') + link('/refund', 'doc', '환불 규정') + link('/terms', 'doc', '이용약관') + link('/privacy', 'lock', '개인정보처리방침') + '</div></section>' +
+      '<section class="sec"><div class="mgrp"><span id="acctend">' + (ACCT ? acctEnd(ACCT) : '') + '</span>' +
+        fold('fo-reset', 'trash', '이 기기 데이터 초기화', '', '<p class="mfn">이 기기에 저장된 내 정보, 저장한 사주, 오늘 기록(부적, 부채, 대화 횟수)을 지워요. 결제한 풀이는 서버에 남아서, 보관 코드' + (ls('v2_vault') ? ' <b>' + ls('v2_vault') + '</b>' : '') + '로 언제든 다시 불러올 수 있어요.</p><button type="button" class="btn ghost danger" data-act="reset">이 기기 데이터 초기화</button>') + '</div></section>';
   }
 
   /* ---------------- 2026-12-11 소율: 예전 기능을 새 디자인으로 — 오늘 부적 뽑기 · 개운법 · 중요한 날 잡기 · 사주 저장 목록 ---------------- */
@@ -2272,7 +2322,7 @@
   var PROV_KO = { kakao:'카카오', google:'구글', naver:'네이버', email:'이메일' };
   function acctLoad(force){
     if (ACCT && !force) return Promise.resolve(ACCT);
-    return fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){ acctSet({ login:(j && j.cfg && j.cfg.login) || {}, user:(j && j.user) || null }); return ACCT; }).catch(function(){ ACCT = { login:{}, user:null }; return ACCT; });
+    return fetch('/api/me', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(j){ acctSet({ login:(j && j.cfg && j.cfg.login) || {}, user:(j && j.user) || null }); return ACCT; }).catch(function(){ acctSet({ login:{}, user:null }); return ACCT; });
   }
   /* 2026-12-22 소율: 로그인하면 오른쪽 위 아이콘이 그 계정(카카오 · 네이버 · 구글) 프로필 사진 + 초록 불빛으로. 사진이 없으면 계정 색 바탕에 이름 첫 글자 */
   var MYIC0 = '';
@@ -2280,31 +2330,47 @@
   function acctSet(A){
     ACCT = A; if (!MYIC0) MYIC0 = MYIC; var u = A && A.user;
     MYIC = u ? '<a href="#/my" class="myic in" aria-label="마이페이지 · ' + (PROV_KO[u.provider] || '') + ' 로그인 중"><span class="mypf p-' + esc(u.provider || '') + '" aria-hidden="true">' + esc((u.nick || '나').charAt(0)) + pfImg(u) + '</span><i class="lit" aria-hidden="true"></i></a>' : MYIC0;
-    document.querySelectorAll('.hnav .myic:not(.shic)').forEach(function(e){
-      var d = document.createElement('div'); d.innerHTML = e.tagName === 'A' ? MYIC : MYIC.replace(/^<a[^>]*>/, '<span class="myic' + (u ? ' in' : '') + '">').replace(/<\/a>$/, '</span>'); e.replaceWith(d.firstChild); });
+    acctPaint();
   }
   function isOwner(){ return !!(ACCT && ACCT.user && ACCT.user.owner); }
+  /* 로그인 단추(카카오 · 네이버 · 구글): 마이 맨 위와 로그인 시트가 같이 쓴다 */
+  var LG_IC = { kakao:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#191919" d="M12 4C6.900 4 2.800 7.200 2.800 11.200c0 2.600 1.700 4.800 4.300 6.100l-.9 3.400c-.1.300.2.500.5.400l4-2.700c.4 0 .9.100 1.300.100 5.100 0 9.200-3.300 9.200-7.300S17.100 4 12 4z"/></svg>',
+    naver:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#fff" d="M15.500 12.700 8.200 2H2v20h6.500V11.300L15.800 22H22V2h-6.500z"/></svg>',
+    google:'<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M22.600 12.300c0-.8-.1-1.500-.2-2.300H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.600c2.100-1.900 3.300-4.800 3.300-8.100z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.600l-3.600-2.800c-1 .7-2.200 1.100-3.700 1.100-2.900 0-5.300-1.900-6.200-4.500H2.200V17A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.800 14.200a6.600 6.600 0 0 1 0-4.300V7.100H2.200a11 11 0 0 0 0 9.900z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.600 4.200 1.600l3.200-3.200A11 11 0 0 0 2.200 7.100l3.700 2.800C6.700 7.300 9.100 5.400 12 5.400z"/></svg>' };
+  function lgList(){ var L = (ACCT && ACCT.login) || {}; return [['kakao', '카카오로 시작하기'], ['naver', '네이버'], ['google', 'Google']].filter(function(x){ return x[0] === 'naver' ? L.naverOpen : L[x[0]]; }); }
+  function lgBtns(){ var N = lgList(); return N.length ? '<div class="lgs' + (N[0][0] !== 'kakao' || N.length < 3 ? ' col' : '') + '">' + N.map(function(x){ return '<a class="lgbtn ' + x[0] + '" href="/auth/' + x[0] + '?r=v2" data-lg="' + x[0] + '">' + LG_IC[x[0]] + '<span>' + (x[0] !== 'kakao' && (N[0][0] !== 'kakao' || N.length < 3) ? x[1] + '로 시작하기' : x[1]) + '</span></a>'; }).join('') + '</div>' : ''; }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    var a = t.closest('[data-lg]'); if (a){ try { sessionStorage.setItem('v2_loginback', location.hash || '#/my'); } catch(x){} track('login_start', { p:a.dataset.lg }); return; }
+    if (t.closest('[data-act=login]')) loginSheet();
+    var j = t.closest('[data-jump]'); if (j){ var d = document.getElementById(j.dataset.jump); if (d) d.scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'start' }); }
+  });
+  function loginSheet(){
+    if (document.querySelector('.lgmod') || !lgList().length) return;
+    var el = document.createElement('div'); el.className = 'shwrap flo lgmod';
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgt"><span class="floart">' + img('v2-uni', '') + '</span><div class="flob"><h2 id="lgt">로그인하면 산 풀이가<br>어느 기기에서든 열려요</h2><p>로그인 없이도 무료 풀이와 결제는 그대로 돼요.</p>' + lgBtns() +
+      '<button type="button" class="flono" data-x>로그인 없이 둘러보기</button></div><button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    popSheet(el);
+  }
+  function acctHTML(A){
+    var PIC = { kakao:'K', naver:'N', google:'G', email:'@' }, u = A.user;
+    if (u){
+      var nk = u.nick || '회원', n1 = (ls('v2_owned') || []).filter(function(k){ return PROD[k] && k !== 'one'; }).length + tOrders().length + oneOrders().length, n3 = CAST.filter(function(c){ return passOn(c.id); }).length;
+      return '<div class="mypr"><span class="mhav p-' + esc(u.provider || '') + '" aria-hidden="true">' + esc(nk.charAt(0)) + pfImg(u) + '<i>' + (PIC[u.provider] || '') + '</i></span><span class="mht"><b>' + esc(nk) + ' 님</b><small class="mhst"><i class="dot" aria-hidden="true"></i>' + (PROV_KO[u.provider] || '') + ' 로그인 중</small></span></div>' +
+        '<div class="myst"><button type="button" data-jump="myreps"><b>' + n1 + '</b><small>내 풀이</small></button><a href="#/people"><b>' + people().length + '</b><small>저장한 사주</small></a>' + (n3 ? '<button type="button" data-jump="mypass">' : '<a href="#/chat">') + '<b>' + n3 + '</b><small>대화 이용권</small>' + (n3 ? '</button>' : '</a>') + '</div>' +
+        '<p class="mysafe">결제한 풀이가 계정에 저장돼 있어요. 다른 기기에서도 로그인만 하면 이어져요.</p>';
+    }
+    var L = lgBtns();
+    return '<div class="mygst"><span class="mygi" aria-hidden="true">' + img('v2-uni', '') + '</span><div class="mygt"><small>비회원으로 보는 중</small><h2>' + (L ? '로그인하고<br>풀이를 지키세요' : '로그인 없이도<br>모두 볼 수 있어요') + '</h2></div></div>' +
+      (L ? L + '<p class="mysafe">로그인하지 않아도 결제와 열람은 그대로 돼요. 그땐 보관 코드로 다시 열어요.</p>' : '<p class="mysafe">결제한 풀이는 보관 코드로 어느 기기에서든 열려요.</p>');
+  }
+  function acctEnd(A){ var u = A && A.user; return u ? (u.owner ? '<a class="mfold" href="#/owner"><i aria-hidden="true">' + ico('star') + '</i><b>운영자 모드</b>' + CHV + '</a>' : '') + '<button type="button" class="mfold" data-act="logout"><i aria-hidden="true">' + ico('out') + '</i><b>로그아웃</b></button>' : ''; }
   function acctInit(){
-    var box = document.getElementById('acctbox'); if (!box) return;
     acctLoad().then(function(A){
-      box = document.getElementById('acctbox'); if (!box) return;
-      var L = A.login || {};
-      var PIC = { kakao:'K', naver:'N', google:'G', email:'@' };
-      if (A.user){
-        var nk = A.user.nick || '회원';
-        box.innerHTML = '<div class="mhcard in"><span class="mhav p-' + esc(A.user.provider || '') + '" aria-hidden="true">' + esc(nk.charAt(0)) + pfImg(A.user) + '<i>' + (PIC[A.user.provider] || '') + '</i></span>' +
-          '<span class="mht"><small class="mhst"><i class="dot" aria-hidden="true"></i>' + (PROV_KO[A.user.provider] || '') + ' 로그인 중</small><b>' + esc(nk) + ' 님</b><small>결제한 풀이가 계정에 저장돼요. 다른 기기에서도 로그인만 하면 그대로 이어져요.</small></span></div>' +
-          '<div class="mhact">' + (A.user.owner ? '<a class="mhok own" href="#/owner"><i aria-hidden="true">★</i>운영자 모드</a>' : '') + '<span class="mhok"><i aria-hidden="true">✓</i>계정 저장</span><span class="mhok"><i aria-hidden="true">✓</i>기기 바꿔도 이어 보기</span><button type="button" class="mhout" data-act="logout">로그아웃</button></div>';
-        box.querySelector('[data-act=logout]').onclick = function(){
-          fetch('/api/auth?a=logout', { method:'POST', credentials:'same-origin' }).then(function(){ acctSet(null); toast('로그아웃했어요'); route(); });
-        };
-        return;
-      }
-      var list = [['kakao', '카카오로 시작하기'], ['naver', '네이버로 시작하기'], ['google', 'Google로 시작하기']].filter(function(x){ return x[0] === 'naver' ? L.naverOpen : L[x[0]]; });
-      var guest = '<div class="mhcard out"><span class="mhav g" aria-hidden="true">' + ico('user') + '</span><span class="mht"><small class="mhst">비회원</small><b>로그인 없이 쓰는 중</b><small>지금도 결제 · 열람 모두 돼요. ' + (list.length ? '로그인하면 기기를 바꿔도 결제한 풀이가 이어져요.' : '결제한 풀이는 보관 코드로 어느 기기에서든 열려요.') + '</small></span></div>';
-      if (!list.length){ box.innerHTML = guest; return; }
-      box.innerHTML = guest + '<div class="lgs">' + list.map(function(x){ return '<a class="lgbtn ' + x[0] + '" href="/auth/' + x[0] + '?r=v2" data-lg="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>';
-      box.querySelectorAll('[data-lg]').forEach(function(a){ a.onclick = function(){ try { sessionStorage.setItem('v2_loginback', location.hash || '#/my'); } catch(e){} track('login_start', { p:a.dataset.lg }); }; });
+      var box = document.getElementById('acctbox'), end = document.getElementById('acctend'); if (!box) return;
+      box.className = 'acct ' + (A.user ? 'in' : 'out'); box.innerHTML = acctHTML(A); if (end) end.innerHTML = acctEnd(A);
+      var o = end && end.querySelector('[data-act=logout]');
+      if (o) o.onclick = function(){ fetch('/api/auth?a=logout', { method:'POST', credentials:'same-origin' }).then(function(){ acctSet(null); toast('로그아웃했어요'); route(); }); };
     });
   }
   /* 로그인 직후(또는 로그인한 채 보관 코드가 없는 기기): 이 기기의 코드를 계정에 묶고 계정의 대표 코드로 맞춘 뒤 결제 내역을 다시 불러온다 */
@@ -2391,10 +2457,8 @@
   };
   /* 2026-12-10 PM 리뷰 §13: 리포트 머리에 내 오행 다섯 칸, 끝에 '이번 달 해 볼 일 3가지'(엔진 용신 기준), 다음에 읽을 리포트 하나 */
   function elBars(r){
-    var mx = Math.max.apply(null, r.cnt.concat([1]));
-    return '<section class="elbars" aria-label="내 오행 분포"><h2>내 여덟 글자의 오행</h2><div class="bars">' + EL_K.map(function(k, i){
-      return '<div class="b e' + i + (i === r.yong ? ' yong' : '') + '"><span class="n">' + r.cnt[i] + '</span><i style="height:' + Math.max(6, Math.round(r.cnt[i] / mx * 100)) + '%"></i><small>' + k + '</small>' + (i === r.yong ? '<em>필요한 기운</em>' : '') + '</div>'; }).join('') +
-      '</div><p class="tiny">숫자는 여덟 글자 가운데 그 기운의 글자 수예요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
+    return '<section class="elbars" aria-label="내 오행 분포"><h2>내 여덟 글자의 오행</h2>' + elRing(r) +
+      '<p class="tiny">구슬이 클수록 여덟 글자에 그 기운이 많아요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
   }
   function monthTodo(r){
     var E = EL_TEXT[r.yong], acts = E.act.split(', '), mo = new Date().getMonth() + 1;
@@ -3788,7 +3852,8 @@
   /* 화면 왼쪽 위 화살표: 앱 안에서 이어 온 길이 있으면 브라우저 뒤로와 똑같이 한 단계 뒤로 */
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a[data-hback]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-    var stk = route.stk || []; if (stk.length > 1 && stk[stk.length - 1] === location.hash){ e.preventDefault(); history.back(); }
+    var stk = route.stk || []; e.preventDefault();
+    if (stk.length > 1 && stk[stk.length - 1] === location.hash) history.back(); else swap(a.getAttribute('href'));
   });
   /* ================= 2026-12-20 소율 6-6: 일러스트가 조금씩 살아 움직이게(머리카락 · 옷자락 · 구미호 꼬리) =================
      그림은 한 장짜리라 부위를 따로 움직일 수 없어서: 같은 그림을 한 겹 더 얹고, 그 겹에만 아주 약한 '바람' 물결(SVG 난류 + 변위)을 건다.
@@ -3947,10 +4012,17 @@
     }
     return close;
   }
+  /* 2026-12-23: 떠 있는 작은 시트(친구 초대 · 로그인 · 링크 복사). 폰 뒤로가기로도 닫히고, 안의 링크는 닫은 뒤에 옮겨 간다(data-nav) */
+  function popSheet(el){
+    var by = false, nav = null, ob, close = sheetUX(el, function(){ if (by) return; ovDone(ob, nav && function(){ go(nav); }); });
+    ob = ovPush(function(){ by = true; close(); });
+    el.addEventListener('click', function(e){ var a = e.target.closest('a[data-nav]'); if (a){ e.preventDefault(); nav = a.getAttribute('href'); close(); } });
+    return close;
+  }
   function shareBox(text, url){
-    var el = document.createElement('div'); el.className = 'shwrap';
-    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-label="공유하기"><div class="grab"></div><h3 style="margin:6px 0 4px;font-family:var(--serif);font-size:19px;color:var(--head)">링크를 복사해서 보내 주세요</h3><p class="note" style="margin:0 0 10px">아래 글을 길게 눌러 복사할 수 있어요.</p><textarea readonly rows="4" style="width:100%;font-size:16px;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)">' + esc(text + '\n' + url) + '</textarea><button type="button" class="btn" data-x style="width:100%;margin-top:12px">닫기</button></section>';
-    sheetUX(el);
+    var el = document.createElement('div'); el.className = 'shwrap flo cpmod';
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="cpt"><span class="grab" aria-hidden="true"></span><div class="flob"><h2 id="cpt">링크를 복사해서 보내 주세요</h2><p>아래 글을 길게 누르면 복사할 수 있어요.</p><textarea readonly rows="4" aria-label="보낼 글">' + esc(text + '\n' + url) + '</textarea></div><button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    if (document.querySelector('.invmod')) sheetUX(el); else popSheet(el);
     var ta = el.querySelector('textarea'); setTimeout(function(){ ta.focus(); ta.select(); }, 60);
   }
   /* ================= 2026-12-20 소율 7-3: 친구 초대 이벤트 =================
@@ -3984,24 +4056,22 @@
       '<span class="ivdots" aria-label="' + n + '명 / ' + INV_GOAL + '명">' + [0, 1].map(function(i){ return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join('') + '<em>' + n + ' / ' + INV_GOAL + '명</em></span></span><span class="ivgo">' + (ok ? '보기' : '초대하기') + ARR + '</span></a>';
   }
   /* 2026-12-20 소율: 친구 초대는 페이지 말고 모달 — 뒤로가기가 아니라 ✕로 닫는다(invModal). #/invite 로 바로 들어와도 홈 위에 모달로 */
+  /* 2026-12-23 소율 '모달인데 화면을 꽉 채운다': 화면 절반 높이로. 그림은 위쪽 띠, 진행은 한 줄, 큰 버튼 하나 + 복사 아이콘, 셈 규칙은 접어 둔다 */
   function invBody(){
     var n = Math.min(INV_GOAL, invN()), ok = invOK();
-    return '<section class="ivhero"><span class="ivimg">' + img('inv-unijoa', '우니와 조아') + '</span><small>우니 · 조아의 초대장</small><h1>친구 ' + INV_GOAL + '명을 부르면<br><b>2027 토정비결 상세</b>가 열려요</h1><p>4,900원 풀이를 선물로 드려요. 친구도 무료 풀이부터 바로 볼 수 있어요.</p></section>' +
-      '<section class="sec ivprog"><div class="ivstep">' + [0, 1].map(function(i){ return '<span class="' + (i < n ? 'on' : '') + '"><i>' + (i < n ? '✓' : i + 1) + '</i><small>친구 ' + (i + 1) + '</small></span>'; }).join('<b class="ivln" aria-hidden="true"></b>') +
-        '<b class="ivln" aria-hidden="true"></b><span class="gift' + (ok ? ' on' : '') + '"><i>' + ico('gift') + '</i><small>토정 상세</small></span></div>' +
-        '<p class="ivnow">' + (ok ? '선물이 열렸어요. 토정비결에서 열두 달 상세를 바로 볼 수 있어요.' : '지금 ' + n + '명 · ' + (INV_GOAL - n) + '명 더 부르면 열려요') + '</p>' +
-        (ok ? '<a class="btn" href="#/tj">토정비결 상세 보러 가기' + ARR + '</a>' : '<button type="button" class="btn" data-act="invshare">초대 링크 보내기</button>') +
-        '<button type="button" class="btn ghost" data-act="invcopy" style="margin-top:10px">링크 복사</button></section>' +
-      '<section class="sec"><h2 class="h2">이렇게 셈해요</h2><ol class="ivrule"><li>내 초대 링크(또는 결과 공유 링크)로 들어온 친구가</li><li>생년월일을 넣으면 1명으로 세요.</li><li>' + INV_GOAL + '명이 모이면 이 기기에서 토정비결 상세가 열려요.</li></ol>' +
-        '<p class="tiny">같은 기기는 한 번만 세요. 셈은 몇 분 늦게 반영될 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></section>';
+    return '<h2 id="ivt">' + (ok ? '토정비결 상세가 열렸어요' : '친구 ' + INV_GOAL + '명을 부르면<br>2027 토정비결 상세가 무료') + '</h2><p>' + (ok ? '열두 달 풀이를 지금 바로 볼 수 있어요.' : '4,900원 풀이를 선물로 드려요.') + '</p>' +
+      '<div class="ivp" role="img" aria-label="' + INV_GOAL + '명 중 ' + n + '명"><span class="ivb"><i style="width:' + (n / INV_GOAL * 100) + '%"></i>' + [1, 2].map(function(i){ return '<em class="' + (i <= n ? 'on' : '') + '">' + (i === INV_GOAL ? ico('gift') : i <= n ? '✓' : i) + '</em>'; }).join('') + '</span><b>' + (ok ? '선물 도착' : INV_GOAL - n + '명 남음') + '</b></div>' +
+      '<div class="ivact">' + (ok ? '<a class="btn" href="#/tj" data-nav>토정비결 상세 보기</a>' : '<button type="button" class="btn" data-act="invshare">초대 링크 보내기</button>') +
+        '<button type="button" class="ivcp" data-act="invcopy" aria-label="링크 복사">' + ico('link') + '</button></div>' +
+      '<details class="ivhow"><summary>어떻게 세나요?' + CHV + '</summary><p>내 링크로 들어온 친구가 생년월일을 넣으면 1명이에요. ' + INV_GOAL + '명이 모이면 이 기기에서 열려요. 같은 기기는 한 번만 세고, 몇 분 늦게 반영될 수 있어요. 이 이벤트는 예고 후 바뀌거나 끝날 수 있어요.</p></details>';
   }
   function invModal(){
     if (document.querySelector('.invmod')) return;
-    var el = document.createElement('div'); el.className = 'shwrap invmod';
-    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet invsheet" role="dialog" aria-modal="true" aria-label="친구 초대 이벤트"><span class="grab" aria-hidden="true"></span><div class="ivbody">' + invBody() + '</div><button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
-    sheetUX(el); track('invite_open');
-    function bindIn(){ invBind(el.querySelector('.ivbody'), function(){ var b = el.querySelector('.ivbody'); if (b){ b.innerHTML = invBody(); bindIn(); } }); }
-    bindIn(); invStat(function(n){ var b = el.querySelector('.ivbody'); if (b && document.body.contains(el)){ b.innerHTML = invBody(); bindIn(); } });
+    var el = document.createElement('div'); el.className = 'shwrap flo invmod';
+    el.innerHTML = '<div class="shbg" data-x></div><section class="sheet invsheet" role="dialog" aria-modal="true" aria-labelledby="ivt"><span class="floart">' + img('inv-unijoa', '') + '</span><div class="flob ivbody">' + invBody() + '</div><button type="button" class="shx" data-x aria-label="닫기">✕</button></section>';
+    popSheet(el); track('invite_open');
+    var b = el.querySelector('.ivbody'), n0 = invN(); invBind(b);
+    invStat(function(n){ if (n === n0 || !document.body.contains(el)) return; b.innerHTML = invBody(); invBind(b); });
   }
   function invBind(root){
     var t = '우니조아에서 내 사주로 무료 풀이를 봤어요. 생년월일만 넣으면 돼요. 같이 봐요!';
