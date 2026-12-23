@@ -138,7 +138,7 @@ ${d.html()}
   {
     fs.mkdirSync(path.join(OUT, 'v2'), { recursive: true });
     const v2css = new CleanCSS({ level: 1 }).minify(r('v2/style.css') + '\n' + r('v2/tarot.css')).styles;
-    const v2js = (await minify(r('v2/score.js').replace(/if \(typeof module[^\n]*\n?/, '') + '\nwindow.V2RANK=' + r('v2/rank.json').trim() + ';\n' + r('v2/tarot.js') + '\n' + r('v2/app.js'), jsOpts)).code;
+    const v2js = (await minify(r('v2/score.js').replace(/if \(typeof module[^\n]*\n?/, '') + '\nwindow.V2RANK=' + r('v2/rank.json').trim() + ';\n' + r('v2/tarot.js') + '\n' + r('v2/motion.js') + '\n' + r('v2/app.js'), jsOpts)).code;
     fs.writeFileSync(path.join(OUT, 'v2/v2.css'), v2css);
     fs.writeFileSync(path.join(OUT, 'v2/v2.js'), v2js);
     /* 2026-12-09 소율: 하단 메뉴 5칸, 가운데는 마법구슬 '물어보기'(동그랗게, 오로라). 아이콘은 둥근 선 + 고르면 옅게 채움 */

@@ -548,12 +548,13 @@
     var me = getMe(), r = calc(me); if (!r) return V.soon('past');
     var head = back('구미호 거울 · 전생', '#/') + pastBG();
     if (+s !== 1){
-      var zod = '子丑寅卯辰巳午未申酉戌亥'.split('').map(function(c, i){ return '<i style="--i:' + i + '">' + c + '</i>'; }).join('');
-      return '<div class="scr past">' + dust(26, 3) + head +
-        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요.<br>후후… 야화가 거울에 비춰 드릴게요.</p>' +
-        '<button type="button" class="mirror" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="rim"></span><span class="zod" aria-hidden="true">' + zod + '</span><span class="glass"><span class="swirl"></span></span>' +
-        '<span class="face" aria-hidden="true"><b>前生</b>꾹 눌러 비추기</span><svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" transform="rotate(-90 50 50)" pathLength="100"/></svg></button>' +
-        '<p class="hint">거울을 잠깐 꾹 눌러 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
+      var zod = '子丑寅卯辰巳午未申酉戌亥'.split('').map(function(c, i){ return '<i style="--i:' + i + '"><b>' + c + '</b></i>'; }).join('');
+      /* 2026-12-23 소율: 최신 게임처럼 쫄깃한 손맛 → 누르면 거울이 쑥 눌리고, 열두 띠 글자가 하나씩 켜지며 차오르다가, 다 차면 한 번 움츠렸다 터진다 */
+      return '<div class="scr past pastmir">' + dust(20, 3) + head +
+        '<h1>천 년 전,<br>당신은 누구였을까요</h1><p class="lede">' + esc(callName(me)) + '의 여덟 글자에는 지난 생의 흔적이 조금 남아 있어요. 야화가 거울에 비춰 드릴게요.</p>' +
+        '<button type="button" class="mir" id="mirror" aria-label="거울을 길게 눌러 전생 비추기"><span class="mrb"><span class="mrz" aria-hidden="true">' + zod + '</span>' +
+        '<span class="mrg">' + img('v2-yahwa', '') + '<span class="mrm"></span><span class="mrh"></span><span class="mrf" aria-hidden="true"><b>前生</b><em>꾹 누르기</em></span></span></span><span class="mrs" aria-hidden="true"></span></button>' +
+        '<p class="hint" aria-live="polite">거울을 꾹 누르고 계세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
     }
     var P = pastOf(r), life = PROD.life;
     /* 2026-12-23 소율: 금테 카드 + 네모 칸 넷 → 그림 위에 큰 제목이 바로 놓이고, 아래에서 어두운 한 장이 올라오는 구성 */
@@ -611,26 +612,28 @@
       track('view_past_life'); return;
     }
     var m = document.getElementById('mirror'); if (!m) return; if (!again) foxLD();
-    var p = 0, t0 = 0, raf = 0, down = false, done = false, DUR = RM ? 300 : 800;   /* 12-13 소율: 누르는 시간 더 짧게(1.6초 → 0.8초) */
-    function setP(v){ p = v; m.style.setProperty('--p', v.toFixed(3)); }
+    var p = 0, t0 = 0, raf = 0, down = false, done = false, lit = 0, DUR = RM ? 300 : 900, Z = m.querySelectorAll('.mrz i'), hint = $app.querySelector('.past .hint');
+    function setP(v){ p = v; m.style.setProperty('--p', v.toFixed(3));
+      var n = Math.min(12, Math.floor(v * 12.01)); if (n > lit) buzz(6 + n); if (n !== lit){ lit = n; Z.forEach(function(z, i){ z.classList.toggle('on', i < n); }); } }
+    function ring(big){ if (RM) return; var r = document.createElement('i'); r.className = 'mrr' + (big ? ' big' : ''); m.appendChild(r); setTimeout(function(){ r.remove(); }, 900); }
     function open(){
-      if (done) return; done = true; m.classList.add('reveal'); buzz([18, 40, 26]);
-      /* 결과로 넘어갈 때: 거울 안쪽만 밝아지고 화면 전체가 조용히 사라짐(금빛 덮개·튀는 전환 없음) */
-      if (!RM){ var rc = m.getBoundingClientRect(); sparks(rc.left + rc.width / 2, rc.top + rc.height / 2, 18, 120); }
-      var sc = m.closest('.scr'); setTimeout(function(){ if (sc) sc.classList.add('out'); }, RM ? 0 : 380);
-      setTimeout(function(){ route.noVT = true; location.replace('#/past?s=1'); }, RM ? 50 : 780);
+      if (done) return; done = true; down = false; setP(1); m.classList.remove('hold'); m.classList.add('boom'); buzz([12, 60, 45]);
+      var veil = document.createElement('div'); veil.className = 'ptveil'; veil.setAttribute('aria-hidden', 'true');
+      setTimeout(function(){ if (RM) return; ring(true); ring(); var rc = m.getBoundingClientRect(); sparks(rc.left + rc.width / 2, rc.top + rc.height / 2, 22, 150); }, 190);
+      /* 결과는 달빛이 번졌다가 걷히면서 천천히 열린다 */
+      setTimeout(function(){ document.body.appendChild(veil); }, RM ? 0 : 330);
+      setTimeout(function(){ route.noVT = true; location.replace('#/past?s=1'); setTimeout(function(){ veil.classList.add('out'); setTimeout(function(){ veil.remove(); }, 1200); }, 60); }, RM ? 60 : 960);
     }
     function tick(ts){
-      if (!t0) t0 = ts; var dt = ts - t0; t0 = ts;
-      setP(Math.max(0, Math.min(1, p + (down ? dt / DUR : -dt / 500))));
-      if (down && Math.random() < .35){ var rc = m.getBoundingClientRect(), a = Math.random() * 6.283; sparks(rc.left + rc.width / 2 + Math.cos(a) * rc.width * .48, rc.top + rc.height / 2 + Math.sin(a) * rc.height * .48, 1, 30); }
+      if (!t0) t0 = ts; var dt = Math.min(60, ts - t0); t0 = ts; if (done) return;
+      setP(Math.max(0, Math.min(1, p + (down ? dt / DUR : -dt / 420))));
       if (p >= 1) return open();
       if (down || p > 0) raf = requestAnimationFrame(tick); else raf = 0;
     }
-    function start(e){ if (done) return; down = true; m.classList.add('hold'); buzz(8); if (!raf){ t0 = 0; raf = requestAnimationFrame(tick); } }
-    function stop(){ down = false; m.classList.remove('hold'); if (!raf && p > 0){ t0 = 0; raf = requestAnimationFrame(tick); } }
-    var sx = 0, sy = 0; m.addEventListener('pointermove', function(e){ if (down && (Math.abs(e.clientY - sy) > 10 || Math.abs(e.clientX - sx) > 14)) stop(); });
-    m.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; }); m.addEventListener('pointerdown', start); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
+    function start(){ if (done || down) return; down = true; m.classList.remove('back'); m.classList.add('hold'); buzz(14); ring(); if (hint) hint.textContent = '그대로, 조금만 더요'; if (!raf){ t0 = 0; raf = requestAnimationFrame(tick); } }
+    function stop(){ if (!down || done) return; down = false; m.classList.remove('hold'); m.classList.add('back'); if (hint) hint.textContent = p > .15 ? '앗, 놓쳤어요. 다시 꾹 눌러 주세요' : '거울을 꾹 누르고 계세요'; if (!raf && p > 0){ t0 = 0; raf = requestAnimationFrame(tick); } }
+    var sx = 0, sy = 0; m.addEventListener('pointermove', function(e){ if (down && (Math.abs(e.clientY - sy) > 26 || Math.abs(e.clientX - sx) > 30)) stop(); });
+    m.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; start(); }); m.addEventListener('pointerup', stop); m.addEventListener('pointerleave', stop); m.addEventListener('pointercancel', stop);
     noHold(m);
     m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
   };
@@ -2270,7 +2273,7 @@
     function sBrk(p){ return payBreak(p.name, p.sep || p.price, p.price, V2_LAUNCH && priceOf(k) === V2P.rep && p.id === 'one' ? '출시가 · 2월 1일부터 ' + won(V2P.after) : ''); }
     if (!o.q) track('view_paywall', { item:k });
     el.className = 'shwrap'; el.innerHTML = '<div class="shbg" data-x></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">' +
-      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + av(CAST[CI]) + '<span>' + esc(CAST[CI].name) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
+      '<span class="grab" aria-hidden="true"></span><p class="shwho">' + (o.mago ? mgAv() : av(CAST[CI])) + '<span>' + (o.mago ? '마고할매' : esc(CAST[CI].name)) + '의 리포트</span></p>' + (o.q ? '' : '<p class="shsay">“' + esc(o.say || pushLine(CI, 'sheet')) + '”</p>') + '<h2 id="shT">' + (o.title || PROD[k].title) + '</h2>' +
       '<p class="shlead">' + (o.lead || (k === 'one' ? '“' + esc(askOf(FL.one, fAns('one'))) + '”<br>' : '')) + (o.tocN || (FL[k] || FL_DUO).toc.length) + '장 풀이 · 한 번 결제, 정기결제 없음</p>' +
       '<div class="plans" role="radiogroup">' + P.map(function(p){
         return '<button type="button" role="radio" class="plan" aria-checked="' + (p.id === sel) + '" data-p="' + p.id + '">' +
@@ -2887,7 +2890,7 @@
       '<button type="button" class="mgskip">건너뛰기</button>' +
       '<div class="mgfig">' + (MG_IMG ? img('v2-mago', '마고할매') : mgAv(1)) + '</div><div class="mgbig" aria-live="polite"></div>' +
       '<div class="mgbox"><small>마고할매</small><p class="mgt" aria-live="polite"></p><span class="mgnext" aria-hidden="true">▼</span><button type="button" class="btn mgend" hidden></button></div>';
-    document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_intro', { item:key });
+    document.body.appendChild(el); alive(el); document.body.classList.add('noscroll'); track('mago_intro', { item:key });
     var tp = el.querySelector('.mgt'), bg = el.querySelector('.mgbig'), endb = el.querySelector('.mgend'), typing = null;
     var ob = ovPush(function(){ if (done) return; if (i > 0){ clearInterval(typing); typing = null; i -= 2; next(); ob = ovPush(ob.fn); return; } close(true); setTimeout(function(){ history.back(); }, 0); });
     function close(byBack){ if (done) return; done = true; clearInterval(typing); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
@@ -3393,7 +3396,7 @@
     el.innerHTML = '<div class="ldimg">' + pic(c.img, '', 'object-position:' + c.pos) + '</div><div class="ldtx"><small>' + c.short + '</small>' +
       L[1].map(function(t, i){ return '<p style="--i:' + i + '">' + esc(t) + '</p>'; }).join('') + '<span class="ldbar"><i></i></span>' +
       '<button type="button" class="ldseal" hidden><span class="sg" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" class="g0"/><circle cx="40" cy="40" r="36" class="g1"/></svg><b>啓</b></span><small>꾹 눌러 풀이 펼치기</small></button></div>';
-    document.body.appendChild(el);
+    document.body.appendChild(el); alive(el);
     el.querySelectorAll('video.mv').forEach(function(v){ v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); });
     /* 2026-12-20 소율 6-2: 풀이가 나오는 순간을 게임처럼 — 읽기가 끝나면 도장이 뜨고, 꾹 누르면 테두리가 차오르며(진동) 떼는 순간 별가루와 함께 열린다.
        톡 눌러도 열리고(0.35초 만에 차오름), 8초 동안 안 누르면 저절로 열린다 */
@@ -3559,12 +3562,12 @@
       '<p class="l3">이 창이 사라지면, 언제 다시 나를 만날지 모른다.</p><p class="l4">지금 펼쳐 볼 테냐?</p>' +
       '<button type="button" class="btn mgevpay">' + (tj ? '토정비결 상세' : '평생 사주') + ' 열기 · ' + won(price) + '</button>' +
       '<button type="button" class="mgevno" data-mx>다음에 볼게요</button></section>';
-    document.body.appendChild(el); document.body.classList.add('noscroll'); track('mago_event', { item:key });
+    document.body.appendChild(el); alive(el); document.body.classList.add('noscroll'); track('mago_event', { item:key });
     var ob = ovPush(function(){ shut(false, true); }), gone = false;
     function shut(pay, byBack){ if (gone) return; gone = true; var E = { next:Date.now() + (2 + Math.floor(Math.random() * 5)) * 864e5 }; ls('v2_mgev', E); el.classList.add('out'); document.body.classList.remove('noscroll'); setTimeout(function(){ el.remove(); }, 450);
       if (!byBack) return ovDone(ob, function(){ after(pay); }); after(pay); }
     function after(pay){
-      if (pay){ track('mago_event_pay', { item:key }); if (tj) tjSheet(); else sheetOpen('life', { say:'할매가 짚어 둔 거, 하나도 빼지 말고 봐라.' }); } }
+      if (pay){ track('mago_event_pay', { item:key }); if (tj) tjSheet(); else sheetOpen('life', { mago:1, say:'할매가 짚어 둔 거, 하나도 빼지 말고 봐라.' }); } }
     el.querySelectorAll('[data-mx]').forEach(function(b){ b.onclick = function(){ shut(false); }; });
     el.querySelector('.mgevpay').onclick = function(){ shut(true); };
     el.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(false); });
@@ -3906,28 +3909,8 @@
      그림은 한 장짜리라 부위를 따로 움직일 수 없어서: 같은 그림을 한 겹 더 얹고, 그 겹에만 아주 약한 '바람' 물결(SVG 난류 + 변위)을 건다.
      얼굴이 있는 가운데 위쪽은 가림막(mask)으로 빼서 또렷하게 두고, 가장자리(머리카락 끝 · 옷자락 · 꼬리)만 하늘하늘 흔들린다.
      밑그림은 아주 천천히 숨 쉬듯(1~2%) 커졌다 작아진다. 화면 밖 · 느린 기기(lite) · 동작 줄이기 설정에선 멈춘다 */
-  var ALIVE_SEL = '.h4t>img:first-of-type,.stbg .sl img';
-  var aliveIO = null;
-  function aliveDefs(){
-    if (document.getElementById('wjwind')) return;
-    var d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    d.innerHTML = '<svg width="0" height="0"><filter id="wjwind" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="3" result="n">' +
-      '<animate attributeName="baseFrequency" dur="9s" values="0.012 0.03;0.016 0.036;0.012 0.03" repeatCount="indefinite"/></feTurbulence>' +
-      '<feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
-    document.body.appendChild(d);
-  }
-  function alive(root){
-    if (RM || document.documentElement.getAttribute('data-perf') === 'lite') return;
-    aliveDefs();
-    if (!aliveIO && window.IntersectionObserver) aliveIO = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('alive-on', e.isIntersecting); }); }, { threshold:.05 });
-    (root || $app).querySelectorAll(ALIVE_SEL).forEach(function(im){
-      var box = im.parentNode; if (!box || box.classList.contains('alive') || im.classList.contains('wind')) return;
-      box.classList.add('alive'); im.classList.add('breath');
-      var w = im.cloneNode(false); w.classList.remove('breath', 'lz', 'lzin'); w.classList.add('wind'); w.alt = ''; w.setAttribute('aria-hidden', 'true'); w.removeAttribute('loading');
-      im.insertAdjacentElement('afterend', w);
-      if (aliveIO) aliveIO.observe(box); else box.classList.add('alive-on');
-    });
-  }
+  /* 2026-12-23 밤: SVG 바람 필터 대신 부위별로 움직이는 src/v2/motion.js 를 쓴다(그림마다 움직일 곳을 적어 둔 표가 있다) */
+  function alive(root){ ALIVE.scan(root || $app); }
   /* ---------------- 라우터 ---------------- */
   var TABMAP = { '':0, cat:1, chat:2, tarot:3, star:4 };   /* 2026-12-13 밤 소율: 하단 = 홈·사주·물어보기·타로·별자리. 마이페이지(보관함·구매 내역·데이터 초기화)는 오른쪽 위 MYIC */
   function route(){
@@ -4199,7 +4182,11 @@
       setTimeout(function(){ toast((PROV_KO[pv] || '') + ' 로그인했어요' + (j && j.items && j.items.length ? ' · 결제한 풀이 ' + j.items.length + '개를 불러왔어요' : '')); }, 400);
     });
   })();
-  if (ls('v2_vault') && !/v2paid|v2login/.test(location.search)) vaultSync();
+  if (ls('v2_vault') && !/v2paid|v2login/.test(location.search)) (function(){
+    /* 다른 기기에서 결제했거나 환불된 뒤 들어오면 열림 상태가 바뀐다 → 결제한 화면이 잠긴 채 남지 않게 그 화면을 한 번 다시 그린다 */
+    var o0 = JSON.stringify(ls('v2_owned') || []), h0 = location.hash;
+    vaultSync().then(function(j){ if (j && j.ok && JSON.stringify(j.items || []) !== o0 && location.hash === h0 && !document.querySelector('.shwrap,.ld,.stov,.mgov')) route(); });
+  })();
   /* 재방문 측정(PM 리뷰 §15): 마지막 방문 날과 오늘이 다르면 return_visit(며칠 만인지). 날짜만 이 기기에 저장 */
   (function(){
     var t = new Date(), d = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(), L = ls('v2_last');
