@@ -3796,7 +3796,7 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 
 /* ===== 2026-12-23 소율 손그림: 하단 메뉴 = 가운데 원을 감싸 안는 파인 모양 =====
    바탕은 #tab 이 아니라 .tbg(왼쪽 면 + 파인 SVG + 오른쪽 면)가 칠한다. 원 지름 56, 파인 틈 5 */
-#tab{--tbar:#1A1127;--tline:rgba(var(--gold-rgb),.34);background:none!important;border-top:0}
+#tab{--tbar:#1D142A;--tline:rgba(var(--tx-rgb),.07);background:none!important;border-top:0}
 #tab .tbg{position:absolute;inset:0;z-index:-1;display:flex;overflow:hidden;pointer-events:none}
 #tab .tbg i{flex:1;background:var(--tbar);border-top:1px solid var(--tline)}
 #tab .tbg i:first-child{margin-right:-1px}
@@ -3807,6 +3807,12 @@ a.mfold,button.mfold,.mfold>summary{display:flex;align-items:center;gap:12px;wid
 #tab .tbg .l{fill:none;stroke:var(--tline)}
 #tab .orb{margin-top:0;padding-top:47px;gap:0}
 #tab .orb .ball{position:absolute;top:-20px;left:50%;width:56px;height:56px;margin-left:-28px;
-  box-shadow:0 0 0 2px var(--gold),0 6px 20px -4px rgba(140,100,255,.75)!important}
+  box-shadow:0 6px 18px -6px rgba(0,0,0,.6)!important;animation:none}
+/* 소율 '원에 선 빼고 금빛이 밖에 약간만 도는' : 선 대신 흐린 금빛 한 줄기가 원 둘레를 7초에 한 바퀴. blur 없이 마스크로만 번지게(iOS 네모 번짐 방지), transform 만 움직임 */
+#tab .orb .ball:before{content:'';display:block;position:absolute;inset:-13px;width:auto;height:auto;z-index:-1;border-radius:50%;filter:none;mix-blend-mode:normal;
+  background:conic-gradient(from 0deg,rgba(255,214,130,0) 0 38%,rgba(255,214,130,.55) 68%,#FFE9B8 84%,rgba(255,214,130,.35) 92%,rgba(255,214,130,0) 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 64%,#000 68%,rgba(0,0,0,.32) 80%,transparent 100%);mask:radial-gradient(closest-side,transparent 64%,#000 68%,rgba(0,0,0,.32) 80%,transparent 100%);animation:orbHalo 7s linear infinite}
+@keyframes orbHalo{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#tab .orb .ball:before{animation:none}}
 #tab a.orb{color:var(--head);font-weight:700}
 #tab a.orb[aria-current=page]{color:var(--gold)}
