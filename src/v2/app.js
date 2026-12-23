@@ -4007,7 +4007,7 @@
   function shareText(){
     var h = location.hash.replace(/^#\/?/, '').split('?')[0], me = getMe(), r = calc(me), t = '내 사주로 본 결과예요. 당신 것도 봐요.';
     try {
-      if (SHARE_LAST && SHARE_LAST.h === h) return SHARE_LAST.t;
+      if (SHARE_LAST && (SHARE_LAST.h === h || h.indexOf(SHARE_LAST.h + '/') === 0)) return SHARE_LAST.t;
       if (h === 'past' && r){ var P = pastOf(r); t = '나는 전생에 ' + P.era + '의 ' + P.role + '이었대요. 당신은 누구였을까요?'; }
       else if (h === 'lucky' && r){ var LL = luck(me, r); t = '오늘 내 사주의 행운 ' + (NUMS_ON ? '숫자는 ' + LL.nums.map(function(o){ return o.n; }).join(' · ') + ', ' : '') + '행운 색은 ' + LL.el.color.split(',')[0] + '이래요. 당신 것도 받아 봐요.'; }
       else if (h === 'charm' && r) t = '오늘 내 부적은 “' + CHARM_NM[r.yong] + '”이래요. 당신 부적도 뽑아 봐요.';
@@ -4066,7 +4066,7 @@
   function invDev(){ var d = ls('v2_dev'); if (!d || !/^[a-z0-9]{12,32}$/.test(d)){ d = rid(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); ls('v2_dev', d); } return d; }
   function invN(){ var I = ls('v2_inv') || {}; return +I.n || 0; }
   function invOK(){ return invN() >= INV_GOAL; }
-  function invLink(){ return location.origin + '/?ref=' + invRef() + '#/'; }
+  function invLink(){ return location.origin + '/go/invite/?ref=' + invRef(); }
   /* 나를 부른 코드 기억. 2026-12-23 소율 '초대했는데 왜 안 돼?': 전에는 생년월일이 이미 있는 기기(써 본 친구)는 코드를 버려서 한 명도 안 세졌다
      → 써 본 친구도 링크를 열면 바로 1명. v2_from = 아직 못 보낸 코드, v2_sent = 이미 센 코드 목록. 전송 실패 · 하루 한도에 걸리면 v2_from 을 남겨 다음 방문에 다시 보낸다 */
   (function(){ try { var m = /[?&]ref=([A-Z0-9]{8})/.exec(location.search); if (m && m[1] !== ls('v2_iref') && (ls('v2_sent') || []).indexOf(m[1]) < 0) ls('v2_from', m[1]); if (getMe()) invJoin(); } catch(e){} })();
@@ -4113,8 +4113,14 @@
       else copyText(t + '\n' + invLink()).then(function(ok){ if (ok) toast('초대 링크를 복사했어요. 붙여넣어 보내 주세요'); else shareBox(t, invLink()); }); };
     var cb = root.querySelector('[data-act=invcopy]'); if (cb) cb.onclick = function(){ copyText(invLink()).then(function(ok){ if (ok) toast('링크를 복사했어요'); else shareBox(t, invLink()); }); };
   };
+  /* 2026-12-23 소율: 공유 이미지가 늘 홈 그림이던 이유 = 카톡은 주소의 # 뒤를 읽지 않음 → 화면마다 미리보기 페이지(/go/<slug>/, scripts/share-pages.js)를 보낸다. 거기서 바로 그 화면으로 넘어온다 */
+  var GO_PAGE = ' past tarot-one tarot-three r-duo r-love r-reunion r-child r-money r-career r-y2027 r-life r-one rank sal tj star tti draw charm lucky invite ';
+  function shareUrl(){
+    var h = location.hash.replace(/^#\/?/, '').split('?')[0], g = h.replace(/\//g, '-').replace(/^tarot$/, 'tarot-one');
+    return GO_PAGE.indexOf(' ' + g + ' ') > -1 ? location.origin + '/go/' + g + '/?ref=' + invRef() : location.origin + '/?ref=' + invRef() + '#/' + h;
+  }
   function shareNow(){
-    var url = location.origin + '/?ref=' + invRef() + location.hash.replace(/\?.*$/, ''), text = shareText();   /* 2026-12-20: 모든 공유 링크에 내 초대 코드 → 친구가 들어오면 초대 이벤트에 셈 */
+    var url = shareUrl(), text = shareText();   /* 2026-12-20: 모든 공유 링크에 내 초대 코드 → 친구가 들어오면 초대 이벤트에 셈 */
     track('share_result', { page:location.hash });
     function fallback(){ copyText(text + '\n' + url).then(function(ok){ if (ok) toast('결과와 링크를 복사했어요. 붙여넣어 보내 주세요'); else shareBox(text, url); }); }
     if (navigator.share){ navigator.share({ title:'우니조아', text:text, url:url }).catch(function(err){ if (!err || err.name !== 'AbortError') fallback(); }); }
