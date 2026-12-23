@@ -360,10 +360,10 @@
       if (i < 7) week += '<li class="' + (good ? 'good' : '') + '"><small>' + (i ? WK[d.getDay()] : '오늘') + '</small><b>' + d.getDate() + '</b>' + (good ? '<span class="vh">좋은 날</span>' : '') + '</li>';
     }
     return '<a class="dayx" href="#/day" data-tv="day_home">' +
-      '<span class="dxh"><span><b>좋은 날 받기</b><small>개업, 이사, 계약, 결혼할 날을 내 사주로 골라요</small></span><i class="dxgo" aria-hidden="true">' + ARR + '</i></span>' +
+      '<span class="dxh"><span><b>좋은 날 받기</b><small>개업, 이사, 계약, 결혼할 날을 내 사주로 골라요</small></span></span>' +
       '<ul class="dxw">' + week + '</ul>' +
       '<span class="dxf"><span>' + (near ? '개업하기 좋은 가장 가까운 날 <b>' + (near.getMonth() + 1) + '월 ' + near.getDate() + '일 (' + WK[near.getDay()] + ')</b>' : on ? '두 달 안의 추천일을 달력에서 확인해요' : '생일을 넣으면 좋은 날이 표시돼요') + '</span>' +
-      '<small>3개월 무료, 1년 상세 <em>' + wonS(V2P.dayp) + '</em></small></span></a>';
+      '<small>3개월 무료, 1년 상세 <em>' + wonS(V2P.dayp) + '</em></small></span><span class="dxb">' + (on ? '좋은 날 더 보기' : '내 좋은 날 찾기') + ARR + '</span></a>';
   }
   /* 매일 무료: 아이콘 대신 그 화면에 실제로 나오는 그림 + 또렷한 이름 */
   var FREEG = [
@@ -448,7 +448,7 @@
   ICO.fan = '<path d="M12 20 4 9a10 10 0 0 1 16 0z"/><path d="M12 20 8.5 6.6M12 20l3.5-13.4M12 20V6"/>';
   ICO.conste = '<circle cx="5" cy="17" r="1.3"/><circle cx="10" cy="9" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19.5" cy="5" r="1.3"/><path d="M6 16l3.3-6M11.1 9.8l3.3 2.4M16.2 12l2.7-5.9"/>';
   /* ===== 2026-12-23 소율: 사주 카드 새 디자인 =====
-     sajuTiles = 여덟 글자(명식) 타일, elRing = 나무→불→흙→쇠→물 다섯 달. 달이 찬 정도 = 글자 수, 누르면 그 기운 설명.
+     sajuTiles = 여덟 글자(명식) 타일, elRing = 나무→불→흙→쇠→물 다섯 빛기둥. 높이 = 글자 수, 누르면 그 기운 설명.
      홈(생일 전 예시) · 마이(내 사주) · 리포트/샘플(elBars)이 같은 조각을 쓴다. 클래스에 .top 을 쓰지 말 것(머리줄 .top 규칙과 겹쳐 예전 카드의 구슬이 어긋났다) */
   var EL_PW = ['시작하고 키워 가는 힘이에요.', '드러내고 표현하는 힘이에요.', '품고 버텨 내는 힘이에요.', '자르고 정리하는 힘이에요.', '헤아리고 스며드는 힘이에요.'];
   function sajuTiles(r){
@@ -456,19 +456,14 @@
     return '<div class="sjg" role="group" aria-label="여덟 글자">' + [['year', '태어난 해'], ['month', '달'], ['day', '날'], ['hour', '시간']].map(function(q){
       var p = P[q[0]];
       function t(el, k, h, me){ return '<span class="sjx e' + el + (me ? ' ilg' : '') + '"><b>' + k + '</b><i lang="zh-Hant">' + h + '</i></span>'; }
-      return '<div class="sjc1' + (q[0] === 'day' ? ' sjme' : '') + '"><small>' + q[1] + '</small>' + (p ? t(p.sEl, p.name.charAt(0), p.hanja.charAt(0), q[0] === 'day') + t(p.bEl, p.name.charAt(1), p.hanja.charAt(1)) : '<span class="sjx no">모름</span><span class="sjx no">모름</span>') + '</div>';
+      return '<div class="sjc1' + (q[0] === 'day' ? ' sjme' : '') + '"><small>' + (q[0] === 'day' ? '날, 나' : q[1]) + '</small>' + (p ? t(p.sEl, p.name.charAt(0), p.hanja.charAt(0), q[0] === 'day') + t(p.bEl, p.name.charAt(1), p.hanja.charAt(1)) : '<span class="sjx no">모름</span><span class="sjx no">모름</span>') + '</div>';
     }).join('') + '</div>';
   }
-  /* 2026-12-23 소율: 고리 + 색 구슬은 촌스럽다 → 다섯 기운을 다섯 달로. 글자 수만큼 달이 찬다(0 = 빈 달, 1 = 초승, 2 = 반달, 3 = 배부른 달, 4+ = 보름) */
-  function moonPh(n){
-    if (!n) return '';
-    if (n > 3) return '<circle class="lit" cx="20" cy="20" r="17"/>';
-    return '<path class="lit" d="M20 3A17 17 0 0 1 20 37A' + (n === 2 ? '1000 1000 0 0 1' : (n === 1 ? '10 17 0 0 0' : '12 17 0 0 1')) + ' 20 3Z"/>';
-  }
+  /* 2026-12-23 소율: 고리·구슬·달 모두 아쉽다 → 다섯 기운을 오로라 빛기둥으로. 기둥 높이 = 글자 수(0 이면 불씨만), 누르면 설명 */
   function elRing(r){
     var mx = Math.max.apply(null, r.cnt), on = r.cnt.indexOf(mx);
     return '<div class="wux"><div class="wxm" role="group" aria-label="다섯 기운">' + EL_K.map(function(k, i){ var n = r.cnt[i];
-        return '<button type="button" data-wux="' + i + '" class="e' + i + '" aria-pressed="' + (i === on) + '" aria-label="' + k + ' 기운 ' + n + '개"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dk" cx="20" cy="20" r="17"/>' + moonPh(n) + '</svg><b>' + k + '</b><small>' + n + '</small></button>'; }).join('') + '</div>' +
+        return '<button type="button" data-wux="' + i + '" class="e' + i + (n ? '' : ' nil') + '" aria-pressed="' + (i === on) + '" aria-label="' + k + ' 기운 ' + n + '개"><span class="ray" aria-hidden="true"><i style="--h:' + (n ? Math.round(24 + 76 * n / mx) : 0) + '%;--i:' + i + '"></i></span><b>' + k + '</b><small>' + n + '</small></button>'; }).join('') + '</div>' +
       '<div class="wxt" aria-live="polite">' + EL_K.map(function(k, i){
         var n = r.cnt[i], tag = i === r.yong ? '나에게 필요한 기운' : n === mx ? '가장 많은 기운' : !n ? '비어 있는 기운' : '';
         return '<div class="e' + i + '" data-wxt="' + i + '"' + (i === on ? '' : ' hidden') + '><b>' + k + ' ' + n + '개</b>' + (tag ? '<em>' + tag + '</em>' : '') + '<p>' + EL_PW[i] + '</p></div>'; }).join('') + '</div></div>';
@@ -561,15 +556,15 @@
         '<p class="hint">거울을 잠깐 꾹 눌러 주세요</p><p class="pnote">무료 · 내 생년월일로만 계산해요</p></div>';
     }
     var P = pastOf(r), life = PROD.life;
-    return '<div class="scr past">' + dust(18, 11) + head +
-      '<div class="pres"><div class="rv2" style="--d:.1s"><article class="pcard" id="pcard"><span class="foil" aria-hidden="true"></span><span class="era">' + esc(P.era) + '</span>' +
-        '<b class="who">' + esc(P.role) + '</b><span class="han" aria-hidden="true">' + P.han + '</span><p>' + esc(P.txt) + '</p><span class="seal" aria-hidden="true">前</span></article></div>' +
-      '<div class="pgrid rv2" style="--d:.5s"><div><small>지난 생의 재능</small><b>' + esc(P.tal) + '</b></div><div><small>은혜를 입은 인연</small><b>' + esc(P.tie) + '</b></div>' +
-        '<div><small>이번 생에 가져온 것</small><b>' + esc(P.item) + '</b></div><div><small>다 못 채운 기운</small><b>' + esc(P.weak) + ' 기운</b></div></div>' +
-      (P.job ? '<section class="plink rv2" style="--d:.8s"><small>그래서 지금도</small><b>' + esc(P.job) + '이 잘 맞아요</b><p>' + esc(P.role) + '로 쌓은 감각이 이번 생에도 남아 있어요. 처음 해 보는 일인데 낯설지 않았다면, 그때 익힌 손이 기억하는 거예요.</p></section>' : '') +
-      '<section class="plock rv2" style="--d:1.1s"><small>천계신녀가 이어서 읽어 드려요</small><b>이번 생에 남은 숙제 하나</b><p class="bl" aria-hidden="true">지난 생에 끝내 말하지 못한 한마디가 있어요. 그 말을 꺼내는 해가 오면 막혀 있던 일이 한꺼번에 풀려요.</p>' +
+    /* 2026-12-23 소율: 금테 카드 + 네모 칸 넷 → 그림 위에 큰 제목이 바로 놓이고, 아래에서 어두운 한 장이 올라오는 구성 */
+    var rows = [['지난 생의 재능', P.tal], ['은혜를 입은 인연', P.tie], ['이번 생에 가져온 것', P.item], ['다 못 채운 기운', P.weak + ' 기운']];
+    return '<div class="scr past pastr">' + dust(18, 11) + head +
+      '<header class="pthd"><span class="pthan" aria-hidden="true">' + P.han + '</span><p class="ptera">' + esc(P.era) + '에서 당신은</p><h1>' + esc(P.role) + '</h1><p class="pttx">' + esc(P.txt) + '</p></header>' +
+      '<div class="ptsheet"><dl class="ptdl">' + rows.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      (P.job ? '<section class="ptnow"><small>그래서 지금도</small><b>' + esc(P.job) + '이 잘 맞아요</b><p>' + esc(P.role) + '로 쌓은 감각이 이번 생에도 남아 있어요. 처음 해 보는 일인데 낯설지 않았다면, 그때 익힌 손이 기억하는 거예요.</p></section>' : '') +
+      '<section class="ptlock"><div class="ptlh">' + av(CAST[0]) + '<span><small>천계신녀가 이어서 읽어 드려요</small><b>이번 생에 남은 숙제 하나</b></span></div><p class="bl" aria-hidden="true">지난 생에 끝내 말하지 못한 한마디가 있어요. 그 말을 꺼내는 해가 오면 막혀 있던 일이 한꺼번에 풀려요.</p>' +
         '<a class="btn" href="#/r/life" data-act="buy" data-past="1">평생 사주에서 숙제 열기 · ' + life.price + ARR + '</a></section>' +
-      '<div class="pact rv2" style="--d:1.3s"><button type="button" class="btn ghost" data-act="share">전생 공유하기</button><a class="btn ghost" href="#/past">거울 다시 보기</a></div></div>' + foot() + '</div>';
+      '<div class="pact"><button type="button" class="dbtn" data-act="share">전생 공유하기</button><a class="dbtn" href="#/past?again=1">거울 다시 보기</a></div>' + foot() + '</div></div>';
   };
   /* 2026-12-22 소율: '꾹 누르기' 자리에서 폰 브라우저의 이미지 저장 · 복사 메뉴가 뜨지 않게. 꾹 누르는 버튼을 새로 만들면 꼭 이걸 부를 것.
      touchstart 를 막으면 click 이 안 오므로 누르기는 pointer 이벤트로 처리한다(CSS 짝: 뒤에 깔린 그림은 pointer-events:none) */
@@ -577,13 +572,45 @@
     el.addEventListener('touchstart', function(e){ if (e.cancelable) e.preventDefault(); }, { passive:false });
     el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   }
-  V.past.bind = function(s){
+  /* 2026-12-23 소율: 구미호 거울 로딩 — 야화가 거울을 닦고(그림 1) → 거울에 달빛 호수가 고이면(그림 2) → 그 거울 속으로 빨려 들어가 전생의 문 앞에 선다.
+     거울 테두리(그림)와 거울 속(문 그림)을 같은 비율·같은 속도로 키워 한 몸처럼 보인다. 끝 장면 = 뒤 화면 배경(.pastbg)과 같은 자리라 이음매가 없다 */
+  function foxLD(){
+    if (RM || document.querySelector('.ld')) return;
+    var W = Math.min(480, innerWidth), H = innerHeight, S = Math.max(W * 1.25, H * .75), L = W / 2 - S * .6,
+      MX = L + S * .755, MY = S / .75 * .37, R0 = S * .1, K = Math.hypot(W, H) / R0, done = false, el = document.createElement('div');
+    el.className = 'ld foxld'; el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="fxc" style="--S:' + S.toFixed(0) + 'px;--L:' + L.toFixed(0) + 'px"><div class="fxs">' + img('st-yahwa-2', '') + img('scene-yahwa-mirror', '') + '</div><div class="fxp">' + img('v2-past-bg', '') + '</div><span class="fxv"></span>' +
+      '<div class="fxt"><p>거울을 닦을게요.<br>잠깐, 숨을 고르고요.</p><p>달빛이 고였어요.<br>이제 들어가 볼까요?</p></div><button type="button" class="fxskip">건너뛰기</button></div>';
+    el.querySelectorAll('img').forEach(function(i){ i.loading = 'eager'; });
+    document.body.appendChild(el);
+    var stage = el.querySelector('.fxs'), im = stage.querySelectorAll('img'), port = el.querySelector('.fxp'), tx = el.querySelectorAll('.fxt p');
+    function end(){ if (done) return; done = true; el.classList.add('out'); setTimeout(function(){ el.remove(); }, 500); }
+    el.querySelector('.fxskip').onclick = end; window.addEventListener('hashchange', end, { once:true });
+    function an(e, k, d, t, ez){ return e.animate(k, { duration:d, delay:t, easing:ez || 'ease-out', fill:'both' }); }
+    function play(){
+      if (done) return;
+      var c0 = 'circle(' + R0 + 'px at ' + MX + 'px ' + MY + 'px)', c1 = 'circle(' + R0 * K + 'px at ' + W / 2 + 'px ' + H * .4 + 'px)', dive = 'cubic-bezier(.55,.02,.8,.45)';
+      an(im[0], [{ opacity:0 }, { opacity:1 }], 500, 0);
+      an(im[0], [{ transform:'scale(1)' }, { transform:'scale(1.07)' }], 2400, 0, 'linear');
+      an(tx[0], [{ opacity:0 }, { opacity:1, offset:.22 }, { opacity:1, offset:.8 }, { opacity:0 }], 1900, 150);
+      an(im[1], [{ opacity:0 }, { opacity:1 }], 700, 1700);
+      an(tx[1], [{ opacity:0 }, { opacity:1, offset:.25 }, { opacity:1, offset:.8 }, { opacity:0 }], 1800, 2000);
+      an(port, [{ opacity:0 }, { opacity:1 }], 600, 2900);
+      stage.style.transformOrigin = (MX - L) + 'px ' + MY + 'px';
+      an(stage, [{ transform:'translate(0,0) scale(1)' }, { transform:'translate(' + (W / 2 - MX) + 'px,' + (H * .4 - MY) + 'px) scale(' + K + ')' }], 1700, 3400, dive);
+      an(port, [{ clipPath:c0 }, { clipPath:c1 }], 1700, 3400, dive);
+      an(port.firstChild, [{ transform:'scale(1.5)' }, { transform:'scale(1)' }], 2000, 3400, 'cubic-bezier(.3,0,.2,1)');
+      setTimeout(end, 5450);
+    }
+    var ok = false, go = function(){ if (!ok){ ok = true; play(); } };
+    Promise.all(Array.prototype.map.call(el.querySelectorAll('img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; })).then(go); setTimeout(go, 2500);
+  }
+  V.past.bind = function(s, again){
     if (+s === 1){
-      var pc = document.getElementById('pcard'); if (pc) setTimeout(function(){ pc.classList.add('on'); }, 60);
       var b = $app.querySelector('[data-past]'); if (b) b.onclick = function(e){ e.preventDefault(); track('past_life_unlock'); sheetOpen('life'); };
       track('view_past_life'); return;
     }
-    var m = document.getElementById('mirror'); if (!m) return;
+    var m = document.getElementById('mirror'); if (!m) return; if (!again) foxLD();
     var p = 0, t0 = 0, raf = 0, down = false, done = false, DUR = RM ? 300 : 800;   /* 12-13 소율: 누르는 시간 더 짧게(1.6초 → 0.8초) */
     function setP(v){ p = v; m.style.setProperty('--p', v.toFixed(3)); }
     function open(){
@@ -2472,7 +2499,7 @@
   /* 2026-12-10 PM 리뷰 §13: 리포트 머리에 내 오행 다섯 칸, 끝에 '이번 달 해 볼 일 3가지'(엔진 용신 기준), 다음에 읽을 리포트 하나 */
   function elBars(r){
     return '<section class="elbars" aria-label="내 오행 분포"><h2>내 여덟 글자의 오행</h2>' + elRing(r) +
-      '<p class="tiny">달이 찰수록 여덟 글자에 그 기운이 많아요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
+      '<p class="tiny">빛기둥이 높을수록 여덟 글자에 그 기운이 많아요. 리포트는 가장 필요한 기운 ' + josa(EL_K[r.yong], '을', '를') + ' 중심으로 읽어요.</p></section>';
   }
   function monthTodo(r){
     var E = EL_TEXT[r.yong], acts = E.act.split(', '), mo = new Date().getMonth() + 1;
@@ -3151,7 +3178,7 @@
       '<section class="zsky2"><div class="zcv">' + conSVG(z, 'big') + '</div><span class="zg" aria-hidden="true">' + z.g + '</span>' +
         '<small>' + (z === mine ? '내 별자리 · ' : '') + ZELK[z.el] + '의 별자리 · ' + z.s[0] + '.' + z.s[1] + '~' + z.e[0] + '.' + z.e[1] + '</small><h1>' + z.n + '</h1>' +
         (window.ZODIAC_TRAITS && ZODIAC_TRAITS[z.n] ? '<p class="ztags">' + ZODIAC_TRAITS[z.n].map(function(t){ return '<i>#' + t + '</i>'; }).join('') + '</p>' : '') + '</section>' +
-      '<section class="sec zres"><div class="zcard"><div class="zsc"><b>' + T.sc + '</b><small>오늘 점수</small><em aria-label="별 ' + T.star.length + '개">' + T.star + '</em></div>' +
+      '<section class="sec zres"><div class="zcard"><div class="zsc"><b>' + T.sc + '</b><small>오늘 점수</small><em aria-label="별 5개 중 ' + T.star.length + '개">' + [0, 1, 2, 3, 4].map(function(i){ return '<i class="' + (i < T.star.length ? 'on' : '') + '" style="--i:' + i + '" aria-hidden="true">★</i>'; }).join('') + '</em></div>' +
         '<div class="tsk">' + mrAv() + '<p>' + T.line + '</p></div>' +
         '<dl class="zdl"><div><dt>오늘의 작은 행동</dt><dd>' + T.act + '</dd></div><div><dt>잘 맞는 별자리</dt><dd>' + T.mate.g + ' ' + T.mate.n + '</dd></div><div><dt>행운의 색</dt><dd>' + T.color + '</dd></div></dl>' +
         (window.ZODIAC_BLURB && ZODIAC_BLURB[z.n] ? '<p class="zbl">' + ZODIAC_BLURB[z.n] + '</p>' : '') +
@@ -3163,7 +3190,10 @@
   V.star.bind = function(wait, zi){
     var v = $app.querySelector('.starv'); if (!v || v.classList.contains('pick')) return;
     var z = zi != null && ZOD[+zi] ? ZOD[+zi] : (function(){ var r = calc(getMe()); return r ? zOf(r.solar.m, r.solar.d) : ZOD[3]; })();
-    var go = function(){ v.classList.remove('wait'); if (!RM && wait) setTimeout(function(){ if (document.body.contains(v)) starRain(46); }, conDur(z) * 1000); };
+    /* 2026-12-23 소율: 점수의 별은 카드가 눈에 보일 때 하나씩 켜진다 */
+    function starsOn(){ var e = v.querySelector('.zsc em'); if (!e) return; if (RM || !window.IntersectionObserver){ e.classList.add('go'); return; }
+      var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); e.classList.add('go'); } }, { threshold:1, rootMargin:'0px 0px -90px 0px' }); io.observe(e); }
+    var go = function(){ v.classList.remove('wait'); starsOn(); if (!RM && wait) setTimeout(function(){ if (document.body.contains(v)) starRain(46); }, conDur(z) * 1000); };
     if (wait) showStarLD(z, go); else go();
   };
   /* 별자리 로딩 (2026-12-13 소율): GPT 그림(별자리 원반을 올려다보는 여인) 화면 가득 + 어둡게 깔기.
@@ -3921,7 +3951,7 @@
     else if (name === 'tti') html = V.tti(params.z);   /* 12-13 소율: 띠별 운세는 로그인 · 생일 없이 */   /* 2026-12-13 소율: 부채 뽑기는 생일 없이도 */
     else if (name === 'people') { html = V.people(); bind = V.people.bind; }
     else if (name === 'invite') { history.replaceState(null, '', '#/'); html = V.home(); bind = function(){ if (V.home.bind) V.home.bind(); setTimeout(invModal, 60); }; }
-    else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s); }; }
+    else if (name === 'past') { if (needMe('past')) return; html = V.past(params.s); bind = function(){ V.past.bind(params.s, params.again); }; }
     else if (name === 'rep' && PROD[arg]) { html = V.rep(arg, params); bind = function(){ V.rep.bind(arg, params); }; }
     else if (name === 'r' && XQ[arg]) { if (needMe('r/' + arg)) return; html = V.xq(arg); bind = function(){ V.xq.bind(arg); }; }
     else if (name === 'r' && arg === 'duo') { if (needMe('r/duo')) return; html = V.duo(params.s); bind = function(){ V.duo.bind(params.s); }; }
