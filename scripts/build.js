@@ -196,6 +196,9 @@ ${GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}">
 </html>
 `);
   }
+  /* 공유 링크 미리보기 /go/<slug>/ (scripts/share-pages.js) */
+  const SP = require('./share-pages.js');
+  SP.PAGES.forEach(P => { const d = path.join(OUT, 'go', P.s); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), SP.page(P, ver(fs.readFileSync(path.join(ROOT, 'src/img/og-' + P.s + '.jpg'))))); });
   /* SEO · AEO · GEO: /guide/ 안내 페이지 · sitemap.xml · robots.txt · llms.txt (scripts/seo.js) */
   SEO.write(OUT, LEGAL.footer());
   /* 서버(api/_lib/core.js)가 쓰는 계산 엔진 묶음 — Cloudflare Workers 용(vm 없이) */
