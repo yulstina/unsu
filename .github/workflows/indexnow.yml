@@ -4,7 +4,7 @@ name: IndexNow
 on:
   push:
     branches: [main]
-    paths: ['public/sitemap.xml']
+    paths: ['public/sitemap.xml', 'scripts/indexnow.js', '.github/workflows/indexnow.yml']
   workflow_dispatch:
 permissions:
   contents: read
