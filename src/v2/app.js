@@ -4006,8 +4006,8 @@
     if (prev !== location.hash && !(name === '' && V.home.keep)) window.scrollTo(0, keepY);
     route.mv = 0;
     var TT = ({ '':'고민 하나, 시기까지 풀어 드려요', cat:'누구에게 물어볼까요', lucky:'오늘의 행운 숫자', charm:'오늘의 부적', rank:'2027 내 운 순위', sal:'마고할매의 살풀이', chat:'물어보기', my:'마이페이지', birth:'내 정보', past:'구미호 거울', tarot:'타로', star:'오늘의 별자리', draw:'오늘의 부채 뽑기', tti:'오늘의 띠별 운세', tj:'2027 토정비결', day:'중요한 날 잡기', rit:'오늘의 개운법', people:'저장한 사주', invite:'친구 초대 이벤트', gallery:'일러스트 다시 보기', owner:'운영자 모드', sample:'풀이 샘플 미리 보기', r:'무료 풀이', rep:'내 리포트' }[name] || '사주 · 운세'); if ((name === 'r' || name === 'rep') && PROD[arg]) TT = PROD[arg].title;
-    document.title = name === '' ? '우니조아 — 운명을 읽고, 매일의 행운을 만나다' : TT + ' | 우니조아';   /* 7번: 화면마다 제목 · 설명을 바꿔 공유 미리보기 · JS 실행 크롤러에 맞춘다 */
-    var md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', name === '' ? '내 사주로 2027년 돈 · 인연 · 건강, 매일 바뀌는 행운 숫자, 고민 하나의 답과 시기까지. 생년월일만 있으면 돼요.' : TT + ' — 우니조아에서 생년월일로 무료 풀이부터 봐요.');
+    document.title = name === '' ? '무료 사주 · 2027 신년운세 · 토정비결 · 꿈해몽 | 우니조아' : TT + ' | 우니조아';   /* 7번: 화면마다 제목 · 설명을 바꿔 공유 미리보기 · JS 실행 크롤러에 맞춘다 */
+    var md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', name === '' ? '생년월일만 넣으면 무료로 보는 사주풀이와 만세력. 2027 신년운세, 토정비결, 궁합, 꿈해몽, 띠별 운세, 별자리, 타로, 행운 숫자까지 회원가입 없이 바로 볼 수 있어요.' : TT + ' — 우니조아에서 생년월일로 무료 풀이부터 봐요.');
     MO.after();
     }
   }
