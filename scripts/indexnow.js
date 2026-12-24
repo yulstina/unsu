@@ -1,9 +1,12 @@
 /* IndexNow 알림: 배포가 끝나 운영 sitemap.xml 이 저장소 것과 같아지면, 가장 최근에 고친 주소만 검색엔진에 알린다.
    GitHub Actions(.github/workflows/indexnow.yml)가 돌린다. 보내지 않고 목록만 보기: node scripts/indexnow.js --dry */
 const fs = require('fs'), path = require('path');
-const { INDEXNOW } = require('./seo.js');
+const PUB = path.join(__dirname, '../public');
+/* 열쇠 = public/<열쇠>.txt 파일 이름. seo.js 를 부르면 npm 설치가 필요해져서 파일에서 바로 읽는다 */
+const INDEXNOW = (fs.readdirSync(PUB).find(f => /^[0-9a-f]{32}\.txt$/.test(f)) || '').slice(0, -4);
+if (!INDEXNOW) throw new Error('public/<열쇠>.txt 가 없어요. npm run build:site 를 확인해 주세요.');
 const HOST = 'woonijoa.com', SITE = 'https://' + HOST;
-const local = fs.readFileSync(path.join(__dirname, '../public/sitemap.xml'), 'utf8');
+const local = fs.readFileSync(path.join(PUB, 'sitemap.xml'), 'utf8');
 const rows = [...local.matchAll(/<loc>(.+?)<\/loc><lastmod>(.+?)<\/lastmod>/g)].map(m => [m[1], m[2]]);
 const last = rows.map(r => r[1]).sort().pop(), urlList = rows.filter(r => r[1] === last).map(r => r[0]);
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
