@@ -2858,11 +2858,11 @@
   /* 삼재: 연지 삼합으로 정한다. 신자진 → 인묘진 해, 해묘미 → 사오미 해, 인오술 → 신유술 해, 사유축 → 해자축 해. 세 해를 들 · 눌 · 날삼재라 한다 */
   function samjae(r){
     var yb = r.pillars.year && r.pillars.year.bh ? brIdx(r.pillars.year.bh) : -1; if (yb < 0) return null;
-    var g = [[8, 0, 4], [11, 3, 7], [2, 6, 10], [5, 9, 1]], start = [2, 5, 8, 11], gi = 0;
-    for (var i = 0; i < 4; i++) if (g[i].indexOf(yb) > -1) gi = i;
-    var st = start[gi], b27 = 7, off = (b27 - st + 12) % 12, kinds = ['들삼재', '눌삼재', '날삼재'];
+    var g = [[8, 0, 4], [11, 3, 7], [2, 6, 10], [5, 9, 1]], start = [2, 5, 8, 11], gi = 0, b27 = 7, on27 = 0;
+    for (var i = 0; i < 4; i++){ if (g[i].indexOf(yb) > -1) gi = i; if ((b27 - start[i] + 12) % 12 < 3) on27 = i; }
+    var st = start[gi], off = (b27 - st + 12) % 12, kinds = ['들삼재', '눌삼재', '날삼재'];
     var yrs = [0, 1, 2].map(function(k){ var b = (st + k) % 12, y = 2024 + ((b - 4 + 12) % 12); if (y < 2025) y += 12; return { y:y, k:kinds[k] }; });
-    return { on:off < 3, kind:off < 3 ? kinds[off] : '', yrs:yrs, ttis:g[gi].map(function(b){ return TTI[b]; }) };
+    return { on:off < 3, kind:off < 3 ? kinds[off] : '', yrs:yrs, ttis:g[on27].map(function(b){ return TTI[b]; }) };   /* ttis = 2027년 삼재 띠(누가 보든 같음). 2026-12-25: 보는 사람 본인의 띠 묶음이 나오던 오류 수정 */
   }
   /* 2027 위험한 달: 2027 월지(인월 2월 ~ 축월 다음 해 1월)가 내 일지 · 연지와 충(沖)이거나 형(刑)이면 조심할 달 */
   function danger27(r){
